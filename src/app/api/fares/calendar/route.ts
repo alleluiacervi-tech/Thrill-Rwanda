@@ -4,7 +4,8 @@ import { priceCalendar, travelpayoutsConfig, type CalendarDay } from "@/lib/trav
 
 // Cheapest one-way price per day for the search form's calendar
 // (src/components/booking/flight-search-controls.tsx). Guide prices from
-// Aviasales searches; nothing when fares are switched off in Admin → Flight fares.
+// Aviasales searches, only while Travelpayouts is the price source in Admin →
+// Flight fares: beside any other source they would disagree with its prices.
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +33,7 @@ export async function GET(request: Request) {
   const from = (params.get("from") ?? "KGL").toUpperCase();
   const to = (params.get("to") ?? "").toUpperCase();
   const config = travelpayoutsConfig();
-  if (!CODE.test(from) || !CODE.test(to) || from === to || !config || (await getFareSource()) === "off") {
+  if (!CODE.test(from) || !CODE.test(to) || from === to || !config || (await getFareSource()) !== "travelpayouts") {
     return Response.json({ currency: null, days: {} }, { headers: { "cache-control": "no-store" } });
   }
   const now = new Date();

@@ -201,6 +201,11 @@ export function fareFingerprint(fare: FlightFare) {
 
 export function retailFlightPrice(config: ShopConfig, fare: Pick<FlightFare, "totalMinor" | "currency">, count: number, pricing: FlightPricing | null) {
   if (config.provider === "duffel") return pricing ? rwfPrice(fare, count, pricing) : null;
+  return fxportRetailPrice(fare, count, pricing);
+}
+
+/** What a traveller pays in francs for an FX-Port fare: the converted agency cost plus our margin. Null when it cannot be charged. */
+export function fxportRetailPrice(fare: Pick<FlightFare, "totalMinor" | "currency">, count: number, pricing: FlightPricing | null) {
   const fareRwf = fare.currency === "RWF" ? fare.totalMinor : pricing ? rwfPrice(fare, count, pricing)?.fareRwf : undefined;
   if (fareRwf === undefined) return null;
   const feeRwf = fxportCommission("RWF", fareRwf, factorFor("RWF"));

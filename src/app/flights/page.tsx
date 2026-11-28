@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Headset, Plane, ReceiptText, ShieldCheck } from "lucide-react";
+import { Headset, Plane, ReceiptText, ShieldCheck, Smartphone, Ticket } from "lucide-react";
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { FaqSection, PairWith, Story } from "@/components/journey/sections";
@@ -35,6 +35,30 @@ const assurances = [
   { icon: ShieldCheck, title: "Nothing charged", body: "Until you accept a fare" },
 ];
 
+/** The same promises, once fares can be booked and paid for on the site. */
+const onlineAssurances = [
+  { icon: Plane, title: "Live fares, many airlines", body: "Search and compare for your dates" },
+  { icon: Smartphone, title: "Pay in francs", body: "MoMo, Airtel Money or card" },
+  { icon: Ticket, title: "E-ticket by email", body: "Issued once your payment clears" },
+  { icon: Headset, title: "One desk after you book", body: "Changes, name fixes and refunds" },
+];
+
+const onlineSteps = [
+  { title: "Search your route", body: "Airports, dates, who is flying and the cabin. Live fares from the airlines appear in seconds." },
+  { title: "Choose a fare", body: "Compare times, stops, bags and fare rules. We check the price with the airline again before you enter anything." },
+  { title: "Add travellers and pay", body: "Names as on the passports, then pay the whole fare in francs with MoMo, Airtel Money or card." },
+  { title: "Fly, with us behind you", body: "Your e-ticket is emailed once the airline issues it, and the Kigali desk handles any change before you fly." },
+];
+
+const onlineFaqs: Faq[] = [
+  ["Is the price I see final?", "Airlines change fares by the minute, so we check yours with the airline again before you enter traveller details. The price you pay is the one shown at payment, in Rwandan francs."],
+  ["How do I pay?", "With MTN MoMo, Airtel Money or a Visa or Mastercard card, through UrubutoPay. The ticket is issued once payment for the whole fare is confirmed."],
+  ["When do I get my ticket?", "Usually minutes after your payment clears. Your e-ticket and itinerary are emailed to you and are in My Bookings. If the airline changes the fare after you pay, the desk contacts you before anything else happens."],
+  ["Can I book for family, colleagues or a group?", "Up to 9 travellers book online. For up to 20, send the desk a request from the search; for larger groups, school trips or delegations, use Groups & Schools."],
+  ["What if my plans change?", "Ask the desk. We raise changes, name corrections, cancellations and refunds with the airline for you, and tell you the airline's charges before anything is done."],
+  ["Can you add a hotel or an airport pickup?", "Yes. Add them from the links at the bottom of this page, or ask the desk, and they come on the same booking."],
+];
+
 const steps = [
   { title: "Tell us the route", body: "Airports, dates, who is flying and the cabin you want. It takes a minute." },
   { title: "We check the fares", body: "The Kigali desk compares airlines for your dates and sends the options in writing, each with the time its price holds until." },
@@ -56,10 +80,13 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
   const [{ publications }, live, query, viewer] = await Promise.all([getSite(), getFareBoard(), searchParams, getCurrentUser()]);
   // Live fares open to this visitor: everyone once Admin opens online booking, staff before that.
   const shop = await shopAvailability(viewer);
-  const online = shop.open && (shop.config.provider === "fxport" || (!!shop.pricing && !!shop.ownerId));
+  // ?online=1 previews the online-booking wording locally; never in production.
+  const online = (process.env.NODE_ENV !== "production" && query.online === "1") ||
+    (shop.open && (shop.config.provider === "fxport" || (!!shop.pricing && !!shop.ownerId)));
   // Sample fares to review the design locally; never in production.
   const fares: FareBoard = process.env.NODE_ENV !== "production" && query.fares === "sample" ? sampleFareBoard(query.source === "skyscanner" ? "skyscanner" : "duffel") : live;
   const priced = fares.cheap.length > 0 || fares.deals.length > 0;
+  const promises = online ? onlineAssurances : assurances;
 
   return (
     <PageShell overHero>
@@ -89,12 +116,25 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
         <Container wide className="relative">
           <Breadcrumbs items={[{ label: "Flights" }]} className="on-media mb-7 text-white/90" />
           <Eyebrow className="on-media text-sun-300">Air tickets · Kigali travel desk</Eyebrow>
-          <h1 className="on-media mt-3 max-w-[15ch] text-display text-white">
-            Every fare, <em className="text-sun-400">checked by a person.</em>
-          </h1>
-          <p className="on-media mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
-            Tell us where you are flying. Our desk in Kigali compares airlines for your dates and sends you the fares in writing.
-          </p>
+          {online ? (
+            <>
+              <h1 className="on-media mt-3 max-w-[15ch] text-display text-white">
+                Book your flight, <em className="text-sun-400">with a desk behind it.</em>
+              </h1>
+              <p className="on-media mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
+                Search live fares, pay in francs and get your e-ticket by email. Our Kigali desk stays with your booking until you land.
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className="on-media mt-3 max-w-[15ch] text-display text-white">
+                Every fare, <em className="text-sun-400">checked by a person.</em>
+              </h1>
+              <p className="on-media mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
+                Tell us where you are flying. Our desk in Kigali compares airlines for your dates and sends you the fares in writing.
+              </p>
+            </>
+          )}
 
           <div id={FORM_ID} className="mt-10 scroll-mt-24 sm:mt-12">
             <AirportDirectoryProvider>
@@ -103,7 +143,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
           </div>
 
           <ul className="mt-8 grid gap-x-6 gap-y-4 sm:grid-cols-2 sm:gap-y-5 lg:grid-cols-4">
-            {assurances.map(({ icon: Icon, title, body }) => (
+            {promises.map(({ icon: Icon, title, body }) => (
               <li key={title} className="flex items-start gap-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-sun-400 ring-1 ring-white/15 backdrop-blur-md">
                   <Icon className="size-[1.1rem]" aria-hidden />
@@ -126,14 +166,16 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
           style={{ background: "radial-gradient(45% 60% at 78% 45%, rgb(47 128 96 / 0.28), transparent 70%), radial-gradient(40% 50% at 10% 100%, rgb(248 195 0 / 0.06), transparent 70%)" }}
         />
         <Container wide className="relative">
-          <FlightRoutes formId={FORM_ID} fares={fares}>
+          <FlightRoutes formId={FORM_ID} fares={fares} bookOnline={online}>
             <div className="mb-8 max-w-xl">
               <Eyebrow>{priced ? "Fares from Kigali" : "Departures from Kigali"}</Eyebrow>
               <h2 className="mt-3 text-display-sm text-white">
                 {priced ? <>What it costs <em className="text-sun-400">to fly from here</em></> : <>Where people <em className="text-sun-400">fly from here</em></>}
               </h2>
               <p className="mt-5 text-[1.0625rem] leading-relaxed text-forest-100/80">
-                {priced
+                {priced && online
+                  ? "Recent fares from Kigali, found by our daily fare check. Choose one to see today's live fares for that day and book."
+                  : priced
                   ? "Recent fares from Kigali, checked by our desk or our daily fare check. Choose one and we fill in the search above with the city and date; the desk then checks it for you."
                   : "The routes our desk is asked for most. Choose a city on the board or the globe and we fill in the search above; pick your dates and we do the rest."}
               </p>
@@ -155,15 +197,15 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
           <ol className="relative mt-12 grid gap-10 lg:mt-16 lg:grid-cols-4 lg:gap-8">
             {/* The flight path the steps sit on. */}
             <span aria-hidden className="absolute bottom-6 left-[1.4rem] top-6 border-l-2 border-dashed border-forest-300 lg:inset-x-6 lg:bottom-auto lg:top-[1.4rem] lg:border-l-0 lg:border-t-2" />
-            {steps.map((step, i) => (
+            {(online ? onlineSteps : steps).map((step, i, list) => (
               <li key={step.title} className="relative flex gap-5 lg:block">
                 <span
                   aria-hidden
                   className={`tnum grid size-11 shrink-0 place-items-center rounded-full font-display text-lg ring-4 ring-bone-100 ${
-                    i === steps.length - 1 ? "bg-sun-500 text-forest-950" : "bg-forest-900 text-white"
+                    i === list.length - 1 ? "bg-sun-500 text-forest-950" : "bg-forest-900 text-white"
                   }`}
                 >
-                  {i === steps.length - 1 ? <Plane className="size-5 rotate-45" /> : i + 1}
+                  {i === list.length - 1 ? <Plane className="size-5 rotate-45" /> : i + 1}
                 </span>
                 <div className="lg:mt-6">
                   <h3 className="text-[1.375rem] leading-[1.15]">{step.title}</h3>
@@ -184,8 +226,9 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
               Ask for <em>any airline</em>
             </h2>
             <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
-              These are the airlines travellers ask us for most. Name a preference when you send your route and the desk
-              includes it when checking fares.
+              {online
+                ? "These are the airlines travellers ask us for most. Search your route to see the fares we can book online, or send the desk a request for an airline that is not listed."
+                : "These are the airlines travellers ask us for most. Name a preference when you send your route and the desk includes it when checking fares."}
             </p>
           </div>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
@@ -208,10 +251,17 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
           heading="A person on your booking,"
           headingEm="not a fare robot"
           body={[
-            "Booking sites show you a price. We send you fares we have checked for your dates, explain what each includes, and stay with the booking after you pay.",
+            online
+              ? "Booking sites sell you a ticket and leave you with a call centre. You book here in a few minutes, and the desk in Kigali stays with the booking after you pay."
+              : "Booking sites show you a price. We send you fares we have checked for your dates, explain what each includes, and stay with the booking after you pay.",
             "When a flight is rescheduled, a name is misspelt or plans change, you message the same desk in Kigali, and we take it up with the airline for you.",
           ]}
-          list={[
+          list={online ? [
+            "Fares checked with the airline again before you pay",
+            "Paid in francs, by MoMo, Airtel Money or card",
+            "Baggage, seats and special assistance asked for you",
+            "Changes, name fixes and refunds raised for you",
+          ] : [
             "Fares quoted in writing, with how long each price holds",
             "Baggage, seats and special assistance asked for you",
             "An airport pickup and a hotel on the same quote",
@@ -224,7 +274,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
         />
       </div>
 
-      <FaqSection items={faqs} title={<>Flights, <em>answered</em></>} />
+      <FaqSection items={online ? onlineFaqs : faqs} title={<>Flights, <em>answered</em></>} />
 
       <PairWith
         keys={["transport", "stays", "cityTour"]}
