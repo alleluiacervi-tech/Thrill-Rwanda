@@ -8,6 +8,9 @@ import { logActivity } from "@/lib/activity";
 import { FARE_SOURCE_LABEL, isFareSource, sourceReadiness } from "@/lib/fare-sources";
 import { getFareSource, runFareWatch } from "@/lib/fare-watch";
 import { runObservedWorker } from "@/lib/worker-health";
+import { FXPORT_APPROVAL_ENTITY, FXPORT_APPROVED, FXPORT_DISABLED } from "@/lib/fxport/approval";
+import { fxportStatus } from "@/lib/fxport/client";
+import { fxportConfig, productionBookingEnabled, selectedFlightProvider } from "@/lib/fxport/config";
 import { toMinor } from "@/lib/duffel/mapping";
 import { allDestinations, KIGALI } from "@/lib/flight-destinations";
 
@@ -148,13 +151,25 @@ export async function saveOnlineBooking(_prev: FareActionState, formData: FormDa
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the values." };
   const { usdRwf, bufferPercent, feeRwf, ownerId } = parsed.data;
   const on = parsed.data.flightOnline === "on";
+  if (on && selectedFlightProvider() === "fxport") {
+    const config = fxportConfig();
+    if (!productionBookingEnabled() || !config.ok || config.mode !== "live") return { status: "error", message: "Production booking disabled." };
+    const status = await fxportStatus();
+    if (!status.connected) return { status: "error", message: status.message };
+  }
   const owner = await db.user.findUnique({ where: { id: ownerId }, select: { isActive: true, role: true, staffRole: true, fullName: true } });
   if (!owner?.isActive || !(owner.role === "ADMIN" || ["SALES", "OPERATIONS"].includes(owner.staffRole ?? ""))) {
     return { status: "error", message: "Choose an active administrator, sales or operations member." };
   }
   const before = await db.siteSettings.findUnique({ where: { id: 1 }, select: { flightOnline: true, flightUsdRwf: true, flightFxBufferPercent: true, flightFeeRwf: true, flightOwnerId: true } });
   const data = { flightOnline: on, flightUsdRwf: usdRwf, flightRateSetAt: new Date(), flightFxBufferPercent: bufferPercent, flightFeeRwf: feeRwf, flightOwnerId: ownerId };
-  await db.siteSettings.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
+  await db.$transaction(async tx => {
+    await tx.siteSettings.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
+    if (selectedFlightProvider() === "fxport") await tx.operationsAudit.create({ data: {
+      actorId: admin.id, entityId: FXPORT_APPROVAL_ENTITY, action: on ? FXPORT_APPROVED : FXPORT_DISABLED,
+      evidence: "Administrator saved online flight booking settings", changes: { enabled: on },
+    } });
+  });
   await logActivity(admin.id, {
     action: "settings.update",
     area: "Settings",

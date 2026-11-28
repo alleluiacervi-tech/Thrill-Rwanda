@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useId, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import type { AirportMatch } from "@/lib/flight-provider";
 import { featuredAirport } from "@/lib/flight-enquiry-schema";
 import { allDestinations, placeLabel, popularDestinations, type Destination } from "@/lib/flight-destinations";
 import { CountryFlag } from "./flight-marks";
@@ -49,10 +50,24 @@ export function AirportInput({ value, onChange, label, inputRef, placeholder = "
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const typed = value.trim() !== "";
-  const options: Destination[] = useMemo(
+  const [remote, setRemote] = useState<{ query: string; matches: AirportMatch[] }>();
+  useEffect(() => {
+    if (!open || value.trim().length < 2 || /\([A-Z]{3}\)$/.test(value)) return;
+    const abort = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/flights/airports?q=${encodeURIComponent(value)}`, { signal: abort.signal });
+        if (response.ok && !abort.signal.aborted) setRemote({ query: value, matches: await response.json() });
+      } catch { /* Local directory remains available. */ }
+    }, 250);
+    return () => { window.clearTimeout(timer); abort.abort(); };
+  }, [open, value]);
+  const local: Destination[] = useMemo(
     () => (typed ? directory?.airportSuggestions(value) ?? [] : suggestPopular ? popularDestinations : []),
     [directory, value, typed, suggestPopular],
   );
+  const matches = remote?.query === value ? remote.matches : [];
+  const options = [...new Map([...local, ...matches.map(m => ({ code: m.code, city: m.city, country: m.countryCode }))].map(p => [p.code, p])).values()].slice(0, 15);
   const shown = open && options.length > 0;
   const current = Math.min(active, options.length - 1);
 
@@ -110,7 +125,10 @@ export function AirportInput({ value, onChange, label, inputRef, placeholder = "
             <CountryFlag country={place.country} />
             <span>
               <b>{place.city}</b>
-              <small>{regionNames.of(place.country) ?? place.country}</small>
+              <small>{(() => {
+                const match = matches.find(m => m.code === place.code);
+                return match ? [match.metro ? "All airports" : match.name, match.country].filter(Boolean).join(" · ") : /^[A-Z]{2}$/.test(place.country) ? regionNames.of(place.country) : place.country;
+              })()}</small>
             </span>
             <code>{place.code}</code>
           </li>

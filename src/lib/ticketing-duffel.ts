@@ -116,7 +116,7 @@ export async function searchFares(actorId: string, reference: string): Promise<F
 const optionFromRow = (o: TicketingFile["options"][number]): OptionInput => ({
   label: o.label, currency: o.currency, totalMinor: o.totalMinor, fareBasis: o.fareBasis, baggage: o.baggage,
   changeRule: o.changeRule, refundRule: o.refundRule, validUntil: o.validUntil,
-  source: o.source === "DUFFEL" ? "DUFFEL" : "MANUAL", externalId: o.externalId,
+  source: o.source === "DUFFEL" || o.source === "FXPORT" ? o.source : "MANUAL", externalId: o.externalId,
   segments: o.segments.map((s) => ({
     airline: s.airline, flightNumber: s.flightNumber, origin: s.origin, destination: s.destination,
     departLocal: s.departLocal, arriveLocal: s.arriveLocal, cabin: s.cabin as SegmentInput["cabin"],
@@ -276,7 +276,7 @@ export async function payHeldBooking(actorId: string, input: { reference: string
     if (!file) throw new TicketingError("Open the ticketing file first.");
     if (file.status !== "READY_TO_TICKET") throw new TicketingError("Only a file that is ready to ticket can be paid.");
     // NEEDS_DESK: online ticketing stopped and handed the hold to the desk, who may now pay it.
-    if (!["HELD", "NEEDS_DESK"].includes(file.externalStatus ?? "") || !file.externalOrderId) throw new TicketingError("This file has no Duffel hold to pay.");
+    if (file.externalProvider !== "DUFFEL" || !["HELD", "NEEDS_DESK"].includes(file.externalStatus ?? "") || !file.externalOrderId) throw new TicketingError("This file has no Duffel hold to pay.");
     if (!funding.funded) throw new TicketingError("Verified funds covering the accepted quote are required before paying the airline.");
     const chosen = selectedOption(file);
     if (!chosen) throw new TicketingError("Choose a fare first.");
@@ -362,7 +362,7 @@ async function recordTickets(actorId: string, reference: string, fileId: string,
 export async function refreshDuffelTickets(actorId: string, input: { reference: string }): Promise<BookingOutcome> {
   try {
     const { file } = await desk(actorId, input.reference);
-    if (!file?.externalOrderId) throw new TicketingError("This file has no Duffel booking.");
+    if (!file?.externalOrderId || file.externalProvider !== "DUFFEL") throw new TicketingError("This file has no Duffel booking.");
     if (file.status !== "TICKETING") throw new TicketingError("Ticket numbers can be collected while the file is with the partner.");
     const config = requireDuffel();
     const order = await duffel<DuffelOrder>(`/air/orders/${encodeURIComponent(file.externalOrderId)}`, { config });

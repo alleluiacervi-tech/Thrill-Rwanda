@@ -128,7 +128,7 @@ export const optionSchema = z.object({
   refundRule: text(500).default(""),
   validUntil: z.coerce.date(),
   /** MANUAL fares are typed by the desk; DUFFEL fares came from the API and carry its offer id. */
-  source: z.enum(["MANUAL", "DUFFEL"]).default("MANUAL"),
+  source: z.enum(["MANUAL", "DUFFEL", "FXPORT"]).default("MANUAL"),
   externalId: z.string().trim().max(80).nullable().default(null),
   segments: z.array(segmentSchema).min(1, "Add at least one flight").max(12),
 });

@@ -56,7 +56,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
   const [{ publications }, live, query, viewer] = await Promise.all([getSite(), getFareBoard(), searchParams, getCurrentUser()]);
   // Live fares open to this visitor: everyone once Admin opens online booking, staff before that.
   const shop = await shopAvailability(viewer);
-  const online = shop.open && !!shop.pricing && !!shop.ownerId;
+  const online = shop.open && (shop.config.provider === "fxport" || (!!shop.pricing && !!shop.ownerId));
   // Sample fares to review the design locally; never in production.
   const fares: FareBoard = process.env.NODE_ENV !== "production" && query.fares === "sample" ? sampleFareBoard(query.source === "skyscanner" ? "skyscanner" : "duffel") : live;
   const priced = fares.cheap.length > 0 || fares.deals.length > 0;

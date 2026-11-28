@@ -189,12 +189,19 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false }: 
   }, []);
 
   function onlineSearch() {
-    if (!bookOnline || multi || nonstop || party > 9) return null;
+    if (!bookOnline || party > 9) return null;
     const from = airportCodeOf(route.origin);
     const to = airportCodeOf(route.destination);
     if (!from || !to) return null;
     const query = new URLSearchParams({ from, to, depart: route.departureDate });
     if (tripType === "RETURN" && route.returnDate) query.set("return", route.returnDate);
+    if (nonstop) query.set("nonstop", "1");
+    if (flexible && !multi) query.set("flexible", "1");
+    if (multi) {
+      const extra = additional.map(l => [airportCodeOf(l.origin), airportCodeOf(l.destination), l.departureDate]);
+      if (!extra.length || extra.some(l => !l[0] || !l[1] || !l[2])) return null;
+      query.set("legs", extra.map(l => l.join(":")).join(","));
+    }
     if (count.adults !== 1) query.set("adults", String(count.adults));
     if (count.children) query.set("children", String(count.children));
     if (count.infants) query.set("infants", String(count.infants));

@@ -153,9 +153,10 @@ export function DeskFareForm({ today }: { today: string }) {
 }
 
 /** The online booking switch and its terms. Saving also stamps today's rate. */
-export function OnlineBookingForm({ current, staff }: {
+export function OnlineBookingForm({ current, staff, fxport }: {
   current: { on: boolean; usdRwf: number | null; bufferPercent: number; feeRwf: number; ownerId: string | null };
   staff: { id: string; name: string }[];
+  fxport: boolean;
 }) {
   const [state, action, pending] = useActionState(saveOnlineBooking, initial);
   return (
@@ -165,7 +166,7 @@ export function OnlineBookingForm({ current, staff }: {
         <span>
           <span className="font-semibold">Travellers can book and pay online</span>
           <span className="block text-sm text-[var(--ink-muted)]">
-            Off, only signed-in staff can try the booking pages. On, travellers can, once Duffel is live and payment is available.
+            Staff can preview booking while this switch is off. Public booking also requires a live supplier connection and available payment methods.
           </span>
         </span>
       </label>
@@ -176,9 +177,9 @@ export function OnlineBookingForm({ current, staff }: {
         <Labelled label="Rate buffer, %" hint="Covers rate movement until ticketing">
           <input type="number" name="bufferPercent" required min={0} max={15} step={1} defaultValue={current.bufferPercent} className={fieldCls} />
         </Labelled>
-        <Labelled label="Service fee per traveller, RWF" hint="Shown as its own line">
+        {fxport ? <input type="hidden" name="feeRwf" value={current.feeRwf} /> : <Labelled label="Service fee per traveller, RWF" hint="Shown as its own line">
           <input type="number" name="feeRwf" required min={0} step={100} defaultValue={current.feeRwf} className={fieldCls} />
-        </Labelled>
+        </Labelled>}
         <Labelled label="Desk owner" hint="Owns every online booking">
           <select name="ownerId" required defaultValue={current.ownerId ?? ""} className={fieldCls}>
             <option value="" disabled>Choose</option>
@@ -186,6 +187,7 @@ export function OnlineBookingForm({ current, staff }: {
           </select>
         </Labelled>
       </div>
+      {fxport && <p className="text-sm text-[var(--ink-muted)]">FX-Port booking markup is set in the server environment.</p>}
       <Done state={state} />
       <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save online booking"}</Button>
     </form>

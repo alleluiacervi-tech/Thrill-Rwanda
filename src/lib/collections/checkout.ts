@@ -9,12 +9,12 @@ import { getSiteSettings, paysOnline } from "@/lib/settings";
 import { depositMinor, quotedDepositPercent } from "@/lib/deposit";
 import { paymentOrigin } from "./urubuto";
 import { configuredGateways } from "./registry";
-import { routedPaymentMethods, routeForMethod } from "./routing";
+import { collectionRoutes, routedPaymentMethods, routeForMethod } from "./routing";
 import { CollectionError, COLLECTION_METHODS, invoiceCharge, OPEN_COLLECTIONS, payerPhone, type CollectionMethod } from "./rules";
 
 const invoiceInclude = {
   booking: { include: { customer: { select: { fullName: true } } } },
-  financialCase: { include: { enquiry: { select: { reference: true, status: true, name: true, service: true } } } },
+  financialCase: { include: { enquiry: { select: { reference: true, status: true, name: true, service: true, flightTicketing: { select: { externalProvider: true, externalStatus: true, ticketTimeLimit: true } } } } } },
   attempts: { orderBy: { createdAt: "desc" as const } },
 } satisfies Prisma.PaymentInvoiceInclude;
 type Invoice = Prisma.PaymentInvoiceGetPayload<{ include: typeof invoiceInclude }>;
@@ -27,6 +27,7 @@ export const bookingPaymentStatuses = ["PENDING", "AWAITING_PAYMENT", "CONFIRMED
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 const digest = (token: string) => createHash("sha256").update(token).digest("hex");
 const invoiceNumber = () => `TR-INV-${randomUUID().toUpperCase()}`;
+const isFxportInvoice = (invoice: Invoice) => invoice.financialCase?.enquiry.flightTicketing?.externalProvider === "FXPORT";
 const nextMinute = () => new Date(Date.now() + 60_000);
 
 export async function lockBooking(tx: Prisma.TransactionClient, id: string) {
@@ -141,7 +142,16 @@ function openAttempt(invoice: Invoice) {
   return invoice.attempts.find((attempt) => OPEN_COLLECTIONS.includes(attempt.status));
 }
 
+function holdDeadline(invoice: Invoice) {
+  const ticketing = invoice.financialCase?.enquiry.flightTicketing;
+  const hold = isFxportInvoice(invoice) && ticketing?.externalStatus === "HELD" ? ticketing.ticketTimeLimit : null;
+  return hold && (!invoice.dueAt || hold < invoice.dueAt) ? hold : invoice.dueAt;
+}
+
 function usable(invoice: Invoice) {
+  const ticketing = invoice.financialCase?.enquiry.flightTicketing;
+  if (isFxportInvoice(invoice) && ticketing?.externalStatus === "HELD" && ticketing.ticketTimeLimit && ticketing.ticketTimeLimit <= new Date()) return false;
+  if (isFxportInvoice(invoice) && ["HOLD_PENDING", "HOLD_ATTEMPTING", "RELEASE_ATTEMPTING", "RELEASED", "NEEDS_DESK"].includes(invoice.financialCase?.enquiry.flightTicketing?.externalStatus ?? "")) return false;
   const booking = invoice.booking;
   if (booking) {
     const terms = (booking.details as { terms?: { acceptedAt?: unknown } } | null)?.terms;
@@ -215,7 +225,9 @@ export async function collectionCheckout(access: CollectionAccess) {
   });
   const methods = !legacyOpen && !pendingBank && !invoice.financialCase?.instructions && usable(invoice) && !openAttempt(invoice) &&
     (!invoice.booking || await paysOnline(invoice.booking.serviceType))
-    ? await routedPaymentMethods(invoice.currency, amount)
+    ? isFxportInvoice(invoice)
+      ? (await collectionRoutes(invoice.currency, amount)).filter(r => r.gateway.provider.environment === "live").flatMap(r => r.methods)
+      : await routedPaymentMethods(invoice.currency, amount)
     : [];
   const bank = !openAttempt(invoice) && !pendingBank && usable(invoice) && amount > 0
     ? await verifiedBankInstructions(invoice) : null;
@@ -224,7 +236,7 @@ export async function collectionCheckout(access: CollectionAccess) {
     testing: process.env.APP_ENV !== "production",
     reference: invoice.booking?.reference ?? invoice.financialCase!.enquiry.reference,
     service: invoice.booking?.serviceType ?? invoice.financialCase!.enquiry.service,
-    dueAt: invoice.dueAt,
+    dueAt: holdDeadline(invoice),
     date: invoice.createdAt,
     totalMinor: invoice.totalMinor,
     currency: invoice.currency,
@@ -308,8 +320,13 @@ export async function beginCollection(access: CollectionAccess, input: NewPaymen
     const paid = await invoiceBalance(invoice, tx);
     const amountMinor = invoiceCharge(invoice.totalMinor, paid, invoice.depositMinor);
     if (amountMinor !== input.expectedMinor) throw new CollectionError("The amount due changed. Refresh and review the new total.");
-    const gateway = await routeForMethod(input.method, invoice.currency, amountMinor, tx);
+    const gateway = isFxportInvoice(invoice)
+      ? (await collectionRoutes(invoice.currency, amountMinor, tx)).find(r => r.gateway.provider.environment === "live" && r.methods.includes(input.method))?.gateway
+      : await routeForMethod(input.method, invoice.currency, amountMinor, tx);
     if (!gateway?.origin) throw new CollectionError("This method is unavailable for the amount or currency.");
+    if (gateway.provider.acceptsPhone && !gateway.provider.acceptsPhone(phone)) {
+      throw new CollectionError(gateway.provider.phoneHint ?? "Enter a number on the selected mobile money network.");
+    }
     const customer = invoice.booking?.customer ?? invoice.financialCase!.enquiry;
     const attempt = await tx.collectionAttempt.create({
       data: {

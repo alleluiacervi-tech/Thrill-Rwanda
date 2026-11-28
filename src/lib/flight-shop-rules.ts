@@ -21,7 +21,7 @@ export const MAX_ONLINE_TRAVELLERS = 9;
 const MAX_DAYS_AHEAD = 355;
 
 const code = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, "Choose an airport from the list.");
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date.");
+const day = z.iso.date({ error: "Choose a valid date." });
 const count = (min: number) => z.coerce.number().int().min(min).max(MAX_ONLINE_TRAVELLERS);
 
 export const shopSearchSchema = z
@@ -30,6 +30,9 @@ export const shopSearchSchema = z
     to: code,
     depart: day,
     return: day.optional(),
+    legs: z.array(z.object({ from: code, to: code, depart: day })).max(5).optional(),
+    nonstop: z.boolean().optional(),
+    flexible: z.boolean().optional(),
     adults: count(1).default(1),
     children: count(0).default(0),
     infants: count(0).default(0),
@@ -41,6 +44,9 @@ export const shopSearchSchema = z
       ctx.addIssue({ code: "custom", path: ["adults"], message: `Online booking takes up to ${MAX_ONLINE_TRAVELLERS} travellers. For more, send the desk a request.` });
     }
     if (s.infants > s.adults) ctx.addIssue({ code: "custom", path: ["infants"], message: "Each infant flies on an adult's lap, so add an adult for every infant." });
+    if (s.legs?.some((l, i) => l.from === l.to || l.depart < (s.legs?.[i - 1]?.depart ?? s.depart)) || (s.return && s.legs?.length)) {
+      ctx.addIssue({ code: "custom", path: ["legs"], message: "Choose distinct airports and put the flights in date order." });
+    }
     if (s.return && s.return < s.depart) ctx.addIssue({ code: "custom", path: ["return"], message: "The return must be on or after the departure." });
   });
 
@@ -65,13 +71,16 @@ export function parseShopSearch(query: Record<string, string | string[] | undefi
     children: one("children"),
     infants: one("infants"),
     cabin: one("cabin"),
+    ...(one("nonstop") === "1" ? { nonstop: true } : {}),
+    ...(one("flexible") === "1" ? { flexible: true } : {}),
+    ...(one("legs") ? { legs: one("legs")!.split(",").map(leg => { const [from, to, depart] = leg.split(":"); return { from, to, depart }; }) } : {}),
   });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the search." };
   const s = parsed.data;
   if (s.depart <= today) return { ok: false, error: "Online booking starts from tomorrow. For a flight today, call the desk." };
   const latest = new Date(`${today}T00:00:00Z`);
   latest.setUTCDate(latest.getUTCDate() + MAX_DAYS_AHEAD);
-  if (s.depart > latest.toISOString().slice(0, 10) || (s.return && s.return > latest.toISOString().slice(0, 10))) {
+  if (s.depart > latest.toISOString().slice(0, 10) || (s.return && s.return > latest.toISOString().slice(0, 10)) || s.legs?.some(l => l.depart > latest.toISOString().slice(0, 10))) {
     return { ok: false, error: "Airlines sell up to about 11 months ahead. Choose an earlier date." };
   }
   return { ok: true, search: s };
@@ -81,6 +90,9 @@ export function parseShopSearch(query: Record<string, string | string[] | undefi
 export function searchQuery(s: ShopSearch): string {
   const params = new URLSearchParams({ from: s.from, to: s.to, depart: s.depart });
   if (s.return) params.set("return", s.return);
+  if (s.nonstop) params.set("nonstop", "1");
+  if (s.flexible) params.set("flexible", "1");
+  if (s.legs?.length) params.set("legs", s.legs.map(l => `${l.from}:${l.to}:${l.depart}`).join(","));
   if (s.adults !== 1) params.set("adults", String(s.adults));
   if (s.children) params.set("children", String(s.children));
   if (s.infants) params.set("infants", String(s.infants));
@@ -92,13 +104,14 @@ export function searchQuery(s: ShopSearch): string {
 export function offerRequestBody(s: ShopSearch) {
   const slices = [{ origin: s.from, destination: s.to, departure_date: s.depart }];
   if (s.return) slices.push({ origin: s.to, destination: s.from, departure_date: s.return });
+  for (const leg of s.legs ?? []) slices.push({ origin: leg.from, destination: leg.to, departure_date: leg.depart });
   const passengers: DuffelPassengerRequest[] = [
     ...Array.from({ length: s.adults }, () => ({ type: "adult" })),
     // The same passenger types the desk's search sends, so booking maps travellers the same way.
     ...Array.from({ length: s.children }, () => ({ type: "child" })),
     ...Array.from({ length: s.infants }, () => ({ type: "infant_without_seat" })),
   ];
-  return { slices, passengers, cabin_class: s.cabin.toLowerCase(), max_connections: 1 };
+  return { slices, passengers, cabin_class: s.cabin.toLowerCase(), max_connections: s.nonstop ? 0 : 1 };
 }
 
 export function travellersText(s: Pick<ShopSearch, "adults" | "children" | "infants">) {
@@ -183,7 +196,8 @@ export const ONLINE_TITLES = ["MR", "MS", "MRS", "MISS"] as const;
 
 export const checkoutTravellerSchema = z.object({
   /** Duffel's id for this seat in the offer. */
-  offerPassengerId: z.string().regex(/^pas_[A-Za-z0-9]{10,40}$/),
+  offerPassengerId: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/),
+  gender: z.enum(["MALE", "FEMALE", "X"]).optional(),
   title: z.enum(ONLINE_TITLES, { error: "Choose a title for each traveller" }),
   givenNames: personName,
   surname: personName,
@@ -195,7 +209,7 @@ export const checkoutTravellerSchema = z.object({
 
 export const checkoutSchema = z.object({
   submissionKey: z.string().uuid(),
-  offerId: z.string().regex(/^off_[A-Za-z0-9]{10,40}$/),
+  offerId: z.string().regex(/^(?:off_[A-Za-z0-9]{10,40}|fxport\.[A-Za-z0-9_-]{1,100}\.[A-Za-z0-9_-]{1,100})$/),
   contactName: z.string().trim().min(2, "Enter your full name").max(120),
   email: z.string().trim().toLowerCase().email("Enter an email address for the e-ticket").max(254),
   phone: z
@@ -206,6 +220,7 @@ export const checkoutSchema = z.object({
   travellers: z.array(checkoutTravellerSchema).min(1).max(MAX_ONLINE_TRAVELLERS),
   /** The price the traveller saw, so a change since then is caught before anything is created. */
   expectedTotalRwf: z.coerce.number().int().positive(),
+  fareFingerprint: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   accept: z.literal(true, { error: "Accept the fare rules and booking terms to continue" }),
 });
 export type CheckoutInput = z.infer<typeof checkoutSchema>;

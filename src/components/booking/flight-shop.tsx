@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Briefcase, CalendarDays, Plane, UsersRound } from "lucide-react";
-import type { FareResult } from "@/lib/duffel/mapping";
+import type { FareCard as FareResult } from "@/lib/flight-provider";
 import { CABIN_LABEL, travellersText, type ShopSearch } from "@/lib/flight-shop-rules";
 import s from "./flight-shop.module.css";
 
@@ -22,7 +22,7 @@ export function SearchSummary({ search, place }: { search: ShopSearch; place: (c
         <span>{place(search.to)}</span>
       </p>
       <ul className={s.summaryFacts}>
-        <li><CalendarDays aria-hidden />{dayText(search.depart)}{search.return ? ` to ${dayText(search.return)}` : ", one way"}</li>
+        <li><CalendarDays aria-hidden />{dayText(search.depart)}{search.return ? ` to ${dayText(search.return)}` : search.legs?.length ? `, ${search.legs.length + 1} flights` : ", one way"}</li>
         <li><UsersRound aria-hidden />{travellersText(search)}, {CABIN_LABEL[search.cabin].toLowerCase()}</li>
       </ul>
       <Link href="/flights#flight-request" className={s.change}>Change search</Link>
@@ -90,12 +90,14 @@ export function FareRow({ fare, href, returning, price, sub }: {
       <div className={s.fareMain}>
         <AirlineMark airline={fare.airline} />
         {fare.slices.map((slice, i) => (
-          <Leg key={i} slice={slice} label={returning ? `${i === 0 ? "Out" : "Back"}, ${dayText(slice.segments[0]?.departLocal ?? "")}` : undefined} />
+          <Leg key={i} slice={slice} label={fare.slices.length > 2 ? `Flight ${i + 1}` : returning ? `${i === 0 ? "Out" : "Back"}, ${dayText(slice.segments[0]?.departLocal ?? "")}` : undefined} />
         ))}
+        {fare.slices.some(l => l.segments.some(seg => seg.cabin)) && <p className={s.fareMeta}>{fare.slices.map(l => l.segments.map(seg => seg.flight).join(" / ")).join(" · ")} · {[...new Set(fare.slices.flatMap(l => l.segments.map(seg => seg.cabin && CABIN_LABEL[seg.cabin])))].filter(Boolean).join(", ")}</p>}
         <p className={s.fareMeta}>
           <Briefcase aria-hidden />
           {fare.baggage}
           {fare.fareBrand ? <span>{fare.fareBrand}</span> : null}
+          {fare.refundable === true ? <span>Refundable before departure</span> : null}
         </p>
       </div>
       <div className={s.fareBuy}>

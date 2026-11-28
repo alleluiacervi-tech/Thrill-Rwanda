@@ -8,7 +8,7 @@ import { formatQuoteMoney } from "@/lib/quote-rules";
 import s from "./flight-traveller-form.module.css";
 
 type Seat = { id: string; kind: "ADULT" | "CHILD" | "INFANT" };
-type Person = { title: string; givenNames: string; surname: string; dateOfBirth: string; nationality: string; documentNumber: string; documentExpiry: string };
+type Person = { gender?: string; title: string; givenNames: string; surname: string; dateOfBirth: string; nationality: string; documentNumber: string; documentExpiry: string };
 const blank: Person = { title: "", givenNames: "", surname: "", dateOfBirth: "", nationality: "", documentNumber: "", documentExpiry: "" };
 const KIND_LABEL = { ADULT: "Adult", CHILD: "Child", INFANT: "Infant" } as const;
 const KIND_NOTE = { ADULT: "12 or over", CHILD: "2 to 11 on the day of travel", INFANT: "Under 2, on an adult's lap" } as const;
@@ -18,7 +18,7 @@ const KIND_NOTE = { ADULT: "12 or over", CHILD: "2 to 11 on the day of travel", 
  * Names go to the airline exactly as typed, so the form asks for them as the
  * passport prints them.
  */
-export function TravellerForm({ offerId, seats, totalRwf, breakdown, countries, submissionKey, today }: {
+export function TravellerForm({ offerId, seats, totalRwf, breakdown, countries, submissionKey, today, fareFingerprint }: {
   offerId: string;
   seats: Seat[];
   totalRwf: number;
@@ -26,21 +26,24 @@ export function TravellerForm({ offerId, seats, totalRwf, breakdown, countries, 
   countries: { code: string; name: string }[];
   submissionKey: string;
   today: string;
+  fareFingerprint?: string;
 }) {
   const [state, action, pending] = useActionState<CheckoutState, FormData>(bookFlightOnline, { status: "idle" });
   const [people, setPeople] = useState<Person[]>(() => seats.map(() => ({ ...blank })));
   const [contact, setContact] = useState({ contactName: "", email: "", phone: "+250 " });
   const [accept, setAccept] = useState(false);
   // A price change answered by the server becomes the total the traveller confirms next.
-  const total = state.status === "error" && state.newTotalRwf ? state.newTotalRwf : totalRwf;
+  const priceChanged = state.status === "error" && !!state.newTotalRwf;
+  const total = state.status === "error" ? state.newTotalRwf ?? totalRwf : totalRwf;
   const numbered = seats.map((seat, i) => `${KIND_LABEL[seat.kind]} ${seats.slice(0, i + 1).filter((x) => x.kind === seat.kind).length}`);
 
   const set = (i: number, key: keyof Person, value: string) => setPeople((list) => list.map((p, j) => (j === i ? { ...p, [key]: value } : p)));
   const payload = JSON.stringify({
     submissionKey,
     offerId,
+    fareFingerprint,
     ...contact,
-    travellers: seats.map((seat, i) => ({ offerPassengerId: seat.id, ...people[i] })),
+    travellers: seats.map((seat, i) => ({ offerPassengerId: seat.id, ...people[i], gender: people[i].gender || undefined })),
     expectedTotalRwf: total,
     accept,
   });
@@ -80,6 +83,15 @@ export function TravellerForm({ offerId, seats, totalRwf, breakdown, countries, 
               Date of birth
               <input required type="date" max={today} value={people[i].dateOfBirth} onChange={(e) => set(i, "dateOfBirth", e.target.value)} />
             </label>
+            {offerId.startsWith("fxport.") && <label>
+              Sex marker on passport
+              <select required value={people[i].gender ?? ""} onChange={(e) => set(i, "gender", e.target.value)}>
+                <option value="" disabled>Choose</option>
+                <option value="FEMALE">F</option>
+                <option value="MALE">M</option>
+                <option value="X">X</option>
+              </select>
+            </label>}
             <label>
               Passport country
               <select required value={people[i].nationality} onChange={(e) => set(i, "nationality", e.target.value)}>
@@ -120,7 +132,7 @@ export function TravellerForm({ offerId, seats, totalRwf, breakdown, countries, 
 
       <div className={s.summary}>
         <dl>
-          {breakdown.map((line) => (
+          {!priceChanged && breakdown.map((line) => (
             <div key={line.label}><dt>{line.label}</dt><dd>{line.amount}</dd></div>
           ))}
           <div className={s.sum}><dt>Total to pay</dt><dd>{formatQuoteMoney(total, "RWF")}</dd></div>
