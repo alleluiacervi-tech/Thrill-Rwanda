@@ -33,7 +33,7 @@ export async function bookFlightOnline(_prev: CheckoutState, formData: FormData)
   } catch (error) {
     if (error instanceof CheckoutError) return { status: "error", message: error.message, newTotalRwf: error.newTotalRwf };
     if (error instanceof ShopError) return { status: "error", message: error.message };
-    console.error("[online booking] checkout failed", error);
+    console.error("[online booking] checkout failed", error instanceof Error ? error.name : "UnknownError");
     return { status: "error", message: "We could not start this booking. Nothing has been charged. Try again, or send the desk a request." };
   }
   redirect(payUrl);

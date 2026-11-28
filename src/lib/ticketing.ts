@@ -569,7 +569,7 @@ export async function readClientTrip(userId: string, reference: string) {
   const file = await db.flightTicketing.findUnique({
     where: { enquiryId: enquiry.id },
     select: {
-      id: true, status: true, optionsSharedAt: true, pnr: true, partner: true, issuedAt: true, ticketTimeLimit: true,
+      id: true, status: true, optionsSharedAt: true, pnr: true, partner: true, issuedAt: true, ticketTimeLimit: true, externalProvider: true,
       options: { orderBy: { position: "asc" }, include: { segments: { orderBy: { position: "asc" } } } },
       passengers: { orderBy: { position: "asc" }, select: { id: true, kind: true, title: true, givenNames: true, surname: true, ticketNumber: true, status: true } },
       requests: { orderBy: { number: "desc" }, select: { id: true, number: true, kind: true, status: true, description: true, resolution: true, createdAt: true, closedAt: true } },

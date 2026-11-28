@@ -122,3 +122,12 @@
   .leg { gap: 0.6rem; grid-template-columns: auto minmax(4rem, 1fr) auto; }
   .time b { font-size: 1.25rem; }
 }
+
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-block: 1.25rem; padding: 1rem; border: 1px solid var(--line); border-radius: 1rem; }
+.filters legend { padding-inline: 0.5rem; font-weight: 650; }
+.filters label { display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; font-size: 0.9rem; }
+.filters label:has([type="checkbox"]) { flex-direction: row; justify-content: start; align-items: center; gap: 0.5rem; }
+.filters select, .filters input:not([type="checkbox"]) { min-width: 0; border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.5rem; background: var(--surface, white); }
+.skeleton { height: 7rem; margin-block: 1rem; background: var(--color-bone-200, #eeece5); border-radius: 1rem; animation: fare-pulse 1.5s ease-in-out infinite alternate; }
+@keyframes fare-pulse { to { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }

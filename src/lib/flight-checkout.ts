@@ -1,15 +1,16 @@
 import "server-only";
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { DuffelError, duffel, logDuffelFailure } from "@/lib/duffel/client";
 import { DuffelInputError, offerToOption, orderPassengers, type Traveller } from "@/lib/duffel/mapping";
 import type { DuffelOffer, DuffelOrder } from "@/lib/duffel/types";
 import { paymentOrigin } from "@/lib/collections/urubuto";
-import { routedPaymentMethods } from "@/lib/collections/routing";
+import { collectionRoutes, routedPaymentMethods } from "@/lib/collections/routing";
 import { lockFinance } from "@/lib/finance-registry";
 import { airportCity } from "@/lib/flight-geography";
-import { CABIN_LABEL, kindOf, rwfPrice, travellersText, type CheckoutInput } from "@/lib/flight-shop-rules";
-import { fetchLiveOffer, shopAvailability } from "@/lib/flight-shop";
+import { CABIN_LABEL, kindOf, travellersText, type CheckoutInput } from "@/lib/flight-shop-rules";
+import { FxportError, FxportProvider } from "@/lib/fxport/client";
+import { fareFingerprint, fetchLiveOffer, retailFlightPrice, shopAvailability } from "@/lib/flight-shop";
 import { passengerProblems, type PassengerInput } from "@/lib/ticketing-rules";
 import { formatQuoteMoney, type QuoteSnapshot } from "@/lib/quote-rules";
 import { quoteContentHash } from "@/lib/quote-render";
@@ -48,21 +49,30 @@ type Context = { viewer: { id?: string; role?: string | null; staffRole?: string
 export async function startOnlineBooking(input: CheckoutInput, context: Context, now = new Date()): Promise<{ payUrl: string; reference: string }> {
   const shop = await shopAvailability(context.viewer, now);
   if (!shop.open) throw new CheckoutError("Online booking is not available right now. Send the desk a request instead.");
-  if (!shop.pricing) throw new CheckoutError("Online booking is paused while the desk updates today's exchange rate. Try again later, or send the desk a request.");
+  if (shop.config.provider === "fxport" && (shop.mode !== "live" || shop.missing.length)) throw new CheckoutError("Production booking disabled.");
+  if (shop.config.provider === "fxport" && !context.viewer?.id) throw new CheckoutError("Sign in to book and access your e-ticket.");
   if (!shop.ownerId) throw new CheckoutError("Online booking is not available right now. Send the desk a request instead.");
   const origin = paymentOrigin();
   if (!origin) throw new CheckoutError("Online payment is not available right now. Send the desk a request instead.");
 
-  const offer = await fetchLiveOffer(shop.config, input.offerId);
-  if (!offer) throw new CheckoutError("This fare is no longer available. Go back to the results and choose another.");
+  const fx = shop.config.provider === "fxport" ? new FxportProvider(shop.config.value) : null;
+  const offer = shop.config.provider === "duffel" ? await fetchLiveOffer(shop.config.value, input.offerId) : null;
+  const verified = await fx?.verify(input.offerId).catch((error: unknown) => {
+    if (error instanceof FxportError) throw new CheckoutError(error.message);
+    throw error;
+  });
+  if (!offer && !verified) throw new CheckoutError("This fare is no longer available. Go back to the results and choose another.");
 
   /* ---- the travellers against the fare */
-  const seats = new Map(offer.passengers.map((p) => [p.id, p]));
+  if (verified && input.fareFingerprint !== fareFingerprint(verified)) throw new CheckoutError("The flight or fare rules changed. Reload the fare to review and accept the current details.");
+  if (verified?.requiresDocumentsReview) throw new CheckoutError("The airline requires a document review. Please contact the flight desk.");
+  if (verified && (verified.passengers.some(p => !p.type) || input.travellers.some(t => !t.gender))) throw new CheckoutError("Check the traveller types and passport sex markers.");
+  const seats = new Map((verified?.passengers ?? offer!.passengers).map((p) => [p.id, p]));
   const given = new Set(input.travellers.map((t) => t.offerPassengerId));
   if (given.size !== input.travellers.length || given.size !== seats.size || [...given].some((id) => !seats.has(id))) {
     throw new CheckoutError("The travellers do not match this fare. Go back to the results and search again.");
   }
-  const lastFlight = offer.slices.at(-1)?.segments.at(-1)?.departing_at.slice(0, 10) ?? null;
+  const lastFlight = verified?.slices.at(-1)?.segments.at(-1)?.departLocal.slice(0, 10) ?? offer?.slices.at(-1)?.segments.at(-1)?.departing_at.slice(0, 10) ?? null;
   const people: (PassengerInput & { offerPassengerId: string })[] = input.travellers.map((t) => ({
     offerPassengerId: t.offerPassengerId,
     kind: kindOf(seats.get(t.offerPassengerId)!.type ?? null),
@@ -82,13 +92,14 @@ export async function startOnlineBooking(input: CheckoutInput, context: Context,
   if (problems.length) throw new CheckoutError(problems.join(" "));
 
   /* ---- the price, exactly as the traveller saw it */
-  const option = offerToOption(offer, `${offer.owner.name}${offer.slices[0]?.fare_brand_name ? ` ${offer.slices[0].fare_brand_name}` : ""}`);
-  const price = rwfPrice(option, people.length, shop.pricing);
+  const airline = verified?.airline.name ?? offer!.owner.name;
+  const option = verified?.option ?? offerToOption(offer!, airline);
+  const price = retailFlightPrice(shop.config, option, people.length, shop.pricing);
   if (!price) throw new CheckoutError("This fare is priced in a currency we cannot take online. Send the desk a request instead.");
   if (price.totalRwf !== input.expectedTotalRwf) {
     throw new CheckoutError(`The airline changed the price to ${formatQuoteMoney(price.totalRwf, "RWF")}. Check the new total, then confirm again.`, price.totalRwf);
   }
-  if (!(await routedPaymentMethods("RWF", price.totalRwf)).length) {
+  if (verified ? !(await collectionRoutes("RWF", price.totalRwf)).some(r => r.gateway.provider.environment === "live") : !(await routedPaymentMethods("RWF", price.totalRwf)).length) {
     throw new CheckoutError("Online payment is not available for this amount. Send the desk a request and it will arrange payment.");
   }
 
@@ -101,19 +112,22 @@ export async function startOnlineBooking(input: CheckoutInput, context: Context,
   let duffelPassengers;
   try {
     // Seats of the same type are interchangeable; the mapping pairs each infant with an adult.
-    duffelPassengers = orderPassengers(offer, travellers, contact);
+    duffelPassengers = offer ? orderPassengers(offer, travellers, contact) : [];
   } catch (error) {
     if (error instanceof DuffelInputError) throw new CheckoutError(error.message);
     throw error;
   }
   // A second click must not place a second hold: the transaction below answers it instead.
-  const started = await db.enquiry.findUnique({ where: { submissionKey: input.submissionKey }, select: { id: true } });
-  const hold = !started && offer.payment_requirements?.requires_instant_payment === false ? await placeHold(shop.config, offer, duffelPassengers) : null;
+  const started = offer && await db.enquiry.findUnique({ where: { submissionKey: input.submissionKey }, select: { id: true } });
+  const hold = shop.config.provider === "duffel" && !started && offer?.payment_requirements?.requires_instant_payment === false
+    ? await placeHold(shop.config.value, offer, duffelPassengers)
+    : null;
+  const expiry = verified?.expiresAt || offer?.expires_at;
   const payBy = new Date(
     Math.min(
       hold?.payBy?.getTime() ?? Infinity,
-      hold ? now.getTime() + HOLD_PAY_WINDOW_MS : new Date(offer.expires_at).getTime(),
-      now.getTime() + (hold ? HOLD_PAY_WINDOW_MS : PAY_WINDOW_MS),
+      hold ? now.getTime() + HOLD_PAY_WINDOW_MS : expiry ? Date.parse(expiry) : Infinity,
+      now.getTime() + (hold ? HOLD_PAY_WINDOW_MS : verified ? 20 * 60_000 : PAY_WINDOW_MS),
     ),
   );
   if (payBy.getTime() - now.getTime() < 10 * 60_000) {
@@ -122,41 +136,58 @@ export async function startOnlineBooking(input: CheckoutInput, context: Context,
 
   /* ---- the records, in one transaction */
   const brand = await getSite();
-  const token = randomBytes(32).toString("base64url");
+  const secret = process.env.BETTER_AUTH_SECRET;
+  if (verified && !secret) throw new CheckoutError("Online account checkout is temporarily unavailable.");
+  const token = verified ? createHmac("sha256", secret!).update(`fxport-payment-link:${context.viewer!.id}:${input.submissionKey}`).digest("base64url") : randomBytes(32).toString("base64url");
   const reference = await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended(${input.submissionKey}, 0))`;
     const repeat = await tx.enquiry.findUnique({ where: { submissionKey: input.submissionKey }, include: { financialCase: { include: { paymentInvoice: true } } } });
     if (repeat) {
       // A second click: a fresh link to the same invoice, never a second booking.
       const invoice = repeat.financialCase?.paymentInvoice;
-      if (!invoice) throw new CheckoutError("This booking was already started. Check your email or contact the desk.");
-      await tx.paymentLink.update({ where: { invoiceId: invoice.id }, data: { tokenHash: hash(token), createdAt: now, revokedAt: null } });
+      const access = verified ? await tx.clientCaseAccess.findUnique({ where: { enquiryId_userId: { enquiryId: repeat.id, userId: context.viewer!.id! } } }) : null;
+      if (!invoice || (verified && (!access?.active || (repeat.details as { online?: { offerId?: string } }).online?.offerId !== input.offerId))) throw new CheckoutError("This booking was already started. Check your email or contact the desk.");
+      if (verified) {
+        const link = await tx.paymentLink.findUnique({ where: { invoiceId: invoice.id } });
+        if (!link || link.tokenHash !== hash(token) || link.revokedAt || link.expiresAt <= now) throw new CheckoutError("This payment link is no longer available. Open your trip or contact the desk.");
+      } else {
+        await tx.paymentLink.update({ where: { invoiceId: invoice.id }, data: { tokenHash: hash(token), createdAt: now, revokedAt: null } });
+      }
       return repeat.reference;
     }
 
+    if (verified) {
+      await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended(${input.offerId}, 0))`;
+      const duplicate = await tx.flightOption.findFirst({ where: { source: "FXPORT", externalId: input.offerId } });
+      if (duplicate) throw new CheckoutError("Checkout already started for this offer. Open your trip or search again for a new fare.");
+    }
     const owner = await tx.user.findUnique({ where: { id: shop.ownerId! }, select: { id: true, isActive: true, role: true, staffRole: true, fullName: true } });
     if (!owner?.isActive || !(owner.role === "ADMIN" || ["SALES", "OPERATIONS"].includes(owner.staffRole ?? ""))) {
       throw new CheckoutError("Online booking is not available right now. Send the desk a request instead.");
     }
     const privacy = await tx.legalDocument.findUnique({ where: { slug: "privacy" }, select: { version: true } });
-    const first = offer.slices[0];
-    const back = offer.slices[1];
+    const routeLegs = verified?.slices.map(l => ({ from: l.from, to: l.to, depart: l.segments[0].departLocal.slice(0, 10) }))
+      ?? offer!.slices.map(l => ({ from: l.origin.iata_code ?? "", to: l.destination.iata_code ?? "", depart: l.segments[0].departing_at.slice(0, 10) }));
+    const first = routeLegs[0];
+    const second = routeLegs[1];
+    const back = routeLegs.length === 2 && second.from === first.to && second.to === first.from ? second : null;
     const counts = { adults: people.filter((p) => p.kind === "ADULT").length, children: people.filter((p) => p.kind === "CHILD").length, infants: people.filter((p) => p.kind === "INFANT").length };
     const cabin = (option.segments[0]?.cabin ?? "ECONOMY") as keyof typeof CABIN_LABEL;
     const details = {
-      origin: label(first.origin.iata_code ?? ""),
-      destination: label(first.destination.iata_code ?? ""),
-      departureDate: first.segments[0].departing_at.slice(0, 10),
-      returnDate: back ? back.segments[0].departing_at.slice(0, 10) : "",
-      tripType: back ? "RETURN" : "ONE_WAY",
+      origin: label(first.from),
+      destination: label(first.to),
+      departureDate: first.depart,
+      returnDate: back?.depart ?? "",
+      tripType: back ? "RETURN" : second ? "MULTI_CITY" : "ONE_WAY",
+      ...(second && !back ? { additionalLegs: routeLegs.slice(1).map(l => ({ origin: label(l.from), destination: label(l.to), departureDate: l.depart })) } : {}),
       ...counts,
       cabin,
-      online: { offerId: offer.id, mode: shop.mode, holdOrderId: hold?.order.id ?? null, terms: ONLINE_BOOKING_TERMS_VERSION },
+      online: { offerId: input.offerId, mode: shop.mode, provider: shop.config.provider, holdOrderId: hold?.order.id ?? null, terms: ONLINE_BOOKING_TERMS_VERSION, ...(verified ? { genders: input.travellers.map(t => t.gender!) } : {}) },
     };
     const enquiry = await tx.enquiry.create({
       data: {
         submissionKey: input.submissionKey,
-        fingerprint: hash(JSON.stringify({ offer: offer.id, travellers: people.map((p) => [p.givenNames, p.surname, p.dateOfBirth]) })),
+        fingerprint: hash(JSON.stringify({ offer: input.offerId, travellers: people.map((p) => [p.givenNames, p.surname, p.dateOfBirth]) })),
         contactKey: hash(input.phone.replace(/\D/g, "")),
         reference: `TRQ-${randomUUID()}`,
         status: "AWAITING_PAYMENT",
@@ -174,18 +205,20 @@ export async function startOnlineBooking(input: CheckoutInput, context: Context,
       },
     });
 
+    if (verified) await tx.clientCaseAccess.create({ data: { enquiryId: enquiry.id, userId: context.viewer!.id! } });
+
     const route = `${details.origin} to ${details.destination}`;
     const dates = back ? `${details.departureDate} and back ${details.returnDate}` : details.departureDate;
     const items = [
       {
         kind: "SUPPLIER",
-        description: `Air fare, ${offer.owner.name}: ${route}, ${dates}. ${travellersText(counts)}, ${CABIN_LABEL[cabin].toLowerCase()}.`.slice(0, 200),
+        description: `Air fare, ${airline}: ${route}, ${dates}. ${travellersText(counts)}, ${CABIN_LABEL[cabin].toLowerCase()}.`.slice(0, 200),
         quantity: 1,
         unitMinor: price.fareRwf,
         totalMinor: price.fareRwf,
       },
       ...(price.feeRwf
-        ? [{ kind: "SERVICE_FEE", description: "Thrill Rwanda booking and ticketing service, per traveller", quantity: people.length, unitMinor: price.feeRwf / people.length, totalMinor: price.feeRwf }]
+        ? [{ kind: "SERVICE_FEE", description: "Thrill Rwanda booking and ticketing service", quantity: 1, unitMinor: price.feeRwf, totalMinor: price.feeRwf }]
         : []),
     ] as QuoteSnapshot["items"];
     const snapshot: QuoteSnapshot = {
@@ -198,7 +231,7 @@ export async function startOnlineBooking(input: CheckoutInput, context: Context,
       expiresAt: payBy.toISOString(),
       paymentDeadline: payBy.toISOString(),
       currency: "RWF",
-      serviceDescription: `Flight booked online: ${offer.owner.name}, ${route}.`,
+      serviceDescription: `Flight booked online: ${airline}, ${route}.`,
       travelSummary: option.segments.map((s) => `${s.airline}${s.flightNumber} ${s.origin}-${s.destination} ${s.departLocal.replace("T", " ")}`).join("; ").slice(0, 2000),
       supplierConditions: `${option.baggage}. Changes ${option.changeRule.toLowerCase()} Refunds ${option.refundRule.toLowerCase()}`.slice(0, 2000),
       taxTreatment: "Airline taxes and charges are included in the air fare.",
@@ -208,9 +241,9 @@ export async function startOnlineBooking(input: CheckoutInput, context: Context,
     };
     const quote = await tx.quoteVersion.create({
       data: {
-        enquiryId: enquiry.id, number: 1, intentKey: randomUUID(), inputHash: hash(JSON.stringify({ offer: offer.id, total: price.totalRwf })),
+        enquiryId: enquiry.id, number: 1, intentKey: randomUUID(), inputHash: hash(JSON.stringify({ offer: input.offerId, total: price.totalRwf })),
         contentHash: quoteContentHash(snapshot), snapshot, currency: "RWF", totalMinor: price.totalRwf,
-        internalNotes: `Online booking. Duffel offer ${offer.id} at ${offer.total_amount} ${offer.total_currency}; rate ${shop.pricing!.usdRwf} RWF/USD plus ${shop.pricing!.bufferPercent}%.${hold ? ` Held as Duffel order ${hold.order.id}.` : " Not held: the airline needs instant payment."}`,
+        internalNotes: `Online booking via ${shop.config.provider}. Offer ${input.offerId} at ${option.totalMinor} minor units of ${option.currency}.${hold ? ` Held as ${hold.order.id}.` : ""}`,
         issuedAt: now, expiresAt: payBy, paymentDeadline: payBy, createdById: owner.id,
       },
     });
@@ -222,7 +255,7 @@ export async function startOnlineBooking(input: CheckoutInput, context: Context,
     });
     await tx.enquiryActivity.createMany({
       data: [
-        { enquiryId: enquiry.id, actorId: owner.id, kind: "ONLINE_BOOKING", changes: { offerId: offer.id, mode: shop.mode, holdOrderId: hold?.order.id ?? null, totalRwf: price.totalRwf, duffelTotal: `${offer.total_amount} ${offer.total_currency}` }, body: `Booked online by ${input.contactName}. Awaiting payment.` },
+        { enquiryId: enquiry.id, actorId: owner.id, kind: "ONLINE_BOOKING", changes: { offerId: input.offerId, mode: shop.mode, holdOrderId: hold?.order.id ?? null, totalRwf: price.totalRwf, supplierTotalMinor: option.totalMinor, supplierCurrency: option.currency }, body: `Booked online by ${input.contactName}. Awaiting payment.` },
         { enquiryId: enquiry.id, actorId: owner.id, kind: "QUOTE_ISSUED", changes: { quoteId: quote.id, version: 1, contentHash: quote.contentHash, afterStatus: "AWAITING_PAYMENT", online: true } },
         { enquiryId: enquiry.id, actorId: owner.id, kind: "QUOTE_ACCEPTED", changes: { quoteId: quote.id, version: 1, contentHash: quote.contentHash, channel: "WEBSITE", acceptanceId: acceptance.id } },
       ],
@@ -232,7 +265,8 @@ export async function startOnlineBooking(input: CheckoutInput, context: Context,
       data: {
         enquiryId: enquiry.id,
         status: "AWAITING_PAYMENT",
-        partner: shop.mode === "sandbox" ? "Duffel (sandbox)" : "Duffel",
+        partner: verified ? "FX-Port" : shop.mode === "sandbox" ? "Duffel (sandbox)" : "Duffel",
+        ...(verified ? { externalProvider: "FXPORT", externalStatus: verified.holdable ? "HOLD_PENDING" : null } : {}),
         optionsSharedAt: now,
         createdById: owner.id,
         ...(hold
@@ -242,7 +276,7 @@ export async function startOnlineBooking(input: CheckoutInput, context: Context,
           create: [{
             position: 0, label: option.label, currency: option.currency, totalMinor: option.totalMinor, fareBasis: option.fareBasis,
             baggage: option.baggage, changeRule: option.changeRule, refundRule: option.refundRule, validUntil: payBy, selected: true,
-            source: "DUFFEL", externalId: offer.id,
+            source: verified ? "FXPORT" : "DUFFEL", externalId: input.offerId,
             segments: { create: option.segments.map((s, position) => ({ position, ...s })) },
           }],
         },
@@ -273,6 +307,34 @@ export async function startOnlineBooking(input: CheckoutInput, context: Context,
     });
     return enquiry.reference;
   });
+
+  if (verified && fx) {
+    const file = await db.flightTicketing.findFirstOrThrow({ where: { enquiry: { reference } }, include: { passengers: { orderBy: { position: "asc" } }, enquiry: { select: { email: true, phone: true, details: true } } } });
+    if (file.externalStatus === "HOLD_PENDING") {
+      const claimed = await db.flightTicketing.updateMany({ where: { id: file.id, externalStatus: "HOLD_PENDING" },
+        data: { externalStatus: "HOLD_ATTEMPTING", externalAttemptAt: new Date(), version: { increment: 1 } } });
+      if (!claimed.count) throw new CheckoutError("The airline reservation is being checked. Try again shortly.");
+      try {
+        const stored = file.enquiry.details as { online: { offerId: string; genders: string[] } };
+        const order = await fx.reserve({
+          offerId: stored.online.offerId, reference, email: file.enquiry.email ?? "", phone: file.enquiry.phone,
+          travellers: file.passengers.map((t, i) => ({ ...t, gender: stored.online.genders[i] })),
+        }, true);
+        const fareChanged = order.currency !== option.currency || order.totalMinor !== option.totalMinor;
+        const deadline = fareChanged ? now : order.deadline ? new Date(order.deadline) : null;
+        await db.flightTicketing.update({ where: { id: file.id }, data: {
+          externalStatus: "HELD", externalOrderId: order.id, pnr: order.pnr,
+          ticketTimeLimit: deadline && deadline < payBy ? deadline : payBy, version: { increment: 1 },
+        } });
+        if (fareChanged) throw new CheckoutError("The airline changed this fare while reserving it. Search again for a current price.");
+      } catch (error) {
+        if (!(error instanceof FxportError)) throw error;
+        throw new CheckoutError("The airline did not confirm the reservation. Contact the flight desk before trying again.");
+      }
+    } else if (["HOLD_ATTEMPTING", "RELEASE_ATTEMPTING", "RELEASED", "NEEDS_DESK"].includes(file.externalStatus ?? "")) {
+      throw new CheckoutError("The flight desk needs to confirm this reservation before you can pay.");
+    }
+  }
 
   return { payUrl: `${origin}/pay/${token}`, reference };
 }

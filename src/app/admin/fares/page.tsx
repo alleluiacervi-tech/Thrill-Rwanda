@@ -4,6 +4,9 @@ import { Panel, StatGrid, StatTile, StatusPill } from "@/components/dashboard/da
 import { TableShell, Td, Th, Tr } from "@/components/dashboard/data-table";
 import { DeskFareForm, FareSourceForm, OnlineBookingForm, RunFareCheck, type SourceOption } from "@/components/dashboard/fare-source-form";
 import { routedPaymentMethods } from "@/lib/collections/routing";
+import { isFxportProductionApproved } from "@/lib/fxport/approval";
+import { fxportStatus } from "@/lib/fxport/client";
+import { fxportConfig, productionBookingEnabled, selectedFlightProvider } from "@/lib/fxport/config";
 import { duffelAvailability } from "@/lib/duffel/config";
 import { pricingProblem, RATE_MAX_AGE_HOURS } from "@/lib/flight-shop-rules";
 import { removeDeskFare } from "@/app/actions/fares";
@@ -69,12 +72,15 @@ export default async function AdminFaresPage() {
     routedPaymentMethods("RWF", 500_000),
   ]);
   const duffel = duffelAvailability();
+  const fx = selectedFlightProvider() === "fxport" ? await fxportStatus() : null;
+  const fxConfig = fxportConfig();
+  const fxApproved = fxConfig.ok && fxConfig.mode === "live" && await isFxportProductionApproved();
   const rate = pricingProblem({ usdRwf: settings?.flightUsdRwf ?? null, rateSetAt: settings?.flightRateSetAt ?? null }, now);
   const checks: { label: string; ok: boolean; note: string }[] = [
     {
-      label: "Duffel",
-      ok: duffel.ok && duffel.config.mode === "live",
-      note: !duffel.ok ? duffel.message : duffel.config.mode === "sandbox" ? "Test token: staff can try the whole flow; travellers can't book." : "Live: real tickets from the Duffel balance.",
+      label: fx ? "FX-Port" : "Duffel",
+      ok: fx ? fx.connected : duffel.ok && duffel.config.mode === "live",
+      note: fx ? `${fx.message}.${!productionBookingEnabled() || !settings?.flightOnline || !fxApproved ? " Production booking disabled." : ""}` : !duffel.ok ? duffel.message : duffel.config.mode === "sandbox" ? "Test token: staff can try the whole flow; travellers can't book." : "Live: real tickets from the Duffel balance.",
     },
     {
       label: "Online payment in francs",
@@ -131,7 +137,7 @@ export default async function AdminFaresPage() {
 
       <Panel
         title="Online booking"
-        description="Travellers search live Duffel fares, enter passport details and pay in francs on thrillrwanda.com/flights/book. After payment is verified the ticket is bought and the itinerary emailed automatically; anything unusual stops for the desk owner."
+        description="Travellers search supplier fares, enter passport details and pay in francs. After verified payment, ticketing and itinerary delivery run automatically. The desk owner handles exceptions."
         aside={<Link href="/flights/book" className="text-xs font-medium text-lake-700 hover:underline">Try the booking pages</Link>}
         className="mb-6"
       >
@@ -148,6 +154,7 @@ export default async function AdminFaresPage() {
         </ul>
         <OnlineBookingForm
           current={{ on: !!settings?.flightOnline, usdRwf: settings?.flightUsdRwf ?? null, bufferPercent: settings?.flightFxBufferPercent ?? 3, feeRwf: settings?.flightFeeRwf ?? 0, ownerId: settings?.flightOwnerId ?? null }}
+          fxport={!!fx}
           staff={staff.map((person) => ({ id: person.id, name: person.fullName }))}
         />
       </Panel>

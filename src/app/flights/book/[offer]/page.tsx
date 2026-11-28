@@ -6,17 +6,20 @@ import airports from "@/data/flight-airports.json";
 import { PageShell } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
 import { AirlineMark, ShopNotice, StaffPreview } from "@/components/booking/flight-shop";
+import { FxportSandboxForm } from "@/components/booking/fxport-sandbox-form";
 import { TravellerForm } from "@/components/booking/flight-traveller-form";
 import s from "@/components/booking/flight-shop.module.css";
 import { airportCity } from "@/lib/flight-geography";
 import { todayInRwanda } from "@/lib/flight-enquiry-schema";
-import { kindOf, parseShopSearch, rwfPrice, searchQuery } from "@/lib/flight-shop-rules";
-import { priceFare, ShopError, shopAvailability, type PricedFare } from "@/lib/flight-shop";
+import { CABIN_LABEL, kindOf, parseShopSearch, searchQuery } from "@/lib/flight-shop-rules";
+import { fareFingerprint, priceFare, retailFlightPrice, ShopError, shopAvailability, type PricedFare } from "@/lib/flight-shop";
 import { requirePublicService } from "@/lib/publication";
+import { factorFor } from "@/lib/fxport/mapping";
 import { formatQuoteMoney } from "@/lib/quote-rules";
 import { getCurrentUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 180;
 export const metadata: Metadata = { title: "Your flight", robots: { index: false, follow: false } };
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
@@ -60,7 +63,11 @@ export default async function FarePage({ params, searchParams }: {
   }
 
   const travellers = fare?.passengers.length ?? 0;
-  const price = fare && shop.pricing ? rwfPrice(fare, travellers, shop.pricing) : null;
+  const price = fare ? retailFlightPrice(shop.config, fare, travellers, shop.pricing) : null;
+  const travelerPrices = fare?.travelerPrices ?? [];
+  const travelerCost = travelerPrices.reduce((sum, p) => sum + p.totalMinor, 0);
+  let allocated = 0;
+  const checkout = price && travellers > 0 && (shop.config.provider === "duffel" || (!shop.missing.length && !fare?.requiresDocumentsReview && fare?.passengers.every(p => p.type)));
 
   return (
     <PageShell>
@@ -86,7 +93,7 @@ export default async function FarePage({ params, searchParams }: {
                   {fare.slices.map((slice, i) => (
                     <div key={i} className={s.flights}>
                       <p className={s.panelTitle}>
-                        {fare.slices.length > 1 ? (i === 0 ? "Outbound: " : "Return: ") : ""}{city(slice.from)} to {city(slice.to)}
+                        {fare.slices.length > 1 ? (search.ok && search.search.return ? (i === 0 ? "Outbound: " : "Return: ") : `Flight ${i + 1} · `) : ""}{city(slice.from)} to {city(slice.to)}
                         <small style={{ display: "block", fontFamily: "inherit", fontSize: "0.85rem", color: "var(--color-bone-600)" }}>
                           {slice.duration}, {slice.stops === 0 ? "nonstop" : `${slice.stops} stop${slice.stops > 1 ? "s" : ""}`}
                         </small>
@@ -95,8 +102,11 @@ export default async function FarePage({ params, searchParams }: {
                         <div key={`${seg.flight}-${seg.departLocal}`} className={s.flight}>
                           <b>{seg.flight}</b>
                           <span>
-                            {city(seg.from)} ({seg.from}) {when(seg.departLocal)}
-                            <small>to {city(seg.to)} ({seg.to}), arrives {when(seg.arriveLocal)}, local times</small>
+                            {seg.fromName || city(seg.from)} ({seg.from}) {when(seg.departLocal)} {seg.fromZone ? ` · ${seg.fromZone}` : ""}{seg.terminal ? ` · Terminal ${seg.terminal}` : ""}
+                            <small>to {seg.toName || city(seg.to)} ({seg.to}), arrives {when(seg.arriveLocal)} {seg.toZone ?? "local time"}{seg.arrivalTerminal ? ` · Terminal ${seg.arrivalTerminal}` : ""}</small>
+                            {(seg.operating || seg.aircraft || seg.cabin) && <small>{[seg.operating && `Operated by ${seg.operating}`, seg.aircraft, seg.cabin && CABIN_LABEL[seg.cabin]].filter(Boolean).join(" · ")}</small>}
+                            {seg.connectionMinutes !== undefined && <small>{Math.floor(seg.connectionMinutes / 60)}h {seg.connectionMinutes % 60}m connection{slice.segments[slice.segments.indexOf(seg) - 1]?.arriveLocal.slice(0, 10) < seg.departLocal.slice(0, 10) ? ", overnight" : ""}</small>}
+                            {slice.segments.indexOf(seg) > 0 && slice.segments[slice.segments.indexOf(seg) - 1].to !== seg.from && <small>Airport change before this flight</small>}
                           </span>
                         </div>
                       ))}
@@ -110,23 +120,40 @@ export default async function FarePage({ params, searchParams }: {
                     <dt>Baggage</dt><dd>{fare.baggage}</dd>
                     <dt>Changes</dt><dd>{fare.changeRule}</dd>
                     <dt>Refunds</dt><dd>{fare.refundRule}</dd>
+                    {shop.config.provider === "fxport" && fare.expiresAt && <><dt>Supplier ticketing deadline</dt><dd>{new Date(fare.expiresAt).toLocaleString("en-GB", { timeZone: "Africa/Kigali" })} Kigali time</dd></>}
+                    {fare.ancillaryBags?.length ? <><dt>Extra bags</dt><dd>
+                      <ul>{fare.ancillaryBags.slice(0, 6).map((bag, i) => <li key={i}>{[bag.quantity && `${bag.quantity} checked`, bag.weightKg && `${bag.weightKg} kg`, bag.totalMinor !== undefined && new Intl.NumberFormat("en-RW", { style: "currency", currency: fare.currency }).format(bag.totalMinor / factorFor(fare.currency))].filter(Boolean).join(" · ")}</li>)}</ul>
+                      Contact the desk to confirm which travellers and flights qualify and to add baggage.
+                    </dd></> : null}
                   </dl>
                   <p className={s.payNote}>
-                    {fare.holdable
+                    {shop.config.provider === "fxport" ? (fare.holdable ? "We request a reservation before payment. The airline can release the hold before the displayed deadline." : "The airline confirms availability and price again after payment. The flight desk can help with bags and seats.") : fare.holdable
                       ? "The airline keeps these seats while you pay, so the price holds."
                       : "This airline sells only for immediate payment: pay soon after you continue, while the price is current."}
                   </p>
                 </div>
               </div>
 
-              {price ? (
+              {shop.config.provider === "fxport" && shop.mode === "sandbox" && viewer?.role === "ADMIN" ? (
+                <FxportSandboxForm offerId={fare.id} holdable={fare.holdable} />
+              ) : checkout && price && shop.config.provider === "fxport" && !viewer ? (
+                <ShopNotice title="Sign in to continue" action={<Link className={s.secondary} href={`/sign-in?next=${encodeURIComponent(`/flights/book/${offerId}${search.ok ? `?${searchQuery(search.search)}` : ""}`)}`}>Sign in</Link>}>
+                  <p>Your account gives you access to your booking and e-ticket.</p>
+                </ShopNotice>
+              ) : checkout && price ? (
                 <TravellerForm
                   offerId={fare.id}
+                  fareFingerprint={shop.config.provider === "fxport" ? fareFingerprint(fare) : undefined}
                   seats={fare.passengers.map((p) => ({ id: p.id, kind: kindOf(p.type) }))}
                   totalRwf={price.totalRwf}
                   breakdown={[
                     { label: `Air fare, ${travellers} ${travellers === 1 ? "traveller" : "travellers"}, taxes included`, amount: formatQuoteMoney(price.fareRwf, "RWF") },
                     ...(price.feeRwf ? [{ label: "Booking and ticketing service", amount: formatQuoteMoney(price.feeRwf, "RWF") }] : []),
+                    ...(travelerCost > 0 && travelerPrices.length === travellers && travellers > 1 ? travelerPrices.map((p, i) => {
+                      const share = i === travellers - 1 ? price.totalRwf - allocated : Math.floor(price.totalRwf * p.totalMinor / travelerCost);
+                      allocated += share;
+                      return { label: `Traveller ${i + 1} (${p.type.toLowerCase().replaceAll("_", " ")}), share of total`, amount: formatQuoteMoney(share, "RWF") };
+                    }) : []),
                   ]}
                   countries={countries}
                   submissionKey={randomUUID()}
@@ -134,7 +161,7 @@ export default async function FarePage({ params, searchParams }: {
                 />
               ) : (
                 <ShopNotice title="Booking paused" action={<Link href="/flights#flight-request" className={s.secondary}>Ask the desk</Link>}>
-                  <p>Online booking is paused while the desk updates today&apos;s exchange rate. The airline&apos;s price is {formatQuoteMoney(fare.totalMinor, fare.currency)}.</p>
+                  <p>{fare.requiresDocumentsReview ? "The airline requires a document review for this fare. Contact the desk to continue." : "Contact the flight desk to complete this booking."}</p>
                 </ShopNotice>
               )}
             </>

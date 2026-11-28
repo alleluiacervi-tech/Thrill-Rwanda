@@ -90,6 +90,7 @@ export default async function Page({ params }: { params: Promise<{ reference: st
 
       {issued && (
         <Panel title="Travellers and e-tickets" lede="Check each name against the passport before you travel. If anything is wrong, tell us straight away.">
+          {file.externalProvider === "FXPORT" && <a className="mb-3 inline-block underline" href={`/account/enquiries/${enquiry.reference}/trip/ticket`}>Open supplier e-ticket PDF</a>}
           <ul className="divide-y divide-[var(--line)]">
             {file.passengers.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3">

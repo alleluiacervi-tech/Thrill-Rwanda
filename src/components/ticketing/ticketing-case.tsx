@@ -67,7 +67,7 @@ export async function TicketingCase({ reference, base }: { reference: string; ba
   const chosen = selectedOption(file);
   const duffel = duffelStatus();
   // Shown while a Duffel fare is the one being ticketed, or once an order exists, so the state of the booking is never hidden.
-  const showDuffelBooking = canEdit && duffel.configured && (
+  const showDuffelBooking = canEdit && duffel.configured && file.externalProvider !== "FXPORT" && (
     (status === "READY_TO_TICKET" && (chosen?.source === "DUFFEL" || !!file.externalOrderId || !!file.externalStatus)) ||
     (status === "TICKETING" && !!file.externalOrderId)
   );
@@ -83,7 +83,7 @@ export async function TicketingCase({ reference, base }: { reference: string; ba
     if (file.passengers.some((p) => !p.documentNumber || !p.dateOfBirth) && canSeeDocuments) blockers.push("Some travellers are missing a passport number or date of birth.");
   }
   const quoteTotal = enquiry.financialCase;
-  const fareMismatch = chosen && quoteTotal && (quoteTotal.currency !== chosen.currency || quoteTotal.customerChargeMinor < chosen.totalMinor);
+  const fareMismatch = chosen && file.externalProvider !== "FXPORT" && quoteTotal && (quoteTotal.currency !== chosen.currency || quoteTotal.customerChargeMinor < chosen.totalMinor);
   const passengerOptions = file.passengers.filter((p) => p.status === "ACTIVE").map((p) => ({ id: p.id, name: fullName(p) }));
   const allPassengers = file.passengers.map((p) => ({ id: p.id, name: fullName(p) }));
   const approvedChange = file.requests.find((r) => r.status === "APPROVED" && ["CHANGE", "REISSUE"].includes(r.kind));
@@ -147,7 +147,7 @@ export async function TicketingCase({ reference, base }: { reference: string; ba
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-lg">{o.label}</h3>
                   <span className="flex items-center gap-2">
-                    {o.source === "DUFFEL" && <Badge tone="outline">Live fare</Badge>}
+                    {(o.source === "DUFFEL" || o.source === "FXPORT") && <Badge tone="outline">{o.source === "FXPORT" ? "FX-Port" : "Live fare"}</Badge>}
                     <Badge tone="forest">{money2(o.totalMinor, o.currency)}</Badge>
                   </span>
                 </div>
@@ -188,6 +188,11 @@ export async function TicketingCase({ reference, base }: { reference: string; ba
       {canEdit && !["CLOSED", "CANCELLED"].includes(status) && (
         <Panel title={status === "TICKETING" ? "Record issued tickets" : status === "ISSUED" ? "Itinerary delivery" : "Move this file on"}
           lede={status === "TICKETING" ? "Only after the partner confirms issue. Ticket numbers cannot be reused on another file." : undefined}>
+          {file.externalProvider === "FXPORT" && <div className="mb-6 rounded-xl border border-[var(--line)] p-4">
+            <p className="font-semibold">FX-Port booking</p>
+            <p>{file.externalStatus ? label(file.externalStatus) : "Awaiting verified payment"}{file.externalOrderId ? ` · Supplier reference ${file.externalOrderId}` : ""}</p>
+            {["ATTEMPTING", "HOLD_ATTEMPTING", "RELEASE_ATTEMPTING", "NEEDS_DESK"].includes(file.externalStatus ?? "") && <p>Check the enquiry activity and reconcile the last request in FX-Port before issuing or cancelling with the supplier.</p>}
+          </div>}
           {showDuffelBooking && duffel.configured && (
             <div className="mb-6">
               <DuffelBooking reference={enquiry.reference} version={file.version} mode={duffel.mode} status={status}
