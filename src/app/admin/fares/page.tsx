@@ -67,7 +67,7 @@ export default async function AdminFaresPage() {
     db.fareSnapshot.findMany({ orderBy: { checkedAt: "desc" }, take: 24 }),
     db.fareSnapshot.count(),
     db.fareSnapshot.findMany({ where: { source: "manual", validUntil: { gte: now } }, orderBy: { checkedAt: "desc" } }),
-    db.siteSettings.findUnique({ where: { id: 1 }, select: { flightOnline: true, flightUsdRwf: true, flightRateSetAt: true, flightFxBufferPercent: true, flightFeeRwf: true, flightOwnerId: true } }),
+    db.siteSettings.findUnique({ where: { id: 1 }, select: { flightOnline: true, flightUsdRwf: true, flightRateSetAt: true, flightRateAuto: true, flightRateSource: true, flightFxBufferPercent: true, flightFeeRwf: true, flightOwnerId: true } }),
     db.user.findMany({
       where: { isActive: true, OR: [{ role: "ADMIN" }, { staffRole: { in: ["SALES", "OPERATIONS"] } }] },
       select: { id: true, fullName: true },
@@ -76,6 +76,7 @@ export default async function AdminFaresPage() {
     // A typical fare, to see whether any payment method takes francs at all.
     routedPaymentMethods("RWF", 500_000),
   ]);
+  const rateJob = await db.workerHeartbeat.findUnique({ where: { name: "fx-rate" } });
   const duffel = duffelAvailability();
   const fx = selectedFlightProvider() === "fxport" ? await fxportStatus() : null;
   const fxConfig = fxportConfig();
@@ -95,7 +96,10 @@ export default async function AdminFaresPage() {
     {
       label: "Exchange rate",
       ok: !rate,
-      note: rate === "no-rate" ? "Not set." : rate === "stale-rate" ? `Older than ${RATE_MAX_AGE_HOURS} hours: booking pauses until you save today's.` : `Set ${when(settings!.flightRateSetAt!)}.`,
+      note: [
+        rate === "no-rate" ? "Not set." : rate === "stale-rate" ? `Older than ${RATE_MAX_AGE_HOURS} hours: booking pauses until it updates or you save today's.` : `${settings!.flightUsdRwf} francs per dollar, ${settings!.flightRateSource && settings!.flightRateSource !== "desk" ? `market rate (${settings!.flightRateSource})` : "set by hand"}, ${when(settings!.flightRateSetAt!)}.`,
+        settings?.flightRateAuto !== false && rateJob?.errorCode ? "The last market check failed; the saved rate stays." : "",
+      ].filter(Boolean).join(" "),
     },
     { label: "Desk owner", ok: !!settings?.flightOwnerId, note: settings?.flightOwnerId ? "Chosen." : "Not chosen." },
     { label: "Switch", ok: !!settings?.flightOnline, note: settings?.flightOnline ? "On for travellers." : "Off: staff only." },
@@ -158,7 +162,8 @@ export default async function AdminFaresPage() {
           ))}
         </ul>
         <OnlineBookingForm
-          current={{ on: !!settings?.flightOnline, usdRwf: settings?.flightUsdRwf ?? null, bufferPercent: settings?.flightFxBufferPercent ?? 3, feeRwf: settings?.flightFeeRwf ?? 0, ownerId: settings?.flightOwnerId ?? null }}
+          current={{ on: !!settings?.flightOnline, usdRwf: settings?.flightUsdRwf ?? null, rateAuto: settings?.flightRateAuto ?? true,
+            rateNote: settings?.flightRateSetAt ? `Saved rate: ${settings.flightUsdRwf} francs per dollar, ${when(settings.flightRateSetAt)}.` : "", bufferPercent: settings?.flightFxBufferPercent ?? 3, feeRwf: settings?.flightFeeRwf ?? 0, ownerId: settings?.flightOwnerId ?? null }}
           fxport={!!fx}
           staff={staff.map((person) => ({ id: person.id, name: person.fullName }))}
         />

@@ -12,6 +12,7 @@ import { FXPORT_APPROVAL_ENTITY, FXPORT_APPROVED, FXPORT_DISABLED } from "@/lib/
 import { fxportStatus } from "@/lib/fxport/client";
 import { fxportConfig, productionBookingEnabled, selectedFlightProvider } from "@/lib/fxport/config";
 import { toMinor } from "@/lib/duffel/mapping";
+import { refreshMarketRate } from "@/lib/fx-rate";
 import { allDestinations, KIGALI } from "@/lib/flight-destinations";
 
 export type FareActionState =
@@ -138,7 +139,9 @@ export async function removeDeskFare(formData: FormData) {
 
 const onlineSchema = z.object({
   flightOnline: z.literal("on").optional(),
-  usdRwf: z.coerce.number().int("Enter the rate in whole francs").min(500, "That rate looks wrong: francs per one US dollar").max(10_000, "That rate looks wrong: francs per one US dollar"),
+  rateAuto: z.literal("on").optional(),
+  // Optional while the rate follows the market; required when the desk types it.
+  usdRwf: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().int("Enter the rate in whole francs").min(500, "That rate looks wrong: francs per one US dollar").max(10_000, "That rate looks wrong: francs per one US dollar").optional()),
   bufferPercent: z.coerce.number().int().min(0).max(15, "Keep the buffer at 15% or less"),
   feeRwf: z.coerce.number().int().min(0).max(1_000_000),
   ownerId: z.string().uuid("Choose who handles online bookings"),
@@ -161,8 +164,24 @@ export async function saveOnlineBooking(_prev: FareActionState, formData: FormDa
   if (!owner?.isActive || !(owner.role === "ADMIN" || ["SALES", "OPERATIONS"].includes(owner.staffRole ?? ""))) {
     return { status: "error", message: "Choose an active administrator, sales or operations member." };
   }
-  const before = await db.siteSettings.findUnique({ where: { id: 1 }, select: { flightOnline: true, flightUsdRwf: true, flightFxBufferPercent: true, flightFeeRwf: true, flightOwnerId: true } });
-  const data = { flightOnline: on, flightUsdRwf: usdRwf, flightRateSetAt: new Date(), flightFxBufferPercent: bufferPercent, flightFeeRwf: feeRwf, flightOwnerId: ownerId };
+  const before = await db.siteSettings.findUnique({ where: { id: 1 }, select: { flightOnline: true, flightUsdRwf: true, flightRateAuto: true, flightFxBufferPercent: true, flightFeeRwf: true, flightOwnerId: true } });
+  const auto = parsed.data.rateAuto === "on";
+  let rate: { flightUsdRwf: number; flightRateSetAt: Date; flightRateSource: string } | null = null;
+  if (auto) {
+    // Read the market now, so the saved rate is current from the first minute.
+    try {
+      await refreshMarketRate(new Date(), true);
+    } catch (error) {
+      if (!before?.flightUsdRwf) {
+        return { status: "error", message: `${error instanceof Error ? error.message : "The market rate could not be read."} Enter the rate by hand for now.` };
+      }
+      // The saved rate stays; the hourly job tries again.
+    }
+  } else {
+    if (!usdRwf) return { status: "error", message: "Enter today's francs per US dollar, or let the rate follow the market." };
+    rate = { flightUsdRwf: usdRwf, flightRateSetAt: new Date(), flightRateSource: "desk" };
+  }
+  const data = { flightOnline: on, flightRateAuto: auto, ...rate, flightFxBufferPercent: bufferPercent, flightFeeRwf: feeRwf, flightOwnerId: ownerId };
   await db.$transaction(async tx => {
     await tx.siteSettings.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
     if (selectedFlightProvider() === "fxport") await tx.operationsAudit.create({ data: {
@@ -170,18 +189,21 @@ export async function saveOnlineBooking(_prev: FareActionState, formData: FormDa
       evidence: "Administrator saved online flight booking settings", changes: { enabled: on },
     } });
   });
+  const saved = await db.siteSettings.findUnique({ where: { id: 1 }, select: { flightUsdRwf: true } });
   await logActivity(admin.id, {
     action: "settings.update",
     area: "Settings",
     target: "Online flight booking",
-    summary: `${on ? "Opened" : "Closed"} online flight booking at ${usdRwf} RWF per USD, ${bufferPercent}% buffer, RWF ${feeRwf} fee per traveller, owner ${owner.fullName}`,
+    summary: `${on ? "Opened" : "Closed"} online flight booking at ${saved?.flightUsdRwf} RWF per USD (${auto ? "market rate" : "set by hand"}), ${bufferPercent}% buffer, RWF ${feeRwf} fee per traveller, owner ${owner.fullName}`,
     changes: { before, after: data } as never,
   });
   revalidatePath("/admin/fares");
   return {
     status: "done",
     message: on
-      ? `Saved. Travellers can book online while the rate is less than 72 hours old; update it each working day.`
+      ? auto
+        ? `Saved at ${saved?.flightUsdRwf} francs per dollar. The rate now follows the market every hour, and prices follow it.`
+        : `Saved. Travellers can book online while the rate is less than 72 hours old; update it each working day.`
       : "Saved. Online booking stays closed to travellers; staff can still try it.",
   };
 }

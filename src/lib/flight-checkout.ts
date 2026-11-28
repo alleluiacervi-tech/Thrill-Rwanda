@@ -12,7 +12,7 @@ import { CABIN_LABEL, kindOf, travellersText, type CheckoutInput } from "@/lib/f
 import { FxportError, FxportProvider } from "@/lib/fxport/client";
 import { fareFingerprint, fetchLiveOffer, retailFlightPrice, shopAvailability } from "@/lib/flight-shop";
 import { passengerProblems, type PassengerInput } from "@/lib/ticketing-rules";
-import { formatQuoteMoney, type QuoteSnapshot } from "@/lib/quote-rules";
+import { formatQuoteMoney, ONLINE_FLIGHT_PREPARED_BY, type QuoteSnapshot } from "@/lib/quote-rules";
 import { quoteContentHash } from "@/lib/quote-render";
 import { getSite } from "@/lib/settings";
 
@@ -225,7 +225,7 @@ export async function startOnlineBooking(input: CheckoutInput, context: Context,
       reference: enquiry.reference,
       version: 1,
       customerName: input.contactName,
-      preparedBy: "Thrill Rwanda online booking",
+      preparedBy: ONLINE_FLIGHT_PREPARED_BY,
       company: { name: brand.legalName, email: brand.contact.email, phone: brand.contact.phone, address: brand.contact.address },
       issuedAt: now.toISOString(),
       expiresAt: payBy.toISOString(),

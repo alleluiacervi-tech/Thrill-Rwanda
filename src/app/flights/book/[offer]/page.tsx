@@ -147,8 +147,8 @@ export default async function FarePage({ params, searchParams }: {
                   seats={fare.passengers.map((p) => ({ id: p.id, kind: kindOf(p.type) }))}
                   totalRwf={price.totalRwf}
                   breakdown={[
-                    { label: `Air fare, ${travellers} ${travellers === 1 ? "traveller" : "travellers"}, taxes included`, amount: formatQuoteMoney(price.fareRwf, "RWF") },
-                    ...(price.feeRwf ? [{ label: "Booking and ticketing service", amount: formatQuoteMoney(price.feeRwf, "RWF") }] : []),
+                    // One line for the traveller: our service fee is in the total and shows to staff in the finance workspace.
+                    { label: `Air fare, ${travellers} ${travellers === 1 ? "traveller" : "travellers"}, taxes and fees included`, amount: formatQuoteMoney(price.totalRwf, "RWF") },
                     ...(travelerCost > 0 && travelerPrices.length === travellers && travellers > 1 ? travelerPrices.map((p, i) => {
                       const share = i === travellers - 1 ? price.totalRwf - allocated : Math.floor(price.totalRwf * p.totalMinor / travelerCost);
                       allocated += share;

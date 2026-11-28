@@ -2,7 +2,7 @@ import { requireUser } from "@/lib/session";
 import { readClientQuote } from "@/lib/client-portal";
 import { renderQuotePdf } from "@/lib/quote-pdf";
 import { renderQuoteHtml } from "@/lib/quote-render";
-import type { QuoteSnapshot } from "@/lib/quote-rules";
+import { customerQuote, type QuoteSnapshot } from "@/lib/quote-rules";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,7 @@ export async function GET(
   const name = `quotation-${snapshot.reference}-v${q.number}`.replace(/[^\w.-]+/g, "-");
   const common = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
   if (new URL(request.url).searchParams.get("format") === "html")
-    return new Response(renderQuoteHtml(snapshot), {
+    return new Response(renderQuoteHtml(customerQuote(snapshot)), {
       headers: {
         ...common,
         "Content-Type": "text/html; charset=utf-8",
@@ -27,7 +27,7 @@ export async function GET(
         "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
       },
     });
-  return new Response(Buffer.from(await renderQuotePdf(snapshot)), {
+  return new Response(Buffer.from(await renderQuotePdf(customerQuote(snapshot))), {
     headers: { ...common, "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${name}.pdf"` },
   });
 }

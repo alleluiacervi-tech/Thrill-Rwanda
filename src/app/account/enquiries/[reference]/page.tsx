@@ -8,7 +8,7 @@ import { clientQuoteHistory, readClientCase } from "@/lib/client-portal";
 import { DashboardHead } from "@/components/dashboard/dashboard-shell";
 import { renderQuoteHtml } from "@/lib/quote-render";
 import { ClientCaseForm } from "@/components/dashboard/client-case-form";
-import { formatQuoteMoney, type QuoteSnapshot } from "@/lib/quote-rules";
+import { customerQuote, formatQuoteMoney, type QuoteSnapshot } from "@/lib/quote-rules";
 import { PlaneTakeoff } from "lucide-react";
 import { AirlineLogo } from "@/components/booking/flight-marks";
 import { AirportFlag } from "@/components/booking/airport-flag";
@@ -116,7 +116,7 @@ export default async function Page({
             <div
               className="overflow-x-auto rounded-xl border bg-white p-4 text-black"
               dangerouslySetInnerHTML={{
-                __html: renderQuoteHtml(snapshot)
+                __html: renderQuoteHtml(customerQuote(snapshot))
                   .replace(/^[\s\S]*?<body[^>]*>/, "")
                   .replace(/<\/body>[\s\S]*$/, ""),
               }}

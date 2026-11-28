@@ -827,6 +827,10 @@ model SiteSettings {
   /// Rwandan francs per US dollar, set by the desk; Duffel charges in dollars, travellers pay in francs.
   flightUsdRwf         Int?      @map("flight_usd_rwf")
   flightRateSetAt      DateTime? @map("flight_rate_set_at") @db.Timestamptz
+  /// Keep flightUsdRwf at the market rate, hourly (src/lib/fx-market.ts). Off: the desk types it.
+  flightRateAuto       Boolean   @default(true) @map("flight_rate_auto")
+  /// Where the saved rate came from: "desk", or the feeds that agreed on it.
+  flightRateSource     String?   @map("flight_rate_source")
   /// Added to the converted fare against rate movement before the ticket is bought.
   flightFxBufferPercent Int      @default(3) @map("flight_fx_buffer_percent") @db.SmallInt
   /// The business's fee per traveller, in francs.
