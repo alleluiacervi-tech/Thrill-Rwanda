@@ -102,6 +102,25 @@ export function quoteTotals(
     throw new Error("Quote total is too large.");
   return { items, totalMinor };
 }
+/** preparedBy on quotes made by online flight checkout. */
+export const ONLINE_FLIGHT_PREPARED_BY = "Thrill Rwanda online booking";
+
+/**
+ * The quote as the customer sees it. Online flight quotes keep our service fee
+ * as its own line for finance and staff, but the traveller sees one air fare
+ * with taxes and fees included. Desk quotes show every line as written.
+ */
+export function customerQuote(q: QuoteSnapshot): QuoteSnapshot {
+  if (q.preparedBy !== ONLINE_FLIGHT_PREPARED_BY) return q;
+  const fee = q.items.filter((i) => i.kind === "SERVICE_FEE").reduce((n, i) => n + i.totalMinor, 0);
+  const fare = q.items.findIndex((i) => i.kind === "SUPPLIER");
+  if (!fee || fare < 0) return q;
+  const items = q.items
+    .map((item, i) => (i === fare ? { ...item, description: item.description.replace(/^Air fare,/, "Air fare, taxes and fees included,"), unitMinor: item.totalMinor + fee, totalMinor: item.totalMinor + fee, quantity: 1 } : item))
+    .filter((item) => item.kind !== "SERVICE_FEE");
+  return { ...q, items };
+}
+
 export type QuoteSnapshot = {
   reference: string;
   version: number;

@@ -13,7 +13,7 @@ import {
   renderQuoteHtml,
   renderQuoteText,
 } from "@/lib/quote-render";
-import type { QuoteSnapshot } from "@/lib/quote-rules";
+import { customerQuote, type QuoteSnapshot } from "@/lib/quote-rules";
 import { canUseEnquiries } from "@/lib/enquiry-workflow";
 import { emailChannel, sendViaMailbox, SmtpDeliveryError } from "@/lib/email/smtp";
 import type { Prisma, NotificationJobStatus } from "@/generated/prisma/client";
@@ -319,8 +319,9 @@ export async function processNotificationBatch(
         }
         email = {
           subject: `Quotation ${enquiry.reference} · v${quote.number}`,
-          html: renderQuoteHtml(snapshot),
-          text: renderQuoteText(snapshot),
+          // To the customer: online flight quotes show one fare, fees included.
+          html: renderQuoteHtml(customerQuote(snapshot)),
+          text: renderQuoteText(customerQuote(snapshot)),
         };
       } else if (job.kind === "STAFF_EMAIL") {
         const saved = job.message as Partial<OutboxEmail> | null;

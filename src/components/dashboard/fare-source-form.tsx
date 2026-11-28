@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { CheckCircle2, RefreshCw } from "lucide-react";
 import { addDeskFare, runFareCheckNow, saveOnlineBooking, setFareSource, type FareActionState } from "@/app/actions/fares";
 import { FormBanner, Labelled, fieldCls } from "@/components/dashboard/listing-fields";
@@ -154,11 +154,12 @@ export function DeskFareForm({ today }: { today: string }) {
 
 /** The online booking switch and its terms. Saving also stamps today's rate. */
 export function OnlineBookingForm({ current, staff, fxport }: {
-  current: { on: boolean; usdRwf: number | null; bufferPercent: number; feeRwf: number; ownerId: string | null };
+  current: { on: boolean; usdRwf: number | null; rateAuto: boolean; rateNote: string; bufferPercent: number; feeRwf: number; ownerId: string | null };
   staff: { id: string; name: string }[];
   fxport: boolean;
 }) {
   const [state, action, pending] = useActionState(saveOnlineBooking, initial);
+  const [auto, setAuto] = useState(current.rateAuto);
   return (
     <form action={action} className="space-y-4">
       <label className="flex items-start gap-3 rounded-[var(--radius-card)] border border-[var(--line)] p-4 has-[:checked]:border-forest-700 has-[:checked]:bg-forest-50/60">
@@ -170,9 +171,20 @@ export function OnlineBookingForm({ current, staff, fxport }: {
           </span>
         </span>
       </label>
+      <label className="flex items-start gap-3 rounded-[var(--radius-card)] border border-[var(--line)] p-4 has-[:checked]:border-forest-700 has-[:checked]:bg-forest-50/60">
+        <input type="checkbox" name="rateAuto" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="mt-1 size-4 accent-forest-700" />
+        <span>
+          <span className="font-semibold">Follow the market rate</span>
+          <span className="block text-sm text-[var(--ink-muted)]">
+            Every hour the dollar to franc rate is read from two public rate feeds and saved, so prices follow the market. If the
+            feeds disagree or the rate jumps more than 10%, the saved rate stays. {current.rateNote}
+          </span>
+        </span>
+      </label>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Labelled label="Francs per US dollar" hint="Today's rate; saving restamps it">
-          <input type="number" name="usdRwf" required min={500} max={10000} step={1} defaultValue={current.usdRwf ?? ""} placeholder="1450" className={fieldCls} />
+        <Labelled label="Francs per US dollar" hint={auto ? "Market rate, updated hourly" : "Today's rate; saving restamps it"}>
+          <input type="number" name="usdRwf" required={!auto} readOnly={auto} min={500} max={10000} step={1} defaultValue={current.usdRwf ?? ""} placeholder="1450"
+            className={cn(fieldCls, auto && "bg-bone-100 text-[var(--ink-muted)]")} />
         </Labelled>
         <Labelled label="Rate buffer, %" hint="Covers rate movement until ticketing">
           <input type="number" name="bufferPercent" required min={0} max={15} step={1} defaultValue={current.bufferPercent} className={fieldCls} />
