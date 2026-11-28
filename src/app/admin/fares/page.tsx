@@ -33,6 +33,11 @@ const OPTIONS: Omit<SourceOption, "ready" | "reason">[] = [
     body: "Only the fares your team adds below. Nothing is fetched.",
   },
   {
+    value: "fxport",
+    title: "FX-Port",
+    body: "A live search each morning for one date per route, on the airlines you sell online. Prices show as travellers pay them, in francs with your margin, and each fare opens a live search they can book. Desk fares show alongside.",
+  },
+  {
     value: "travelpayouts",
     title: "Travelpayouts",
     body: "Aviasales' cached lowest fares from recent traveller searches, checked each morning. Quiet routes may have none. Desk fares show alongside.",

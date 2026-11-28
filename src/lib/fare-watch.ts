@@ -11,6 +11,9 @@
  * - Duffel: a live search for one date per destination, rotating 2 to 9 weeks
  *   ahead, so a dozen searches a day build a picture of every route over a week.
  *   Only with a LIVE token: sandbox offers are invented and never shown.
+ * - FX-Port: a live search for one date per destination, like Duffel, on the
+ *   supplier we sell through, so a board fare opens a search the traveller can
+ *   book. Stored at FX-Port's agency cost; the board adds our margin.
  * - Travelpayouts: Aviasales' cached prices from recent searches, for the
  *   month of that date; cheapest one found.
  * - Skyscanner: cached prices for the month of that same date; the cheapest
@@ -93,6 +96,32 @@ function duffelSearch(now: Date): Search {
   };
 }
 
+function fxportSearch(now: Date): Search {
+  return async (destination, departureDate) => {
+    // Loaded here: the client is server-only, and the tests import this file.
+    const [{ FxportProvider }, { fxportConfig }] = await Promise.all([import("@/lib/fxport/client"), import("@/lib/fxport/config")]);
+    const config = fxportConfig();
+    if (!config.ok || config.mode !== "live") throw new Error("FX-Port is not live");
+    const fares = await new FxportProvider(config).search({
+      from: KIGALI.code, to: destination, depart: departureDate, adults: 1, children: 0, infants: 0, cabin: "ECONOMY",
+    });
+    let best: (typeof fares)[number] | null = null;
+    for (const fare of fares) {
+      if (fare.currency !== (best?.currency ?? fare.currency)) continue;
+      if (!best || fare.totalMinor < best.totalMinor) best = fare;
+    }
+    if (!best) return null;
+    return {
+      departureDate,
+      currency: best.currency,
+      totalMinor: best.totalMinor,
+      airline: best.airline.name,
+      stops: best.slices[0]?.stops ?? 0,
+      checkedAt: now,
+    };
+  };
+}
+
 function skyscannerSearch(now: Date): Search {
   const config = skyscannerConfig();
   if (!config) throw new Error("Skyscanner is not configured");
@@ -145,7 +174,11 @@ export async function runFareWatch(now = new Date(), chosen?: FareSource): Promi
   if (source === "manual") return { source, saved: 0, searched: 0, failed: 0, skipped: "Fares come from the desk: add them in Admin → Flight fares." };
   if (!ready.ok) return { source, saved: 0, searched: 0, failed: 0, skipped: ready.reason };
 
-  const search = source === "duffel" ? duffelSearch(now) : source === "skyscanner" ? skyscannerSearch(now) : travelpayoutsSearch(now);
+  const search =
+    source === "fxport" ? fxportSearch(now)
+      : source === "duffel" ? duffelSearch(now)
+        : source === "skyscanner" ? skyscannerSearch(now)
+          : travelpayoutsSearch(now);
   const queue = plannedSearches(now);
   const result: FareWatchResult = { source, saved: 0, searched: queue.length, failed: 0 };
 

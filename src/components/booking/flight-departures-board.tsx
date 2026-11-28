@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { allDestinations, destinationRegions, KIGALI, PICK_DESTINATION_EVENT, placeLabel, popularDestinations, type Destination, type DestinationPick } from "@/lib/flight-destinations";
 import type { BoardFare, FareBoard } from "@/lib/fare-board";
@@ -45,8 +46,10 @@ const VIEW_LABEL: Record<View, [string, string]> = {
  * (src/lib/fare-board.ts); All destinations is always there. The rows in view
  * light their routes on the globe, the row under the pointer turns the globe
  * to it, and choosing a city fills the search (with the fare's date, if any).
+ * With `bookOnline`, a fare opens the live search for its route and day.
  */
-export function FlightRoutes({ formId, fares, children }: { formId: string; fares: FareBoard; children: React.ReactNode }) {
+export function FlightRoutes({ formId, fares, bookOnline = false, children }: { formId: string; fares: FareBoard; bookOnline?: boolean; children: React.ReactNode }) {
+  const router = useRouter();
   // Every tab is always there. One without data says so and offers the way in,
   // rather than vanishing; nothing on it is invented.
   const views: View[] = ["cheap", "deals", "trending", "all"];
@@ -55,10 +58,14 @@ export function FlightRoutes({ formId, fares, children }: { formId: string; fare
   const [focus, setFocus] = useState<string | null>(null);
 
   const choose = useCallback((place: Destination, departureDate?: string) => {
+    if (bookOnline && departureDate) {
+      router.push(`/flights/book?${new URLSearchParams({ from: KIGALI.code, to: place.code, depart: departureDate })}`);
+      return;
+    }
     document.getElementById(formId)?.scrollIntoView({ behavior: "smooth", block: "start" });
     const detail: DestinationPick = departureDate ? { destination: placeLabel(place), departureDate } : placeLabel(place);
     window.dispatchEvent(new CustomEvent(PICK_DESTINATION_EVENT, { detail }));
-  }, [formId]);
+  }, [formId, bookOnline, router]);
 
   const fareRows = useMemo(() => (view === "cheap" ? fares.cheap : view === "deals" ? fares.deals : []), [view, fares]);
   const empty = view !== "all" && fares[view].length === 0;
@@ -179,6 +186,8 @@ export function FlightRoutes({ formId, fares, children }: { formId: string; fare
                     ? "The routes our travellers ask for most. Once a month of requests is counted, this list ranks them."
                     : view === "trending"
                       ? "Ranked by the flight requests our desk received in the last 30 days."
+                      : fares.source === "fxport"
+                      ? `Lowest one-way economy fare for one adult on the airlines we book online, found by our daily check${fares.checkedOn ? ` on ${dateText(fares.checkedOn)}` : ""}. ${bookOnline ? "Choose one to see today's live price and book it." : "Fares change by the hour; the desk confirms yours in writing."}`
                       : fares.source === "skyscanner"
                         ? "Lowest one-way economy fare for one adult that Skyscanner found in the last 4 days. A guide price: the desk confirms yours in writing."
                         : fares.source === "travelpayouts"

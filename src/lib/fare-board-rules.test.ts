@@ -103,6 +103,14 @@ describe("formatting and the daily check", () => {
     expect(sourceReadiness("skyscanner", { SKYSCANNER_API_KEY: "k" }).ok).toBe(true);
   });
 
+  it("uses FX-Port only with a live key and a matching environment", () => {
+    expect(sourceReadiness("fxport", {}).ok).toBe(false);
+    expect(sourceReadiness("fxport", { FXPORT_API_KEY: "fxp_test_x" }).ok).toBe(false);
+    expect(sourceReadiness("fxport", { FXPORT_API_KEY: "fxp_live_x", FXPORT_ENVIRONMENT: "sandbox" }).ok).toBe(false);
+    expect(sourceReadiness("fxport", { FXPORT_API_KEY: "fxp_live_x" }).ok).toBe(true);
+    expect(sourceReadiness("fxport", { FXPORT_API_KEY: "fxp_live_x", FXPORT_ENVIRONMENT: "production" }).ok).toBe(true);
+  });
+
   it("checks every watched destination once a day, 2 to 9 weeks out, on a moving date", () => {
     const today = plannedSearches(now);
     const tomorrow = plannedSearches(new Date(now.getTime() + 86_400_000));

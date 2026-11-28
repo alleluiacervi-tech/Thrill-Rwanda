@@ -19,6 +19,8 @@ export type FareRow = {
   airline: string;
   stops: number;
   checkedAt: Date;
+  /** "manual" for the desk's own fares. */
+  source?: string;
 };
 
 export const FRESH_DAYS = 3;
