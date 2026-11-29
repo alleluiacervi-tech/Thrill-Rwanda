@@ -15,7 +15,8 @@ const timeOf = (local: string) => local.slice(11, 16);
 const daysLater = (from: string, to: string) =>
   Math.round((Date.parse(`${to.slice(0, 10)}T00:00:00Z`) - Date.parse(`${from.slice(0, 10)}T00:00:00Z`)) / 86_400_000);
 
-export function SearchSummary({ search, place }: { search: ShopSearch; place: (code: string) => string }) {
+/** `action: false` leaves out the "Change search" link, for a page that has its own. */
+export function SearchSummary({ search, place, action = true }: { search: ShopSearch; place: (code: string) => string; action?: boolean }) {
   return (
     <div className={s.summary}>
       <p className={s.summaryRoute}>
@@ -27,7 +28,7 @@ export function SearchSummary({ search, place }: { search: ShopSearch; place: (c
         <li><CalendarDays aria-hidden />{dayText(search.depart)}{search.return ? ` to ${dayText(search.return)}` : search.legs?.length ? `, ${search.legs.length + 1} flights` : ", one way"}</li>
         <li><UsersRound aria-hidden />{travellersText(search)}, {CABIN_LABEL[search.cabin].toLowerCase()}</li>
       </ul>
-      <Link href={`/flights?${searchQuery(search)}#flight-request`} className={s.change}>Change search</Link>
+      {action ? <Link href={`/flights?${searchQuery(search)}#flight-request`} className={s.change}>Change search</Link> : null}
     </div>
   );
 }

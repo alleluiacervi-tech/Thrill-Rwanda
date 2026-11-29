@@ -6,7 +6,7 @@ import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { FaqSection, PairWith, Story } from "@/components/journey/sections";
 import { FlightEnquiryForm, type FlightPrefill } from "@/components/booking/flight-enquiry-form";
-import { airportCity } from "@/lib/flight-geography";
+import { prefillFromSearch } from "@/lib/flight-prefill";
 import { parseShopSearch } from "@/lib/flight-shop-rules";
 import { AirportDirectoryProvider } from "@/components/booking/flight-airport-input";
 import { FlightRoutes } from "@/components/booking/flight-departures-board";
@@ -33,14 +33,7 @@ const FORM_ID = "flight-request";
 /** A search sent back here to change, or to ask the desk about: the form starts from it. */
 function prefillFrom(query: Record<string, string | string[] | undefined>): FlightPrefill | undefined {
   const parsed = parseShopSearch(query, todayInRwanda());
-  if (!parsed.ok || parsed.search.legs?.length) return undefined;
-  const { search } = parsed;
-  const label = (code: string) => `${airportCity(code) ?? code} (${code})`;
-  return {
-    origin: label(search.from), destination: label(search.to), departureDate: search.depart, returnDate: search.return ?? "",
-    adults: String(search.adults), children: String(search.children), infants: String(search.infants), cabin: search.cabin,
-    tripType: search.return ? "RETURN" : "ONE_WAY", nonstop: !!search.nonstop, childAges: search.childAges,
-  };
+  return parsed.ok ? prefillFromSearch(parsed.search) : undefined;
 }
 
 const assurances = [
