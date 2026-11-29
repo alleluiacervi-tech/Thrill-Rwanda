@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Briefcase, CalendarDays, Plane, UsersRound } from "lucide-react";
+import { ArrowRight, Briefcase, CalendarDays, Headset, Plane, ShieldCheck, Smartphone, Ticket, UsersRound } from "lucide-react";
+import { PaymentLogos } from "@/components/ui/payment-logos";
 import type { FareCard as FareResult } from "@/lib/flight-provider";
-import { CABIN_LABEL, travellersText, type ShopSearch } from "@/lib/flight-shop-rules";
+import { CABIN_LABEL, searchQuery, travellersText, type ShopSearch } from "@/lib/flight-shop-rules";
 import s from "./flight-shop.module.css";
 
 /* Plain, server-rendered pieces of the online booking pages. */
@@ -25,7 +26,7 @@ export function SearchSummary({ search, place }: { search: ShopSearch; place: (c
         <li><CalendarDays aria-hidden />{dayText(search.depart)}{search.return ? ` to ${dayText(search.return)}` : search.legs?.length ? `, ${search.legs.length + 1} flights` : ", one way"}</li>
         <li><UsersRound aria-hidden />{travellersText(search)}, {CABIN_LABEL[search.cabin].toLowerCase()}</li>
       </ul>
-      <Link href="/flights#flight-request" className={s.change}>Change search</Link>
+      <Link href={`/flights?${searchQuery(search)}#flight-request`} className={s.change}>Change search</Link>
     </div>
   );
 }
@@ -76,7 +77,9 @@ export function AirlineMark({ airline }: { airline: FareResult["airline"] }) {
   );
 }
 
-export function FareRow({ fare, href, returning, price, sub }: {
+export type FareOption = { id: string; label: string; price: string; href: string; perks: string[]; extra: number | null; currency: string };
+
+export function FareRow({ fare, href, returning, price, sub, badge, from = false, options }: {
   fare: FareResult;
   href: string;
   returning: boolean;
@@ -84,29 +87,53 @@ export function FareRow({ fare, href, returning, price, sub }: {
   price: string;
   /** A second line under the price, such as the airline's own dollar fare. */
   sub?: string;
+  /** "Cheapest", "Fastest" or "Best choice". */
+  badge?: string;
+  /** The price is the lowest of several fares on these flights. */
+  from?: boolean;
+  /** The fares on these same flights, cheapest first: shown side by side. */
+  options?: FareOption[];
 }) {
+  const more = (o: FareOption) => (o.extra === null ? "" : `+ ${new Intl.NumberFormat("en-GB", { style: "currency", currency: o.currency, maximumFractionDigits: 0 }).format(o.extra)}`);
   return (
     <li className={s.fare}>
       <div className={s.fareMain}>
-        <AirlineMark airline={fare.airline} />
+        <span className={s.fareHead}>
+          <AirlineMark airline={fare.airline} />
+          {badge ? <span className={s.badge}>{badge}</span> : null}
+        </span>
         {fare.slices.map((slice, i) => (
           <Leg key={i} slice={slice} label={fare.slices.length > 2 ? `Flight ${i + 1}` : returning ? `${i === 0 ? "Out" : "Back"}, ${dayText(slice.segments[0]?.departLocal ?? "")}` : undefined} />
         ))}
         {fare.slices.some(l => l.segments.some(seg => seg.cabin)) && <p className={s.fareMeta}>{fare.slices.map(l => l.segments.map(seg => seg.flight).join(" / ")).join(" · ")} · {[...new Set(fare.slices.flatMap(l => l.segments.map(seg => seg.cabin && CABIN_LABEL[seg.cabin])))].filter(Boolean).join(", ")}</p>}
-        <p className={s.fareMeta}>
-          <Briefcase aria-hidden />
-          {fare.baggage}
-          {fare.fareBrand ? <span>{fare.fareBrand}</span> : null}
-          {fare.refundable === true ? <span>Refundable before departure</span> : null}
-        </p>
+        {options ? (
+          <ul className={s.options} aria-label="Fares on these flights">
+            {options.map((o) => (
+              <li key={o.id}>
+                <Link href={o.href} className={s.option} aria-label={`${o.label}, ${o.price}${o.perks.length ? `, ${o.perks.join(", ").toLowerCase()}` : ""}`}>
+                  <span className={s.optionName}>{o.label}</span>
+                  <span className={s.optionPerks}>{o.perks.join(" · ") || "See fare rules"}</span>
+                  <span className={s.optionPrice}>{o.price}{o.extra ? <small>{more(o)}</small> : null}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={s.fareMeta}>
+            <Briefcase aria-hidden />
+            {fare.baggage}
+            {fare.fareBrand ? <span>{fare.fareBrand}</span> : null}
+            {fare.refundable === true ? <span>Refundable before departure</span> : null}
+          </p>
+        )}
       </div>
       <div className={s.fareBuy}>
         <span className={s.total}>
-          <small>Total</small>
+          {from ? <small>from</small> : null}
           <b>{price}</b>
           {sub ? <small>{sub}</small> : null}
         </span>
-        <Link href={href} className={s.select} aria-label={`Select ${fare.airline.name}, ${price}`}>
+        <Link href={href} className={s.select} aria-label={`Select ${fare.airline.name}, ${price}${badge ? `, ${badge.toLowerCase()}` : ""}`}>
           Select <ArrowRight size={16} aria-hidden />
         </Link>
       </div>
@@ -130,5 +157,30 @@ export function StaffPreview({ missing }: { missing: string[] }) {
       <p>Staff preview. Travellers cannot book until:</p>
       <ul>{missing.map((line) => <li key={line}>{line}</li>)}</ul>
     </div>
+  );
+}
+
+/** Why this booking is safe, beside the payment: each line is what the checkout really does. */
+export function BookingAssurance({ phone, phoneHref, whatsapp }: { phone: string; phoneHref: string; whatsapp: string }) {
+  const items = [
+    { icon: ShieldCheck, title: "Price checked with the airline", body: "We confirm the fare again before you pay. If it has changed, you see the new total first." },
+    { icon: Smartphone, title: "Pay in francs", body: "MTN MoMo, Airtel Money or a Visa or Mastercard card, through UrubutoPay." },
+    { icon: Ticket, title: "Your airline e-ticket by email", body: "With the airline's ticket numbers once payment clears, and in My Bookings." },
+    { icon: Headset, title: "A Kigali desk on your booking", body: "Changes, name corrections and refunds, raised with the airline for you." },
+  ];
+  return (
+    <section className={s.assure} aria-label="Booking with Thrill Rwanda">
+      <ul className={s.assureList}>
+        {items.map(({ icon: Icon, title, body }) => (
+          <li key={title}><Icon aria-hidden /><b>{title}</b><small>{body}</small></li>
+        ))}
+      </ul>
+      <div className={s.assureFoot}>
+        <p className={s.assureHelp}>
+          Questions before you pay? Call <a href={phoneHref}>{phone}</a> or <a href={whatsapp} target="_blank" rel="noopener noreferrer">message us on WhatsApp</a>.
+        </p>
+        <PaymentLogos marks={["urubuto", "mtn", "airtel", "visa", "mastercard"]} className="gap-2 [&>span]:h-9 [&>span]:px-2.5 [&>span]:border-white/0" />
+      </div>
+    </section>
   );
 }

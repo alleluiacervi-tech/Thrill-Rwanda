@@ -5,14 +5,16 @@ import { ArrowLeft } from "lucide-react";
 import airports from "@/data/flight-airports.json";
 import { PageShell } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
-import { AirlineMark, ShopNotice, StaffPreview } from "@/components/booking/flight-shop";
+import { AirlineMark, BookingAssurance, ShopNotice, StaffPreview } from "@/components/booking/flight-shop";
+import { getSite } from "@/lib/settings";
 import { FxportSandboxForm } from "@/components/booking/fxport-sandbox-form";
 import { TravellerForm } from "@/components/booking/flight-traveller-form";
 import s from "@/components/booking/flight-shop.module.css";
 import { airportCity } from "@/lib/flight-geography";
 import { todayInRwanda } from "@/lib/flight-enquiry-schema";
 import { CABIN_LABEL, kindOf, parseShopSearch, searchQuery } from "@/lib/flight-shop-rules";
-import { fareFingerprint, priceFare, retailFlightPrice, ShopError, shopAvailability, type PricedFare } from "@/lib/flight-shop";
+import { fareFingerprint, priceFare, retailFlightPrice, ShopError, shopAvailability, type PricedFare, type ShopAvailability } from "@/lib/flight-shop";
+import { sampleResults } from "@/lib/flight-results-sample";
 import { requirePublicService } from "@/lib/publication";
 import { factorFor } from "@/lib/fxport/mapping";
 import { formatQuoteMoney } from "@/lib/quote-rules";
@@ -28,17 +30,21 @@ const countries = [...new Set(airports.map((row) => row[2] as string))]
   .sort((a, b) => a.name.localeCompare(b.name));
 const city = (code: string) => airportCity(code) ?? code;
 const when = (local: string) =>
-  new Date(`${local}:00Z`).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+  new Date(`${local.slice(0, 16)}:00Z`).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 
 export default async function FarePage({ params, searchParams }: {
   params: Promise<{ offer: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requirePublicService("FLIGHT");
-  const [{ offer: offerId }, query, viewer] = await Promise.all([params, searchParams, getCurrentUser()]);
-  const shop = await shopAvailability(viewer);
+  const [{ offer: offerId }, query, viewer, site] = await Promise.all([params, searchParams, getCurrentUser(), getSite()]);
   const today = todayInRwanda();
   const search = parseShopSearch(query, today);
+  // An invented fare from the results sample, to review the design locally; never in production.
+  const sample = process.env.NODE_ENV !== "production" && offerId.startsWith("sample-") && search.ok;
+  const shop: ShopAvailability = sample
+    ? { open: true, mode: "sandbox", config: { provider: "fxport", value: { ok: true, key: "sample", mode: "sandbox" } }, pricing: null, missing: [], ownerId: null }
+    : await shopAvailability(viewer);
   const back = search.ok ? `/flights/book?${searchQuery(search.search)}` : "/flights#flight-request";
 
   if (!shop.open) {
@@ -56,7 +62,10 @@ export default async function FarePage({ params, searchParams }: {
   let fare: PricedFare | null = null;
   let problem: string | null = null;
   try {
-    fare = await priceFare(shop.config, offerId);
+    const invented = sample && search.ok ? sampleResults(search.search).find((f) => f.id === offerId) : undefined;
+    fare = invented
+      ? { ...invented, documentsRequired: true, passengers: [{ id: "p1", type: "adult" }], holdable: false, priceGuaranteedUntil: null, mode: "sandbox" }
+      : await priceFare(shop.config, offerId);
   } catch (error) {
     if (!(error instanceof ShopError)) throw error;
     problem = error.message;
@@ -120,7 +129,7 @@ export default async function FarePage({ params, searchParams }: {
                     <dt>Baggage</dt><dd>{fare.baggage}</dd>
                     <dt>Changes</dt><dd>{fare.changeRule}</dd>
                     <dt>Refunds</dt><dd>{fare.refundRule}</dd>
-                    {shop.config.provider === "fxport" && fare.expiresAt && <><dt>Supplier ticketing deadline</dt><dd>{new Date(fare.expiresAt).toLocaleString("en-GB", { timeZone: "Africa/Kigali" })} Kigali time</dd></>}
+                    {shop.config.provider === "fxport" && fare.expiresAt && <><dt>Book before</dt><dd>{new Date(fare.expiresAt).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Kigali" })}, Kigali time</dd></>}
                     {fare.ancillaryBags?.length ? <><dt>Extra bags</dt><dd>
                       <ul>{fare.ancillaryBags.slice(0, 6).map((bag, i) => <li key={i}>{[bag.quantity && `${bag.quantity} checked`, bag.weightKg && `${bag.weightKg} kg`, bag.totalMinor !== undefined && new Intl.NumberFormat("en-RW", { style: "currency", currency: fare.currency }).format(bag.totalMinor / factorFor(fare.currency))].filter(Boolean).join(" · ")}</li>)}</ul>
                       Contact the desk to confirm which travellers and flights qualify and to add baggage.
@@ -132,6 +141,10 @@ export default async function FarePage({ params, searchParams }: {
                       : "This airline sells only for immediate payment: pay soon after you continue, while the price is current."}
                   </p>
                 </div>
+              </div>
+
+              <div style={{ marginBottom: "1.5rem" }}>
+                <BookingAssurance phone={site.contact.phone} phoneHref={site.contact.phoneHref} whatsapp={site.contact.whatsapp} />
               </div>
 
               {shop.config.provider === "fxport" && shop.mode === "sandbox" && viewer?.role === "ADMIN" ? (

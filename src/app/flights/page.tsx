@@ -5,7 +5,9 @@ import { Headset, Plane, ReceiptText, ShieldCheck, Smartphone, Ticket } from "lu
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { FaqSection, PairWith, Story } from "@/components/journey/sections";
-import { FlightEnquiryForm } from "@/components/booking/flight-enquiry-form";
+import { FlightEnquiryForm, type FlightPrefill } from "@/components/booking/flight-enquiry-form";
+import { airportCity } from "@/lib/flight-geography";
+import { parseShopSearch } from "@/lib/flight-shop-rules";
 import { AirportDirectoryProvider } from "@/components/booking/flight-airport-input";
 import { FlightRoutes } from "@/components/booking/flight-departures-board";
 import { airlines } from "@/lib/flight-airlines";
@@ -27,6 +29,19 @@ export const metadata: Metadata = {
 };
 
 const FORM_ID = "flight-request";
+
+/** A search sent back here to change, or to ask the desk about: the form starts from it. */
+function prefillFrom(query: Record<string, string | string[] | undefined>): FlightPrefill | undefined {
+  const parsed = parseShopSearch(query, todayInRwanda());
+  if (!parsed.ok || parsed.search.legs?.length) return undefined;
+  const { search } = parsed;
+  const label = (code: string) => `${airportCity(code) ?? code} (${code})`;
+  return {
+    origin: label(search.from), destination: label(search.to), departureDate: search.depart, returnDate: search.return ?? "",
+    adults: String(search.adults), children: String(search.children), infants: String(search.infants), cabin: search.cabin,
+    tripType: search.return ? "RETURN" : "ONE_WAY", nonstop: !!search.nonstop,
+  };
+}
 
 const assurances = [
   { icon: ReceiptText, title: "Fares in writing", body: "Each with how long the price holds" },
@@ -138,7 +153,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
 
           <div id={FORM_ID} className="mt-10 scroll-mt-24 sm:mt-12">
             <AirportDirectoryProvider>
-              <FlightEnquiryForm submissionKey={randomUUID()} today={todayInRwanda()} bookOnline={online} />
+              <FlightEnquiryForm submissionKey={randomUUID()} today={todayInRwanda()} bookOnline={online} prefill={prefillFrom(query)} />
             </AirportDirectoryProvider>
           </div>
 

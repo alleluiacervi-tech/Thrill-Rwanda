@@ -101,13 +101,20 @@ function useFareCalendar(origin: string, destination: string) {
 }
 
 /** `bookOnline`: live fares and online booking are open, so the search goes to them first. */
-export function FlightEnquiryForm({ submissionKey, today, bookOnline = false }: { submissionKey: string; today: string; bookOnline?: boolean }) {
+/** A search to start from, such as the one a traveller is changing: values in the form's own shape. */
+export type FlightPrefill = Partial<typeof initialRoute> & { tripType?: "RETURN" | "ONE_WAY"; nonstop?: boolean };
+
+export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, prefill }: { submissionKey: string; today: string; bookOnline?: boolean; prefill?: FlightPrefill }) {
   const [state, action, pending] = useActionState(submitFlightEnquiry, initial);
   const router = useRouter();
-  const [route, setRoute] = useState(initialRoute);
-  const [tripType, setTripType] = useState<(typeof tripTypes)[number][0]>("RETURN");
+  const [route, setRoute] = useState(() => {
+    const start = { ...initialRoute };
+    for (const key of Object.keys(initialRoute) as (keyof typeof initialRoute)[]) if (prefill?.[key]) start[key] = prefill[key];
+    return start;
+  });
+  const [tripType, setTripType] = useState<(typeof tripTypes)[number][0]>(prefill?.tripType ?? "RETURN");
   const multi = tripType === "MULTI_CITY";
-  const [nonstop, setNonstop] = useState(false);
+  const [nonstop, setNonstop] = useState(!!prefill?.nonstop);
   const [flexible, setFlexible] = useState(false);
   const [preferredAirline, setPreferredAirline] = useState<keyof typeof airlines | "">("");
   const [drafts, setDrafts] = useState<LegDraft[]>([{ id: 1, destination: "", departureDate: "" }]);

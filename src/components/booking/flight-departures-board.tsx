@@ -34,15 +34,15 @@ const routed = allDestinations.filter((place): place is Destination & { lat: num
 type View = "cheap" | "deals" | "trending" | "all";
 /** [phone, wider]: the full names do not fit side by side on a phone. */
 const VIEW_LABEL: Record<View, [string, string]> = {
-  cheap: ["Cheapest", "Cheap flights"],
-  deals: ["Deals", "Best deals"],
-  trending: ["Trending", "Trending"],
-  all: ["Regions", "By region"],
+  cheap: ["Lowest", "Lowest fares"],
+  deals: ["Drops", "Price drops"],
+  trending: ["Popular", "Popular"],
+  all: ["Explore", "Explore"],
 };
 
 /**
- * The fares band: the board beside the globe. Cheap flights, Best deals and
- * Trending appear only when there is real data behind them
+ * The fares band: the board beside the globe. Lowest fares, Price drops and
+ * Popular appear only when there is real data behind them
  * (src/lib/fare-board.ts); All destinations is always there. The rows in view
  * light their routes on the globe, the row under the pointer turns the globe
  * to it, and choosing a city fills the search (with the fare's date, if any).
@@ -50,9 +50,9 @@ const VIEW_LABEL: Record<View, [string, string]> = {
  */
 export function FlightRoutes({ formId, fares, bookOnline = false, children }: { formId: string; fares: FareBoard; bookOnline?: boolean; children: React.ReactNode }) {
   const router = useRouter();
-  // Every tab is always there. One without data says so and offers the way in,
-  // rather than vanishing; nothing on it is invented.
-  const views: View[] = ["cheap", "deals", "trending", "all"];
+  // Price drops shows only once the fare history can find one; the other tabs
+  // are always there, and one without data offers the way in. Nothing is invented.
+  const views: View[] = fares.deals.length ? ["cheap", "deals", "trending", "all"] : ["cheap", "trending", "all"];
   const [view, setView] = useState<View>(() => views.find((v) => v !== "all" && fares[v].length > 0) ?? "cheap");
   const [region, setRegion] = useState(destinationRegions[0].id);
   const [focus, setFocus] = useState<string | null>(null);
