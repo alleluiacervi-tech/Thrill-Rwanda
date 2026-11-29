@@ -39,7 +39,7 @@ function prefillFrom(query: Record<string, string | string[] | undefined>): Flig
   return {
     origin: label(search.from), destination: label(search.to), departureDate: search.depart, returnDate: search.return ?? "",
     adults: String(search.adults), children: String(search.children), infants: String(search.infants), cabin: search.cabin,
-    tripType: search.return ? "RETURN" : "ONE_WAY", nonstop: !!search.nonstop,
+    tripType: search.return ? "RETURN" : "ONE_WAY", nonstop: !!search.nonstop, childAges: search.childAges,
   };
 }
 

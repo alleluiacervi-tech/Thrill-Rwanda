@@ -14,6 +14,7 @@ import {
 import { optionDraftFromRow } from "./ticketing-drafts";
 import { DuffelBooking, DuffelNotConnected, LiveFares } from "./duffel-panel";
 import { duffelStatus } from "@/lib/ticketing-duffel";
+import { FxportRefundQuote } from "./fxport-refund-quote";
 import { DeadlineChip, FlightCard, Panel, StageTracker, StatusPill, shortDate } from "./ticketing-ui";
 
 const fullName = (p: { title: string; givenNames: string; surname: string }) => `${p.title ? `${p.title} ` : ""}${p.givenNames} ${p.surname}`.toUpperCase();
@@ -192,6 +193,7 @@ export async function TicketingCase({ reference, base }: { reference: string; ba
             <p className="font-semibold">FX-Port booking</p>
             <p>{file.externalStatus ? label(file.externalStatus) : "Awaiting verified payment"}{file.externalOrderId ? ` · Supplier reference ${file.externalOrderId}` : ""}</p>
             {["ATTEMPTING", "HOLD_ATTEMPTING", "RELEASE_ATTEMPTING", "NEEDS_DESK"].includes(file.externalStatus ?? "") && <p>Check the enquiry activity and reconcile the last request in FX-Port before issuing or cancelling with the supplier.</p>}
+            {status === "ISSUED" && file.externalOrderId ? <FxportRefundQuote reference={enquiry.reference} /> : null}
           </div>}
           {showDuffelBooking && duffel.configured && (
             <div className="mb-6">

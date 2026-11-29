@@ -102,7 +102,7 @@ function useFareCalendar(origin: string, destination: string) {
 
 /** `bookOnline`: live fares and online booking are open, so the search goes to them first. */
 /** A search to start from, such as the one a traveller is changing: values in the form's own shape. */
-export type FlightPrefill = Partial<typeof initialRoute> & { tripType?: "RETURN" | "ONE_WAY"; nonstop?: boolean };
+export type FlightPrefill = Partial<typeof initialRoute> & { tripType?: "RETURN" | "ONE_WAY"; nonstop?: boolean; childAges?: number[] };
 
 export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, prefill }: { submissionKey: string; today: string; bookOnline?: boolean; prefill?: FlightPrefill }) {
   const [state, action, pending] = useActionState(submitFlightEnquiry, initial);
@@ -115,6 +115,8 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
   const [tripType, setTripType] = useState<(typeof tripTypes)[number][0]>(prefill?.tripType ?? "RETURN");
   const multi = tripType === "MULTI_CITY";
   const [nonstop, setNonstop] = useState(!!prefill?.nonstop);
+  // Each child's age, "" until chosen: online fares for children are priced by age.
+  const [childAges, setChildAges] = useState<string[]>(() => (prefill?.childAges ?? []).map(String));
   const [flexible, setFlexible] = useState(false);
   const [preferredAirline, setPreferredAirline] = useState<keyof typeof airlines | "">("");
   const [drafts, setDrafts] = useState<LegDraft[]>([{ id: 1, destination: "", departureDate: "" }]);
@@ -211,6 +213,8 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
     }
     if (count.adults !== 1) query.set("adults", String(count.adults));
     if (count.children) query.set("children", String(count.children));
+    const ages = childAges.slice(0, count.children);
+    if (count.children && ages.length === count.children && ages.every(Boolean)) query.set("childAges", ages.join(","));
     if (count.infants) query.set("infants", String(count.infants));
     if (route.cabin !== "ECONOMY") query.set("cabin", route.cabin);
     return query.toString();
@@ -395,6 +399,16 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
               max={count.adults + room} onChange={n => set("adults", String(n))} />
             <Stepper label="Children" note="2 to 11 years" value={count.children} min={0}
               max={count.children + room} onChange={n => set("children", String(n))} />
+            {bookOnline && count.children > 0 && <fieldset className={s.ages}>
+              <legend>Age of each child on the day of travel</legend>
+              <div>{Array.from({ length: count.children }, (_, i) => <label key={i}>
+                <span className="sr-only">Child {i + 1} age</span>
+                <select value={childAges[i] ?? ""} onChange={e => setChildAges(prev => { const next = [...prev]; next[i] = e.target.value; return next; })}>
+                  <option value="">Child {i + 1}</option>
+                  {Array.from({ length: 10 }, (_, n) => n + 2).map(age => <option key={age} value={age}>{age} years</option>)}
+                </select>
+              </label>)}</div>
+            </fieldset>}
             <Stepper label="Infants" note="Under 2, on an adult's lap" value={count.infants} min={0}
               max={Math.min(count.adults, count.infants + room)} onChange={n => set("infants", String(n))} />
             <fieldset className={s.cabins}>

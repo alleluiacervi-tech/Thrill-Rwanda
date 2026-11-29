@@ -11,6 +11,7 @@ const endpoint = z.object({
 });
 const condition = z.object({ allowed: z.boolean(), penaltyAmount: z.coerce.number().optional(), penaltyCurrency: z.string().optional() });
 const rules = z.object({ changeBeforeDeparture: condition.nullish(), refundBeforeDeparture: condition.nullish() });
+const amenity = z.object({ description: z.string(), isChargeable: z.boolean().nullish(), amenityType: z.string().nullish() });
 const bag = z.object({ quantity: z.number().int().nonnegative().nullish(), weight: z.number().nonnegative().nullish(), weightUnit: z.string().nullish() });
 const fare = z.object({
   id: z.string(), lastTicketingDateTime: z.string().nullish(), supportHold: z.boolean().optional(), requiresACD: z.boolean().optional(),
@@ -29,10 +30,14 @@ const fare = z.object({
     })).min(1),
   })).min(1),
   conditions: rules.nullish(),
+  validatingAirline: z.array(z.object({ code: z.string(), name: z.string().nullish() })).nullish().catch(undefined),
   travelerPricing: z.array(z.object({
     travelerId: z.string(), travelerType: z.string(),
     price: z.object({ b2bPrice: z.number().nonnegative() }).optional(),
-    fareDetailsBySegment: z.array(z.object({ segmentId: z.string(), includedCheckedBags: bag.nullish().catch(undefined), includedCabinBags: bag.nullish().catch(undefined) })).optional(),
+    fareDetailsBySegment: z.array(z.object({
+      segmentId: z.string(), includedCheckedBags: bag.nullish().catch(undefined), includedCabinBags: bag.nullish().catch(undefined),
+      amenities: z.array(amenity.nullable().catch(null)).nullish().catch(undefined),
+    })).optional(),
   })).default([]),
   additionalServices: z.object({ baggage: z.array(z.object({
     quantity: z.number().optional(), maxWeightKg: z.number().optional(), convertedPriceAmount: z.number().nonnegative().optional(),
@@ -57,7 +62,22 @@ function describeRule(value: z.infer<typeof condition> | null | undefined) {
 }
 function baggageLabel(value: z.infer<typeof bag> | null | undefined) {
   if (value?.quantity === undefined || value.quantity === null) return value?.weight != null && value.weightUnit ? `${value.weight} ${value.weightUnit}` : "details unavailable";
-  return `${value.quantity} ${value.quantity === 1 ? "piece" : "pieces"}`;
+  return value.quantity === 0 ? "none" : `${value.quantity} ${value.quantity === 1 ? "piece" : "pieces"}`;
+}
+
+type Amenity = z.infer<typeof amenity>;
+/** Legroom, power, Wi-Fi and screens, as the airline's fare family describes them ("31 INCH SEAT PITCH"). */
+export function onboardFrom(list: Amenity[]) {
+  if (!list.length) return undefined;
+  const pitches = list.flatMap(a => /(\d{2})\s*INCH SEAT PITCH/i.exec(a.description)?.[1] ?? []).map(Number);
+  const wifi = list.filter(a => a.amenityType?.toUpperCase() === "WIFI" || /WI-?FI/i.test(a.description));
+  const onboard = {
+    ...(pitches.length ? { legroom: Math.min(...pitches) } : {}),
+    ...(list.some(a => /POWER|USB/i.test(a.description)) ? { power: true } : {}),
+    ...(wifi.length ? { wifi: wifi.every(a => a.isChargeable) ? "paid" as const : "free" as const } : {}),
+    ...(list.some(a => /ENTERTAINMENT|SCREEN|VIDEO|IFE/i.test(a.description)) ? { entertainment: true } : {}),
+  };
+  return Object.keys(onboard).length ? onboard : undefined;
 }
 
 export function normalizeFxFare(searchId: string, raw: unknown): VerifiedFare | null {
@@ -78,6 +98,14 @@ export function normalizeFxFare(searchId: string, raw: unknown): VerifiedFare | 
     return labels.length === 1 ? labels[0] : labels.length ? "varies by segment or traveller" : "details unavailable";
   };
   const baggage = `Checked baggage: ${allowance("includedCheckedBags")}. Cabin baggage: ${allowance("includedCabinBags")}.`;
+  const fewest = (key: "includedCheckedBags" | "includedCabinBags") => {
+    const counts = allDetails.map(d => d[key]?.quantity);
+    return counts.length && counts.every((n): n is number => typeof n === "number") ? Math.min(...counts) : null;
+  };
+  const bags = allDetails.length ? { checked: fewest("includedCheckedBags"), cabin: fewest("includedCabinBags") } : undefined;
+  // The first traveller's fare family on every flight: the same for everyone on one offer.
+  const onboard = onboardFrom((travelers[0]?.fareDetailsBySegment ?? []).flatMap(d => (d.amenities ?? []).filter((a): a is Amenity => !!a)));
+  const validating = data.validatingAirline?.[0];
   const deadline = data.lastTicketingDateTime;
   const expiresAt = deadline && Number.isFinite(Date.parse(deadline)) ? deadline : "";
   const fareBrand = first.brandedFareLabel || first.brandedFare || "";
@@ -98,7 +126,8 @@ export function normalizeFxFare(searchId: string, raw: unknown): VerifiedFare | 
           fromName: s.departure.airportName ?? undefined, toName: s.arrival.airportName ?? undefined,
           fromZone: s.departure.timeZone ?? undefined, toZone: s.arrival.timeZone ?? undefined,
           terminal: s.departure.terminal ?? undefined, arrivalTerminal: s.arrival.terminal ?? undefined,
-          operating: s.flight.operatingCarrierName || s.flight.operatingCarrier || undefined,
+          // Only a codeshare names the operating airline: "WB5943, operated by Qatar Airways".
+          operating: s.flight.operatingCarrier && s.flight.operatingCarrier !== s.flight.carrierCode ? s.flight.operatingCarrierName || s.flight.operatingCarrier : undefined,
           aircraft: s.flight.aircraftName || s.flight.aircraftCode || undefined, cabin: s.cabin,
           connectionMinutes: typeof layover === "number" && Number.isFinite(layover) && layover >= 0 ? Math.round(layover) : undefined,
         };
@@ -114,6 +143,8 @@ export function normalizeFxFare(searchId: string, raw: unknown): VerifiedFare | 
   return {
     id, airline, totalMinor, currency, expiresAt, fareBrand, baggage, changeRule, refundRule, slices,
     checkedBag: allDetails.length ? allDetails.every(d => (d.includedCheckedBags?.quantity ?? d.includedCheckedBags?.weight ?? 0) > 0) : undefined,
+    bags, onboard,
+    issuedBy: validating && validating.code !== airline.code ? { code: validating.code, name: validating.name || validating.code } : undefined,
     refundable: rule?.refundBeforeDeparture?.allowed,
     passengers: travelers.map(t => ({ id: t.travelerId, type: ({ ADULT: "adult", CHILD: "child", INFANT: "infant_without_seat", INFANT_WITHOUT_SEAT: "infant_without_seat", HELD_INFANT: "infant_without_seat" } as Record<string, string>)[t.travelerType.toUpperCase()] ?? null })),
     holdable: data.supportHold === true,

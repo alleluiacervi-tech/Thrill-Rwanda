@@ -16,6 +16,12 @@ export type FlightFare = {
   fareBrand: string;
   baggage: string;
   checkedBag?: boolean;
+  /** Bags included for each traveller on every flight (the fewest when they differ); null when the airline does not say. */
+  bags?: { checked: number | null; cabin: number | null };
+  /** What the fare family includes on board, from the airline's branded-fare data. */
+  onboard?: { legroom?: number; power?: boolean; wifi?: "free" | "paid"; entertainment?: boolean };
+  /** The airline whose ticket and rules govern the fare, when it is not the airline shown. */
+  issuedBy?: { code: string; name: string };
   refundable?: boolean;
   changeRule: string;
   refundRule: string;

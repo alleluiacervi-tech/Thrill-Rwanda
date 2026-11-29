@@ -182,8 +182,8 @@ export default async function BookFlightsPage({ searchParams }: { searchParams: 
                 const retail = retailFlightPrice(shop.config, fare, parsed.search.adults + parsed.search.children + parsed.search.infants, shop.pricing);
                 const currency = retail ? "RWF" : fare.currency;
                 const amount = (retail?.totalRwf ?? fare.totalMinor) / factorFor(currency);
-                const { id, airline, slices, baggage, fareBrand, checkedBag, refundable } = fare;
-                return { fare: { id, airline, slices, baggage, fareBrand, checkedBag, refundable }, currency, amount, price: retail ? formatQuoteMoney(amount, "RWF") : new Intl.NumberFormat("en-RW", { style: "currency", currency }).format(amount),
+                const { id, airline, slices, baggage, fareBrand, checkedBag, refundable, bags, onboard, issuedBy } = fare;
+                return { fare: { id, airline, slices, baggage, fareBrand, checkedBag, refundable, bags, onboard, issuedBy }, currency, amount, price: retail ? formatQuoteMoney(amount, "RWF") : new Intl.NumberFormat("en-RW", { style: "currency", currency }).format(amount),
                   displayOnly: !retail, href: `/flights/book/${fare.id}?${searchQuery(parsed.search)}` };
               })} />
               {results.total > results.results.length && <p className={s.count}>Showing up to {results.results.length} supplier fares. Narrow the route or dates to refine the search.</p>}

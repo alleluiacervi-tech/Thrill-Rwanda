@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Briefcase, CalendarDays, Headset, Plane, ShieldCheck, Smartphone, Ticket, UsersRound } from "lucide-react";
+import { Armchair, ArrowRight, CalendarDays, Check, Headset, Luggage, Plane, Plug, ShieldCheck, Smartphone, Ticket, UsersRound, Wifi } from "lucide-react";
+import { bagFacts } from "@/lib/flight-baggage";
 import { PaymentLogos } from "@/components/ui/payment-logos";
 import type { FareCard as FareResult } from "@/lib/flight-provider";
 import { CABIN_LABEL, searchQuery, travellersText, type ShopSearch } from "@/lib/flight-shop-rules";
@@ -77,6 +78,37 @@ export function AirlineMark({ airline }: { airline: FareResult["airline"] }) {
   );
 }
 
+/** "Boeing 737-700 (winglets)/BBJ1" reads "Boeing 737-700". */
+export const aircraftName = (name: string) => name.replace(/\s*\(.*?\)/g, "").replace(/\/.*$/, "").trim();
+
+/** Flight numbers, a codeshare's real operator, aircraft and cabin: "WB5943 operated by Qatar Airways · Boeing 777 · Economy". */
+function FlightLine({ fare }: { fare: FareResult }) {
+  const segments = fare.slices.flatMap(l => l.segments);
+  const flights = fare.slices.map(l => l.segments.map(seg => seg.operating ? `${seg.flight} operated by ${seg.operating}` : seg.flight).join(" / ")).join(" · ");
+  const aircraft = [...new Set(segments.flatMap(seg => seg.aircraft ? [aircraftName(seg.aircraft)] : []))];
+  const cabins = [...new Set(segments.flatMap(seg => seg.cabin ? [CABIN_LABEL[seg.cabin]] : []))];
+  return <p className={s.flightLine}>{[flights, aircraft.join(", "), cabins.join(", "), fare.issuedBy ? `Ticket issued by ${fare.issuedBy.name}` : ""].filter(Boolean).join(" · ")}</p>;
+}
+
+/** Bags, refunds and what is on board, one icon each. */
+function FareFacts({ fare }: { fare: FareResult }) {
+  const bags = bagFacts(fare);
+  const onboard = fare.onboard;
+  const items = [
+    { icon: Luggage, text: bags?.short ?? fare.baggage, key: "bags" },
+    fare.refundable === true ? { icon: Check, text: "Refund allowed, fees may apply", key: "refund" } : null,
+    onboard?.legroom ? { icon: Armchair, text: `${onboard.legroom} in legroom`, key: "seat" } : null,
+    onboard?.wifi ? { icon: Wifi, text: onboard.wifi === "free" ? "Free Wi-Fi" : "Wi-Fi (paid)", key: "wifi" } : null,
+    onboard?.power ? { icon: Plug, text: "Power", key: "power" } : null,
+  ].filter((x): x is NonNullable<typeof x> => !!x);
+  return (
+    <ul className={s.facts}>
+      {fare.fareBrand ? <li className={s.brand}>{fare.fareBrand}</li> : null}
+      {items.map(({ icon: Icon, text, key }) => <li key={key}><Icon aria-hidden />{text}</li>)}
+    </ul>
+  );
+}
+
 export type FareOption = { id: string; label: string; price: string; href: string; perks: string[]; extra: number | null; currency: string };
 
 export function FareRow({ fare, href, returning, price, sub, badge, from = false, options }: {
@@ -105,26 +137,21 @@ export function FareRow({ fare, href, returning, price, sub, badge, from = false
         {fare.slices.map((slice, i) => (
           <Leg key={i} slice={slice} label={fare.slices.length > 2 ? `Flight ${i + 1}` : returning ? `${i === 0 ? "Out" : "Back"}, ${dayText(slice.segments[0]?.departLocal ?? "")}` : undefined} />
         ))}
-        {fare.slices.some(l => l.segments.some(seg => seg.cabin)) && <p className={s.fareMeta}>{fare.slices.map(l => l.segments.map(seg => seg.flight).join(" / ")).join(" · ")} · {[...new Set(fare.slices.flatMap(l => l.segments.map(seg => seg.cabin && CABIN_LABEL[seg.cabin])))].filter(Boolean).join(", ")}</p>}
+        <FlightLine fare={fare} />
         {options ? (
           <ul className={s.options} aria-label="Fares on these flights">
             {options.map((o) => (
               <li key={o.id}>
                 <Link href={o.href} className={s.option} aria-label={`${o.label}, ${o.price}${o.perks.length ? `, ${o.perks.join(", ").toLowerCase()}` : ""}`}>
                   <span className={s.optionName}>{o.label}</span>
-                  <span className={s.optionPerks}>{o.perks.join(" · ") || "See fare rules"}</span>
+                  <span className={s.optionPerks}>{o.perks.length ? o.perks.map(p => <span key={p}>{p}</span>) : <span>See fare rules</span>}</span>
                   <span className={s.optionPrice}>{o.price}{o.extra ? <small>{more(o)}</small> : null}</span>
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className={s.fareMeta}>
-            <Briefcase aria-hidden />
-            {fare.baggage}
-            {fare.fareBrand ? <span>{fare.fareBrand}</span> : null}
-            {fare.refundable === true ? <span>Refund allowed before departure, fees may apply</span> : null}
-          </p>
+          <FareFacts fare={fare} />
         )}
       </div>
       <div className={s.fareBuy}>
