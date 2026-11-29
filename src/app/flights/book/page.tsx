@@ -11,11 +11,11 @@ import { AirportDirectoryProvider } from "@/components/booking/flight-airport-in
 import { ResultsSearch } from "@/components/booking/results-search";
 import { prefillFromSearch } from "@/lib/flight-prefill";
 import { factorFor } from "@/lib/fxport/mapping";
-import { SearchSummary, ShopNotice, StaffPreview } from "@/components/booking/flight-shop";
+import { ShopNotice, StaffPreview } from "@/components/booking/flight-shop";
 import s from "@/components/booking/flight-shop.module.css";
 import { airportCity } from "@/lib/flight-geography";
 import { todayInRwanda } from "@/lib/flight-enquiry-schema";
-import { parseShopSearch, searchQuery, travellersText, type ShopSearch } from "@/lib/flight-shop-rules";
+import { CABIN_LABEL, parseShopSearch, searchQuery, travellersText, type ShopSearch } from "@/lib/flight-shop-rules";
 import { formatQuoteMoney } from "@/lib/quote-rules";
 import { nearbyAlternatives, retailFlightPrice, ShopError, shopAvailability, shopFlights, type Alternative, type ShopAvailability, type ShopResults } from "@/lib/flight-shop";
 import { nearbyAirports } from "@/lib/flight-nearby";
@@ -33,6 +33,9 @@ export const metadata: Metadata = {
 };
 
 const place = (code: string) => airportCity(code) ?? code;
+/** City names for every airport in the results, for the cards and the trip panel. */
+const placesOf = (fares: FlightFare[]) =>
+  Object.fromEntries([...new Set(fares.flatMap(f => f.slices.flatMap(l => [l.from, l.to, ...l.segments.flatMap(seg => [seg.from, seg.to])])))].map(code => [code, place(code)]));
 const shiftDay = (iso: string, days: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 const dayLabel = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -107,14 +110,27 @@ export default async function BookFlightsPage({ searchParams }: { searchParams: 
     return retail ? formatQuoteMoney(retail.totalRwf, "RWF") : new Intl.NumberFormat("en-RW", { style: "currency", currency: fare.currency }).format(fare.totalMinor / factorFor(fare.currency));
   };
 
+  const title = parsed.ok ? (
+    <h1 className={s.resultsTitle}>
+      {parsed.search.legs?.length ? `Flights from ${place(parsed.search.from)}` : `Flights from ${place(parsed.search.from)} to ${place(parsed.search.to)}`}
+    </h1>
+  ) : null;
+
   return (
     <PageShell>
       <section className={s.page}>
         <Container>
           <div className={s.head}>
             {shop.missing.length ? <StaffPreview missing={shop.missing} /> : null}
-            <h1 className={s.title}>{parsed.ok ? "Choose your flight" : "Search flights"}</h1>
-            <ResultsSearch summary={parsed.ok ? <SearchSummary search={parsed.search} place={place} action={false} /> : undefined}>
+            {parsed.ok ? null : <h1 className={s.title}>Search flights</h1>}
+            <ResultsSearch summary={parsed.ok ? {
+              from: { city: place(parsed.search.from), code: parsed.search.from },
+              to: { city: place(parsed.search.to), code: parsed.search.to },
+              round: !!parsed.search.return,
+              dates: parsed.search.return ? `${dayLabel(parsed.search.depart)} – ${dayLabel(parsed.search.return)}`
+                : parsed.search.legs?.length ? `${dayLabel(parsed.search.depart)}, ${parsed.search.legs.length + 1} flights` : `${dayLabel(parsed.search.depart)}, one way`,
+              travellers: `${travellersText(parsed.search)}, ${CABIN_LABEL[parsed.search.cabin].toLowerCase()}`,
+            } : undefined}>
               <AirportDirectoryProvider>
                 {/* Keyed to the search, so moving to other dates starts the form from them. */}
                 <FlightEnquiryForm key={parsed.ok ? searchQuery(parsed.search) : "new"} compact bookOnline submissionKey={randomUUID()}
@@ -138,6 +154,7 @@ export default async function BookFlightsPage({ searchParams }: { searchParams: 
             </ShopNotice>
           ) : results && parsed.ok && results.results.length === 0 ? (
             <div className={s.noFares}>
+              {title}
               <div className={s.notice} role="status">
                 <p className={s.noticeTitle}>No online fares from {place(parsed.search.from)} to {place(parsed.search.to)} on these dates</p>
                 <p className={s.noticeBody}>
@@ -187,12 +204,14 @@ export default async function BookFlightsPage({ searchParams }: { searchParams: 
             </div>
           ) : results && parsed.ok ? (
             <>
-              <FlightResults returning={!!parsed.search.return} priceNote={`Prices are totals for ${travellersText(parsed.search)}, taxes and fees included.`} rows={results.results.map(fare => {
+              <FlightResults returning={!!parsed.search.return} heading={title} places={placesOf(results.results)}
+                priceNote={`Prices are totals for ${travellersText(parsed.search)}, taxes and fees included.`} rows={results.results.map(fare => {
                 const retail = retailFlightPrice(shop.config, fare, parsed.search.adults + parsed.search.children + parsed.search.infants, shop.pricing);
                 const currency = retail ? "RWF" : fare.currency;
                 const amount = (retail?.totalRwf ?? fare.totalMinor) / factorFor(currency);
                 const { id, airline, slices, baggage, fareBrand, checkedBag, refundable, bags, onboard, issuedBy } = fare;
-                return { fare: { id, airline, slices, baggage, fareBrand, checkedBag, refundable, bags, onboard, issuedBy }, currency, amount, price: retail ? formatQuoteMoney(amount, "RWF") : new Intl.NumberFormat("en-RW", { style: "currency", currency }).format(amount),
+                return { fare: { id, airline, slices, baggage, fareBrand, checkedBag, refundable, bags, onboard, issuedBy }, currency, amount,
+                  rules: { change: fare.changeRule, refund: fare.refundRule }, price: retail ? formatQuoteMoney(amount, "RWF") : new Intl.NumberFormat("en-RW", { style: "currency", currency }).format(amount),
                   displayOnly: !retail, href: `/flights/book/${fare.id}?${searchQuery(parsed.search)}` };
               })} />
               {results.total > results.results.length && <p className={s.count}>Showing up to {results.results.length} supplier fares. Narrow the route or dates to refine the search.</p>}

@@ -23,20 +23,44 @@
 .change:hover { background: rgb(255 255 255 / 0.1); }
 .change:focus-visible, .select:focus-visible, .secondary:focus-visible { outline: 2px solid var(--color-sun-500); outline-offset: 2px; }
 
-/* ---- search above the results ---- */
+/* ---- search above the results: one line that opens the form ---- */
 .resultsSearch { display: grid; gap: 0.75rem; }
-.summaryBar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem;
-  padding: 1.1rem 1.4rem; border-radius: 1rem; background: var(--color-forest-950); color: #fff;
+.searchLine {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) auto auto auto; align-items: center; gap: 0; width: 100%;
+  border-radius: 1rem; background: #fff; border: 1px solid var(--color-bone-300); text-align: left;
+  box-shadow: 0 10px 30px -26px rgb(8 20 15 / 0.5); transition: border-color 0.15s;
 }
-.summaryBar > .summary { flex: 1 1 auto; padding: 0; border-radius: 0; background: none; }
-.summaryBar > .change { display: inline-flex; align-items: center; gap: 0.4rem; }
-.searchEditor { display: none; }
-.resultsSearch[data-open] .searchEditor { display: block; }
-/* Wide screens: the form itself is the search bar. */
-@media (min-width: 901px) {
-  .resultsSearch .summaryBar { display: none; }
-  .resultsSearch .searchEditor { display: block; }
+.searchLine:hover { border-color: var(--color-forest-400); }
+.searchLine:focus-visible { outline: 2px solid var(--color-sun-500); outline-offset: 2px; }
+.searchLine > span { padding: 0.9rem 1.25rem; }
+.searchLine > span + span { border-left: 1px solid var(--color-bone-200); }
+.searchRoute { display: flex; align-items: center; gap: 0.75rem; min-width: 0; color: var(--color-forest-950); }
+.searchRoute > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.searchRoute b { font-size: 1.05rem; }
+.searchRoute small { font-size: 0.82rem; font-weight: 700; color: var(--color-bone-600); }
+.searchRoute svg { width: 1.1rem; height: 1.1rem; flex: none; color: var(--color-forest-700); }
+.searchFact { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; font-weight: 600; color: var(--color-bone-800); white-space: nowrap; }
+.searchFact svg { width: 1.05rem; height: 1.05rem; color: var(--color-forest-700); }
+.searchLine > .searchEdit {
+  display: inline-flex; align-items: center; gap: 0.45rem; margin: 0.45rem; padding: 0.7rem 1.15rem; border: 0; border-radius: 0.75rem;
+  background: var(--color-sun-500); color: var(--color-forest-950); font-weight: 800; font-size: 0.92rem; white-space: nowrap;
+}
+.searchLine:hover .searchEdit { background: var(--color-sun-400); }
+.searchEdit svg { width: 1rem; height: 1rem; }
+.searchEditor[hidden] { display: none; }
+.resultsTitle { font-family: var(--font-display); font-size: clamp(1.45rem, 2.6vw, 1.9rem); line-height: 1.15; color: var(--color-forest-950); }
+.resultsTitle + p { margin-top: -0.6rem; }
+@media (max-width: 860px) {
+  .searchLine { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "route edit" "facts edit"; }
+  .searchLine > span { padding: 0; }
+  .searchLine > span + span { border-left: 0; }
+  .searchRoute { grid-area: route; padding: 0.8rem 0 0.15rem 1rem !important; }
+  .searchRoute b { font-size: 0.98rem; }
+  .searchFact { grid-area: facts; padding: 0 0 0.8rem 1rem !important; font-size: 0.82rem; color: var(--color-bone-700); }
+  .searchFact svg { display: none; }
+  .searchFact + .searchFact { display: none; }
+  .searchLine > .searchEdit { grid-area: edit; align-self: center; margin-right: 0.6rem; padding: 0.65rem; border-radius: 999px; font-size: 0; gap: 0; }
+  .searchEdit svg { width: 1.15rem; height: 1.15rem; }
 }
 
 .count { margin: 0 0 0.75rem; font-size: 0.9rem; color: var(--color-bone-600); }

@@ -1,8 +1,13 @@
-.form { display: grid; gap: 1rem; }
+.form { display: grid; gap: 1.25rem; }
+.passport {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: start; padding: 0.9rem 1.1rem;
+  border-radius: 0.9rem; background: var(--color-lake-50); border: 1px solid var(--color-lake-200, #c6dfe9); font-size: 0.9rem; line-height: 1.5; color: var(--color-lake-900, #0f3a4a);
+}
+.passport svg { width: 1.2rem; height: 1.2rem; margin-top: 0.1rem; color: var(--color-lake-700); }
 
-.person { display: grid; gap: 1rem; padding: 1.25rem 1.5rem 1.5rem; border-radius: 1rem; background: #fff; border: 1px solid var(--color-bone-300); }
+.person { display: grid; gap: 1rem; padding: 1.4rem 1.5rem 1.5rem; border-radius: 1.1rem; background: #fff; border: 1px solid var(--color-bone-300); }
 .person legend { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; padding: 0; float: left; width: 100%; margin-bottom: 0.25rem; }
-.person legend span { font-family: var(--font-display); font-size: 1.2rem; color: var(--color-forest-950); }
+.person legend span { font-family: var(--font-display); font-size: 1.35rem; color: var(--color-forest-950); }
 .person legend small { font-size: 0.82rem; color: var(--color-bone-600); }
 
 /* Twelve columns: title, given names, surname; then date of birth and the passport, a quarter each. */
@@ -20,7 +25,7 @@
 .grid input:focus-visible, .grid select:focus-visible { outline: 2px solid var(--color-forest-600); outline-offset: 1px; border-color: var(--color-forest-600); background: #fff; }
 .grid input::placeholder { color: var(--color-bone-500); }
 
-.summary { display: grid; gap: 1rem; padding: 1.5rem; border-radius: 1rem; background: var(--color-forest-950); color: #fff; }
+.summary { display: grid; gap: 1rem; padding: 1.5rem; border-radius: 1.1rem; background: var(--color-forest-950); color: #fff; }
 .summary dl { display: grid; gap: 0.5rem; }
 .summary dl div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.95rem; color: rgb(255 255 255 / 0.8); }
 .summary dd { font-variant-numeric: tabular-nums; }

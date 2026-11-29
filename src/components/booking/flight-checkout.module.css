@@ -1,0 +1,97 @@
+/* The fare page: steps, two columns, what the fare includes, the trip summary. */
+
+.steps {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem;
+  padding: 0.35rem; border-radius: 999px; background: #fff; border: 1px solid var(--color-bone-300);
+  counter-reset: step;
+}
+.steps li {
+  display: flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 2.6rem; padding: 0 0.75rem;
+  border-radius: 999px; font-size: 0.92rem; font-weight: 700; color: var(--color-bone-600); white-space: nowrap;
+}
+.steps li > span:first-child {
+  display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; flex: none;
+  font-size: 0.8rem; font-weight: 800; background: var(--color-bone-100); color: var(--color-bone-700);
+}
+.steps li > span svg { width: 0.95rem; height: 0.95rem; }
+.steps li[data-state="done"] { color: var(--color-forest-800); }
+.steps li[data-state="done"] > span:first-child { background: var(--color-forest-100); color: var(--color-forest-800); }
+.steps li[data-state="now"] { background: var(--color-forest-950); color: #fff; }
+.steps li[data-state="now"] > span:first-child { background: var(--color-sun-500); color: var(--color-forest-950); }
+
+.top { display: grid; gap: 1.25rem; margin-bottom: 1.5rem; }
+.topRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.back { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.92rem; font-weight: 700; color: var(--color-forest-800); }
+.back svg { width: 1rem; height: 1rem; }
+.back:hover { color: var(--color-forest-950); text-decoration: underline; text-underline-offset: 3px; }
+.title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.1; color: var(--color-forest-950); }
+.title svg { width: 1.4rem; height: 1.4rem; color: var(--color-forest-600); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 1.75rem; align-items: start; }
+.main { display: grid; gap: 1.25rem; min-width: 0; }
+
+.card { display: grid; gap: 1rem; padding: 1.4rem 1.5rem; border-radius: 1.1rem; background: #fff; border: 1px solid var(--color-bone-300); }
+.cardHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.cardHead h2 { font-family: var(--font-display); font-size: 1.35rem; color: var(--color-forest-950); }
+.brand { padding: 0.25rem 0.75rem; border-radius: 0.45rem; background: var(--color-lake-50); color: var(--color-lake-800); font-size: 0.85rem; font-weight: 800; }
+
+.includes { display: grid; }
+.includes li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: start; gap: 0.9rem; padding: 0.85rem 0; border-top: 1px solid var(--color-bone-200); }
+.includes li:first-child { border-top: 0; padding-top: 0.25rem; }
+.includeIcon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.7rem; background: var(--color-forest-50, #eef6f1); color: var(--color-forest-800); }
+.includeIcon svg { width: 1.2rem; height: 1.2rem; }
+.includes li div { display: grid; gap: 0.15rem; font-size: 0.9rem; color: var(--color-bone-700); line-height: 1.45; }
+.includes li b { font-size: 0.98rem; color: var(--color-bone-900); }
+.includes small { display: block; margin-top: 0.2rem; font-size: 0.8rem; color: var(--color-bone-600); }
+.includes a { color: var(--color-forest-800); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.status {
+  display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.15rem; padding: 0.25rem 0.65rem; border-radius: 999px; white-space: nowrap;
+  font-size: 0.78rem; font-weight: 800; background: var(--color-bone-100); color: var(--color-bone-700);
+}
+.status svg { width: 0.9rem; height: 0.9rem; }
+.status[data-included="true"] { background: var(--color-forest-100); color: var(--color-forest-800); }
+.status[data-included="false"] { background: var(--color-clay-50, #fbeee8); color: var(--color-clay-800, #8a3b1d); }
+.fine { font-size: 0.8rem; line-height: 1.5; color: var(--color-bone-600); }
+
+/* ---- summary ---- */
+.summary {
+  position: sticky; top: 6.5rem; display: grid; gap: 1.1rem; padding: 1.4rem; border-radius: 1.1rem;
+  background: #fff; border: 1px solid var(--color-bone-300); box-shadow: 0 24px 50px -40px rgb(8 20 15 / 0.55);
+}
+.summaryHead { display: flex; align-items: center; gap: 0.8rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-bone-200); }
+.summaryHead h2 { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.1; color: var(--color-forest-950); }
+.summaryHead p { font-size: 0.86rem; color: var(--color-bone-700); }
+.legs { display: grid; gap: 1rem; }
+.legs li { display: grid; gap: 0.15rem; }
+.legHead { font-size: 0.84rem; color: var(--color-bone-700); }
+.legHead b { margin-right: 0.3rem; color: var(--color-forest-950); }
+.legTimes { display: grid; grid-template-columns: auto minmax(2rem, 1fr) auto; align-items: center; gap: 0.75rem; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--color-forest-950); }
+.legTimes i { height: 2px; background: var(--color-bone-300); }
+.legTimes sup { font-size: 0.65rem; color: var(--color-clay-700); margin-left: 0.1rem; }
+.legRoute { font-size: 0.9rem; font-weight: 600; color: var(--color-bone-900); }
+.legMeta { font-size: 0.82rem; color: var(--color-bone-600); }
+.detailsButton { justify-self: start; display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.9rem; font-weight: 700; color: var(--color-forest-800); }
+.detailsButton svg { width: 1rem; height: 1rem; }
+.detailsButton:hover { color: var(--color-forest-950); text-decoration: underline; text-underline-offset: 3px; }
+.detailsButton:focus-visible { outline: 2px solid var(--color-sun-500); outline-offset: 2px; border-radius: 4px; }
+.price { display: grid; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--color-bone-200); }
+.price div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: 0.88rem; color: var(--color-bone-700); }
+.price dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.price .total { padding-top: 0.7rem; margin-top: 0.2rem; border-top: 1px dashed var(--color-bone-300); color: var(--color-forest-950); }
+.price .total dt { font-weight: 800; font-size: 1rem; }
+.price .total dd { font-size: 1.5rem; font-weight: 800; }
+
+@media (max-width: 1023px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .summary { position: static; order: -1; }
+}
+@media (max-width: 640px) {
+  .steps { grid-template-columns: repeat(4, auto); justify-content: space-between; border-radius: 0.9rem; }
+  .steps li { padding: 0 0.4rem; font-size: 0; gap: 0; }
+  .steps li[data-state="now"] { font-size: 0.85rem; gap: 0.45rem; padding: 0 0.75rem 0 0.4rem; }
+  .card { padding: 1.1rem; }
+  .includes li { grid-template-columns: 2.2rem minmax(0, 1fr); }
+  .includes .status { grid-column: 2; justify-self: start; margin-top: 0; }
+  .includeIcon { width: 2.2rem; height: 2.2rem; }
+  .summary { padding: 1.1rem; }
+}
