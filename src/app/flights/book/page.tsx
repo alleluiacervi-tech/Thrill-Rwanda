@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { PageShell } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
 import { FlightResults } from "@/components/booking/flight-results";
+import { FlightEnquiryForm } from "@/components/booking/flight-enquiry-form";
+import { AirportDirectoryProvider } from "@/components/booking/flight-airport-input";
+import { ResultsSearch } from "@/components/booking/results-search";
+import { prefillFromSearch } from "@/lib/flight-prefill";
 import { factorFor } from "@/lib/fxport/mapping";
 import { SearchSummary, ShopNotice, StaffPreview } from "@/components/booking/flight-shop";
 import s from "@/components/booking/flight-shop.module.css";
@@ -108,8 +113,14 @@ export default async function BookFlightsPage({ searchParams }: { searchParams: 
         <Container>
           <div className={s.head}>
             {shop.missing.length ? <StaffPreview missing={shop.missing} /> : null}
-            <h1 className={s.title}>Choose your flight</h1>
-            {parsed.ok ? <SearchSummary search={parsed.search} place={place} /> : null}
+            <h1 className={s.title}>{parsed.ok ? "Choose your flight" : "Search flights"}</h1>
+            <ResultsSearch summary={parsed.ok ? <SearchSummary search={parsed.search} place={place} action={false} /> : undefined}>
+              <AirportDirectoryProvider>
+                {/* Keyed to the search, so moving to other dates starts the form from them. */}
+                <FlightEnquiryForm key={parsed.ok ? searchQuery(parsed.search) : "new"} compact bookOnline submissionKey={randomUUID()}
+                  today={todayInRwanda()} prefill={parsed.ok ? prefillFromSearch(parsed.search) : undefined} />
+              </AirportDirectoryProvider>
+            </ResultsSearch>
           </div>
 
           {parsed.ok && !parsed.search.legs?.length && results?.results.length ? (() => {
@@ -120,11 +131,9 @@ export default async function BookFlightsPage({ searchParams }: { searchParams: 
           })() : null}
 
           {!parsed.ok && parsed.error === null ? (
-            <ShopNotice title="Where are you flying?" action={<Link href="/flights#flight-request" className={s.secondary}>Search flights</Link>}>
-              <p>Choose your airports, dates and travellers on the flights page, and the live fares appear here.</p>
-            </ShopNotice>
+            <p className={s.lede}>Choose your airports, dates and travellers above, and the live fares appear here.</p>
           ) : problem ? (
-            <ShopNotice title="We could not search that" action={<a href={parsed.ok ? `/flights/book?${searchQuery(parsed.search)}` : "/flights#flight-request"} className={s.secondary}>{parsed.ok ? "Retry search" : "Change search"}</a>}>
+            <ShopNotice title="We could not search that" action={parsed.ok ? <a href={`/flights/book?${searchQuery(parsed.search)}`} className={s.secondary}>Retry search</a> : undefined}>
               <p>{problem}</p>
             </ShopNotice>
           ) : results && parsed.ok && results.results.length === 0 ? (

@@ -102,9 +102,16 @@ function useFareCalendar(origin: string, destination: string) {
 
 /** `bookOnline`: live fares and online booking are open, so the search goes to them first. */
 /** A search to start from, such as the one a traveller is changing: values in the form's own shape. */
-export type FlightPrefill = Partial<typeof initialRoute> & { tripType?: "RETURN" | "ONE_WAY"; nonstop?: boolean; childAges?: number[] };
+export type FlightPrefill = Partial<typeof initialRoute> & {
+  tripType?: (typeof tripTypes)[number][0]; nonstop?: boolean; flexible?: boolean; childAges?: number[];
+  /** Multi-city flights after the first; no origin means it leaves from where the last one landed. */
+  legs?: { origin?: string; destination: string; departureDate: string }[];
+};
 
-export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, prefill }: { submissionKey: string; today: string; bookOnline?: boolean; prefill?: FlightPrefill }) {
+/** `compact`: the form above live results, where the desk link and recent searches are already on the page. */
+export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, prefill, compact = false }: {
+  submissionKey: string; today: string; bookOnline?: boolean; prefill?: FlightPrefill; compact?: boolean;
+}) {
   const [state, action, pending] = useActionState(submitFlightEnquiry, initial);
   const router = useRouter();
   const [route, setRoute] = useState(() => {
@@ -117,10 +124,11 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
   const [nonstop, setNonstop] = useState(!!prefill?.nonstop);
   // Each child's age, "" until chosen: online fares for children are priced by age.
   const [childAges, setChildAges] = useState<string[]>(() => (prefill?.childAges ?? []).map(String));
-  const [flexible, setFlexible] = useState(false);
+  const [flexible, setFlexible] = useState(!!prefill?.flexible);
   const [preferredAirline, setPreferredAirline] = useState<keyof typeof airlines | "">("");
-  const [drafts, setDrafts] = useState<LegDraft[]>([{ id: 1, destination: "", departureDate: "" }]);
-  const nextLegId = useRef(2);
+  const [drafts, setDrafts] = useState<LegDraft[]>(() =>
+    prefill?.legs?.length ? prefill.legs.map((leg, i) => ({ ...leg, id: i + 1 })) : [{ id: 1, destination: "", departureDate: "" }]);
+  const nextLegId = useRef((prefill?.legs?.length ?? 1) + 1);
   const [panel, setPanel] = useState<string | null>(null);
   const [review, setReview] = useState(false);
   const [issue, setIssue] = useState("");
@@ -291,7 +299,7 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
   /* ---------------------------------------------------------------- search */
 
   if (!review) return (
-    <form ref={searchTop} className={s.search} noValidate onSubmit={event => {
+    <form ref={searchTop} className={cn(s.search, compact && s.searchCompact)} noValidate onSubmit={event => {
       event.preventDefault();
       const problem = validate();
       setIssue(problem);
@@ -429,13 +437,13 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
         </button>
       </div>
       {issue && <p role="alert" className={s.issue}>{issue}</p>}
-      {bookOnline ? (
+      {bookOnline && !compact ? (
         <p className={s.deskInstead}>
           Live fares you can book and pay for here.{" "}
           <button type="submit" value="desk">Prefer our desk to find your fare? Send a request</button>
         </p>
       ) : null}
-      {recent.length > 0 && !multi ? (
+      {recent.length > 0 && !multi && !compact ? (
         <div className={s.recent}>
           <span className={s.recentLabel}><History size={14} aria-hidden /> Recent</span>
           <ul>
