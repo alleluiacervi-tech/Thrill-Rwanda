@@ -142,7 +142,7 @@ export function DeskFareForm({ today }: { today: string }) {
             <option value="2">2 stops</option>
           </select>
         </Labelled>
-        <Labelled label="Deal line (optional)" hint="Also lists it under Best deals" className="sm:col-span-2">
+        <Labelled label="Deal line (optional)" hint="Also lists it under Price drops" className="sm:col-span-2">
           <input name="dealNote" maxLength={60} placeholder="Holiday special, 12 seats left" className={fieldCls} />
         </Labelled>
       </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { headers } from "next/headers";
 import { PageShell } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
@@ -9,9 +10,13 @@ import { SearchSummary, ShopNotice, StaffPreview } from "@/components/booking/fl
 import s from "@/components/booking/flight-shop.module.css";
 import { airportCity } from "@/lib/flight-geography";
 import { todayInRwanda } from "@/lib/flight-enquiry-schema";
-import { parseShopSearch, searchQuery } from "@/lib/flight-shop-rules";
+import { parseShopSearch, searchQuery, travellersText, type ShopSearch } from "@/lib/flight-shop-rules";
 import { formatQuoteMoney } from "@/lib/quote-rules";
-import { retailFlightPrice, ShopError, shopAvailability, shopFlights, type ShopResults } from "@/lib/flight-shop";
+import { nearbyAlternatives, retailFlightPrice, ShopError, shopAvailability, shopFlights, type Alternative, type ShopAvailability, type ShopResults } from "@/lib/flight-shop";
+import { nearbyAirports } from "@/lib/flight-nearby";
+import { sampleResults } from "@/lib/flight-results-sample";
+import { PriceStrip } from "@/components/booking/flight-price-strip";
+import type { FlightFare } from "@/lib/flight-provider";
 import { requirePublicService } from "@/lib/publication";
 import { getCurrentUser } from "@/lib/session";
 
@@ -23,6 +28,16 @@ export const metadata: Metadata = {
 };
 
 const place = (code: string) => airportCity(code) ?? code;
+const shiftDay = (iso: string, days: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+const dayLabel = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+/** The same trip a few days either side, keeping the trip's length. */
+function otherDates(search: ShopSearch, today: string) {
+  if (search.legs?.length) return [];
+  return [-3, -2, -1, 1, 2, 3]
+    .map((days) => ({ days, search: { ...search, depart: shiftDay(search.depart, days), return: search.return ? shiftDay(search.return, days) : undefined, flexible: false } }))
+    .filter(({ search: s }) => s.depart > today);
+}
 
 /** The visitor, for the search limit: the first address the proxy saw. */
 async function visitorKey() {
@@ -33,7 +48,11 @@ async function visitorKey() {
 export default async function BookFlightsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requirePublicService("FLIGHT");
   const [query, viewer] = await Promise.all([searchParams, getCurrentUser()]);
-  const shop = await shopAvailability(viewer);
+  // Invented fares to review the design locally (?fares=sample, &empty=1 for no fares); never in production.
+  const sample = process.env.NODE_ENV !== "production" && query.fares === "sample";
+  const shop: ShopAvailability = sample
+    ? { open: true, mode: "sandbox", config: { provider: "fxport", value: { ok: true, key: "sample", mode: "sandbox" } }, pricing: null, missing: [], ownerId: null }
+    : await shopAvailability(viewer);
 
   if (!shop.open) {
     return (
@@ -51,19 +70,37 @@ export default async function BookFlightsPage({ searchParams }: { searchParams: 
 
   const parsed = parseShopSearch(query, todayInRwanda());
   let results: ShopResults | null = null;
+  let alternatives: Alternative[] = [];
   let problem: string | null = parsed.ok ? null : parsed.error;
   if (parsed.ok) {
     try {
-      results = await shopFlights(shop.config, parsed.search, await visitorKey());
+      results = sample
+        ? { results: query.empty ? [] : sampleResults(parsed.search), total: 7, searchedAt: new Date().toISOString() }
+        : await shopFlights(shop.config, parsed.search, await visitorKey());
       if (shop.config.provider === "fxport" && shop.mode === "live" && !shop.missing.length) {
         results.results = results.results.filter(fare => retailFlightPrice(shop.config, fare, 1, shop.pricing));
         results.nearby = results.nearby?.filter(fare => retailFlightPrice(shop.config, fare, 1, shop.pricing));
+      }
+      if (!results.results.length) {
+        // Nothing here: look at the closest major airports before sending the traveller away.
+        const charged = shop.config.provider === "fxport" && shop.mode === "live" && !shop.missing.length;
+        alternatives = sample
+          ? nearbyAirports(parsed.search.to, { exclude: [parsed.search.from] }).slice(0, 2).map((place, i) => {
+            const other = { ...parsed.search, to: place.code };
+            return { ...place, side: "to" as const, search: other, cheapest: sampleResults(other)[i], count: 18 - i * 7 };
+          })
+          : await nearbyAlternatives(shop.config, parsed.search, (fare) => !charged || !!retailFlightPrice(shop.config, fare, 1, shop.pricing));
       }
     } catch (error) {
       if (!(error instanceof ShopError)) throw error;
       problem = error.message;
     }
   }
+  const party = parsed.ok ? parsed.search.adults + parsed.search.children + parsed.search.infants : 1;
+  const priceText = (fare: Pick<FlightFare, "totalMinor" | "currency">) => {
+    const retail = retailFlightPrice(shop.config, fare, party, shop.pricing);
+    return retail ? formatQuoteMoney(retail.totalRwf, "RWF") : new Intl.NumberFormat("en-RW", { style: "currency", currency: fare.currency }).format(fare.totalMinor / factorFor(fare.currency));
+  };
 
   return (
     <PageShell>
@@ -75,22 +112,12 @@ export default async function BookFlightsPage({ searchParams }: { searchParams: 
             {parsed.ok ? <SearchSummary search={parsed.search} place={place} /> : null}
           </div>
 
-          {parsed.ok && parsed.search.flexible && !parsed.search.legs?.length && results && (
-            <div className={s.panel}>
-              <p className={s.panelTitle}>Nearby dates</p>
-              {results.nearby?.length ? <>
-                <p>Guide prices. Select a date to search current fares.</p>
-                <ul className="flex flex-wrap gap-2">
-                  {results.nearby.filter(day => day.departure > todayInRwanda()).slice(0, 49).map((day, i) => {
-                    const retail = retailFlightPrice(shop.config, day, parsed.search.adults + parsed.search.children + parsed.search.infants, shop.pricing);
-                    const currency = retail ? "RWF" : day.currency;
-                    const value = new Intl.NumberFormat("en-RW", { style: "currency", currency }).format((retail?.totalRwf ?? day.totalMinor) / factorFor(currency));
-                    return <li key={i}><Link className={s.secondary} href={`/flights/book?${searchQuery({ ...parsed.search, depart: day.departure, return: day.return, flexible: false })}`}>{day.departure}{day.return && ` to ${day.return}`} · {value}</Link></li>;
-                  })}
-                </ul>
-              </> : <p>A price calendar is unavailable for this route. Change your dates to search nearby departures.</p>}
-            </div>
-          )}
+          {parsed.ok && !parsed.search.legs?.length && results?.results.length ? (() => {
+            const cheapest = results.results.reduce((a, b) => (b.totalMinor < a.totalMinor ? b : a));
+            const retail = retailFlightPrice(shop.config, cheapest, party, shop.pricing);
+            return <PriceStrip query={`${searchQuery(parsed.search)}${sample ? "&fares=sample" : ""}`}
+              current={{ depart: parsed.search.depart, return: parsed.search.return, price: priceText(cheapest), amount: retail ? retail.totalRwf : cheapest.totalMinor / factorFor(cheapest.currency) }} />;
+          })() : null}
 
           {!parsed.ok && parsed.error === null ? (
             <ShopNotice title="Where are you flying?" action={<Link href="/flights#flight-request" className={s.secondary}>Search flights</Link>}>
@@ -101,15 +128,57 @@ export default async function BookFlightsPage({ searchParams }: { searchParams: 
               <p>{problem}</p>
             </ShopNotice>
           ) : results && parsed.ok && results.results.length === 0 ? (
-            <ShopNotice title="No online fares for these dates" action={<Link href="/flights#flight-request" className={s.secondary}>Change search</Link>}>
-              <p>
-                The airlines we book online have nothing for this route and day. Try nearby dates, or{" "}
-                <Link href="/flights#flight-request">send the desk a request</Link>: it books many more airlines by hand.
-              </p>
-            </ShopNotice>
+            <div className={s.noFares}>
+              <div className={s.notice} role="status">
+                <p className={s.noticeTitle}>No online fares from {place(parsed.search.from)} to {place(parsed.search.to)} on these dates</p>
+                <p className={s.noticeBody}>
+                  {alternatives.length
+                    ? "The airlines we sell online do not fly this exact trip. These nearby airports do, for the same dates and travellers."
+                    : "The airlines we sell online do not fly this exact trip. Try other dates, or ask our desk: it books many more airlines by hand."}
+                </p>
+              </div>
+              {alternatives.length ? (
+                <ul className={s.alternatives}>
+                  {alternatives.map((alt) => (
+                    <li key={`${alt.side}-${alt.code}`}>
+                      <Link className={s.alternative} href={`/flights/book?${searchQuery(alt.search)}`}>
+                        <span className={s.altRoute}>
+                          {alt.side === "to" ? <>Fly to <b>{alt.city}</b> ({alt.code})</> : <>Fly from <b>{alt.city}</b> ({alt.code})</>}
+                        </span>
+                        <span className={s.altMeta}>
+                          {alt.km.toLocaleString("en-GB")} km from {place(alt.side === "to" ? parsed.search.to : parsed.search.from)} · {alt.count} {alt.count === 1 ? "flight" : "flights"}
+                        </span>
+                        <span className={s.altPrice}><small>from</small> {priceText(alt.cheapest)}</span>
+                        <span className={s.altGo}>See flights <ArrowRight aria-hidden size={16} /></span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <div className={s.panel}>
+                <p className={s.panelTitle}>Other dates</p>
+                <ul className={s.dateChips}>
+                  {otherDates(parsed.search, todayInRwanda()).map(({ days, search: other }) => (
+                    <li key={days}>
+                      <Link className={s.chip} href={`/flights/book?${searchQuery(other)}`}>
+                        {dayLabel(other.depart)}{other.return ? ` – ${dayLabel(other.return)}` : ""}
+                        <small>{days > 0 ? `+${days}` : days} {Math.abs(days) === 1 ? "day" : "days"}</small>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className={s.deskCard}>
+                <div>
+                  <p className={s.panelTitle}>Our desk books this route by hand</p>
+                  <p className={s.payNote}>Send the trip as it is and the Kigali desk replies with fares in writing. Nothing is charged until you accept.</p>
+                </div>
+                <Link className={s.select} href={`/flights?${searchQuery(parsed.search)}#flight-request`}>Ask the desk <ArrowRight aria-hidden size={16} /></Link>
+              </div>
+            </div>
           ) : results && parsed.ok ? (
             <>
-              <FlightResults returning={!!parsed.search.return} rows={results.results.map(fare => {
+              <FlightResults returning={!!parsed.search.return} priceNote={`Prices are totals for ${travellersText(parsed.search)}, taxes and fees included.`} rows={results.results.map(fare => {
                 const retail = retailFlightPrice(shop.config, fare, parsed.search.adults + parsed.search.children + parsed.search.infants, shop.pricing);
                 const currency = retail ? "RWF" : fare.currency;
                 const amount = (retail?.totalRwf ?? fare.totalMinor) / factorFor(currency);
