@@ -147,7 +147,7 @@ export default async function AdminFaresPage() {
       <Panel
         title="Online booking"
         description="Travellers search supplier fares, enter passport details and pay in francs. After verified payment, ticketing and itinerary delivery run automatically. The desk owner handles exceptions."
-        aside={<Link href="/flights/book" className="text-xs font-medium text-lake-700 hover:underline">Try the booking pages</Link>}
+        aside={<span className="flex gap-4"><Link href="/admin/fares/fxport" className="text-xs font-medium text-lake-700 hover:underline">FX-Port account</Link><Link href="/flights/book" className="text-xs font-medium text-lake-700 hover:underline">Try the booking pages</Link></span>}
         className="mb-6"
       >
         <ul className="mb-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">

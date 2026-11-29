@@ -56,6 +56,12 @@
 .fareMeta svg { width: 0.95rem; height: 0.95rem; color: var(--color-forest-600); }
 .fareMeta span { margin-left: 0.5rem; padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--color-lake-50); color: var(--color-lake-800); font-weight: 700; }
 
+.flightLine { font-size: 0.78rem; color: var(--color-bone-600); font-variant-numeric: tabular-nums; }
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; font-size: 0.82rem; color: var(--color-bone-800); }
+.facts li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.facts svg { width: 0.95rem; height: 0.95rem; color: var(--color-forest-600); flex: none; }
+.facts .brand { padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--color-lake-50); color: var(--color-lake-800); font-weight: 700; }
+
 .fareBuy { display: grid; justify-items: end; gap: 0.75rem; padding-left: 1.5rem; border-left: 1px dashed var(--color-bone-300); }
 .total { display: grid; justify-items: end; }
 .total small { font-size: 0.75rem; color: var(--color-bone-600); }
@@ -195,7 +201,8 @@
 .option:focus-visible { outline: 2px solid var(--color-sun-500); outline-offset: 2px; }
 .options li:first-child .option { box-shadow: inset 0 0 0 1.5px var(--color-forest-700); background: #fff; }
 .optionName { font-size: 0.85rem; font-weight: 800; color: var(--color-forest-950); }
-.optionPerks { font-size: 0.78rem; color: var(--color-bone-700); }
+.optionPerks { display: grid; gap: 0.1rem; font-size: 0.78rem; line-height: 1.35; color: var(--color-bone-700); }
+.optionPerks span::before { content: "·"; display: inline-block; width: 0.7rem; color: var(--color-forest-600); font-weight: 800; }
 .optionPrice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.4rem; margin-top: 0.15rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--color-forest-900); }
 .optionPrice small { font-size: 0.75rem; font-weight: 600; color: var(--color-bone-600); }
 
@@ -265,3 +272,59 @@ a.stripDay:focus-visible { outline: 2px solid var(--color-sun-500); outline-offs
 .skeleton { height: 7rem; margin-block: 1rem; background: var(--color-bone-200, #eeece5); border-radius: 1rem; animation: fare-pulse 1.5s ease-in-out infinite alternate; }
 @keyframes fare-pulse { to { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* ---- fare page: time left at this price ---- */
+.countdown {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-bottom: 1.25rem; padding: 0.9rem 1.1rem;
+  border-radius: 0.9rem; background: var(--color-forest-100); color: var(--color-forest-950);
+}
+.countdown > svg { width: 1.35rem; height: 1.35rem; flex: none; color: var(--color-forest-700); }
+.countdown p { flex: 1 1 18rem; display: grid; gap: 0.1rem; font-size: 0.86rem; }
+.countdown b { font-size: 0.98rem; font-variant-numeric: tabular-nums; }
+.countdown span { color: var(--color-bone-700); }
+.countdown[data-state="soon"] { background: var(--color-sun-100, #fdf1d6); }
+.countdown[data-state="soon"] > svg { color: var(--color-sun-700, #9a6400); }
+.countdown[data-state="gone"] { background: var(--color-bone-100); box-shadow: inset 0 0 0 1.5px var(--color-bone-400); }
+
+/* ---- fare page: bags and what is on board ---- */
+.rules dd small { display: block; margin-top: 0.15rem; font-size: 0.78rem; color: var(--color-bone-600); }
+.rules dd small a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.onboard { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; }
+.onboard li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.onboard svg { width: 0.95rem; height: 0.95rem; color: var(--color-forest-600); }
+
+/* ---- waiting screen ---- */
+.waiting {
+  display: grid; justify-items: center; gap: 0.9rem; margin: 1rem auto 2rem; padding: 2.25rem 1.5rem 2rem; max-width: 40rem;
+  border-radius: 1.25rem; background: var(--color-forest-950); color: #fff; text-align: center;
+}
+.waitingEyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-sun-300, #ffd970); }
+.waitingRoute { display: grid; grid-template-columns: auto minmax(6rem, 16rem) auto; align-items: center; gap: 1rem; }
+.waitingRoute b { font-family: var(--font-display); font-size: clamp(2.2rem, 7vw, 3.4rem); line-height: 1; letter-spacing: 0.02em; }
+.waitingTrack { position: relative; height: 1.5rem; border-top: 2px dashed rgb(255 255 255 / 0.35); margin-top: 0.75rem; }
+.waitingTrack svg {
+  position: absolute; top: -0.85rem; left: 0; width: 1.5rem; height: 1.5rem; color: var(--color-sun-400, #ffc93c);
+  transform: rotate(45deg); animation: waiting-fly 2.4s ease-in-out infinite;
+}
+@keyframes waiting-fly { from { left: 0; opacity: 0.2; } 15% { opacity: 1; } 85% { opacity: 1; } to { left: calc(100% - 1.5rem); opacity: 0.2; } }
+.waitingFacts { font-size: 0.9rem; color: rgb(255 255 255 / 0.75); }
+.waitingSteps { display: grid; gap: 0.5rem; margin-top: 0.4rem; text-align: left; font-size: 0.9rem; color: rgb(255 255 255 / 0.5); }
+.waitingSteps li { display: flex; align-items: center; gap: 0.6rem; transition: color 0.3s; }
+.waitingSteps li > span { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 999px; box-shadow: inset 0 0 0 1.5px currentColor; flex: none; }
+.waitingSteps li > span svg { width: 0.8rem; height: 0.8rem; }
+.waitingSteps li[data-state="done"] { color: rgb(255 255 255 / 0.85); }
+.waitingSteps li[data-state="done"] > span { background: var(--color-forest-500, #3f9d6b); box-shadow: none; color: #fff; }
+.waitingSteps li[data-state="now"] { color: #fff; font-weight: 700; }
+.waitingSteps li[data-state="now"] > span { animation: fare-pulse 0.8s ease-in-out infinite alternate; }
+.ghost {
+  display: grid; grid-template-columns: 2fr 3fr 1.2fr; gap: 1.5rem; align-items: center; margin-block: 0.9rem; padding: 1.4rem 1.5rem;
+  border-radius: 1rem; background: #fff; box-shadow: inset 0 0 0 1px var(--color-bone-200);
+}
+.ghost span { height: 0.9rem; border-radius: 999px; background: var(--color-bone-200); animation: fare-pulse 1.5s ease-in-out infinite alternate; }
+.ghost span:nth-child(2) { height: 1.6rem; }
+.ghost span:nth-child(3) { height: 2.4rem; border-radius: 0.7rem; }
+@media (max-width: 40rem) { .ghost { grid-template-columns: 1fr; gap: 0.8rem; } .waitingRoute { gap: 0.6rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .waitingTrack svg { animation: none; left: calc(50% - 0.75rem); }
+  .ghost span, .waitingSteps li[data-state="now"] > span { animation: none; }
+}

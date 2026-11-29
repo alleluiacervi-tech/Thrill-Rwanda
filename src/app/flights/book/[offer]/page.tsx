@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
-import { ArrowLeft } from "lucide-react";
+import { Armchair, ArrowLeft, Clapperboard, Plug, Wifi } from "lucide-react";
+import { FareCountdown } from "@/components/booking/fare-countdown";
+import { aircraftName } from "@/components/booking/flight-shop";
+import { bagFacts } from "@/lib/flight-baggage";
 import airports from "@/data/flight-airports.json";
 import { PageShell } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
@@ -96,6 +99,7 @@ export default async function FarePage({ params, searchParams }: {
             </ShopNotice>
           ) : (
             <>
+              {fare.expiresAt ? <FareCountdown expiresAt={fare.expiresAt} back={back} /> : null}
               <div className={s.chosen} style={{ marginBottom: "1.5rem" }}>
                 <div className={s.panel}>
                   <AirlineMark airline={fare.airline} />
@@ -113,7 +117,7 @@ export default async function FarePage({ params, searchParams }: {
                           <span>
                             {seg.fromName || city(seg.from)} ({seg.from}) {when(seg.departLocal)} {seg.fromZone ? ` · ${seg.fromZone}` : ""}{seg.terminal ? ` · Terminal ${seg.terminal}` : ""}
                             <small>to {seg.toName || city(seg.to)} ({seg.to}), arrives {when(seg.arriveLocal)} {seg.toZone ?? "local time"}{seg.arrivalTerminal ? ` · Terminal ${seg.arrivalTerminal}` : ""}</small>
-                            {(seg.operating || seg.aircraft || seg.cabin) && <small>{[seg.operating && `Operated by ${seg.operating}`, seg.aircraft, seg.cabin && CABIN_LABEL[seg.cabin]].filter(Boolean).join(" · ")}</small>}
+                            {(seg.operating || seg.aircraft || seg.cabin) && <small>{[seg.operating && `Operated by ${seg.operating}`, seg.aircraft && aircraftName(seg.aircraft), seg.cabin && CABIN_LABEL[seg.cabin]].filter(Boolean).join(" · ")}</small>}
                             {seg.connectionMinutes !== undefined && <small>{Math.floor(seg.connectionMinutes / 60)}h {seg.connectionMinutes % 60}m connection{slice.segments[slice.segments.indexOf(seg) - 1]?.arriveLocal.slice(0, 10) < seg.departLocal.slice(0, 10) ? ", overnight" : ""}</small>}
                             {slice.segments.indexOf(seg) > 0 && slice.segments[slice.segments.indexOf(seg) - 1].to !== seg.from && <small>Airport change before this flight</small>}
                           </span>
@@ -126,9 +130,26 @@ export default async function FarePage({ params, searchParams }: {
                   <p className={s.panelTitle}>Fare rules</p>
                   <dl className={s.rules}>
                     {fare.fareBrand ? <><dt>Fare</dt><dd>{fare.fareBrand}</dd></> : null}
-                    <dt>Baggage</dt><dd>{fare.baggage}</dd>
+                    {(() => {
+                      const bags = bagFacts(fare);
+                      if (!bags) return <><dt>Baggage</dt><dd>{fare.baggage}</dd></>;
+                      return <>
+                        <dt>Checked bags</dt>
+                        <dd>{bags.checked}{bags.short !== "No checked bag" && bags.short ? <small>{bags.source
+                          ? <>From the airline&apos;s <a href={bags.source} target="_blank" rel="noopener noreferrer">baggage rules</a>. Your e-ticket confirms the allowance.</>
+                          : "The airline sets the weight of each bag and prints it on your e-ticket. The desk can confirm it before you pay."}</small> : null}</dd>
+                        <dt>Cabin bag</dt><dd>{bags.cabin}</dd>
+                      </>;
+                    })()}
+                    {fare.onboard ? <><dt>On board</dt><dd><ul className={s.onboard}>
+                      {fare.onboard.legroom ? <li><Armchair aria-hidden />{fare.onboard.legroom}-inch seat pitch</li> : null}
+                      {fare.onboard.wifi ? <li><Wifi aria-hidden />{fare.onboard.wifi === "free" ? "Free Wi-Fi" : "Wi-Fi, paid on board"}</li> : null}
+                      {fare.onboard.power ? <li><Plug aria-hidden />Power at the seat</li> : null}
+                      {fare.onboard.entertainment ? <li><Clapperboard aria-hidden />Entertainment</li> : null}
+                    </ul><small>As the airline describes this fare. Aircraft can change.</small></dd></> : null}
                     <dt>Changes</dt><dd>{fare.changeRule}</dd>
                     <dt>Refunds</dt><dd>{fare.refundRule}</dd>
+                    {fare.issuedBy ? <><dt>Ticket issued by</dt><dd>{fare.issuedBy.name}<small>The airline whose ticket and rules govern this fare. You fly and check in with the airlines shown above.</small></dd></> : null}
                     {shop.config.provider === "fxport" && fare.expiresAt && <><dt>Book before</dt><dd>{new Date(fare.expiresAt).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Kigali" })}, Kigali time</dd></>}
                     {fare.ancillaryBags?.length ? <><dt>Extra bags</dt><dd>
                       <ul>{fare.ancillaryBags.slice(0, 6).map((bag, i) => <li key={i}>{[bag.quantity && `${bag.quantity} checked`, bag.weightKg && `${bag.weightKg} kg`, bag.totalMinor !== undefined && new Intl.NumberFormat("en-RW", { style: "currency", currency: fare.currency }).format(bag.totalMinor / factorFor(fare.currency))].filter(Boolean).join(" · ")}</li>)}</ul>

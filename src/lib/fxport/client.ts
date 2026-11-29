@@ -39,7 +39,8 @@ export function fxSearchBody(s: ShopSearch) {
     ...(s.legs?.length ? { segments: [{ origin: s.from, destination: s.to, departure_date: s.depart }, ...s.legs.map(l => ({ origin: l.from, destination: l.to, departure_date: l.depart }))] } :
       { origin: s.from, destination: s.to, departure_date: s.depart, return_date: s.return }),
     cabin_class: s.cabin.toLowerCase(),
-    passengers: { adults: s.adults, children: s.children, infants: s.infants },
+    // Without ages FX-Port prices every child at 11.
+    passengers: { adults: s.adults, children: s.children, infants: s.infants, ...(s.childAges?.length === s.children && s.children ? { child_ages: s.childAges } : {}) },
     nonstop: s.nonstop || undefined,
   };
 }
@@ -130,6 +131,37 @@ export class FxportProvider implements FlightProvider {
     return response.data.map(b => ({ currency: b.currency_code, availableMinor: currencyMinor(b.available_balance, b.currency_code) }));
   }
 
+  /** The agency's flight bookings at FX-Port, newest first (up to 100), for reconciliation. */
+  async bookingHistory(): Promise<FxHistoryBooking[]> {
+    const row = z.object({
+      id: z.string(), bookingId: z.string().nullish(), status: z.string(), currency: z.string().regex(/^[A-Z]{3}$/),
+      totalPrice: z.number().nullish(), netPrice: z.number().nullish(), createdAt: z.string(),
+      departureAirport: z.string().nullish(), arrivalAirport: z.string().nullish(), departureDate: z.string().nullish(),
+      ticketNumber: z.string().nullish(), providerName: z.string().nullish(), agentId: z.string().nullish(),
+    }).nullable().catch(null);
+    const response = await this.request("/history?product=flights&limit=100", z.object({ data: z.array(row) }));
+    return response.data.flatMap(b => b ? [{
+      id: b.id, pnr: b.bookingId ?? "", status: b.status, currency: b.currency, createdAt: b.createdAt,
+      costMinor: b.netPrice == null ? null : currencyMinor(b.netPrice, b.currency),
+      route: b.departureAirport && b.arrivalAirport ? `${b.departureAirport}–${b.arrivalAirport}` : "", departs: b.departureDate ?? "",
+      ticket: b.ticketNumber ?? "", supplier: b.providerName ?? "", agentId: b.agentId ?? "",
+    }] : []);
+  }
+
+  /** Money in and out of each balance: top-ups, booking debits and refunds (the authoritative "transactions" only). */
+  async walletHistory(): Promise<FxWalletEntry[]> {
+    const list = await this.request("/balances", z.object({ data: z.array(z.object({ id: z.string(), currency_code: z.string() })) }));
+    const entry = z.object({
+      source: z.string(), id: z.string(), type: z.string(), amount: z.number(), currency: z.string(),
+      description: z.string().nullish(), createdAt: z.string(),
+    }).nullable().catch(null);
+    const pages = await Promise.all(list.data.map(b =>
+      this.request(`/balances/${encodeURIComponent(b.id)}/history?limit=50`, z.object({ data: z.array(entry) }))));
+    return pages.flatMap(p => p.data.flatMap(e => e && e.source === "transactions" ? [{
+      id: e.id, type: e.type, currency: e.currency, amountMinor: currencyMinor(e.amount, e.currency), description: e.description ?? "", createdAt: e.createdAt,
+    }] : [])).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
   async reserve(input: ReservationInput, hold: boolean) {
     const ref = fxReferenceParts(input.offerId);
     if (!ref) throw new FxportError(400);
@@ -201,6 +233,12 @@ export class FxportProvider implements FlightProvider {
     return data.ticket_ready && data.download_url_no_price?.startsWith("https://") ? data.download_url_no_price : null;
   }
 }
+
+export type FxHistoryBooking = {
+  id: string; pnr: string; status: string; currency: string; createdAt: string; costMinor: number | null;
+  route: string; departs: string; ticket: string; supplier: string; agentId: string;
+};
+export type FxWalletEntry = { id: string; type: string; currency: string; amountMinor: number; description: string; createdAt: string };
 
 export async function fxportStatus() {
   const config = fxportConfig();

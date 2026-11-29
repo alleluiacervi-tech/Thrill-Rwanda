@@ -35,6 +35,8 @@ export const shopSearchSchema = z
     flexible: z.boolean().optional(),
     adults: count(1).default(1),
     children: count(0).default(0),
+    /** Each child's age on the day of travel, when the traveller gave it: airlines price some ages differently. */
+    childAges: z.array(z.coerce.number().int().min(2).max(11)).max(MAX_ONLINE_TRAVELLERS).optional(),
     infants: count(0).default(0),
     cabin: z.enum(CABINS).default("ECONOMY"),
   })
@@ -47,6 +49,7 @@ export const shopSearchSchema = z
     if (s.legs?.some((l, i) => l.from === l.to || l.depart < (s.legs?.[i - 1]?.depart ?? s.depart)) || (s.return && s.legs?.length)) {
       ctx.addIssue({ code: "custom", path: ["legs"], message: "Choose distinct airports and put the flights in date order." });
     }
+    if (s.childAges && s.childAges.length !== s.children) ctx.addIssue({ code: "custom", path: ["childAges"], message: "Give an age for each child." });
     if (s.return && s.return < s.depart) ctx.addIssue({ code: "custom", path: ["return"], message: "The return must be on or after the departure." });
   });
 
@@ -69,6 +72,7 @@ export function parseShopSearch(query: Record<string, string | string[] | undefi
     return: one("return"),
     adults: one("adults"),
     children: one("children"),
+    ...(one("childAges") ? { childAges: one("childAges")!.split(",") } : {}),
     infants: one("infants"),
     cabin: one("cabin"),
     ...(one("nonstop") === "1" ? { nonstop: true } : {}),
@@ -95,6 +99,7 @@ export function searchQuery(s: ShopSearch): string {
   if (s.legs?.length) params.set("legs", s.legs.map(l => `${l.from}:${l.to}:${l.depart}`).join(","));
   if (s.adults !== 1) params.set("adults", String(s.adults));
   if (s.children) params.set("children", String(s.children));
+  if (s.childAges?.length) params.set("childAges", s.childAges.join(","));
   if (s.infants) params.set("infants", String(s.infants));
   if (s.cabin !== "ECONOMY") params.set("cabin", s.cabin);
   return params.toString();

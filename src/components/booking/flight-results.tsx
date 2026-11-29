@@ -5,6 +5,7 @@ import { Check, SlidersHorizontal, X } from "lucide-react";
 import { FareRow } from "./flight-shop";
 import type { FareCard } from "@/lib/flight-provider";
 import { CABINS, CABIN_LABEL } from "@/lib/flight-shop-rules";
+import { bagFacts, onboardShort } from "@/lib/flight-baggage";
 import s from "./flight-shop.module.css";
 
 export type FlightResultRow = { fare: FareCard; price: string; amount: number; currency: string; href: string; displayOnly: boolean };
@@ -182,7 +183,11 @@ export function FlightResults({ rows, returning, priceNote }: { rows: FlightResu
             options={list.length > 1 ? list.map((option) => ({
               id: option.fare.id, label: option.fare.fareBrand || "Economy", price: option.price, href: option.href,
               extra: option === row ? null : option.amount - row.amount, currency: option.currency,
-              perks: [option.fare.checkedBag === true ? "Checked bag" : option.fare.checkedBag === false ? "Cabin bag only" : "", option.fare.refundable === true ? "Refund allowed, fees may apply" : option.fare.refundable === false ? "No refunds" : ""].filter(Boolean),
+              perks: [
+                bagFacts(option.fare)?.short ?? (option.fare.checkedBag === true ? "Checked bag" : option.fare.checkedBag === false ? "No checked bag" : ""),
+                option.fare.refundable === true ? "Refund allowed, fees may apply" : option.fare.refundable === false ? "No refunds" : "",
+                ...onboardShort(option.fare.onboard).slice(0, 2),
+              ].filter(Boolean),
             })) : undefined}
             badge={i === 0 && sort === "best" ? "Best choice" : list.includes(top.cheapest!) ? "Cheapest" : list.includes(top.fastest!) ? "Fastest" : undefined} />
         );
