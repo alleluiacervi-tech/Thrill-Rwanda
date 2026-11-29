@@ -123,7 +123,7 @@ export function FareRow({ fare, href, returning, price, sub, badge, from = false
             <Briefcase aria-hidden />
             {fare.baggage}
             {fare.fareBrand ? <span>{fare.fareBrand}</span> : null}
-            {fare.refundable === true ? <span>Refundable before departure</span> : null}
+            {fare.refundable === true ? <span>Refund allowed before departure, fees may apply</span> : null}
           </p>
         )}
       </div>

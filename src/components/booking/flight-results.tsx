@@ -135,7 +135,7 @@ export function FlightResults({ rows, returning, priceNote }: { rows: FlightResu
       )}
       {rows.some(r => r.fare.refundable === true) && rows.some(r => r.fare.refundable !== true) && (
         <button type="button" className={s.chip} aria-pressed={filters.refundable} onClick={() => set("refundable", !filters.refundable)}>
-          {filters.refundable ? <Check aria-hidden /> : null}Refundable
+          {filters.refundable ? <Check aria-hidden /> : null}Refunds allowed
         </button>
       )}
       <button type="button" className={s.moreToggle} aria-expanded={more} aria-controls="more-filters" onClick={() => setMore(!more)}>
@@ -182,7 +182,7 @@ export function FlightResults({ rows, returning, priceNote }: { rows: FlightResu
             options={list.length > 1 ? list.map((option) => ({
               id: option.fare.id, label: option.fare.fareBrand || "Economy", price: option.price, href: option.href,
               extra: option === row ? null : option.amount - row.amount, currency: option.currency,
-              perks: [option.fare.checkedBag === true ? "Checked bag" : option.fare.checkedBag === false ? "Cabin bag only" : "", option.fare.refundable === true ? "Refundable" : option.fare.refundable === false ? "Non-refundable" : ""].filter(Boolean),
+              perks: [option.fare.checkedBag === true ? "Checked bag" : option.fare.checkedBag === false ? "Cabin bag only" : "", option.fare.refundable === true ? "Refund allowed, fees may apply" : option.fare.refundable === false ? "No refunds" : ""].filter(Boolean),
             })) : undefined}
             badge={i === 0 && sort === "best" ? "Best choice" : list.includes(top.cheapest!) ? "Cheapest" : list.includes(top.fastest!) ? "Fastest" : undefined} />
         );
