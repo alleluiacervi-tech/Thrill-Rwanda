@@ -8,6 +8,9 @@ import type { ShopSearch } from "@/lib/flight-shop-rules";
 export function sampleResults(search: ShopSearch): FlightFare[] {
   const day = search.depart;
   const next = (time: string, plus = 0) => `${plus ? new Date(Date.parse(`${day}T12:00:00Z`) + plus * 86_400_000).toISOString().slice(0, 10) : day}T${time}:00`;
+  const back = (time: string, plus = 0) => `${plus ? new Date(Date.parse(`${search.return}T12:00:00Z`) + plus * 86_400_000).toISOString().slice(0, 10) : search.return}T${time}:00`;
+  const ZONES: Record<string, string> = { KGL: "Africa/Kigali", NBO: "Africa/Nairobi", ADD: "Africa/Addis_Ababa", EBB: "Africa/Kampala", DXB: "Asia/Dubai", DOH: "Asia/Qatar" };
+  const zones = (from: string, to: string) => ({ fromZone: ZONES[from], toZone: ZONES[to] });
   const fare = (id: string, airline: [string, string], total: number, legs: [string, string, string, string, string, number?][], extra: Partial<FlightFare> = {}): FlightFare => ({
     id: `sample-${id}`,
     airline: { name: airline[0], code: airline[1], logo: null },
@@ -27,8 +30,19 @@ export function sampleResults(search: ShopSearch): FlightFare[] {
       duration: legs.length === 1 ? "1h 40m" : "7h 05m",
       minutes: legs.length === 1 ? 100 : 425,
       stops: legs.length - 1,
-      segments: legs.map(([flight, from, to, dep, arr, plus]) => ({ flight, from, to, departLocal: next(dep), arriveLocal: next(arr, plus), cabin: "ECONOMY" as const, aircraft: legs.length === 1 ? "Boeing 737-800" : "Airbus A350-900", ...(from !== search.from ? { connectionMinutes: 95 } : {}) })),
-    }],
+      segments: legs.map(([flight, from, to, dep, arr, plus]) => ({ flight, from, to, departLocal: next(dep), arriveLocal: next(arr, plus), ...zones(from, to), cabin: "ECONOMY" as const, aircraft: legs.length === 1 ? "Boeing 737-800" : "Airbus A350-900", ...(from !== search.from ? { connectionMinutes: 95 } : {}) })),
+    }, ...(search.return ? [{
+      // The way back: the same airlines in reverse, on the return date.
+      from: search.to, to: search.from,
+      duration: legs.length === 1 ? "1h 35m" : "6h 50m",
+      minutes: legs.length === 1 ? 95 : 410,
+      stops: legs.length - 1,
+      segments: [...legs].reverse().map(([flight, from, to, , , plus], i) => ({
+        flight: flight.replace(/\d$/, d => String((Number(d) + 1) % 10)), from: to, to: from,
+        departLocal: back(i ? "13:20" : legs.length === 1 ? "15:10" : "09:15"), arriveLocal: back(i ? "16:05" : legs.length === 1 ? "16:45" : "11:45", plus),
+        ...zones(to, from), cabin: "ECONOMY" as const, aircraft: legs.length === 1 ? "Boeing 737-800" : "Boeing 787-8", ...(i ? { connectionMinutes: 95 } : {}),
+      })),
+    }] : [])],
     ...extra,
   });
   return [

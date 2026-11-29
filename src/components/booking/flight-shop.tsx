@@ -79,8 +79,8 @@ export function AirlineMark({ airline }: { airline: FareResult["airline"] }) {
   );
 }
 
-/** "Boeing 737-700 (winglets)/BBJ1" reads "Boeing 737-700". */
-export const aircraftName = (name: string) => name.replace(/\s*\(.*?\)/g, "").replace(/\/.*$/, "").trim();
+export { aircraftName } from "@/lib/flight-aircraft";
+import { aircraftName } from "@/lib/flight-aircraft";
 
 /** Flight numbers, a codeshare's real operator, aircraft and cabin: "WB5943 operated by Qatar Airways · Boeing 777 · Economy". */
 function FlightLine({ fare }: { fare: FareResult }) {

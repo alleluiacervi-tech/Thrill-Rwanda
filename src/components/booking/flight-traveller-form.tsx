@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, LockKeyhole } from "lucide-react";
+import { ArrowRight, Info, LockKeyhole } from "lucide-react";
 import { bookFlightOnline, type CheckoutState } from "@/app/actions/flight-booking";
 import { formatQuoteMoney } from "@/lib/quote-rules";
 import s from "./flight-traveller-form.module.css";
@@ -18,7 +18,7 @@ const KIND_NOTE = { ADULT: "12 or over", CHILD: "2 to 11 on the day of travel", 
  * Names go to the airline exactly as typed, so the form asks for them as the
  * passport prints them.
  */
-export function TravellerForm({ offerId, seats, totalRwf, breakdown, countries, submissionKey, today, fareFingerprint }: {
+export function TravellerForm({ offerId, seats, totalRwf, breakdown, countries, submissionKey, today, fareFingerprint, beforePay }: {
   offerId: string;
   seats: Seat[];
   totalRwf: number;
@@ -27,6 +27,8 @@ export function TravellerForm({ offerId, seats, totalRwf, breakdown, countries, 
   submissionKey: string;
   today: string;
   fareFingerprint?: string;
+  /** Shown between the travellers and the payment, such as what the fare includes. */
+  beforePay?: React.ReactNode;
 }) {
   const [state, action, pending] = useActionState<CheckoutState, FormData>(bookFlightOnline, { status: "idle" });
   const [people, setPeople] = useState<Person[]>(() => seats.map(() => ({ ...blank })));
@@ -51,6 +53,29 @@ export function TravellerForm({ offerId, seats, totalRwf, breakdown, countries, 
   return (
     <form action={action} className={s.form}>
       <input type="hidden" name="payload" value={payload} />
+
+      <fieldset className={s.person}>
+        <legend><span>Contact details</span><small>We send the e-ticket here, and any change the airline makes</small></legend>
+        <div className={s.grid}>
+          <label className={s.third}>
+            Your full name
+            <input required autoComplete="name" maxLength={120} value={contact.contactName} onChange={(e) => setContact({ ...contact, contactName: e.target.value })} />
+          </label>
+          <label className={s.third}>
+            Email
+            <input required type="email" autoComplete="email" maxLength={254} value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} />
+          </label>
+          <label className={s.third}>
+            Phone, with country code
+            <input required type="tel" autoComplete="tel" maxLength={24} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} />
+          </label>
+        </div>
+      </fieldset>
+
+      <p className={s.passport}>
+        <Info aria-hidden />
+        <span>Enter each name exactly as it is printed in the passport, including middle names. The airline checks it at the airport, and a correction after ticketing can cost a fee.</span>
+      </p>
 
       {seats.map((seat, i) => (
         <fieldset key={seat.id} className={s.person}>
@@ -112,23 +137,7 @@ export function TravellerForm({ offerId, seats, totalRwf, breakdown, countries, 
         </fieldset>
       ))}
 
-      <fieldset className={s.person}>
-        <legend><span>Contact for this booking</span><small>The e-ticket and any airline change go here</small></legend>
-        <div className={s.grid}>
-          <label className={s.third}>
-            Your full name
-            <input required autoComplete="name" maxLength={120} value={contact.contactName} onChange={(e) => setContact({ ...contact, contactName: e.target.value })} />
-          </label>
-          <label className={s.third}>
-            Email
-            <input required type="email" autoComplete="email" maxLength={254} value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} />
-          </label>
-          <label className={s.third}>
-            Phone, with country code
-            <input required type="tel" autoComplete="tel" maxLength={24} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} />
-          </label>
-        </div>
-      </fieldset>
+      {beforePay}
 
       <div className={s.summary}>
         <dl>
