@@ -12,12 +12,10 @@ import { formatQuoteMoney } from "@/lib/quote-rules";
 
 const field = "mt-1.5 block w-full rounded-xl border border-[var(--line-strong)] bg-white p-3";
 
-export function CollectionCheckout({ data, token, bookingReference }: {
-  data: NonNullable<Awaited<ReturnType<typeof collectionCheckout>>>;
-  token?: string;
-  bookingReference?: string;
-}) {
-  const site = useSite();
+export type CheckoutData = NonNullable<Awaited<ReturnType<typeof collectionCheckout>>>;
+
+/** The payment state both payment screens share: the chosen method, the form action, and the status check every 45 seconds. */
+export function useCollection(data: CheckoutData, token?: string, bookingReference?: string) {
   const attempt = data.attempt;
   const open = !!attempt && OPEN_COLLECTIONS.includes(attempt.status);
   const [method, setMethod] = useState<CollectionMethod | undefined>(data.methods[0]);
@@ -27,6 +25,10 @@ export function CollectionCheckout({ data, token, bookingReference }: {
   const money = (value: number) => formatQuoteMoney(value, data.currency);
   const base = token ? `/pay/${token}` : `/checkout/${bookingReference}/pay`;
   const identity = token ? <input type="hidden" name="token" value={token} /> : <input type="hidden" name="bookingReference" value={bookingReference} />;
+  const choose = (option: CollectionMethod) => {
+    setMethod(option);
+    setPhone((value) => value.trim() && value.trim() !== "+250" ? value : option === "CARD" ? "" : "+250 ");
+  };
 
   useEffect(() => {
     if (!open || attempt?.status === "DISPUTED") return;
@@ -35,6 +37,17 @@ export function CollectionCheckout({ data, token, bookingReference }: {
     }, 45_000);
     return () => clearInterval(timer);
   }, [open, attempt?.status]);
+
+  return { attempt, open, method, choose, phone, setPhone, state, action, pending, checkRef, money, base, identity };
+}
+
+export function CollectionCheckout({ data, token, bookingReference }: {
+  data: CheckoutData;
+  token?: string;
+  bookingReference?: string;
+}) {
+  const site = useSite();
+  const { attempt, open, method, choose, phone, setPhone, state, action, pending, checkRef, money, base, identity } = useCollection(data, token, bookingReference);
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 px-4 py-12 sm:px-6 lg:grid-cols-[1.3fr_1fr]">
@@ -77,10 +90,7 @@ export function CollectionCheckout({ data, token, bookingReference }: {
               <legend className="mb-2 text-lg font-medium">Choose a payment method</legend>
               {data.methods.map((option) => (
                 <label key={option} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[var(--line-strong)] px-3 has-[:checked]:border-forest-700 has-[:checked]:bg-forest-50">
-                  <input type="radio" name="method" value={option} checked={method === option || (!data.methods.includes(method!) && data.methods[0] === option)} onChange={() => {
-                    setMethod(option);
-                    setPhone((value) => value.trim() && value.trim() !== "+250" ? value : option === "CARD" ? "" : "+250 ");
-                  }} className="accent-forest-800" />
+                  <input type="radio" name="method" value={option} checked={method === option || (!data.methods.includes(method!) && data.methods[0] === option)} onChange={() => choose(option)} className="accent-forest-800" />
                   {option === "CARD" ? <CreditCard className="size-4" aria-hidden /> : <Smartphone className="size-4" aria-hidden />}
                   <span className="text-sm font-medium">{COLLECTION_METHOD_LABEL[option]}</span>
                 </label>

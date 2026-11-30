@@ -6,7 +6,7 @@ import { AlertTriangle, ArrowRight, Check, Clock, Minus, X } from "lucide-react"
 import type { FareCard } from "@/lib/flight-provider";
 import { CABIN_LABEL } from "@/lib/flight-shop-rules";
 import {
-  carrierOf, connectionWarnings, dayLong, directionName, daysLater, hoursText, legMinutes, sliceMinutes, stopsText, timeOf,
+  carrierOf, connectionWarnings, dayLong, directionName, daysLater, hoursText, journeyText, legMinutes, timeOf,
 } from "@/lib/flight-itinerary";
 import { aircraftName } from "@/lib/flight-aircraft";
 import { CarrierLogo, carrierName } from "./flight-carrier";
@@ -63,7 +63,7 @@ export function TripPanel({ fare, choices, places, returning, note, start, onClo
               <div className={s.journeyHead}>
                 <h3>{directionName(i, fare.slices.length, returning)}</h3>
                 <p>{dayLong(slice.segments[0]?.departLocal ?? "")}</p>
-                <span>{hoursText(sliceMinutes(slice))}, {stopsText(slice.stops).toLowerCase()}</span>
+                <span>{journeyText(slice)}</span>
               </div>
               <ol className={s.timeline}>
                 {slice.segments.map((seg, j) => {
