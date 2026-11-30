@@ -1,7 +1,7 @@
 import { Armchair, Briefcase, Check, Clapperboard, Luggage, Minus, Plug, RefreshCcw, Undo2, Wifi } from "lucide-react";
-import type { FlightFare } from "@/lib/flight-provider";
+import type { FareCard, FlightFare } from "@/lib/flight-provider";
 import { bagFacts } from "@/lib/flight-baggage";
-import { dayShort, daysLater, directionName, hoursText, sliceMinutes, stopsText, timeOf } from "@/lib/flight-itinerary";
+import { dayShort, daysLater, directionName, journeyText, timeOf } from "@/lib/flight-itinerary";
 import { CarrierLogo } from "./flight-carrier";
 import { TripDetailsButton } from "./flight-trip-details";
 import s from "./flight-checkout.module.css";
@@ -73,7 +73,7 @@ export function FareIncludes({ fare, extraBags }: { fare: FlightFare; extraBags?
 
 /** The trip being paid for, the price and a way back into the full flight details; stays in view on wide screens. */
 export function TripSummary({ fare, places, returning, lines, total, note, children }: {
-  fare: FlightFare;
+  fare: FareCard;
   places: Record<string, string>;
   returning: boolean;
   lines: { label: string; amount: string }[];
@@ -106,7 +106,7 @@ export function TripSummary({ fare, places, returning, lines, total, note, child
                 <span>{timeOf(last.arriveLocal)}{later > 0 ? <sup>+{later}</sup> : null}</span>
               </p>
               <p className={s.legRoute}>{place(slice.from)} to {place(slice.to)}</p>
-              <p className={s.legMeta}>{hoursText(sliceMinutes(slice))}, {stopsText(slice.stops).toLowerCase()}{slice.stops ? ` via ${slice.segments.slice(0, -1).map(seg => place(seg.to)).join(", ")}` : ""}</p>
+              <p className={s.legMeta}>{journeyText(slice)}{slice.stops ? ` via ${slice.segments.slice(0, -1).map(seg => place(seg.to)).join(", ")}` : ""}</p>
             </li>
           );
         })}

@@ -7,6 +7,7 @@ import { quoteContentHash } from "@/lib/quote-render";
 import type { QuoteSnapshot } from "@/lib/quote-rules";
 import { getSiteSettings, paysOnline } from "@/lib/settings";
 import { depositMinor, quotedDepositPercent } from "@/lib/deposit";
+import { storedTrip } from "@/lib/flight-stored-trip";
 import { paymentOrigin } from "./urubuto";
 import { configuredGateways } from "./registry";
 import { collectionRoutes, routedPaymentMethods, routeForMethod } from "./routing";
@@ -232,6 +233,7 @@ export async function collectionCheckout(access: CollectionAccess) {
   const bank = !openAttempt(invoice) && !pendingBank && usable(invoice) && amount > 0
     ? await verifiedBankInstructions(invoice) : null;
   return {
+    flight: await bookedFlight(invoice),
     invoiceNumber: invoice.number,
     testing: process.env.APP_ENV !== "production",
     reference: invoice.booking?.reference ?? invoice.financialCase!.enquiry.reference,
@@ -253,6 +255,31 @@ export async function collectionCheckout(access: CollectionAccess) {
     receipts: invoice.attempts.filter((item) => item.status === "SUCCESSFUL").map((item) => ({
       reference: item.merchantReference, amountMinor: item.amountMinor, verifiedAt: item.verifiedAt, method: item.method,
     })),
+  };
+}
+
+/** The flights and travellers on a flight invoice, for the payment page; names only, never documents. */
+async function bookedFlight(invoice: Invoice) {
+  const enquiry = invoice.financialCase?.enquiry;
+  if (!enquiry || enquiry.service !== "FLIGHT") return null;
+  const file = await db.flightTicketing.findFirst({
+    where: { enquiry: { reference: enquiry.reference } },
+    select: {
+      enquiry: { select: { details: true } },
+      options: {
+        where: { selected: true }, take: 1,
+        select: { label: true, baggage: true, changeRule: true, refundRule: true, segments: { orderBy: { position: "asc" }, select: { airline: true, flightNumber: true, origin: true, destination: true, departLocal: true, arriveLocal: true, cabin: true, terminal: true } } },
+      },
+      passengers: { where: { status: "ACTIVE" }, orderBy: { position: "asc" }, select: { kind: true, title: true, givenNames: true, surname: true } },
+    },
+  });
+  const option = file?.options[0];
+  if (!file || !option?.segments.length) return null;
+  const { fare, returning, places } = storedTrip(option, (file.enquiry.details ?? {}) as Parameters<typeof storedTrip>[1]);
+  return {
+    fare, returning, places,
+    changeRule: option.changeRule, refundRule: option.refundRule,
+    travellers: file.passengers.map(p => ({ kind: p.kind, name: [p.title, p.givenNames, p.surname].filter(Boolean).join(" ") })),
   };
 }
 

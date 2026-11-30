@@ -38,6 +38,11 @@ export function legMinutes(leg: FlightLeg) {
 export const carrierOf = (flight: string) => flight.slice(0, 2).toUpperCase();
 
 export const stopsText = (stops: number) => (stops === 0 ? "Nonstop" : `${stops} stop${stops > 1 ? "s" : ""}`);
+/** "7h 5m, 1 stop", or just "1 stop" when the journey time is not known. */
+export const journeyText = (slice: Slice) => {
+  const time = hoursText(sliceMinutes(slice));
+  return time ? `${time}, ${stopsText(slice.stops).toLowerCase()}` : stopsText(slice.stops);
+};
 
 /** The same flights at the same times: one card, its fares (Saver, Classic, Flex) as options. */
 export const itineraryKey = (fare: Pick<FareCard, "slices">) =>

@@ -28,3 +28,9 @@ ours to match it in structure and beat it in polish, without copying it.
 - Live FX-Port fares carry each airline's symbol; other carriers on a trip use the same symbol set by code, with the code shown if it fails to load.
 - The local preview (`/flights/book?...&fares=sample`, then any sample fare) skips sign-in so the traveller form can be reviewed; production still requires an account.
 - Not built: a separate "choose your fare" page (fare types live in the trip panel), seat selection, and seats-left warnings, for the reasons in the table above.
+
+## Phase 4: payment page (done)
+
+- [x] `/pay/[token]` shows flight invoices as step 3 of the same flow: steps, route heading, price countdown, travellers to check against passports, payment method tiles, and the same trip summary with invoice and receipt links.
+- [x] The trip is read back from the saved booking (`src/lib/flight-stored-trip.ts`). Journey times are left out there because no time zones were saved; connection times are exact.
+- [x] Other invoices (tours, desk quotes) keep the existing payment screen.
