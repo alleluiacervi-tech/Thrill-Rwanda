@@ -232,8 +232,15 @@ export async function collectionCheckout(access: CollectionAccess) {
     : [];
   const bank = !openAttempt(invoice) && !pendingBank && usable(invoice) && amount > 0
     ? await verifiedBankInstructions(invoice) : null;
+  // What the money is for, as the customer accepted it (the quote's own description).
+  const accepted = invoice.financialCase
+    ? await db.quoteVersion.findUnique({ where: { id: invoice.financialCase.quoteId }, select: { snapshot: true, contentHash: true } })
+    : null;
+  const description = accepted && quoteContentHash(accepted.snapshot as QuoteSnapshot) === accepted.contentHash
+    ? (accepted.snapshot as QuoteSnapshot).serviceDescription : null;
   return {
     flight: await bookedFlight(invoice),
+    description,
     invoiceNumber: invoice.number,
     testing: process.env.APP_ENV !== "production",
     reference: invoice.booking?.reference ?? invoice.financialCase!.enquiry.reference,

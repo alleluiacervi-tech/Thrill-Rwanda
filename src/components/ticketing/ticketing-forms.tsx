@@ -10,7 +10,7 @@ import { ActionButton } from "@/components/dashboard/action-button";
 import { Button } from "@/components/ui/button";
 import { airlines } from "@/lib/flight-airlines";
 import { label } from "@/lib/enquiry-workflow";
-import { nextServiceStatuses, nextTicketingStatuses, SERVICE_KINDS, SERVICE_KIND_LABEL, type ServiceStatus, type TicketingStatus } from "@/lib/ticketing-rules";
+import { GENERAL_SERVICE_KINDS, nextServiceStatuses, nextTicketingStatuses, SERVICE_KIND_LABEL, type ServiceStatus, type TicketingStatus } from "@/lib/ticketing-rules";
 import { cn } from "@/lib/utils";
 
 const idle: TicketingActionState = { status: "idle" };
@@ -60,7 +60,7 @@ export type OptionDraft = {
 const blankSegment = (): SegmentDraft => ({ airline: "WB", flightNumber: "", origin: "", destination: "", departLocal: "", arriveLocal: "", cabin: "ECONOMY", bookingClass: "", terminal: "" });
 const blankOption = (currency: string): OptionDraft => ({ label: "", currency, total: "", fareBasis: "", baggage: "", changeRule: "", refundRule: "", validUntil: "", segments: [blankSegment()] });
 
-function SegmentRows({ segments, onChange }: { segments: SegmentDraft[]; onChange: (next: SegmentDraft[]) => void }) {
+export function SegmentRows({ segments, onChange }: { segments: SegmentDraft[]; onChange: (next: SegmentDraft[]) => void }) {
   const set = (i: number, patch: Partial<SegmentDraft>) => onChange(segments.map((s, n) => (n === i ? { ...s, ...patch } : s)));
   return (
     <div className="space-y-3">
@@ -290,7 +290,7 @@ export function StaffRequestForm({ reference, passengers }: { reference: string;
     <form action={action} className="space-y-3">
       <input type="hidden" name="reference" value={reference} />
       <div className="grid gap-3 sm:grid-cols-[14rem_1fr]">
-        <Field name="Request"><select name="kind" className={input}>{SERVICE_KINDS.map((k) => <option key={k} value={k}>{SERVICE_KIND_LABEL[k]}</option>)}</select></Field>
+        <Field name="Request"><select name="kind" className={input}>{GENERAL_SERVICE_KINDS.map((k) => <option key={k} value={k}>{SERVICE_KIND_LABEL[k]}</option>)}</select></Field>
         <Field name="What was asked"><input name="description" className={input} required minLength={10} maxLength={1500} /></Field>
       </div>
       <fieldset className="flex flex-wrap gap-4"><legend className={small}>Travellers (none ticked means everyone)</legend>
@@ -367,7 +367,7 @@ export function ClientRequestForm({ reference, passengers }: { reference: string
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="reference" value={reference} />
-      <Field name="What do you need?"><select name="kind" className={input}>{SERVICE_KINDS.map((k) => <option key={k} value={k}>{SERVICE_KIND_LABEL[k]}</option>)}</select></Field>
+      <Field name="What do you need?"><select name="kind" className={input}>{GENERAL_SERVICE_KINDS.map((k) => <option key={k} value={k}>{SERVICE_KIND_LABEL[k]}</option>)}</select></Field>
       <Field name="Tell us the details"><textarea name="description" rows={3} className={input} required minLength={10} maxLength={1500} placeholder="For example: move the return flight to 12 March, or refund Ms Uwase's ticket." /></Field>
       <fieldset className="flex flex-wrap gap-4"><legend className={small}>Which travellers (none ticked means everyone)</legend>
         {passengers.map((p) => <label key={p.id} className="flex items-center gap-2 text-sm"><input type="checkbox" name="passengerIds" value={p.id} />{p.name}</label>)}

@@ -16,6 +16,12 @@ import { DuffelBooking, DuffelNotConnected, LiveFares } from "./duffel-panel";
 import { duffelStatus } from "@/lib/ticketing-duffel";
 import { FxportRefundQuote } from "./fxport-refund-quote";
 import { DeadlineChip, FlightCard, Panel, StageTracker, StatusPill, shortDate } from "./ticketing-ui";
+import { ChangeDates } from "./date-change-client";
+import { DeskDateChange } from "./date-change-desk-view";
+import { DATE_CHANGE, journeyChoices } from "@/lib/date-change-rules";
+import { detailsOf } from "@/lib/date-changes";
+import { todayInRwanda } from "@/lib/flight-enquiry-schema";
+import { getSite } from "@/lib/settings";
 
 const fullName = (p: { title: string; givenNames: string; surname: string }) => `${p.title ? `${p.title} ` : ""}${p.givenNames} ${p.surname}`.toUpperCase();
 
@@ -88,6 +94,9 @@ export async function TicketingCase({ reference, base }: { reference: string; ba
   const passengerOptions = file.passengers.filter((p) => p.status === "ACTIVE").map((p) => ({ id: p.id, name: fullName(p) }));
   const allPassengers = file.passengers.map((p) => ({ id: p.id, name: fullName(p) }));
   const approvedChange = file.requests.find((r) => r.status === "APPROVED" && ["CHANGE", "REISSUE"].includes(r.kind));
+  const site = await getSite();
+  const openChanges = new Set(file.requests.filter((r) => r.kind === DATE_CHANGE && isServiceOpen(r.status)).map((r) => detailsOf(r)?.journey));
+  const changeChoices = chosen && status === "ISSUED" ? journeyChoices(chosen.segments, openChanges, todayInRwanda()) : [];
   const refundsToSettle = file.requests.filter((r) => r.kind === "REFUND" && r.status === "COMPLETED" && r.refundMinor > 0);
 
   return (
@@ -233,7 +242,11 @@ export async function TicketingCase({ reference, base }: { reference: string; ba
             </p>
           )}
           <ul className="space-y-4">
-            {file.requests.map((r) => (
+            {file.requests.map((r) => r.kind === DATE_CHANGE ? (
+              <li key={r.id}>
+                <DeskDateChange file={file} request={r} version={file.version} reference={enquiry.reference} canEdit={canEdit} enquiriesBase={enquiriesBase} />
+              </li>
+            ) : (
               <li key={r.id} className="rounded-xl border border-[var(--line)] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold">#{r.number} · {SERVICE_KIND_LABEL[r.kind as ServiceKind] ?? label(r.kind)}</p>
@@ -254,8 +267,15 @@ export async function TicketingCase({ reference, base }: { reference: string; ba
                 initial={chosen.segments.map((s) => ({ airline: s.airline, flightNumber: s.flightNumber, origin: s.origin, destination: s.destination, departLocal: s.departLocal, arriveLocal: s.arriveLocal, cabin: s.cabin, bookingClass: s.bookingClass, terminal: s.terminal }))} />
             </div>
           )}
+          {canEdit && status === "ISSUED" && changeChoices.length > 0 && (
+            <div className="mt-6 border-t border-[var(--line)] pt-6">
+              <h3 className="mb-1 text-lg">Log a date change taken by phone or message</h3>
+              <p className="mb-3 text-sm text-[var(--ink-muted)]">The client then follows it, approves the price and pays from their trip page.</p>
+              <ChangeDates reference={enquiry.reference} journeys={changeChoices} passengers={passengerOptions} changeRule={chosen?.changeRule ?? ""} phone={site.contact.phone} phoneHref={site.contact.phoneHref} staff />
+            </div>
+          )}
           {canEdit && status === "ISSUED" && (
-            <div className="mt-6 border-t border-[var(--line)] pt-6"><h3 className="mb-3 text-lg">Log a request received by phone or message</h3><StaffRequestForm reference={enquiry.reference} passengers={passengerOptions} /></div>
+            <div className="mt-6 border-t border-[var(--line)] pt-6"><h3 className="mb-3 text-lg">Log another request received by phone or message</h3><StaffRequestForm reference={enquiry.reference} passengers={passengerOptions} /></div>
           )}
         </Panel>
       )}

@@ -344,7 +344,7 @@ export async function deliverItinerary(actorId: string, input: { reference: stri
 
 /* ------------------------------------------------------------------ after-sales */
 
-async function notifyCase(tx: Tx, enquiryId: string, title: string, body: string) {
+export async function notifyCase(tx: Tx, enquiryId: string, title: string, body: string) {
   const row = await tx.enquiry.findUnique({ where: { id: enquiryId }, select: { reference: true, ownerId: true } });
   if (!row) return;
   const recipients = row.ownerId ? [{ id: row.ownerId }] : await tx.user.findMany({ where: { role: "ADMIN", isActive: true }, select: { id: true } });
@@ -402,6 +402,7 @@ export async function updateServiceRequest(actorId: string, input: {
     const { actor, enquiry, file } = await lockFile(tx, actorId, input.reference, input.version);
     const request = file.requests.find((r) => r.id === input.requestId);
     if (!request) throw new TicketingError("This request is not on this file.");
+    if (request.kind === "DATE_CHANGE") throw new TicketingError("Handle a date change from its own panel: it carries the price and the client's payment.");
     if (!nextServiceStatuses(request.status as ServiceStatus).includes(input.status)) throw new TicketingError(`A request that is ${label(request.status)} cannot become ${label(input.status)}.`);
     const kind = request.kind as ServiceKind;
     const closing = ["COMPLETED", "REJECTED", "WITHDRAWN"].includes(input.status);
@@ -563,7 +564,7 @@ export async function readClientTrip(userId: string, reference: string) {
   if (!user?.isActive) return null;
   const enquiry = await db.enquiry.findFirst({
     where: { reference, service: "FLIGHT", ...clientScope(userId) },
-    select: { id: true, reference: true, status: true, name: true, clientAccess: { where: { userId, active: true }, select: { canAccept: true } } },
+    select: { id: true, reference: true, status: true, name: true, clientAccess: { where: { userId, active: true }, select: { canAccept: true } }, corporateAccess: { where: { active: true, account: { active: true, members: { some: { userId, active: true } } } }, select: { id: true } } },
   });
   if (!enquiry) return null;
   const file = await db.flightTicketing.findUnique({
@@ -572,7 +573,7 @@ export async function readClientTrip(userId: string, reference: string) {
       id: true, status: true, optionsSharedAt: true, pnr: true, partner: true, issuedAt: true, ticketTimeLimit: true, externalProvider: true,
       options: { orderBy: { position: "asc" }, include: { segments: { orderBy: { position: "asc" } } } },
       passengers: { orderBy: { position: "asc" }, select: { id: true, kind: true, title: true, givenNames: true, surname: true, ticketNumber: true, status: true } },
-      requests: { orderBy: { number: "desc" }, select: { id: true, number: true, kind: true, status: true, description: true, resolution: true, createdAt: true, closedAt: true } },
+      requests: { orderBy: { number: "desc" }, select: { id: true, number: true, kind: true, status: true, description: true, resolution: true, createdAt: true, closedAt: true, details: true, quote: true, paymentEnquiryId: true, passengerIds: true } },
     },
   });
   if (!file || file.status === "CANCELLED") return { enquiry, file: null };
