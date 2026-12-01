@@ -437,26 +437,29 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
         </button>
       </div>
       {issue && <p role="alert" className={s.issue}>{issue}</p>}
-      {bookOnline && !compact ? (
-        <p className={s.deskInstead}>
-          Live fares you can book and pay for here.{" "}
-          <button type="submit" value="desk">Prefer our desk to find your fare? Send a request</button>
-        </p>
-      ) : null}
-      {recent.length > 0 && !multi && !compact ? (
-        <div className={s.recent}>
-          <span className={s.recentLabel}><History size={14} aria-hidden /> Recent</span>
-          <ul>
-            {recent.map((entry) => (
-              <li key={`${entry.origin}-${entry.destination}-${entry.departureDate}-${entry.returnDate}`}>
-                <button type="button" onClick={() => restore(entry)}>
-                  <b>{place(entry.origin).city} → {place(entry.destination).city}</b>
-                  <small>{fieldDate(entry.departureDate)}{entry.returnDate ? ` – ${fieldDate(entry.returnDate)}` : ""}</small>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className={s.recentClear} onClick={() => writeRecent([])}>Clear</button>
+      {!compact && ((recent.length > 0 && !multi) || bookOnline) ? (
+        <div className={s.foot}>
+          {recent.length > 0 && !multi ? (
+            <div className={s.recent}>
+              <span className={s.recentLabel}><History size={14} aria-hidden /> Recent</span>
+              <ul>
+                {recent.map((entry) => (
+                  <li key={`${entry.origin}-${entry.destination}-${entry.departureDate}-${entry.returnDate}`}>
+                    <button type="button" onClick={() => restore(entry)}>
+                      <b>{place(entry.origin).city} to {place(entry.destination).city}</b>
+                      <small>{fieldDate(entry.departureDate)}{entry.returnDate ? ` – ${fieldDate(entry.returnDate)}` : ""}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" className={s.recentClear} onClick={() => writeRecent([])} aria-label="Clear recent searches">Clear</button>
+            </div>
+          ) : <span />}
+          {bookOnline ? (
+            <p className={s.deskInstead}>
+              <button type="submit" value="desk">Ask the desk to find a fare instead</button>
+            </p>
+          ) : null}
         </div>
       ) : null}
     </form>

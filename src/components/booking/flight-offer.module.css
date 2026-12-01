@@ -1,0 +1,171 @@
+/* "More than a ticket": the cabin photographs beside what the flight desk does. */
+
+.section {
+  background: #fff;
+  padding-block: clamp(4.5rem, 9vw, 7.5rem);
+}
+
+/* Phones: heading, photographs, list. Wide screens: photographs beside heading and list. */
+.layout {
+  display: grid;
+  grid-template-areas: "head" "media" "copy";
+  gap: 2.5rem;
+  align-items: start;
+}
+.head { grid-area: head; }
+.media { grid-area: media; }
+.copy { grid-area: copy; }
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas: "media head" "media copy";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(3rem, 6vw, 5.5rem);
+    row-gap: 0;
+  }
+  .media { position: sticky; top: 7rem; }
+}
+
+/* ------------------------------------------------------------------ photographs */
+
+.stack {
+  position: relative;
+  padding-bottom: 18%;
+}
+.main {
+  position: relative;
+  margin: 0;
+  width: 84%;
+  aspect-ratio: 4 / 5;
+}
+.driftWrap {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 52%;
+  transform: translate3d(0, var(--drift, 0px), 0);
+  will-change: transform;
+}
+.inset {
+  position: relative;
+  opacity: 0;
+  transition: opacity 0.5s ease 0.35s;
+  margin: 0;
+  aspect-ratio: 1 / 1;
+  border: 0.5rem solid #fff;
+  border-radius: 1.4rem;
+  background: #fff;
+  box-shadow: 0 30px 60px -30px rgb(8 20 15 / 0.55);
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1.15rem;
+  background: var(--color-forest-900);
+  clip-path: var(--hidden);
+  transition: clip-path 1.5s var(--ease-out-expo);
+}
+.main .frame { border-radius: 1.6rem; }
+.inset .frame { border-radius: 0.95rem; }
+.late { transition-delay: 0.35s; }
+.photo {
+  object-fit: cover;
+  transform: scale(1.14);
+  transition: transform 2.2s var(--ease-out-expo);
+}
+.late .photo { transition-delay: 0.35s; }
+
+.stack[data-in] .frame { clip-path: var(--shown); }
+.stack[data-in] .photo { transform: scale(1); }
+.stack[data-in] .inset { opacity: 1; }
+
+.caption {
+  margin-top: 1rem;
+  max-width: 44%;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame, .photo, .inset { transition: none; }
+  .driftWrap { transform: none; }
+}
+
+/* ------------------------------------------------------------------ the list */
+
+.head, .copy { max-width: 40rem; }
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 3.6vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--color-forest-950);
+}
+.lede {
+  margin-top: 1.1rem;
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.list { border-top: 1px solid var(--line); }
+@media (min-width: 1024px) {
+  .list { margin-top: 2.5rem; }
+}
+.item {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 1.1rem;
+  border-bottom: 1px solid var(--line);
+  padding-block: 1.35rem;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--color-forest-900);
+  color: var(--color-sun-400);
+}
+.icon svg { width: 1.2rem; height: 1.2rem; }
+.itemTitle {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.2;
+  color: var(--color-forest-950);
+}
+.itemBody {
+  margin-top: 0.35rem;
+  max-width: 32rem;
+  font-size: 0.97rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin-top: 0.55rem;
+}
+.links a {
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--color-forest-800);
+  text-decoration: underline;
+  text-decoration-color: var(--color-sun-500);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+.links a:hover { color: var(--color-forest-950); text-decoration-color: var(--color-forest-800); }
+.links a:focus-visible { outline: 2px solid var(--color-lake-600); outline-offset: 3px; border-radius: 3px; }
+
+@media (max-width: 640px) {
+  .item { grid-template-columns: 2.4rem minmax(0, 1fr); gap: 0.9rem; }
+  .icon { width: 2.4rem; height: 2.4rem; }
+  .itemTitle { font-size: 1.2rem; }
+}

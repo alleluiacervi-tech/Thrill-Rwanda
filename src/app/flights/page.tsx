@@ -4,7 +4,8 @@ import Image from "next/image";
 import { Headset, Plane, ReceiptText, ShieldCheck, Smartphone, Ticket } from "lucide-react";
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { Container, Eyebrow } from "@/components/ui/primitives";
-import { FaqSection, PairWith, Story } from "@/components/journey/sections";
+import { FaqSection, PairWith } from "@/components/journey/sections";
+import { FlightOffer } from "@/components/booking/flight-offer";
 import { FlightEnquiryForm, type FlightPrefill } from "@/components/booking/flight-enquiry-form";
 import { prefillFromSearch } from "@/lib/flight-prefill";
 import { parseShopSearch } from "@/lib/flight-shop-rules";
@@ -14,7 +15,7 @@ import { airlines } from "@/lib/flight-airlines";
 import { getFareBoard, type FareBoard } from "@/lib/fare-board";
 import { sampleFareBoard } from "@/lib/fare-board-sample";
 import { todayInRwanda } from "@/lib/flight-enquiry-schema";
-import { journeyImages, type Faq } from "@/lib/journeys";
+import type { Faq } from "@/lib/journeys";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
 import { shopAvailability } from "@/lib/flight-shop";
@@ -63,7 +64,7 @@ const onlineFaqs: Faq[] = [
   ["How do I pay?", "With MTN MoMo, Airtel Money or a Visa or Mastercard card, through UrubutoPay. The ticket is issued once payment for the whole fare is confirmed."],
   ["When do I get my ticket?", "Usually minutes after your payment clears. Your e-ticket and itinerary are emailed to you and are in My Bookings. If the airline changes the fare after you pay, the desk contacts you before anything else happens."],
   ["Can I book for family, colleagues or a group?", "Up to 9 travellers book online. For up to 20, send the desk a request from the search; for larger groups, school trips or delegations, use Groups & Schools."],
-  ["What if my plans change?", "Ask the desk. We raise changes, name corrections, cancellations and refunds with the airline for you, and tell you the airline's charges before anything is done."],
+  ["What if my plans change?", "To fly on another date, ask from your trip page: we get the airline's price, and reissue your ticket once you approve and pay. For name corrections, cancellations and refunds, ask the desk; we take them up with the airline and tell you any charge before anything is done."],
   ["Can you add a hotel or an airport pickup?", "Yes. Add them from the links at the bottom of this page, or ask the desk, and they come on the same booking."],
 ];
 
@@ -79,7 +80,7 @@ const faqs: Faq[] = [
   ["When do I pay?", "Only after you accept a fare. The ticket is issued once payment for the whole fare has been confirmed; a part payment does not hold a ticket."],
   ["Can I book for family, colleagues or a group?", "Yes. One request covers up to 20 travellers. For larger groups, school trips or delegations, use Groups & Schools and we plan it as one journey."],
   ["Do you need our passports to send a fare?", "No. Once you choose a fare we ask for each traveller's name exactly as it is on the passport, their date of birth and passport details, which the airline needs to issue the ticket."],
-  ["What if my plans change?", "Ask the desk. We raise changes, name corrections, cancellations and refunds with the airline for you, and tell you the airline's charges before anything is done."],
+  ["What if my plans change?", "To fly on another date, ask from your trip page: we get the airline's price, and reissue your ticket once you approve and pay. For name corrections, cancellations and refunds, ask the desk; we take them up with the airline and tell you any charge before anything is done."],
   ["Can you add a hotel or an airport pickup?", "Yes. Mention it in your request notes, or add it from the links at the bottom of this page, and it comes back on the same written quote."],
 ];
 
@@ -144,7 +145,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
             </>
           )}
 
-          <div id={FORM_ID} className="mt-10 scroll-mt-24 sm:mt-12">
+          <div id={FORM_ID} className="mt-8 max-w-[64rem] scroll-mt-24 sm:mt-10">
             <AirportDirectoryProvider>
               <FlightEnquiryForm submissionKey={randomUUID()} today={todayInRwanda()} bookOnline={online} prefill={prefillFrom(query)} />
             </AirportDirectoryProvider>
@@ -191,6 +192,8 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
           </FlightRoutes>
         </Container>
       </section>
+
+      <FlightOffer formId={FORM_ID} online={online} />
 
       {/* ---------------------------------------------------- how it works */}
       <section className="relative overflow-hidden border-y border-[var(--line)] bg-bone-100 py-20 sm:py-28">
@@ -251,36 +254,6 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
           </ul>
         </Container>
       </section>
-
-      {/* ------------------------------------------------------- the desk */}
-      <div className="border-t border-[var(--line)]">
-        <Story
-          eyebrow="Why use a travel desk"
-          heading="A person on your booking,"
-          headingEm="not a fare robot"
-          body={[
-            online
-              ? "Booking sites sell you a ticket and leave you with a call centre. You book here in a few minutes, and the desk in Kigali stays with the booking after you pay."
-              : "Booking sites show you a price. We send you fares we have checked for your dates, explain what each includes, and stay with the booking after you pay.",
-            "When a flight is rescheduled, a name is misspelt or plans change, you message the same desk in Kigali, and we take it up with the airline for you.",
-          ]}
-          list={online ? [
-            "Fares checked with the airline again before you pay",
-            "Paid in francs, by MoMo, Airtel Money or card",
-            "Baggage, seats and special assistance asked for you",
-            "Changes, name fixes and refunds raised for you",
-          ] : [
-            "Fares quoted in writing, with how long each price holds",
-            "Baggage, seats and special assistance asked for you",
-            "An airport pickup and a hotel on the same quote",
-            "Nothing booked or charged until you accept",
-          ]}
-          image={journeyImages.flights}
-          imageAlt="A RwandAir Airbus taking off"
-          imagePosition="40% 50%"
-          caption="Your Kigali travel desk"
-        />
-      </div>
 
       <FaqSection items={online ? onlineFaqs : faqs} title={<>Flights, <em>answered</em></>} />
 

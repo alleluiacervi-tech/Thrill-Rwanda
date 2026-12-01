@@ -52,3 +52,11 @@ The departures band is now the board beside a turning globe (`src/components/boo
 - **Recent searches** (after Trip.com): the last three round-trip or one-way searches, kept in the visitor's browser only, shown inside the search panel and restored with one tap.
 
 Trip.com could not be audited live: its flights page sends automated visitors to a verification check. The comparison was made from Trip.com's long-standing layout. Kept out on purpose: prices on destination cards and "deals" (public fares are an owner decision) and long link lists of popular routes (crowding).
+
+## More than a ticket, and a smaller search card (2026-12-02)
+
+The owner asked for two more flight photographs Rwandans would recognise, a clearer picture of what the desk offers beyond the ticket, and a smaller search card.
+
+- **Photographs.** Two RwandAir cabin photographs from Visit Rwanda (see `PHOTO_SOURCES.md`): the economy cabin with its imigongo panels and gorilla seat screens, and a traveller in business class. They open with a sawtooth edge taken from those imigongo panels when they scroll into view, the second a beat later, and the small one drifts a little with scrolling. This is the page's one piece of motion that runs by itself; reduced motion shows both at once and keeps them still. Code: `src/components/booking/flight-cabin-reveal.tsx`.
+- **More than a ticket** (`src/components/booking/flight-offer.tsx`) replaces the "a person on your booking" story, which repeated the same promises. Six services, each one the site really provides, each with a link where there is one: tickets on any route, date changes (from the trip page, see `FLIGHT_DATE_CHANGES.md`), name fixes, cancellations and refunds, bags, seats and assistance, groups, schools and companies (`/groups`, `/corporate`), and an airport pickup (`/transfers`). Nothing is offered here that the desk does not do: no visas, insurance or hotels from FX-Port.
+- **Search card.** At most 64rem wide in the hero, field height 3.5rem (was 4.4rem), smaller trip-type, option and button sizes, labels in sentence case. Recent searches and "Ask the desk to find a fare instead" share one row under the fields. The results page uses the same, smaller sizes.
