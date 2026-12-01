@@ -57,13 +57,19 @@ traced.
 | `lake-kivu-fishermen.jpg` | Fishing boat by an island, Lake Kivu | `Singing-Fishermen` | Honeymoons |
 | `virunga-volcano.jpg` | Cloud over a Virunga volcano | `Volcano` | Tours & Experiences, Grand Rwanda tour |
 | `lake-kivu-dusk.jpg` | Hills and lake at dusk | `accommodation_banner` | Weddings & Events |
+| `rwandair-economy-cabin.jpg` | RwandAir economy cabin, imigongo panels, gorilla on the seat screens | `AX7A8928-copy2` (RwandAir page gallery) | Flights, "More than a ticket" |
+| `rwandair-business-class.jpg` | A traveller in a RwandAir business class seat | `Business-2` (RwandAir page gallery) | Flights, "More than a ticket" |
 
 Three things to confirm with Visit Rwanda before launch:
 
 - `nyungwe-colobus.jpg` carries a hotel's shoot code (`NH_OO`) in its original
   name, so it may belong to that hotel rather than to Visit Rwanda.
-- `rwandair-takeoff.jpg` shows RwandAir's aircraft and livery. Using it on the
-  flights page may need RwandAir's agreement as well.
+- `rwandair-takeoff.jpg`, `rwandair-economy-cabin.jpg` and `rwandair-business-class.jpg`
+  show RwandAir's aircraft, cabins and branding (the last two come from the
+  RwandAir page of visitrwanda.com, https://www.visitrwanda.com/facts/rwandair/,
+  added 2 December 2026). Using them on the flights page may need RwandAir's
+  agreement as well. The business class photograph shows a person, so ask
+  whether a model release covers this use.
 - Whether a credit line is wanted, and its wording.
 
 ## Still stand-ins
