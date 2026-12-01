@@ -3,11 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { DashboardHead } from "@/components/dashboard/dashboard-shell";
+import { ChangeDates } from "@/components/ticketing/date-change-client";
+import { DateChangeCard } from "@/components/ticketing/date-change-view";
 import { ClientChooseButton, ClientRequestForm } from "@/components/ticketing/ticketing-forms";
 import { DeadlineChip, FlightCard, Panel, StageTracker } from "@/components/ticketing/ticketing-ui";
 import { Badge } from "@/components/ui/primitives";
+import { DATE_CHANGE, journeyChoices } from "@/lib/date-change-rules";
+import { clientDateChanges, detailsOf } from "@/lib/date-changes";
 import { label } from "@/lib/enquiry-workflow";
+import { todayInRwanda } from "@/lib/flight-enquiry-schema";
 import { requireUser } from "@/lib/session";
+import { getSite } from "@/lib/settings";
 import { readClientTrip } from "@/lib/ticketing";
 import { isServiceOpen, money2, SERVICE_KIND_LABEL, type ServiceKind, type TicketingStatus } from "@/lib/ticketing-rules";
 
@@ -36,6 +42,15 @@ export default async function Page({ params }: { params: Promise<{ reference: st
   const canChoose = status === "OPTIONS" && !!file.optionsSharedAt && (enquiry.clientAccess.length === 0 || enquiry.clientAccess[0]!.canAccept);
   const active = file.passengers.filter((p) => p.status === "ACTIVE").map((p) => ({ id: p.id, name: name(p) }));
   const now = new Date();
+
+  // Date changes: each flight on the ticket, what can still move, and the requests already made.
+  const site = await getSite();
+  const today = todayInRwanda(now);
+  const canApprove = enquiry.clientAccess.length ? enquiry.clientAccess[0]!.canAccept : enquiry.corporateAccess.length > 0;
+  const changes = await clientDateChanges(file.requests, now);
+  const openChange = new Set(file.requests.filter((r) => r.kind === DATE_CHANGE && isServiceOpen(r.status)).map((r) => detailsOf(r)?.journey));
+  const choices = chosen && issued ? journeyChoices(chosen.segments, openChange, today) : [];
+  const others = file.requests.filter((r) => r.kind !== DATE_CHANGE);
   return (
     <>
       <DashboardHead
@@ -105,15 +120,36 @@ export default async function Page({ params }: { params: Promise<{ reference: st
         </Panel>
       )}
 
-      {status === "ISSUED" && (
-        <Panel title="Need a change, a correction or a refund?" lede="Send us a request. Airlines set the fees and rules, so we confirm the cost with you before we do anything.">
-          <ClientRequestForm reference={enquiry.reference} passengers={active} />
+      {changes.length > 0 && (
+        <Panel title="Your date changes" lede="Follow each change from the airline's answer to your new ticket.">
+          <div className="space-y-5">
+            {changes.map((c) => (
+              <DateChangeCard key={c.id} reference={enquiry.reference} change={c} canApprove={canApprove} name={user.name ?? enquiry.name}
+                phone={site.contact.phone} phoneHref={site.contact.phoneHref} />
+            ))}
+          </div>
         </Panel>
       )}
-      {file.requests.length > 0 && (
-        <Panel title="Your requests">
+
+      {status === "ISSUED" && choices.length > 0 && (
+        <Panel title="Change your travel dates" lede="Staying longer or leaving earlier? Pick the flight to move and the date you want. We ask the airline and show you the full cost before anything is charged.">
+          <ChangeDates reference={enquiry.reference} journeys={choices} passengers={active} changeRule={chosen?.changeRule ?? ""}
+            phone={site.contact.phone} phoneHref={site.contact.phoneHref} />
+        </Panel>
+      )}
+
+      {status === "ISSUED" && (
+        <Panel title="Something else?" lede="A name correction, a different route or a refund. Airlines set the fees and rules, so we confirm the cost with you before we do anything.">
+          <details className="group">
+            <summary className="cursor-pointer text-sm font-semibold underline underline-offset-4">Send another request</summary>
+            <div className="mt-4"><ClientRequestForm reference={enquiry.reference} passengers={active} /></div>
+          </details>
+        </Panel>
+      )}
+      {others.length > 0 && (
+        <Panel title="Your other requests">
           <ul className="space-y-3">
-            {file.requests.map((r) => (
+            {others.map((r) => (
               <li key={r.id} className="rounded-xl border border-[var(--line)] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold">{SERVICE_KIND_LABEL[r.kind as ServiceKind] ?? label(r.kind)}</p>

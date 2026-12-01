@@ -958,6 +958,7 @@ model Enquiry {
   whatsappConsent WhatsAppConsent?
   supportCases SupportCase[]
   flightTicketing FlightTicketing?
+  changePayment FlightServiceRequest? @relation("ChangePayment")
   id             String   @id @default(uuid()) @db.Uuid
   reference      String   @unique
   submissionKey  String   @unique @map("submission_key") @db.Uuid
@@ -1656,6 +1657,13 @@ model FlightServiceRequest {
   resolution String?
   closedById String? @map("closed_by_id") @db.Uuid
   closedAt DateTime? @map("closed_at") @db.Timestamptz
+  /// A date change: the new dates the traveller asked for and their note.
+  details Json?
+  /// The desk's priced answer to a date change: lines, total and how long it holds.
+  quote Json?
+  /// The enquiry that carries the change's own quotation, invoice and payment link.
+  paymentEnquiryId String? @unique @map("payment_enquiry_id") @db.Uuid
+  paymentEnquiry Enquiry? @relation("ChangePayment", fields: [paymentEnquiryId], references: [id], onDelete: Restrict)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
   @@unique([ticketingId, number])

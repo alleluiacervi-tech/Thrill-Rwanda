@@ -238,10 +238,13 @@ export function ticketProblems(tickets: IssueInput["tickets"], passengerIds: str
 
 /* ------------------------------------------------------------------ after-sales */
 
-export const SERVICE_KINDS = ["CHANGE", "REISSUE", "NAME_CORRECTION", "VOID", "REFUND"] as const;
+export const SERVICE_KINDS = ["CHANGE", "REISSUE", "NAME_CORRECTION", "VOID", "REFUND", "DATE_CHANGE"] as const;
 export type ServiceKind = (typeof SERVICE_KINDS)[number];
+/** Kinds raised with free text. A date change has its own form, price and payment (date-change-rules.ts). */
+export const GENERAL_SERVICE_KINDS = ["CHANGE", "REISSUE", "NAME_CORRECTION", "VOID", "REFUND"] as const satisfies readonly ServiceKind[];
 export const SERVICE_KIND_LABEL: Record<ServiceKind, string> = {
-  CHANGE: "Change flights or dates",
+  DATE_CHANGE: "Change travel dates",
+  CHANGE: "Change route or flights",
   REISSUE: "Reissue ticket",
   NAME_CORRECTION: "Correct a name",
   VOID: "Void ticket",
@@ -262,7 +265,7 @@ export const isServiceOpen = (status: string) => ["REQUESTED", "QUOTED", "APPROV
 
 export const clientServiceSchema = z.object({
   reference: z.string().min(1).max(80),
-  kind: z.enum(SERVICE_KINDS),
+  kind: z.enum(GENERAL_SERVICE_KINDS),
   description: z.string().trim().min(10, "Tell us what you need (at least 10 characters)").max(1500),
   passengerIds: z.array(z.string().uuid()).max(20).default([]),
 });

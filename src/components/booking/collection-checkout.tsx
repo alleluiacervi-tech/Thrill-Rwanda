@@ -56,6 +56,7 @@ export function CollectionCheckout({ data, token, bookingReference }: {
           {data.testing ? <p className="mb-2 text-sm font-medium text-clay-800">Testing environment</p> : null}
           <h1 className="text-3xl sm:text-4xl">Pay Thrill Rwanda</h1>
           <p className="mt-2 text-sm text-[var(--ink-muted)]">Reference {data.reference}</p>
+          {data.description ? <p className="mt-3 text-[15px] text-[var(--ink)]">{data.description}</p> : null}
         </div>
         {attempt ? (
           <section role="status" className="space-y-3 rounded-xl bg-bone-50 p-4">

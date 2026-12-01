@@ -45,6 +45,8 @@ Who can do what: the case owner and administrators change a file. Other sales an
 
 Requests are `Requested → Quoted → Approved → Completed` (or `Rejected` / `Withdrawn`). Completing needs the partner's confirmation. A refund needs the confirmed amount. A reissue needs the new ticket number for each traveller; the old number is kept in the traveller's history. A void or refund marks the traveller's ticket as voided or refunded. A change or reissue that is approved unlocks "Revise flights" for the chosen fare, which clears the delivered mark so the new itinerary is sent.
 
+**Date changes** (moving a flight to another date, usually a later return) have their own flow with a priced quote, the client's approval, a separate payment case and the reissue: see [FLIGHT_DATE_CHANGES.md](FLIGHT_DATE_CHANGES.md). The generic request handler refuses them.
+
 A completed refund is recorded on the file and the enquiry timeline. **Finance still settles the money to the client in Off-site finance**; the ticketing desk does not move money.
 
 ## Privacy
