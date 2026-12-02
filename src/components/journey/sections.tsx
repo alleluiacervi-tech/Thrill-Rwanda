@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { HeroSlide } from "@/components/layout/hero-backdrop";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { PageHero, type Crumb } from "@/components/layout/page-shell";
@@ -37,6 +38,7 @@ export function JourneyHero({
   lede,
   image,
   imagePosition,
+  slides,
   crumbs,
   facts,
   primary,
@@ -49,6 +51,8 @@ export function JourneyHero({
   lede: string;
   image: string;
   imagePosition?: string;
+  /** Photographs shown in turn behind the hero; the still image is used without them. */
+  slides?: readonly HeroSlide[];
   crumbs: Crumb[];
   facts?: Fact[];
   primary: HeroAction;
@@ -69,6 +73,7 @@ export function JourneyHero({
       crumbs={crumbs}
       image={image}
       imagePosition={imagePosition}
+      slides={slides}
       className="pb-24 sm:pb-32 lg:pt-52"
     >
       <div className="mt-9 flex flex-wrap gap-3">

@@ -1,14 +1,16 @@
 "use client";
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import s from "./flight-offer.module.css";
+import s from "./imigongo-reveal.module.css";
 
 /*
- * Two RwandAir cabin photographs, opened by a sawtooth edge like the imigongo
- * panels in the economy cabin itself. One reveal when the pair scrolls into
- * view, then the smaller photograph drifts a little against the page as it
- * scrolls. Reduced motion shows both at once and keeps them still.
+ * Two photographs, opened by a sawtooth edge like an imigongo panel. One
+ * reveal when the pair scrolls into view, then the smaller photograph drifts a
+ * little against the page as it scrolls. Reduced motion shows both at once
+ * and keeps them still.
  */
+
+export type RevealPhoto = { src: string; alt: string; position?: string };
 
 const TEETH = 9;
 const AMPLITUDE = 7;
@@ -25,7 +27,7 @@ function sawtooth(edge: number, bottom: number) {
 const hidden = sawtooth(100 + AMPLITUDE, 100 + AMPLITUDE * 2);
 const shown = sawtooth(-AMPLITUDE, 100);
 
-export function CabinReveal() {
+export function ImigongoReveal({ main, inset, caption }: { main: RevealPhoto; inset: RevealPhoto; caption?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const drift = useRef<HTMLDivElement>(null);
 
@@ -69,30 +71,17 @@ export function CabinReveal() {
     <div ref={root} className={s.stack} style={{ "--hidden": hidden, "--shown": shown } as React.CSSProperties}>
       <figure className={s.main}>
         <div className={s.frame}>
-          <Image
-            src="/media/photos/rwandair-economy-cabin.jpg"
-            alt="The economy cabin of a RwandAir aircraft, with imigongo patterns on the walls and a mountain gorilla on every seat screen"
-            fill
-            sizes="(min-width: 1024px) 34vw, 92vw"
-            className={s.photo}
-          />
+          <Image src={main.src} alt={main.alt} fill sizes="(min-width: 1024px) 34vw, 92vw" className={s.photo} style={main.position ? { objectPosition: main.position } : undefined} />
         </div>
       </figure>
       <div ref={drift} className={s.driftWrap}>
         <figure className={s.inset}>
           <div className={`${s.frame} ${s.late}`}>
-            <Image
-              src="/media/photos/rwandair-business-class.jpg"
-              alt="A traveller reading the in-flight magazine in a RwandAir business class seat"
-              fill
-              sizes="(min-width: 1024px) 20vw, 55vw"
-              className={s.photo}
-              style={{ objectPosition: "38% 50%" }}
-            />
+            <Image src={inset.src} alt={inset.alt} fill sizes="(min-width: 1024px) 20vw, 55vw" className={s.photo} style={inset.position ? { objectPosition: inset.position } : undefined} />
           </div>
         </figure>
       </div>
-      <p className={s.caption}>On board RwandAir</p>
+      {caption ? <p className={s.caption}>{caption}</p> : null}
     </div>
   );
 }

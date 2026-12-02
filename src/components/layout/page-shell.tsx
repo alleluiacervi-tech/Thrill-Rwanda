@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { HeroBackdrop, type HeroSlide } from "./hero-backdrop";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -123,6 +124,7 @@ export function PageHero({
   crumbs,
   image,
   imagePosition = "center",
+  slides,
   children,
   className,
 }: {
@@ -133,6 +135,8 @@ export function PageHero({
   /** Background photograph. Without one the banner falls back to the plain forest ground. */
   image?: string;
   imagePosition?: string;
+  /** Several photographs shown in turn instead of one; the first is the still for reduced motion. */
+  slides?: readonly HeroSlide[];
   children?: React.ReactNode;
   className?: string;
 }) {
@@ -143,17 +147,19 @@ export function PageHero({
         className,
       )}
     >
-      {image ? (
+      {image || slides?.length ? (
         <>
-          <Image
-            src={image}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-            style={{ objectPosition: imagePosition }}
-          />
+          {slides?.length ? <HeroBackdrop slides={slides} /> : (
+            <Image
+              src={image!}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover"
+              style={{ objectPosition: imagePosition }}
+            />
+          )}
           {/* Heavier at the top for the nav and lower left where the type sits; neutral, so the photograph keeps its colour. */}
           <div
             aria-hidden

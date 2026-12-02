@@ -1,0 +1,66 @@
+/* Two photographs opened by an imigongo sawtooth edge, the smaller drifting with the page. */
+
+.stack {
+  position: relative;
+  padding-bottom: 18%;
+}
+.main {
+  position: relative;
+  margin: 0;
+  width: 84%;
+  aspect-ratio: 1 / 1;
+}
+.driftWrap {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 52%;
+  transform: translate3d(0, var(--drift, 0px), 0);
+  will-change: transform;
+}
+.inset {
+  position: relative;
+  opacity: 0;
+  transition: opacity 0.5s ease 0.35s;
+  margin: 0;
+  aspect-ratio: 1 / 1;
+  border: 0.5rem solid #fff;
+  border-radius: 1.4rem;
+  background: #fff;
+  box-shadow: 0 30px 60px -30px rgb(8 20 15 / 0.55);
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1.15rem;
+  background: var(--color-forest-900);
+  clip-path: var(--hidden);
+  transition: clip-path 1.5s var(--ease-out-expo);
+}
+.main .frame { border-radius: 1.6rem; }
+.inset .frame { border-radius: 0.95rem; }
+.late { transition-delay: 0.35s; }
+.photo {
+  object-fit: cover;
+  transform: scale(1.14);
+  transition: transform 2.2s var(--ease-out-expo);
+}
+.late .photo { transition-delay: 0.35s; }
+
+.stack[data-in] .frame { clip-path: var(--shown); }
+.stack[data-in] .photo { transform: scale(1); }
+.stack[data-in] .inset { opacity: 1; }
+
+.caption {
+  margin-top: 1rem;
+  max-width: 44%;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame, .photo, .inset { transition: none; }
+  .driftWrap { transform: none; }
+}

@@ -5,7 +5,7 @@ import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { FaqSection, PairWith } from "@/components/journey/sections";
 import { FlightOffer } from "@/components/booking/flight-offer";
-import { FlightHeroBackdrop } from "@/components/booking/flight-hero-backdrop";
+import { HeroBackdrop, type HeroSlide } from "@/components/layout/hero-backdrop";
 import { FlightAirlines } from "@/components/booking/flight-airlines";
 import { FlightEnquiryForm, type FlightPrefill } from "@/components/booking/flight-enquiry-form";
 import { prefillFromSearch } from "@/lib/flight-prefill";
@@ -30,6 +30,14 @@ export const metadata: Metadata = {
 };
 
 const FORM_ID = "flight-request";
+
+/** RwandAir outside and in, behind the search. */
+const heroSlides: HeroSlide[] = [
+  { src: "/media/photos/rwandair-rcb.jpg", position: "60% 45%", phone: "88% 45%" },
+  { src: "/media/photos/rwandair-economy-cabin.jpg", position: "55% 50%", phone: "60% 50%" },
+  { src: "/media/photos/rwandair-takeoff.jpg", position: "55% 50%", phone: "65% 50%" },
+  { src: "/media/photos/rwandair-business-class.jpg", position: "70% 40%", phone: "62% 40%" },
+];
 
 /** A search sent back here to change, or to ask the desk about: the form starts from it. */
 function prefillFrom(query: Record<string, string | string[] | undefined>): FlightPrefill | undefined {
@@ -103,7 +111,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       <section className="on-dark relative -mt-[4.5rem] bg-[#061a13] pb-16 pt-[7.5rem] sm:pb-20 lg:-mt-24 lg:pb-20 lg:pt-44">
         {/* On narrow screens the photograph stays in the top band, so it is not blown up behind the whole form. */}
         <div aria-hidden className="absolute inset-x-0 top-0 h-[34rem] overflow-hidden sm:h-[42rem] lg:inset-0 lg:h-auto">
-          <FlightHeroBackdrop />
+          <HeroBackdrop slides={heroSlides} />
           <div
             className="absolute inset-0"
             style={{
