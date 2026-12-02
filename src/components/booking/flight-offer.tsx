@@ -11,58 +11,26 @@ type Offer = {
   links: { href: string; label: string }[];
 };
 
-/** Everything the flight desk does besides selling the seat. Each line is a service the site really offers. */
-function offers(formId: string, online: boolean): Offer[] {
+/** What the flight desk does besides selling the seat. Each one is a service the site really offers. */
+function offers(formId: string): Offer[] {
   return [
-    {
-      icon: Plane,
-      title: "Tickets on any route",
-      body: online
-        ? "One way, return or several cities. Book a live fare here, or ask the desk to find one for you."
-        : "One way, return or several cities. Send your route and the desk finds the fares for your dates.",
-      links: [{ href: `#${formId}`, label: "Search flights" }],
-    },
-    {
-      icon: CalendarClock,
-      title: "Date changes",
-      body: "Staying longer? Ask from your trip page. We get the airline's price first, and reissue your ticket once you approve it.",
-      links: [{ href: "/account/enquiries", label: "Open your trips" }],
-    },
-    {
-      icon: ReceiptText,
-      title: "Name fixes, cancellations and refunds",
-      body: "We take them up with the airline and tell you any charge before anything is done.",
-      links: [],
-    },
-    {
-      icon: Luggage,
-      title: "Bags, seats and assistance",
-      body: "Extra baggage, a seat together or wheelchair help at the airport, asked for you when you book.",
-      links: [],
-    },
-    {
-      icon: UsersRound,
-      title: "Groups, schools and companies",
-      body: "A class trip or a delegation planned as one journey, and one account for a company's travel.",
-      links: [{ href: "/groups", label: "Group travel" }, { href: "/corporate", label: "Company travel" }],
-    },
-    {
-      icon: CarFront,
-      title: "A pickup when you land",
-      body: "A driver waiting at Kigali International Airport, added to the same booking.",
-      links: [{ href: "/transfers", label: "Airport transfers" }],
-    },
+    { icon: Plane, title: "Tickets", body: "One way, return or multi-city.", links: [{ href: `#${formId}`, label: "Search flights" }] },
+    { icon: CalendarClock, title: "Date changes", body: "Priced first, then reissued.", links: [{ href: "/account/enquiries", label: "Your trips" }] },
+    { icon: ReceiptText, title: "Refunds and name fixes", body: "Taken up with the airline for you.", links: [] },
+    { icon: Luggage, title: "Bags and seats", body: "Extra bags, seats and assistance.", links: [] },
+    { icon: UsersRound, title: "Groups and companies", body: "Class trips, delegations, team travel.", links: [{ href: "/groups", label: "Groups" }, { href: "/corporate", label: "Companies" }] },
+    { icon: CarFront, title: "Airport pickup", body: "A driver waiting in Kigali.", links: [{ href: "/transfers", label: "Transfers" }] },
   ];
 }
 
-export function FlightOffer({ formId, online }: { formId: string; online: boolean }) {
+export function FlightOffer({ formId }: { formId: string }) {
   return (
     <section className={s.section} aria-labelledby="flight-offer-title">
       <Container wide className={s.layout}>
         <div className={s.head}>
           <h2 id="flight-offer-title" className={s.title}>More than a ticket</h2>
           <p className={s.lede}>
-            We book the seat, then stay with the trip. Everything here is handled by the same desk in Kigali, before you fly and after.
+            One desk in Kigali, before you fly and after.
           </p>
         </div>
         <div className={s.media}>
@@ -70,7 +38,7 @@ export function FlightOffer({ formId, online }: { formId: string; online: boolea
         </div>
         <div className={s.copy}>
           <ul className={s.list}>
-            {offers(formId, online).map(({ icon: Icon, title, body, links }) => (
+            {offers(formId).map(({ icon: Icon, title, body, links }) => (
               <li key={title} className={s.item}>
                 <span className={s.icon} aria-hidden><Icon /></span>
                 <div>

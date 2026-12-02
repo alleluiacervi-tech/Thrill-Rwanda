@@ -1,0 +1,33 @@
+/* The flights hero: photographs that fade into each other and drift while shown. */
+
+.slides { position: absolute; inset: 0; }
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+.slide[data-shown] { opacity: 1; }
+
+.photo {
+  object-fit: cover;
+  object-position: var(--pos-phone);
+  transform: scale(1.04);
+}
+@media (min-width: 640px) {
+  .photo { object-position: var(--pos); }
+}
+
+/* The drift starts when a photograph is shown and keeps going while it fades out. */
+.slide[data-shown] .photo,
+.slide[data-leaving] .photo { animation: drift 9s linear forwards; }
+@keyframes drift {
+  from { transform: scale(1.04) translate3d(0, 0, 0); }
+  to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide { transition: none; }
+  .slide[data-shown] .photo, .slide[data-leaving] .photo { animation: none; }
+}
