@@ -92,7 +92,7 @@ export function CabinReveal() {
           </div>
         </figure>
       </div>
-      <p className={s.caption}>On board RwandAir, Rwanda&apos;s national airline</p>
+      <p className={s.caption}>On board RwandAir</p>
     </div>
   );
 }

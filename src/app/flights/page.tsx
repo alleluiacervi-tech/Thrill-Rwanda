@@ -1,17 +1,17 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Headset, Plane, ReceiptText, ShieldCheck, Smartphone, Ticket } from "lucide-react";
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { FaqSection, PairWith } from "@/components/journey/sections";
 import { FlightOffer } from "@/components/booking/flight-offer";
+import { FlightHeroBackdrop } from "@/components/booking/flight-hero-backdrop";
+import { FlightAirlines } from "@/components/booking/flight-airlines";
 import { FlightEnquiryForm, type FlightPrefill } from "@/components/booking/flight-enquiry-form";
 import { prefillFromSearch } from "@/lib/flight-prefill";
 import { parseShopSearch } from "@/lib/flight-shop-rules";
 import { AirportDirectoryProvider } from "@/components/booking/flight-airport-input";
 import { FlightRoutes } from "@/components/booking/flight-departures-board";
-import { airlines } from "@/lib/flight-airlines";
 import { getFareBoard, type FareBoard } from "@/lib/fare-board";
 import { sampleFareBoard } from "@/lib/fare-board-sample";
 import { todayInRwanda } from "@/lib/flight-enquiry-schema";
@@ -103,14 +103,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       <section className="on-dark relative -mt-[4.5rem] bg-[#061a13] pb-16 pt-[7.5rem] sm:pb-20 lg:-mt-24 lg:pb-20 lg:pt-44">
         {/* On narrow screens the photograph stays in the top band, so it is not blown up behind the whole form. */}
         <div aria-hidden className="absolute inset-x-0 top-0 h-[34rem] overflow-hidden sm:h-[42rem] lg:inset-0 lg:h-auto">
-          <Image
-            src="/media/photos/rwandair-rcb.jpg"
-            alt=""
-            fill
-            preload
-            sizes="100vw"
-            className="object-cover object-[88%_45%] sm:object-[70%_45%] lg:object-[60%_45%]"
-          />
+          <FlightHeroBackdrop />
           <div
             className="absolute inset-0"
             style={{
@@ -145,7 +138,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
             </>
           )}
 
-          <div id={FORM_ID} className="mt-8 max-w-[64rem] scroll-mt-24 sm:mt-10">
+          <div id={FORM_ID} className="mx-auto mt-8 max-w-[64rem] scroll-mt-24 sm:mt-10">
             <AirportDirectoryProvider>
               <FlightEnquiryForm submissionKey={randomUUID()} today={todayInRwanda()} bookOnline={online} prefill={prefillFrom(query)} />
             </AirportDirectoryProvider>
@@ -193,7 +186,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
         </Container>
       </section>
 
-      <FlightOffer formId={FORM_ID} online={online} />
+      <FlightOffer formId={FORM_ID} />
 
       {/* ---------------------------------------------------- how it works */}
       <section className="relative overflow-hidden border-y border-[var(--line)] bg-bone-100 py-20 sm:py-28">
@@ -228,32 +221,8 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
         </Container>
       </section>
 
-      {/* -------------------------------------------------------- airlines */}
-      <section className="py-20 sm:py-28">
-        <Container wide className="grid items-center gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
-          <div>
-            <Eyebrow>Airlines</Eyebrow>
-            <h2 className="mt-3 text-display-sm">
-              Ask for <em>any airline</em>
-            </h2>
-            <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
-              {online
-                ? "These are the airlines travellers ask us for most. Search your route to see the fares we can book online, or send the desk a request for an airline that is not listed."
-                : "These are the airlines travellers ask us for most. Name a preference when you send your route and the desk includes it when checking fares."}
-            </p>
-          </div>
-          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
-            {Object.entries(airlines).map(([code, name]) => (
-              <li
-                key={code}
-                className="grid h-14 place-items-center rounded-xl border border-[var(--line)] bg-white px-2.5 transition-[border-color,box-shadow] duration-300 hover:border-[var(--line-strong)] hover:shadow-[var(--shadow-float)] sm:h-20 sm:rounded-2xl sm:px-4"
-              >
-                <Image src={`/media/airlines/${code}.svg`} alt={name} title={name} width={115} height={32} unoptimized className="h-6 w-full object-contain sm:h-8" />
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
+      <FlightAirlines online={online} />
+
 
       <FaqSection items={online ? onlineFaqs : faqs} title={<>Flights, <em>answered</em></>} />
 

@@ -1,0 +1,82 @@
+/* Airlines: two slow lanes of small logos, crossing like traffic in the sky. */
+
+.section {
+  border-top: 1px solid var(--line);
+  background: #fff;
+  padding-block: clamp(3rem, 6vw, 4.5rem);
+}
+
+.head {
+  margin-inline: auto;
+  max-width: 40rem;
+  padding-inline: 1.25rem;
+  text-align: center;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  line-height: 1.1;
+  color: var(--color-forest-950);
+}
+.note {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+}
+
+/* The lanes fade out at both edges, so logos arrive and leave rather than being cut. */
+.sky {
+  display: grid;
+  gap: 1.1rem;
+  /* Narrower than one lane's single list, so a lane never runs out on wide screens. */
+  max-width: 68rem;
+  margin: 2.25rem auto 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.sky:focus-visible { outline: 2px solid var(--color-lake-600); outline-offset: 4px; border-radius: 6px; }
+
+/* Half a gap on each side, so half the lane is exactly one list plus one gap. */
+.lane {
+  --gap: clamp(2.5rem, 5vw, 4.5rem);
+  display: flex;
+  width: max-content;
+  gap: var(--gap);
+  padding-inline: calc(var(--gap) / 2);
+  animation: cruise 46s linear infinite;
+}
+.lane[data-reverse] { animation-duration: 54s; animation-direction: reverse; }
+/* The list is in each lane twice, so moving by half its width loops without a seam. */
+@keyframes cruise { to { transform: translate3d(-50%, 0, 0); } }
+
+.sky:hover .lane,
+.sky:focus-visible .lane { animation-play-state: paused; }
+
+.logo {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  height: 2.25rem;
+}
+.logo img {
+  width: auto;
+  height: 1.35rem;
+  max-width: 7.5rem;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.15);
+  opacity: 0.8;
+  transition: filter 0.3s, opacity 0.3s;
+}
+.logo:hover img { filter: none; opacity: 1; }
+
+@media (max-width: 640px) {
+  .logo img { height: 1.15rem; max-width: 6rem; }
+}
+
+/* Still for reduced motion: one wrapped row, no copies. */
+@media (prefers-reduced-motion: reduce) {
+  .sky { -webkit-mask-image: none; mask-image: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem 2.5rem; padding-inline: 1.25rem; }
+  .lane { display: contents; animation: none; }
+  .logo[aria-hidden] { display: none; }
+}

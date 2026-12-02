@@ -36,7 +36,7 @@
   position: relative;
   margin: 0;
   width: 84%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
 }
 .driftWrap {
   position: absolute;
@@ -111,48 +111,54 @@
   color: var(--ink-muted);
 }
 
-.list { border-top: 1px solid var(--line); }
+.list {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 640px) {
+  .list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
+}
 @media (min-width: 1024px) {
-  .list { margin-top: 2.5rem; }
+  .list { margin-top: 2.25rem; }
 }
 .item {
   display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr);
-  gap: 1.1rem;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
   border-bottom: 1px solid var(--line);
-  padding-block: 1.35rem;
+  padding-block: 1.15rem;
 }
 .icon {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
   background: var(--color-forest-900);
   color: var(--color-sun-400);
 }
-.icon svg { width: 1.2rem; height: 1.2rem; }
+.icon svg { width: 1.1rem; height: 1.1rem; }
 .itemTitle {
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   line-height: 1.2;
   color: var(--color-forest-950);
 }
 .itemBody {
-  margin-top: 0.35rem;
-  max-width: 32rem;
-  font-size: 0.97rem;
-  line-height: 1.55;
+  margin-top: 0.2rem;
+  font-size: 0.93rem;
+  line-height: 1.45;
   color: var(--ink-muted);
 }
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 1.25rem;
-  margin-top: 0.55rem;
+  gap: 0.25rem 1rem;
+  margin-top: 0.4rem;
 }
 .links a {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 650;
   color: var(--color-forest-800);
   text-decoration: underline;
@@ -163,9 +169,3 @@
 }
 .links a:hover { color: var(--color-forest-950); text-decoration-color: var(--color-forest-800); }
 .links a:focus-visible { outline: 2px solid var(--color-lake-600); outline-offset: 3px; border-radius: 3px; }
-
-@media (max-width: 640px) {
-  .item { grid-template-columns: 2.4rem minmax(0, 1fr); gap: 0.9rem; }
-  .icon { width: 2.4rem; height: 2.4rem; }
-  .itemTitle { font-size: 1.2rem; }
-}
