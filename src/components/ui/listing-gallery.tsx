@@ -45,6 +45,14 @@ export function ListingGallery({
 
   const framed = layout === "framed";
 
+  // Full-bleed heroes with several photos get the cinematic slideshow.
+  if (!framed && images.length > 1)
+    return (
+      <HeroSlideshow images={images} alt={alt} className={className}>
+        {children}
+      </HeroSlideshow>
+    );
+
   // One photo (or none): nothing to page through, so keep the plain frame.
   if (images.length < 2) {
     return (
@@ -285,5 +293,199 @@ function Lightbox({
         </div>
       </div>
     </dialog>
+  );
+}
+
+/* ------------------------------------------------------- Hero slideshow */
+
+const SLIDE_MS = 6500;
+/** Each photo drifts a different way, so the sequence never feels mechanical. */
+const DRIFTS = [
+  { from: "scale(1.14) translate(-1.5%, 1%)", to: "scale(1.02) translate(0.5%, -0.5%)" },
+  { from: "scale(1.04) translate(1%, 0)", to: "scale(1.15) translate(-1%, -1%)" },
+  { from: "scale(1.12) translate(1.5%, -1%)", to: "scale(1.02) translate(-0.5%, 0.5%)" },
+  { from: "scale(1.03) translate(-1%, -0.5%)", to: "scale(1.14) translate(1%, 1%)" },
+];
+
+/**
+ * A listing's hero as a short film: each photo cross-fades in and drifts
+ * slowly (a Ken Burns move), with story-style progress bars along the
+ * foot. It advances on its own every few seconds, and holds still while
+ * the pointer is over it, while it is off screen or the tab is hidden, and
+ * entirely for visitors who ask for reduced motion. Swipe, the arrows or
+ * the keyboard move it by hand; the counter opens the full-screen view.
+ */
+function HeroSlideshow({
+  images,
+  alt,
+  className,
+  children,
+}: {
+  images: string[];
+  alt: string;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const [index, setIndex] = React.useState(0);
+  const [held, setHeld] = React.useState(false);
+  const [visible, setVisible] = React.useState(true);
+  const [zoomed, setZoomed] = React.useState<number | null>(null);
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const swipe = React.useRef<number | null>(null);
+  const still = React.useSyncExternalStore(
+    (on) => {
+      const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+      mql.addEventListener("change", on);
+      return () => mql.removeEventListener("change", on);
+    },
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => true,
+  );
+  const running = !still && !held && visible && zoomed === null;
+
+  const go = React.useCallback((to: number) => setIndex((to + images.length) % images.length), [images.length]);
+
+  React.useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => go(index + 1), SLIDE_MS);
+    return () => window.clearTimeout(timer);
+  }, [running, index, go]);
+
+  React.useEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setVisible(!!e?.isIntersecting && !document.hidden));
+    io.observe(root);
+    const onHide = () => setVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, []);
+
+  return (
+    <>
+      <div
+        ref={rootRef}
+        // isolate: the slides' own layers stay inside, under the page's title.
+        className={cn("relative isolate overflow-hidden bg-forest-950", className)}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={`${alt}, ${images.length} photos`}
+        tabIndex={0}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
+        onPointerLeave={() => setHeld(false)}
+        onPointerDown={(e) => {
+          swipe.current = e.clientX;
+        }}
+        onPointerUp={(e) => {
+          if (swipe.current === null) return;
+          const dx = e.clientX - swipe.current;
+          swipe.current = null;
+          if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") go(index + 1);
+          if (e.key === "ArrowLeft") go(index - 1);
+        }}
+      >
+        {images.map((src, i) => {
+          const active = i === index;
+          const drift = DRIFTS[i % DRIFTS.length]!;
+          return (
+            <div
+              key={src + i}
+              aria-hidden={!active}
+              className={cn(
+                "absolute inset-0 transition-opacity duration-[1400ms] ease-out",
+                active ? "z-[1] opacity-100" : "opacity-0",
+              )}
+            >
+              <Image
+                src={src}
+                alt={i === 0 ? alt : `${alt}, photo ${i + 1} of ${images.length}`}
+                fill
+                sizes="100vw"
+                preload={i === 0}
+                loading={i < 2 ? "eager" : "lazy"}
+                // The drift restarts each time this photo comes back (key on the index it is shown at).
+                key={active ? `on-${index}` : "off"}
+                className={cn("object-cover will-change-transform", active && !still && "hero-drift")}
+                style={{ "--drift-a": drift.from, "--drift-b": drift.to, "--drift-ms": `${SLIDE_MS + 1400}ms` } as React.CSSProperties}
+              />
+            </div>
+          );
+        })}
+
+        <div className="pointer-events-none absolute inset-0 z-[2]">{children}</div>
+
+        {/* Story-style progress: one bar per photo, the current one filling. */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[3] flex gap-1.5 px-4 pt-[5.25rem] sm:px-6 lg:pt-28">
+          {images.map((src, i) => (
+            <span key={src + i} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/25">
+              <span
+                key={i === index ? `fill-${index}-${running}` : "idle"}
+                className={cn(
+                  "block h-full origin-left rounded-full bg-white",
+                  i < index ? "scale-x-100" : i > index ? "scale-x-0" : running ? "hero-progress" : "scale-x-0",
+                )}
+                style={{ "--progress-ms": `${SLIDE_MS}ms` } as React.CSSProperties}
+              />
+            </span>
+          ))}
+        </div>
+
+        {/* Bottom-right, clear of the title and breadcrumbs on the left. */}
+        <div className="absolute inset-x-0 bottom-0 z-[3] flex justify-end p-4 sm:p-6">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setZoomed(index)}
+              className="hidden h-9 items-center gap-2 rounded-full bg-forest-950/55 px-4 text-2xs font-semibold text-bone-50 backdrop-blur transition-colors hover:bg-forest-950/80 sm:inline-flex"
+            >
+              <Expand className="size-3.5" />
+              View all {images.length} photos
+            </button>
+            <button
+              type="button"
+              onClick={() => go(index - 1)}
+              aria-label="Previous photo"
+              className="grid size-11 place-items-center rounded-full bg-forest-950/55 text-bone-50 backdrop-blur transition-colors hover:bg-forest-950/80"
+            >
+              <ChevronLeft className="size-4.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoomed(index)}
+              aria-label={`View all ${images.length} photos`}
+              className="tnum h-11 rounded-full bg-forest-950/55 px-4 text-xs font-semibold text-bone-50 backdrop-blur transition-colors hover:bg-forest-950/80"
+            >
+              {index + 1} / {images.length}
+            </button>
+            <button
+              type="button"
+              onClick={() => go(index + 1)}
+              aria-label="Next photo"
+              className="grid size-11 place-items-center rounded-full bg-forest-950/55 text-bone-50 backdrop-blur transition-colors hover:bg-forest-950/80"
+            >
+              <ChevronRight className="size-4.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {zoomed !== null ? (
+        <Lightbox
+          images={images}
+          alt={alt}
+          start={zoomed}
+          onClose={(last) => {
+            setZoomed(null);
+            go(last);
+          }}
+        />
+      ) : null}
+    </>
   );
 }

@@ -93,6 +93,8 @@ export default async function HotelDetailPage({
           className="h-[58svh] min-h-[24rem] w-full"
         >
           <div aria-hidden className="scrim-t absolute inset-x-0 top-0 h-44" />
+          {/* A floor under the title, so it reads over any photo. */}
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[65%] bg-gradient-to-t from-forest-950/90 via-forest-950/45 to-transparent" />
         </ListingGallery>
         <Container
           wide

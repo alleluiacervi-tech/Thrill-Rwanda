@@ -565,6 +565,31 @@
   }
 }
 
+/* Listing hero slideshow (components/ui/listing-gallery.tsx): each photo
+   drifts slowly while it is on screen, and its progress bar fills. */
+@keyframes hero-drift {
+  from {
+    transform: var(--drift-a);
+  }
+  to {
+    transform: var(--drift-b);
+  }
+}
+.hero-drift {
+  animation: hero-drift var(--drift-ms, 8s) linear both;
+}
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.hero-progress {
+  animation: hero-progress var(--progress-ms, 6s) linear both;
+}
+
 /* The scroll cue sinks and returns, like a slow breath. */
 @keyframes film-bob {
   0%,
