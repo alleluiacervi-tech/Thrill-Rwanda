@@ -33,7 +33,8 @@ import { collections, journeyImages, TEMBERA } from "@/lib/journeys";
 import type { PublicService, Publications } from "@/lib/launch-rules";
 import { getFareBoard, type FareBoard } from "@/lib/fare-board";
 import { offer } from "@/lib/offer";
-import { allDestinations, type Destination as FlightDestination } from "@/lib/flight-destinations";
+import { allDestinations, KIGALI, type Destination as FlightDestination } from "@/lib/flight-destinations";
+import { countryName } from "@/lib/flight-geography";
 import { platformRating, recentReviews, type PublicReview } from "@/lib/reviews";
 import { FilmHero } from "@/components/home/film-hero";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
@@ -336,84 +337,126 @@ function Products({ publications }: { publications: Publications }) {
 /* ============================================================ Flight fares */
 
 /**
- * Real fares from Kigali, so a client sees prices before typing anything.
- * Each one opens the flight search filled in with that route and day. With
- * no fresh fares it shows the routes people ask for most, without prices.
- * Never shows an invented price.
+ * Where people fly from Kigali, as boarding-pass cards: the country's flag,
+ * the city, the route and the distance (great-circle, from the airports'
+ * coordinates). Real recent fares replace the distance when the fare check
+ * has them. Each card opens that route's page. Never shows an invented price.
  */
-const FALLBACK_ROUTES = ["NBO", "DXB", "JNB", "EBB", "BRU", "DAR"];
+const FEATURED_ROUTES = ["NBO", "EBB", "DAR", "ADD", "JNB", "DXB", "BRU", "LHR"];
+
+/** Great-circle distance from Kigali, rounded to 10 km. */
+function kmFromKigali(place: FlightDestination) {
+  if (place.lat === undefined || place.lon === undefined) return null;
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const [lat1, lon1, lat2, lon2] = [KIGALI.lat, KIGALI.lon, place.lat, place.lon].map(rad);
+  const h = Math.sin((lat2 - lat1) / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin((lon2 - lon1) / 2) ** 2;
+  return Math.round((2 * 6371 * Math.asin(Math.sqrt(h))) / 10) * 10;
+}
 
 function FlightFares({ board, publications }: { board: FareBoard; publications: Publications }) {
   const { flightAction } = offer(publications);
-  const priced = (board.cheap.length > 0 ? board.cheap : board.deals).slice(0, 6);
-  const routes = priced.length
-    ? priced.map((f) => ({
-        place: f.place,
-        href: `/flights?from=KGL&to=${f.place.code}&depart=${f.date}#flight-request`,
-        price: f.price,
-        when: new Date(`${f.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }),
-        airline: f.airline,
-      }))
-    : (board.popular.length ? board.popular.map((p) => p.place) : FALLBACK_ROUTES.map((code) => allDestinations.find((d) => d.code === code)).filter((d): d is FlightDestination => !!d))
-        .slice(0, 6)
-        .map((place) => ({ place, href: `/flights/to/${place.code.toLowerCase()}`, price: null, when: null, airline: null }));
+  const fares = [...board.cheap, ...board.deals];
+  const codes = [...new Set([...board.popular.map((p) => p.place.code), ...FEATURED_ROUTES])].slice(0, 8);
+  const routes = codes
+    .map((code) => allDestinations.find((d) => d.code === code))
+    .filter((d): d is FlightDestination => !!d)
+    .map((place) => {
+      const fare = fares.filter((f) => f.place.code === place.code)[0];
+      return { place, fare, km: kmFromKigali(place) };
+    });
   if (routes.length === 0) return null;
 
   return (
-    <section className="border-b border-[var(--line)] bg-bone-100 py-16 sm:py-20">
-      <Container wide>
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <Eyebrow>{priced.length ? "Fares from Kigali" : "Flights from Kigali"}</Eyebrow>
-            <h2 className="mt-3 text-display-sm">
-              {priced.length ? (
-                <>Where you can fly, <em>and what it costs</em></>
-              ) : (
-                <>Where our travellers <em>fly most</em></>
-              )}
+    <section className="on-dark relative overflow-hidden bg-[#061a13] py-20 sm:py-24">
+      <div
+        aria-hidden
+        className="absolute inset-0"
+        style={{ background: "radial-gradient(45% 60% at 85% 20%, rgb(47 128 96 / 0.3), transparent 70%), radial-gradient(40% 50% at 0% 100%, rgb(248 195 0 / 0.06), transparent 70%)" }}
+      />
+      <Container wide className="relative">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <Eyebrow className="text-sun-300">Air tickets from Kigali</Eyebrow>
+            <h2 className="mt-3 text-display-sm text-white">
+              Fly anywhere, <em className="text-sun-400">ticketed in Kigali</em>
             </h2>
+            <p className="mt-4 text-[1.0625rem] leading-relaxed text-white/75">
+              The routes our travellers book most. Our desk compares the airlines for your dates and stays with your
+              ticket until you land.
+            </p>
           </div>
-          <Button href="/flights" variant="primary" data-service="FLIGHT" data-placement="HOME_SERVICES" className="w-fit">
-            <Plane className="size-4" aria-hidden />
-            {flightAction}
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            <Button href="/flights" variant="accent" data-service="FLIGHT" data-placement="HOME_FARES">
+              <Plane className="size-4" aria-hidden />
+              {flightAction}
+            </Button>
+            <Button
+              href="/flights#routes"
+              variant="outline"
+              className="border-white/30 text-white hover:border-bone-50 hover:bg-bone-50 hover:text-forest-950"
+            >
+              All routes
+              <ArrowRight className="size-4" aria-hidden />
+            </Button>
+          </div>
         </div>
 
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:mt-10 lg:grid-cols-3">
-          {routes.map((r) => (
-            <li key={r.place.code}>
+        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4 lg:gap-4">
+          {routes.map(({ place, fare, km }) => (
+            <li key={place.code}>
               <Link
-                href={r.href}
+                href={fare ? `/flights?from=KGL&to=${place.code}&depart=${fare.date}#flight-request` : `/flights/to/${place.code.toLowerCase()}`}
                 data-service="FLIGHT"
                 data-placement="HOME_FARES"
-                className="group flex items-center gap-4 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-4 transition duration-300 hover:-translate-y-0.5 hover:border-forest-700/40 hover:shadow-[0_18px_40px_-24px_rgb(15_58_44/0.45)] sm:p-5"
+                className="group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] bg-white/[0.06] p-5 ring-1 ring-white/10 backdrop-blur-sm transition duration-300 [transition-timing-function:var(--ease-out-expo)] hover:-translate-y-1 hover:bg-white/[0.1] hover:ring-sun-400/50"
               >
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-forest-950 text-sun-400">
-                  <Plane className="size-[1.1rem]" aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display text-xl leading-tight">{r.place.city}</span>
-                  <span className="mt-0.5 block truncate text-sm text-[var(--ink-faint)]">
-                    Kigali → {r.place.code}
-                    {r.when ? ` · ${r.when}` : ""}
-                    {r.airline ? ` · ${r.airline}` : ""}
+                <span className="flex items-center gap-3">
+                  <Image
+                    src={`/media/flags/${place.country.toLowerCase()}.svg`}
+                    alt=""
+                    width={40}
+                    height={40}
+                    unoptimized
+                    className="size-10 shrink-0 rounded-full object-cover ring-2 ring-white/20"
+                  />
+                  <span className="min-w-0">
+                    <span className="block truncate font-display text-xl leading-tight text-white">{place.city}</span>
+                    <span className="block truncate text-xs text-white/60">{countryName(place.country)}</span>
                   </span>
                 </span>
-                {r.price ? (
-                  <span className="shrink-0 text-right">
-                    <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">From</span>
-                    <span className="tnum block font-semibold text-forest-800">{r.price}</span>
+
+                {/* The route, as on a boarding pass. */}
+                <span aria-hidden className="mt-5 flex items-center gap-2 text-[0.8125rem] font-semibold tracking-[0.08em] text-white/85">
+                  KGL
+                  <span className="relative flex flex-1 items-center">
+                    <span className="h-px w-full border-t border-dashed border-white/30" />
+                    <Plane className="absolute left-1/2 size-4 -translate-x-1/2 rotate-45 fill-sun-400 text-sun-400 transition-transform duration-500 group-hover:translate-x-[calc(-50%+12px)]" />
                   </span>
-                ) : (
-                  <ArrowRight className="size-4 shrink-0 text-forest-700 transition-transform group-hover:translate-x-1" aria-hidden />
-                )}
+                  {place.code}
+                </span>
+
+                <span className="mt-5 flex items-end justify-between gap-3 border-t border-white/10 pt-4">
+                  {fare ? (
+                    <span>
+                      <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-white/55">
+                        From · {new Date(`${fare.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}
+                      </span>
+                      <span className="tnum font-display text-xl text-sun-300">{fare.price}</span>
+                    </span>
+                  ) : (
+                    <span className="text-xs text-white/60">
+                      {km ? <span className="tnum">{km.toLocaleString("en-GB")} km from Kigali</span> : "Fares checked for your dates"}
+                    </span>
+                  )}
+                  <ArrowUpRight className="size-4 shrink-0 text-white/50 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sun-300" aria-hidden />
+                </span>
               </Link>
             </li>
           ))}
         </ul>
-        {priced.length ? (
-          <p className="mt-5 text-xs text-[var(--ink-faint)]">
-            One adult, economy, recently found{board.checkedOn ? ` (checked ${new Date(`${board.checkedOn}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })})` : ""}. Airlines change fares often; the price is confirmed before you pay.
+        {fares.length ? (
+          <p className="mt-5 text-xs text-white/50">
+            Fares are one adult, economy, recently found by our fare check. Airlines change fares often; the price is confirmed before you pay.
           </p>
         ) : null}
       </Container>
