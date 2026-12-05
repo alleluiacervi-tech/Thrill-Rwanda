@@ -58,6 +58,11 @@ export function QuickAsk({
   const [page, setPage] = React.useState("");
   const [travellers, setTravellers] = React.useState(2);
   const [channel, setChannel] = React.useState<"WHATSAPP" | "EMAIL">("WHATSAPP");
+  // Controlled, so a refused submission keeps what was typed (forms reset after an action).
+  const [name, setName] = React.useState("");
+  const [contact, setContact] = React.useState("");
+  const [consent, setConsent] = React.useState(false);
+  const [month, setMonth] = React.useState("");
   const residency = useChosenResidency();
   const months = React.useMemo(() => nextMonths(15), []);
   const dark = tone === "dark";
@@ -91,7 +96,7 @@ export function QuickAsk({
           Request received
         </p>
         <p className={cn("mt-3 text-[0.9375rem] leading-relaxed", dark ? "text-white/85" : "text-forest-900")}>
-          Your reference is <strong className="tnum">{state.reference}</strong>. We reply on{" "}
+          Your reference is <strong className="tnum">{state.reference.slice(0, 12).toUpperCase()}</strong>. We reply on{" "}
           {channel === "WHATSAPP" ? "WhatsApp" : "email"} with prices for your dates.
         </p>
         {site.contact.whatsapp ? (
@@ -129,7 +134,7 @@ export function QuickAsk({
       <div className="grid grid-cols-[1fr_auto] gap-3">
         <label className="block">
           <span className={label}>When</span>
-          <select name="month" defaultValue={months[1]?.value} className={field}>
+          <select name="month" value={month || months[1]?.value} onChange={(e) => setMonth(e.target.value)} className={field}>
             {months.map((m) => (
               <option key={m.value} value={m.value}>
                 {m.label}
@@ -162,7 +167,7 @@ export function QuickAsk({
 
       <label className="block">
         <span className={label}>Your name</span>
-        <input name="name" autoComplete="name" required className={field} />
+        <input name="name" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} className={field} />
         {error("name") ? <span className="mt-1 block text-xs text-red-600">{error("name")}</span> : null}
       </label>
 
@@ -174,7 +179,10 @@ export function QuickAsk({
               <button
                 key={c}
                 type="button"
-                onClick={() => setChannel(c)}
+                onClick={() => {
+                  setChannel(c);
+                  setContact("");
+                }}
                 aria-pressed={channel === c}
                 className={cn(
                   "rounded-full px-3 py-1 transition",
@@ -192,8 +200,9 @@ export function QuickAsk({
         </div>
         <input type="hidden" name="replyChannel" value={channel} />
         <input
-          key={channel}
           name="contact"
+          value={contact}
+          onChange={(e) => setContact(e.target.value)}
           type={channel === "EMAIL" ? "email" : "tel"}
           autoComplete={channel === "EMAIL" ? "email" : "tel"}
           placeholder={channel === "EMAIL" ? "you@example.com" : "+250 7XX XXX XXX"}
@@ -204,7 +213,7 @@ export function QuickAsk({
       </div>
 
       <label className={cn("flex items-start gap-2.5 text-xs leading-relaxed", dark ? "text-white/75" : "text-[var(--ink-muted)]")}>
-        <input type="checkbox" name="consent" required className="mt-0.5 size-4 shrink-0 accent-forest-800" />
+        <input type="checkbox" name="consent" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-forest-800" />
         <span>
           Contact me about this request. See the{" "}
           <Link href="/legal/privacy" target="_blank" className="underline underline-offset-2">
