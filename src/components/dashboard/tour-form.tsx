@@ -1,5 +1,7 @@
 "use client";
 
+import * as React from "react";
+
 import Link from "next/link";
 import { useActionState } from "react";
 import { useRouter } from "next/navigation";
@@ -40,6 +42,14 @@ export type TourInitial = {
   pickupInfo: string | null;
   activities: string[];
   images: string[];
+  currency?: string;
+  priceChildMinor?: number | null;
+  singleSupplementMinor?: number | null;
+  series?: string | null;
+  tier?: string | null;
+  minToRun?: number | null;
+  depositPercent?: number | null;
+  instalments?: number;
 };
 
 /** One component for both create and edit — `existing` switches the action. */
@@ -55,6 +65,10 @@ export function TourForm({
   basePath?: string;
 }) {
   const router = useRouter();
+  // Dollars are stored in cents, francs as francs.
+  const [currency, setCurrency] = React.useState(existing?.currency === "RWF" ? "RWF" : "USD");
+  const per = existing?.currency === "RWF" ? 1 : 100;
+  const shown = (minor: number | null | undefined) => (minor ? minor / per : undefined);
   const [state, action, pending] = useActionState(
     existing ? updateTour : createTour,
     initial,
@@ -148,6 +162,21 @@ export function TourForm({
         </label>
       </fieldset>
 
+      <Labelled
+        label="Priced in"
+        hint="Francs for offers sold to Rwandans and East Africans (Tembera i Wacu); dollars for overseas visitors."
+      >
+        <select
+          name="currency"
+          value={currency}
+          onChange={(e) => setCurrency(e.target.value === "RWF" ? "RWF" : "USD")}
+          className={fieldCls}
+        >
+          <option value="USD">US dollars (USD)</option>
+          <option value="RWF">Rwandan francs (RWF)</option>
+        </select>
+      </Labelled>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Labelled label="Destination" error={errors.destination}>
           <input
@@ -165,8 +194,8 @@ export function TourForm({
           </datalist>
         </Labelled>
         <Labelled
-          label="East African citizen (USD)"
-          hint="Whole shillings, per traveller. The rate used if you set no others."
+          label={`East African citizen (${currency})`}
+          hint="Whole units, per traveller. The rate used if you set no others."
           error={errors.price}
         >
           <input
@@ -175,7 +204,7 @@ export function TourForm({
             required
             min={1}
             step={1}
-            defaultValue={existing ? existing.priceMinor / 100 : undefined}
+            defaultValue={existing ? existing.priceMinor / per : undefined}
             placeholder="58500"
             className={cn(fieldCls, "tnum")}
           />
@@ -185,7 +214,7 @@ export function TourForm({
       {/* Park fees differ by residency, so most operators quote three rates. */}
       <div className="grid gap-4 sm:grid-cols-2">
         <Labelled
-          label="East African resident (USD)"
+          label={`East African resident (${currency})`}
           hint="On a work or residence permit. Blank charges the citizen rate."
           error={errors.priceResident}
         >
@@ -195,14 +224,14 @@ export function TourForm({
             min={1}
             step={1}
             defaultValue={
-              existing?.priceResidentMinor ? existing.priceResidentMinor / 100 : undefined
+              shown(existing?.priceResidentMinor)
             }
             placeholder="72000"
             className={cn(fieldCls, "tnum")}
           />
         </Labelled>
         <Labelled
-          label="Non-resident (USD)"
+          label={`Non-resident (${currency})`}
           hint="Visiting from outside East Africa. Blank charges the citizen rate."
           error={errors.priceNonResident}
         >
@@ -212,13 +241,50 @@ export function TourForm({
             min={1}
             step={1}
             defaultValue={
-              existing?.priceNonResidentMinor ? existing.priceNonResidentMinor / 100 : undefined
+              shown(existing?.priceNonResidentMinor)
             }
             placeholder="105000"
             className={cn(fieldCls, "tnum")}
           />
         </Labelled>
       </div>
+
+      {/* Child and single rates, shown to clients as a guide; the quote or checkout confirms. */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Labelled label={`Child under 12 (${currency})`} hint="Blank: children pay the adult rate." error={errors.priceChild}>
+          <input name="priceChild" type="number" min={1} step={1} defaultValue={shown(existing?.priceChildMinor)} className={cn(fieldCls, "tnum")} />
+        </Labelled>
+        <Labelled label={`Single room supplement (${currency})`} hint="Extra per person for a room alone. Prices assume two sharing." error={errors.singleSupplement}>
+          <input name="singleSupplement" type="number" min={1} step={1} defaultValue={shown(existing?.singleSupplementMinor)} className={cn(fieldCls, "tnum")} />
+        </Labelled>
+      </div>
+
+      <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-[var(--line)] p-4 sm:grid-cols-2">
+        <legend className="px-1 text-sm font-semibold">Trip menu and payment plan</legend>
+        <Labelled label="Series" hint="The same trip in other lengths or styles shares this key, e.g. gorilla-safari. The trip page links them." error={errors.series}>
+          <input name="series" defaultValue={existing?.series ?? ""} placeholder="gorilla-safari" className={fieldCls} />
+        </Labelled>
+        <Labelled label="Style" hint="Comfort or Premium, when the series has both. Blank: one style." error={errors.tier}>
+          <select name="tier" defaultValue={existing?.tier ?? ""} className={fieldCls}>
+            <option value="">One style</option>
+            <option value="Comfort">Comfort</option>
+            <option value="Premium">Premium</option>
+          </select>
+        </Labelled>
+        <Labelled label="Guaranteed once this many book" hint="Dated editions only. Shown as a guarantee: below it, everyone is refunded or moved free." error={errors.minToRun}>
+          <input name="minToRun" type="number" min={1} max={200} defaultValue={existing?.minToRun ?? undefined} placeholder="8" className={cn(fieldCls, "tnum")} />
+        </Labelled>
+        <Labelled label="Deposit to book (%)" hint="Blank: the site-wide deposit in Settings." error={errors.depositPercent}>
+          <input name="depositPercent" type="number" min={1} max={100} defaultValue={existing?.depositPercent ?? undefined} placeholder="20" className={cn(fieldCls, "tnum")} />
+        </Labelled>
+        <Labelled label="Pay the balance in" hint="Equal parts by mobile money or card, the last 14 days before travel. Fewer when travel is close." error={errors.instalments}>
+          <select name="instalments" defaultValue={String(existing?.instalments ?? 0)} className={fieldCls}>
+            <option value="0">One payment</option>
+            <option value="2">Up to 2 payments</option>
+            <option value="3">Up to 3 payments</option>
+          </select>
+        </Labelled>
+      </fieldset>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Labelled label="Duration (days)" error={errors.durationDays}>

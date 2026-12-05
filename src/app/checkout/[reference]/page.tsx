@@ -14,12 +14,13 @@ import { resolveBookingSubjectDetails } from "@/lib/booking-display";
 import { bookingExtras, transferPriceLines } from "@/lib/booking-extras";
 import { tourIncludes } from "@/lib/content";
 import { db } from "@/lib/db";
-import { nextCharge, quotedDepositPercent } from "@/lib/deposit";
+import { nextCharge, quotedDepositPercent, quotedInstalments } from "@/lib/deposit";
+import { PaymentPlan } from "@/components/booking/payment-plan";
 import { CHECKOUT_STATUSES } from "@/lib/payments";
 import { bookingPaymentAvailability } from "@/lib/collections/checkout";
 import { requireUser } from "@/lib/session";
 import { getSiteSettings } from "@/lib/settings";
-import { cn, formatDateRange, formatMoney } from "@/lib/utils";
+import { cn, formatDateRange, formatMoney, toDateInput } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Payment & complete",
@@ -86,6 +87,7 @@ export default async function CheckoutPage({
     0,
     quotedDepositPercent(booking.details, settings.depositPercent),
     booking.currency,
+    quotedInstalments(booking.details),
   );
   const amount = formatMoney(charge.amountMinor, booking.currency);
   // Online needs the gateway set up and the admin's switch on for this service.
@@ -222,6 +224,16 @@ export default async function CheckoutPage({
                 </div>
               ) : null}
             </dl>
+            {mode !== "property" && charge.kind === "deposit" ? (
+              <PaymentPlan
+                totalMinor={booking.totalMinor}
+                percent={quotedDepositPercent(booking.details, settings.depositPercent)}
+                currency={booking.currency}
+                instalments={quotedInstalments(booking.details)}
+                startDate={toDateInput(booking.startDate)}
+                bookedOn={toDateInput(booking.createdAt)}
+              />
+            ) : null}
 
             {extras.includes.length ? (
               <>

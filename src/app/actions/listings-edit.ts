@@ -13,6 +13,8 @@ import {
   imageUrls,
   roomSchema,
   tourSchema,
+  tourFormInput,
+  tourRecordFields,
   toList,
   vehicleSchema,
   type ListingState,
@@ -191,17 +193,7 @@ export async function updateTour(
   const scope = await resolveListingScope();
   const id = String(formData.get("id") ?? "");
 
-  const parsed = tourSchema.safeParse({
-    name: formData.get("name"),
-    destination: formData.get("destination"),
-    durationDays: formData.get("durationDays"),
-    maxParticipants: formData.get("maxParticipants"),
-    price: formData.get("price"),
-    priceResident: formData.get("priceResident") ?? "",
-    priceNonResident: formData.get("priceNonResident") ?? "",
-    description: formData.get("description") ?? "",
-    pickupInfo: formData.get("pickupInfo") ?? "",
-  });
+  const parsed = tourSchema.safeParse(tourFormInput(formData));
   if (!parsed.success) {
     return fail("Please check the highlighted fields.", errorsFrom(parsed.error));
   }
@@ -239,9 +231,7 @@ export async function updateTour(
           isPublished: false,
             durationDays: t.durationDays,
             maxParticipants: t.maxParticipants,
-            priceMinor: t.price,
-            priceResidentMinor: t.priceResident,
-            priceNonResidentMinor: t.priceNonResident,
+            ...tourRecordFields(t),
             activities,
             images,
           },

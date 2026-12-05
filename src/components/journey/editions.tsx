@@ -132,7 +132,7 @@ export function EditionCard({
                     {hasTieredPricing(tour) ? RESIDENCY_LABELS[residency] : "Per person"}
                   </dt>
                   <dd className="tnum mt-1 font-display text-xl leading-none">
-                    {formatMoney(perPersonMinor)}
+                    {formatMoney(perPersonMinor, tour.currency)}
                   </dd>
                 </div>
               ))}

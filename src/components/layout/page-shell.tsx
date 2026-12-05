@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
+import { Analytics } from "@/components/layout/analytics";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { getSite } from "@/lib/settings";
 import { cn } from "@/lib/utils";
@@ -74,6 +75,7 @@ export function PageShell({
       <main id="main">{children}</main>
       <SiteFooter />
       <WhatsAppButton />
+      <Analytics />
     </>
   );
 }

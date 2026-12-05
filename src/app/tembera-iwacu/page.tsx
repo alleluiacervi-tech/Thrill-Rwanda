@@ -186,7 +186,7 @@ export default async function TemberaPage() {
                 {nextDirect ? (
                   <span>
                     <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-bone-600">From, all-inclusive</span>
-                    <span className="tnum font-display text-2xl leading-none">{formatMoney(next.tour.priceFrom)}</span>
+                    <span className="tnum font-display text-2xl leading-none">{formatMoney(next.tour.priceFrom, next.tour.currency)}</span>
                   </span>
                 ) : (
                   <span className="text-sm font-semibold text-forest-700">Price on your written quote</span>

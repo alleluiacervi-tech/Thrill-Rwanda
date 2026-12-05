@@ -1,3 +1,4 @@
+import { instalmentPart } from "@/lib/deposit";
 export const COLLECTION_METHODS = ["MOMO", "AIRTEL_MONEY", "CARD"] as const;
 export type CollectionMethod = (typeof COLLECTION_METHODS)[number];
 export const OPEN_COLLECTIONS = ["CREATED", "INITIATED", "PENDING", "REQUIRES_ACTION", "RECONCILIATION_REQUIRED", "DISPUTED"];
@@ -22,10 +23,17 @@ export function rwfInteger(value: unknown) {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0 && value <= 2_000_000_000 ? value : null;
 }
 
-export function invoiceCharge(total: number, paid: number, deposit: number) {
+/**
+ * What the next online payment on an invoice is: the deposit first, then the
+ * balance, or the balance in equal parts when the booking was made with an
+ * instalment plan (src/lib/deposit.ts instalmentPart, so pages and invoice agree).
+ */
+export function invoiceCharge(total: number, paid: number, deposit: number, instalments = 0, currency = "USD") {
   const remaining = Math.max(0, total - paid);
   const depositBalance = Math.max(0, deposit - paid);
-  return Math.min(remaining, depositBalance || remaining);
+  if (depositBalance) return Math.min(remaining, depositBalance);
+  if (instalments > 1) return Math.min(remaining, instalmentPart(total, deposit, instalments, currency));
+  return remaining;
 }
 
 export const paymentStatusLabel: Record<string, string> = {

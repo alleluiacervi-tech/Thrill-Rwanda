@@ -41,6 +41,8 @@ export type SiteInfo = {
   announcement: string | null;
   /** Whether the homepage hero plays video, or shows still frames only. */
   heroVideo: boolean;
+  /** Licence and accreditation shown beside prices and at checkout; each only when set. */
+  trust: { licence: string | null; ticketing: string | null };
 };
 
 /** The values the site shipped with. */
@@ -53,8 +55,8 @@ export const SITE_DEFAULTS = {
   whatsapp: "+250 786 261 104",
   email: "contact@thrillrwanda.com",
   address: "Kigali, Rwanda",
-  heroTitle: "Your journey starts",
-  heroSubtitle: "with a conversation.",
+  heroTitle: "Discover Rwanda",
+  heroSubtitle: "with people who call it home.",
   holdMinutes: 60,
   maxPassengers: 6,
   minNoticeDays: 0,
@@ -88,6 +90,8 @@ export type SiteSettingsRow = Partial<{
   announcement: string | null;
   announcementOn: boolean;
   heroVideo: boolean;
+  tourOperatorLicence: string | null;
+  ticketingAccreditation: string | null;
 }>;
 
 const text = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);
@@ -160,5 +164,6 @@ export function buildSite(row: SiteSettingsRow | null | undefined): SiteInfo {
     },
     announcement: r.announcementOn ? text(r.announcement) : null,
     heroVideo: r.heroVideo ?? true,
+    trust: { licence: text(r.tourOperatorLicence), ticketing: text(r.ticketingAccreditation) },
   };
 }

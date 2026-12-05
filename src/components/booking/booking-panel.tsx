@@ -7,7 +7,6 @@ import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
-  ArrowRight,
   CalendarDays,
   CheckCircle2,
   Minus,
@@ -17,6 +16,10 @@ import {
 import { submitBooking, type BookingState } from "@/app/actions/booking";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/layout/whatsapp-button";
+import { QuickAsk } from "@/components/booking/quick-ask";
+import { chooseResidency, ResidencyPrice, ResidencySwitch, useChosenResidency } from "@/components/booking/residency-price";
+import { track } from "@/lib/track";
+import { useSession } from "@/lib/auth-client";
 import {
   RESIDENCIES,
   RESIDENCY_HINTS,
@@ -66,44 +69,81 @@ export function BookingPanel({
 }) {
   const site = useSite();
   const service = serviceFor(props.mode)!;
-  if (site.publications[service] !== "DIRECT" || enquiryOnly)
-    return <QuotePanel service={service} journey={journey} title={props.title} departures={props.departures} />;
+  const quote = {
+    service,
+    journey,
+    title: props.title,
+    departures: props.departures,
+    rates: props.mode === "TOUR" ? props.rates : undefined,
+    priceMinor: props.priceMinor,
+    unitLabel: props.unitLabel,
+    currency: props.currency,
+  };
+  if (site.publications[service] !== "DIRECT" || enquiryOnly) return <QuotePanel {...quote} />;
   // A dated tour with nothing left to sell has no form to show.
-  if (props.departures && !props.departures.some((d) => d.seatsLeft > 0))
-    return <QuotePanel service={service} journey={journey} title={props.title} departures={props.departures} waiting />;
+  if (props.departures && !props.departures.some((d) => d.seatsLeft > 0)) return <QuotePanel {...quote} waiting />;
   return <DirectBookingPanel {...props} />;
 }
 
-/** Shown in place of the booking form when the offer is arranged by request. */
+/**
+ * Shown in place of the booking form when the offer is arranged by request:
+ * the guide price for this visitor, the 30-second quick ask, and WhatsApp.
+ * The full request form stays one link away for clients who want it.
+ */
 function QuotePanel({
   service,
   journey,
   title,
   departures,
+  rates,
+  priceMinor,
+  unitLabel,
+  currency,
   waiting = false,
 }: {
   service: string;
   journey?: string;
   title: string;
   departures?: Departure[];
+  rates?: TourRates;
+  priceMinor: number;
+  unitLabel: string;
+  currency?: string;
   /** Bookable in principle, but no date is open right now. */
   waiting?: boolean;
 }) {
+  const site = useSite();
   const query = journey ? `journey=${journey}` : `service=${service}`;
+  const quickService = (["TRIP", "FLIGHT", "GROUP", "EVENT"] as const).find((s) => s === service) ?? "GENERAL";
+  const whatsapp = site.contact.whatsapp
+    ? `${site.contact.whatsapp}?text=${encodeURIComponent(`Hi ${site.name}, I'd like a price for ${title}.`)}`
+    : null;
   return (
     <section className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] shadow-[var(--shadow-lift)]">
       <div className="px-6 py-6">
-        <h2 className="text-2xl leading-tight">
-          {waiting ? "No date is open right now" : "Request a checked quote"}
-        </h2>
-        <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">
-          {waiting
-            ? "Every listed date is full, or the next ones are still being scheduled. Leave your details and we will tell you when a place opens."
-            : "Share your dates and preferences. The written quote confirms availability, inclusions, fees and applicable terms before you decide."}
-        </p>
+        {priceMinor > 0 ? (
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-[var(--line)] pb-5">
+            <p className="leading-tight">
+              <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">Guide price from</span>
+              {rates ? (
+                <ResidencyPrice rates={rates} currency={currency} className="font-display text-3xl text-[var(--ink)]" />
+              ) : (
+                <span className="tnum font-display text-3xl text-[var(--ink)]">{formatMoney(priceMinor, currency)}</span>
+              )}{" "}
+              <span className="text-sm text-[var(--ink-muted)]">{unitLabel}</span>
+            </p>
+            {rates ? <ResidencySwitch /> : null}
+          </div>
+        ) : null}
+
+        {waiting ? (
+          <p className="mb-4 text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">
+            Every listed date is full, or the next ones are still being scheduled. Leave your details and we tell you when a place opens.
+          </p>
+        ) : null}
 
         {departures?.length ? (
-          <div className="mt-5">
+          <div className="mb-5">
             <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
               Scheduled dates
             </p>
@@ -112,7 +152,7 @@ function QuotePanel({
                 <li key={d.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                   <span className="tnum">{formatRun(d.startsOn, d.lastDay)}</span>
                   <span className="shrink-0 text-xs text-[var(--ink-faint)]">
-                    {d.seatsLeft > 0 ? "Places left" : "Full"}
+                    {d.seatsLeft > 0 ? `${d.seatsLeft} places left` : "Full"}
                   </span>
                 </li>
               ))}
@@ -120,21 +160,41 @@ function QuotePanel({
           </div>
         ) : null}
 
-        <Button
-          data-service={service}
-          data-placement="SERVICE_REQUEST"
-          href={`/enquire?${query}&subject=${encodeURIComponent(title)}`}
-          variant="accent"
-          size="lg"
-          className="mt-6 w-full"
-        >
-          {waiting ? "Tell me when a place opens" : "Enquire about this journey"}
-          <ArrowRight className="size-4" aria-hidden />
-        </Button>
+        <QuickAsk
+          service={quickService}
+          journey={journey}
+          subject={title}
+          title={waiting ? "Tell me when a place opens" : "Get a price for your dates"}
+        />
+
+        {whatsapp ? (
+          <a
+            href={whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-service={quickService === "GENERAL" ? undefined : quickService}
+            data-placement="TRIP_WHATSAPP"
+            onClick={() => track("whatsapp_open", { placement: "trip", subject: title })}
+            className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[var(--line-strong)] font-semibold text-[var(--ink)] transition hover:border-[#25D366] hover:text-[#128C7E]"
+          >
+            <WhatsAppIcon className="size-5 fill-[#25D366]" />
+            Ask about this trip on WhatsApp
+          </a>
+        ) : null}
+
+        <p className="mt-4 text-center text-xs text-[var(--ink-faint)]">
+          Prefer to tell us everything at once?{" "}
+          <Link
+            href={`/enquire?${query}&subject=${encodeURIComponent(title)}`}
+            className="font-semibold text-forest-800 underline underline-offset-2"
+          >
+            Use the full request form
+          </Link>
+        </p>
       </div>
       <p className="flex items-start gap-2.5 border-t border-[var(--line)] bg-[var(--paper-sunken)] px-6 py-4 text-xs leading-relaxed text-[var(--ink-muted)]">
         <ShieldCheck className="mt-px size-4 shrink-0 text-clay-700" aria-hidden />
-        A request does not reserve a place or take a payment.
+        A request does not reserve a place or take a payment. Your written quote confirms the price for your dates.
       </p>
     </section>
   );
@@ -154,6 +214,7 @@ function DirectBookingPanel({
   damageStatement,
   rates,
   departures,
+  currency = "USD",
   className,
 }: {
   title: string;
@@ -177,8 +238,13 @@ function DirectBookingPanel({
   rates?: TourRates;
   /** Dated tours only: the runs that can be booked. Replaces the free date fields. */
   departures?: Departure[];
+  /** "USD", or "RWF" for offers sold in francs. */
+  currency?: string;
   className?: string;
 }) {
+  const money = (amountMinor: number) => formatMoney(amountMinor, currency);
+  const { data: session, isPending: sessionPending } = useSession();
+  const guest = !sessionPending && !session;
   const site = useSite();
   const router = useRouter();
   const [state, action, pending] = useActionState(submitBooking, initial);
@@ -219,8 +285,11 @@ function DirectBookingPanel({
   // A room's own capacity and price win over the hotel-level figures.
   // On a dated tour nobody can book more places than the run has left.
   const guestLimit = Math.min(room?.capacity ?? maxGuests, departure?.seatsLeft ?? Infinity);
-  // Safari rates depend on residency, so nothing is assumed: they pick.
-  const [residency, setResidency] = React.useState<Residency | "">("");
+  // Safari rates depend on residency, so nothing is assumed: they pick, here
+  // or once anywhere on the site (the choice is remembered for every price).
+  const chosen = useChosenResidency();
+  const [picked, setResidency] = React.useState<Residency | "">("");
+  const residency: Residency | "" = picked || chosen || "";
   const tourRate = rates && residency ? rateFor(rates, residency) : priceMinor;
   const unitPrice = room?.pricePerNight ?? (mode === "TOUR" ? tourRate : priceMinor);
   const [guests, setGuests] = React.useState(() => Math.min(2, guestLimit));
@@ -312,7 +381,7 @@ function DirectBookingPanel({
       <div className="border-b border-[var(--line)] px-6 py-5">
         <p className="flex items-baseline gap-2">
           <span className="tnum font-display text-3xl font-semibold">
-            {formatMoney(unitPrice)}
+            {money(unitPrice)}
           </span>
           <span className="text-sm text-[var(--ink-faint)]">{unitLabel}</span>
         </p>
@@ -339,7 +408,7 @@ function DirectBookingPanel({
             >
               {rooms.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.name} · sleeps {r.capacity} · {formatMoney(r.pricePerNight)}
+                  {r.name} · sleeps {r.capacity} · {money(r.pricePerNight)}
                 </option>
               ))}
             </select>
@@ -476,14 +545,17 @@ function DirectBookingPanel({
                     name="residency"
                     value={option}
                     checked={selected}
-                    onChange={() => setResidency(option)}
+                    onChange={() => {
+                      setResidency(option);
+                      chooseResidency(option);
+                    }}
                     required
                     className="mt-0.5 size-4 shrink-0 accent-forest-800"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="text-sm font-medium">{RESIDENCY_LABELS[option]}</span>
-                      <span className="tnum text-sm">{formatMoney(rateFor(rates, option))}</span>
+                      <span className="tnum text-sm">{money(rateFor(rates, option))}</span>
                     </span>
                     <span className="mt-0.5 block text-xs leading-relaxed text-[var(--ink-muted)]">
                       {RESIDENCY_HINTS[option]}
@@ -508,7 +580,7 @@ function DirectBookingPanel({
               {
                 value: true,
                 label: "With a driver",
-                note: `+${formatMoney(driverPerDay)} per day`,
+                note: `+${money(driverPerDay)} per day`,
               },
             ].map((option) => (
               <label
@@ -541,7 +613,7 @@ function DirectBookingPanel({
         <dl className="space-y-2 border-t border-[var(--line)] pt-4 text-sm">
           <div className="flex justify-between">
             <dt className="text-[var(--ink-muted)]">
-              {formatMoney(unitPrice)} × {units}{" "}
+              {money(unitPrice)} × {units}{" "}
               {mode === "TOUR"
                 ? units === 1
                   ? "guest"
@@ -554,30 +626,30 @@ function DirectBookingPanel({
                     ? "night"
                     : "nights"}
             </dt>
-            <dd className="tnum">{formatMoney(unitPrice * units)}</dd>
+            <dd className="tnum">{money(unitPrice * units)}</dd>
           </div>
           {driverTotal > 0 ? (
             <div className="flex justify-between">
               <dt className="text-[var(--ink-muted)]">
-                Driver {formatMoney(driverPerDay ?? 0)} × {days} {days === 1 ? "day" : "days"}
+                Driver {money(driverPerDay ?? 0)} × {days} {days === 1 ? "day" : "days"}
               </dt>
-              <dd className="tnum">{formatMoney(driverTotal)}</dd>
+              <dd className="tnum">{money(driverTotal)}</dd>
             </div>
           ) : null}
           <div className="flex justify-between font-semibold">
             <dt>Total</dt>
-            <dd className="tnum">{formatMoney(subtotal)}</dd>
+            <dd className="tnum">{money(subtotal)}</dd>
           </div>
           {/* At 100% the total is the whole payment, so only a real deposit gets its own lines. */}
           {depositPercent >= 100 ? null : (
             <>
               <div className="flex justify-between text-[var(--ink-faint)]">
                 <dt>Deposit to confirm ({depositPercent}%)</dt>
-                <dd className="tnum">{formatMoney(deposit)}</dd>
+                <dd className="tnum">{money(deposit)}</dd>
               </div>
               <div className="flex justify-between text-[var(--ink-faint)]">
                 <dt>Balance, paid later</dt>
-                <dd className="tnum">{formatMoney(subtotal - deposit)}</dd>
+                <dd className="tnum">{money(subtotal - deposit)}</dd>
               </div>
             </>
           )}
@@ -598,29 +670,68 @@ function DirectBookingPanel({
           </div>
         ) : null}
 
+        {/* Guests book without an account: these three make one for them at the last step. */}
+        {guest ? (
+          <fieldset className="space-y-3 rounded-[var(--radius-inset)] border border-[var(--line)] p-3">
+            <legend className="px-1 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+              Your details
+            </legend>
+            {(
+              [
+                ["leadTraveller", "Full name", "text", "name", "As on your passport or ID"],
+                ["guestEmail", "Email", "email", "email", "For your confirmation"],
+                ["leadPhone", "Phone or WhatsApp", "tel", "tel", "+250…"],
+              ] as const
+            ).map(([name, text, type, autoComplete, placeholder]) => (
+              <label key={name} className="flex flex-col gap-1 text-xs text-[var(--ink-muted)]">
+                {text}
+                <input
+                  name={name}
+                  type={type}
+                  required
+                  autoComplete={autoComplete}
+                  placeholder={placeholder}
+                  maxLength={name === "guestEmail" ? 254 : 120}
+                  className="w-full rounded-[var(--radius-inset)] border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2.5 text-sm outline-none focus-visible:border-lake-600"
+                />
+              </label>
+            ))}
+            <p className="text-2xs leading-relaxed text-[var(--ink-faint)]">
+              No account needed: we keep your booking under this email.{" "}
+              <Link href="/sign-in" className="font-semibold text-forest-800 underline underline-offset-2">
+                Already have one? Sign in
+              </Link>
+            </p>
+          </fieldset>
+        ) : null}
+
         <details className="rounded-[var(--radius-inset)] border border-[var(--line)]">
           <summary className="flex min-h-11 cursor-pointer items-center px-3 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
             Travelling details (optional)
           </summary>
           <div className="space-y-3 px-3 pb-3">
-            <label className="flex flex-col gap-1 text-xs text-[var(--ink-muted)]">
-              Lead traveller, if not you
-              <input
-                name="leadTraveller"
-                maxLength={120}
-                placeholder="Full name"
-                className="w-full rounded-[var(--radius-inset)] border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2 text-sm outline-none focus-visible:border-lake-600"
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-xs text-[var(--ink-muted)]">
-              Phone on the day
-              <input
-                name="leadPhone"
-                maxLength={40}
-                placeholder="+250…"
-                className="w-full rounded-[var(--radius-inset)] border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2 text-sm outline-none focus-visible:border-lake-600"
-              />
-            </label>
+            {guest ? null : (
+              <>
+                <label className="flex flex-col gap-1 text-xs text-[var(--ink-muted)]">
+                  Lead traveller, if not you
+                  <input
+                    name="leadTraveller"
+                    maxLength={120}
+                    placeholder="Full name"
+                    className="w-full rounded-[var(--radius-inset)] border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2 text-sm outline-none focus-visible:border-lake-600"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-xs text-[var(--ink-muted)]">
+                  Phone on the day
+                  <input
+                    name="leadPhone"
+                    maxLength={40}
+                    placeholder="+250…"
+                    className="w-full rounded-[var(--radius-inset)] border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2 text-sm outline-none focus-visible:border-lake-600"
+                  />
+                </label>
+              </>
+            )}
             <label className="flex flex-col gap-1 text-xs text-[var(--ink-muted)]">
               Anything we should know
               <textarea
@@ -662,7 +773,7 @@ function DirectBookingPanel({
               ...(mode === "TOUR" && residency
                 ? [`Residency: ${RESIDENCY_LABELS[residency]}`]
                 : []),
-              `Indicative total: ${formatMoney(subtotal)}`,
+              `Indicative total: ${money(subtotal)}`,
               "",
               "Could you confirm availability?",
             ];

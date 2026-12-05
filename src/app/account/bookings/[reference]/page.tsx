@@ -28,13 +28,14 @@ import { resolveBookingSubjectDetails } from "@/lib/booking-display";
 import { bookingExtras } from "@/lib/booking-extras";
 import { DOCUMENT_ACCEPT, DOCUMENT_LABELS, requiredDocuments } from "@/lib/booking-documents";
 import { db } from "@/lib/db";
-import { nextCharge, quotedDepositPercent } from "@/lib/deposit";
+import { nextCharge, quotedDepositPercent, quotedInstalments } from "@/lib/deposit";
+import { PaymentPlan } from "@/components/booking/payment-plan";
 import { CHECKOUT_STATUSES } from "@/lib/payments";
 import { bookingPaymentAvailability } from "@/lib/collections/checkout";
 import { requireUser } from "@/lib/session";
 import { getSiteSettings } from "@/lib/settings";
 import { getSite } from "@/lib/settings";
-import { formatDateRange, formatMoney } from "@/lib/utils";
+import { formatDateRange, formatMoney, toDateInput } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Booking",
@@ -119,11 +120,13 @@ export default async function BookingDetailPage({
 
   // A confirmed booking can still owe its balance after the deposit, so it stays payable.
   const payable = (CHECKOUT_STATUSES as readonly string[]).includes(booking.status);
+  const depositSetting = (await getSiteSettings()).depositPercent;
   const charge = nextCharge(
     booking.totalMinor,
     paid,
-    quotedDepositPercent(booking.details, (await getSiteSettings()).depositPercent),
+    quotedDepositPercent(booking.details, depositSetting),
     booking.currency,
+    quotedInstalments(booking.details),
   );
   const onlinePayments = Boolean(booking.paymentInvoice) || await bookingPaymentAvailability(booking, paid);
 
@@ -272,6 +275,15 @@ export default async function BookingDetailPage({
                 <dd className="tnum">{formatMoney(outstanding, booking.currency)}</dd>
               </div>
             </dl>
+            <PaymentPlan
+              totalMinor={booking.totalMinor}
+              percent={quotedDepositPercent(booking.details, depositSetting)}
+              currency={booking.currency}
+              instalments={quotedInstalments(booking.details)}
+              startDate={toDateInput(booking.startDate)}
+              bookedOn={toDateInput(booking.createdAt)}
+              paidMinor={paid}
+            />
 
             {booking.paymentInvoice && (!payable || !outstanding) ? (
               <Button href={`/checkout/${booking.reference}/pay`} variant="outline" className="mt-5 w-full">View payment receipts</Button>

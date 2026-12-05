@@ -27,6 +27,7 @@ export default async function EditTourPage({
       id: true, name: true, destination: true, durationDays: true,
       maxParticipants: true, priceMinor: true, priceResidentMinor: true, priceNonResidentMinor: true, description: true,
       pickupInfo: true, activities: true, images: true, itinerary: true, suitability: true, inclusions: true, exclusions: true, collection: true, enquiryOnly: true, fixedDepartures: true,
+      currency: true, priceChildMinor: true, singleSupplementMinor: true, series: true, tier: true, minToRun: true, depositPercent: true, instalments: true,
     },
   });
   if (!tour) notFound();

@@ -60,7 +60,7 @@ export function ProviderProfileForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className={label}>
-          KRA PIN
+          RRA TIN
           <input name="kraPin" defaultValue={provider.kraPin ?? ""} className={field} />
         </label>
         <label className={label}>

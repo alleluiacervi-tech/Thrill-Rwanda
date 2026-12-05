@@ -13,6 +13,7 @@ import {
 } from "@/lib/booking";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
+import { effectiveInstalments } from "@/lib/deposit";
 import { CHECKOUT_STATUSES } from "@/lib/payments";
 import { lockBooking } from "@/lib/collections/checkout";
 import { RESIDENCIES } from "@/lib/residency";
@@ -46,6 +47,8 @@ const bookingSchema = z.object({
   // Who is travelling, when the booker isn't the traveller.
   leadTraveller: z.string().trim().max(120).optional().or(z.literal("")),
   leadPhone: z.string().trim().max(40).optional().or(z.literal("")),
+  // Guests book without signing in: the account is made for them from this email.
+  guestEmail: z.string().trim().toLowerCase().email("Enter a valid email").max(254).optional().or(z.literal("")),
 });
 
 export type BookingState =
@@ -102,6 +105,7 @@ export async function submitBooking(
     residency: formData.get("residency") ?? undefined,
     leadTraveller: formData.get("leadTraveller") ?? "",
     leadPhone: formData.get("leadPhone") ?? "",
+    guestEmail: formData.get("guestEmail") ?? "",
   });
 
   if (!parsed.success) {
@@ -115,14 +119,26 @@ export async function submitBooking(
   const input = parsed.data;
   if (!(await directBookingEnabled(input.serviceType))) return { status: "error", message: "This service is available by checked quotation. Please send an enquiry instead." };
 
-  // Booking requires an account, so the customer has somewhere to see it.
+  // A booking belongs to an account, so the customer has somewhere to see it.
+  // Guests are not sent away to sign up first: an account is made for them
+  // from their email just before the booking is saved (below). An email that
+  // already has an account signs in instead, so nobody can book into, or
+  // read, someone else's account by typing their address.
   const user = await getCurrentUser();
   if (!user) {
     const next = `/${input.serviceType === "TOUR" ? "tours" : input.serviceType === "VEHICLE" ? "cars" : "hotels"}/${input.slug}`;
-    return {
-      status: "auth",
-      signInUrl: `/sign-in?next=${encodeURIComponent(next)}`,
-    };
+    const known = input.guestEmail
+      ? await db.user.findUnique({ where: { email: input.guestEmail }, select: { id: true } })
+      : null;
+    if (!input.guestEmail || known)
+      return {
+        status: "auth",
+        signInUrl: `/sign-in?next=${encodeURIComponent(next)}${known ? "&known=1" : ""}`,
+      };
+    if (!input.leadTraveller || input.leadTraveller.length < 2)
+      return { status: "error", message: "Enter the lead traveller's full name." };
+    if (!input.leadPhone || input.leadPhone.replace(/\D/g, "").length < 7)
+      return { status: "error", message: "Enter a phone number we can reach you on." };
   }
 
   const resourceId = await resolveResource(input.serviceType, input.slug, input.roomId || undefined);
@@ -155,7 +171,13 @@ export async function submitBooking(
   // The general terms are agreed at checkout (step two), next to the payment.
 
   // Saved on the booking, so a later change to the deposit setting never changes what this customer was quoted.
-  const { depositPercent, damageLiabilityText } = await getSiteSettings();
+  const { depositPercent: siteDeposit, damageLiabilityText } = await getSiteSettings();
+  // An offer can set its own deposit and payment plan (Tembera: a small deposit, the rest in parts).
+  const plan =
+    input.serviceType === "TOUR"
+      ? await db.tour.findUnique({ where: { id: resourceId }, select: { depositPercent: true, instalments: true } })
+      : null;
+  const depositPercent = plan?.depositPercent ?? siteDeposit;
 
   // The damage terms are agreed before the booking exists, not after.
   let liability: Record<string, unknown> = {};
@@ -182,9 +204,19 @@ export async function submitBooking(
     }
   }
 
+  let customerId = user?.id;
+  if (!customerId) {
+    try {
+      customerId = await createGuestAccount(input.guestEmail!, input.leadTraveller!, input.leadPhone!);
+    } catch (error) {
+      console.error("[booking] guest account failed", error);
+      return { status: "error", message: "We couldn't start your booking. Try again, or sign in if you already have an account." };
+    }
+  }
+
   try {
     const booking = await createBooking({
-      customerId: user.id,
+      customerId,
       serviceType: input.serviceType,
       resourceId,
       startDate: input.startDate,
@@ -195,6 +227,10 @@ export async function submitBooking(
       residency: input.residency,
       details: {
         depositPercent,
+        // Cut to what fits before travel, and fixed from here on.
+        ...(plan?.instalments
+          ? { instalments: effectiveInstalments(plan.instalments, input.startDate, new Date().toISOString().slice(0, 10)) }
+          : {}),
         // Kept for the provider's manifest: who is actually travelling.
         ...(input.leadTraveller ? { leadTraveller: input.leadTraveller } : {}),
         ...(input.leadPhone ? { leadPhone: input.leadPhone } : {}),
@@ -367,4 +403,22 @@ export async function requestDriver(
     status: "ok",
     message: `Driver added for ${days} ${days === 1 ? "day" : "days"}. The extra is on your balance.`,
   };
+}
+
+/**
+ * An account for a guest who booked without signing in, signed in at once so
+ * checkout opens. The password is random and never shown: the customer sets
+ * their own with "Forgot password" whenever they want to sign in again.
+ */
+async function createGuestAccount(email: string, name: string, phone: string) {
+  const [{ auth }, { headers }, { randomBytes }] = await Promise.all([
+    import("@/lib/auth"),
+    import("next/headers"),
+    import("node:crypto"),
+  ]);
+  const result = await auth.api.signUpEmail({
+    body: { email, name, phone, password: randomBytes(24).toString("base64url") },
+    headers: await headers(),
+  });
+  return result.user.id;
 }

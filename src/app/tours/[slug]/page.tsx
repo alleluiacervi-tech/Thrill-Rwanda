@@ -21,7 +21,10 @@ import {
   hasTieredPricing,
 } from "@/lib/residency";
 import { getSiteSettings } from "@/lib/settings";
-import { formatMoney } from "@/lib/utils";
+import Link from "next/link";
+import { ResidencyPrice } from "@/components/booking/residency-price";
+import { TrustStrip } from "@/components/booking/trust-strip";
+import { cn, formatMoney } from "@/lib/utils";
 
 import { getSite } from "@/lib/settings";
 
@@ -71,9 +74,17 @@ export default async function TourDetailPage({
 
   const itinerary = tour.itinerary.split(/\n+/).filter(Boolean).map((body,i)=>({day:i+1,title:`Day ${i+1}`,body}));
   const { depositPercent } = await getSiteSettings();
-  const related = (await listTours()).filter((t) => t.slug !== tour.slug).slice(0, 3);
+  const all = await listTours();
+  const related = all.filter((t) => t.slug !== tour.slug && (!tour.series || t.series !== tour.series)).slice(0, 3);
+  // Its other lengths and styles, shortest first, Comfort before Premium.
+  const siblings = tour.series
+    ? all
+        .filter((t) => t.series === tour.series)
+        .sort((a, b) => a.durationDays - b.durationDays || (a.tier ?? "").localeCompare(b.tier ?? ""))
+    : [];
   // Dated editions: the only days this tour can be booked, with live seat counts.
   const departures = tour.fixedDepartures ? await upcomingDepartures(tour) : undefined;
+  const bookable = site.publications.TRIP === "DIRECT" && !tour.enquiryOnly;
 
   /* Step 19: structured data so this page can win a rich result. */
   const jsonLd = {
@@ -157,6 +168,42 @@ export default async function TourDetailPage({
       {/* ------------------------------------------------------------ Body */}
       <Container wide className="grid gap-14 py-16 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
         <div className="min-w-0">
+          {/* The same trip in other lengths and styles: clients pick from a menu, not a blank form. */}
+          {siblings.length > 1 ? (
+            <nav aria-label="Other lengths and styles of this trip" className="mb-8">
+              <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+                Choose your version
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {siblings.map((t) => {
+                  const current = t.slug === tour.slug;
+                  return (
+                    <li key={t.slug}>
+                      <Link
+                        href={`/tours/${t.slug}`}
+                        aria-current={current ? "page" : undefined}
+                        className={cn(
+                          "inline-flex flex-col rounded-2xl border px-4 py-2.5 text-sm transition",
+                          current
+                            ? "border-forest-800 bg-forest-800 text-white"
+                            : "border-[var(--line-strong)] hover:border-forest-700",
+                        )}
+                      >
+                        <span className="font-semibold">
+                          {t.durationDays} {t.durationDays === 1 ? "day" : "days"}
+                          {t.tier ? ` · ${t.tier}` : ""}
+                        </span>
+                        <span className={cn("text-xs", current ? "text-white/75" : "text-[var(--ink-faint)]")}>
+                          from <ResidencyPrice rates={t} currency={t.currency} />
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          ) : null}
+
           <p className="text-lg leading-relaxed text-[var(--ink-muted)]">
             {tour.summary}
           </p>
@@ -178,13 +225,17 @@ export default async function TourDetailPage({
             ))}
           </ul>
 
-          {site.publications.TRIP === "DIRECT" && !tour.enquiryOnly && hasTieredPricing(tour) ? (
+          {/* Rates show in quote mode too, as guide prices: a client decides on a price, not a promise of one. */}
+          {hasTieredPricing(tour) ? (
             <section className="mt-16">
               <Eyebrow>Rates</Eyebrow>
-              <h2 className="mt-5 text-3xl">What it costs, per person</h2>
+              <h2 className="mt-5 text-3xl">
+                {bookable ? "What it costs, per person" : "Guide price, per person"}
+              </h2>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)]">
                 Park fees differ by residency, so the price does too. Bring an ID or passport that
                 matches — the operator checks it on the day.
+                {bookable ? null : " Your written quote confirms the final price for your dates."}
               </p>
               <dl className="mt-8 grid gap-4 sm:grid-cols-3">
                 {allRates(tour).map(({ residency, perPersonMinor }) => (
@@ -196,7 +247,7 @@ export default async function TourDetailPage({
                       {RESIDENCY_LABELS[residency]}
                     </dt>
                     <dd className="tnum mt-2 font-display text-2xl font-semibold">
-                      {formatMoney(perPersonMinor)}
+                      {formatMoney(perPersonMinor, tour.currency)}
                     </dd>
                     <dd className="mt-1.5 text-2xs leading-relaxed text-[var(--ink-muted)]">
                       {RESIDENCY_HINTS[residency]}
@@ -204,6 +255,25 @@ export default async function TourDetailPage({
                   </div>
                 ))}
               </dl>
+              {tour.priceChildMinor || tour.singleSupplementMinor || tour.instalments > 1 ? (
+                <ul className="mt-5 space-y-1.5 text-sm text-[var(--ink-muted)]">
+                  {tour.priceChildMinor ? (
+                    <li>Children under 12: {formatMoney(tour.priceChildMinor, tour.currency)} each.</li>
+                  ) : null}
+                  {tour.singleSupplementMinor ? (
+                    <li>
+                      Prices are per person sharing a room. A room alone adds{" "}
+                      {formatMoney(tour.singleSupplementMinor, tour.currency)}.
+                    </li>
+                  ) : null}
+                  {tour.instalments > 1 ? (
+                    <li>
+                      Book with {tour.depositPercent ?? depositPercent}% now and pay the rest in up to{" "}
+                      {tour.instalments} parts by mobile money or card, the last 14 days before you travel.
+                    </li>
+                  ) : null}
+                </ul>
+              ) : null}
             </section>
           ) : null}
 
@@ -285,6 +355,7 @@ export default async function TourDetailPage({
             departures={departures}
             slug={tour.slug}
             unitLabel="per person"
+            currency={tour.currency}
             priceMinor={tour.priceFrom}
             maxGuests={tour.maxParticipants}
             durationDays={tour.durationDays}
@@ -296,6 +367,7 @@ export default async function TourDetailPage({
               priceNonResidentMinor: tour.priceNonResidentMinor,
             }}
           />
+          <TrustStrip className="mt-5 px-1" />
         </aside>
       </Container>
 

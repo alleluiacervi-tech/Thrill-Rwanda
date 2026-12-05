@@ -5,12 +5,21 @@ import { Badge, Rating } from "@/components/ui/primitives";
 import type { CatalogueHotel, CatalogueTour, CatalogueVehicle } from "@/lib/catalogue";
 import type { Destination } from "@/lib/content";
 import { destinationFocus, destinationImages } from "@/lib/images";
-import { cn } from "@/lib/utils";
+import { ResidencyPrice } from "@/components/booking/residency-price";
+import { cn, formatMoney } from "@/lib/utils";
 
 /* --------------------------------------------------------------- Price tag */
 
-function PriceFrom(_props: { amount:number;unit:string }) {
-  return <p className="text-sm font-semibold text-forest-700">Price by checked quotation</p>;
+/** A guide "from" price. The written quote or checkout confirms the final figure. */
+function PriceFrom({ amount, unit, currency }: { amount: number; unit: string; currency?: string }) {
+  if (!amount) return <p className="text-sm font-semibold text-forest-700">Price on request</p>;
+  return (
+    <p className="leading-tight">
+      <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">From</span>
+      <span className="tnum font-display text-xl text-[var(--ink)]">{formatMoney(amount, currency)}</span>{" "}
+      <span className="text-sm text-[var(--ink-muted)]">{unit}</span>
+    </p>
+  );
 }
 
 // Real review averages only. A listing nobody has reviewed says so instead of showing a number.
@@ -93,7 +102,12 @@ export function TourCard({
 
         <div className="mt-auto pt-5">
           <div className="flex items-end justify-between gap-3 border-t border-[var(--line)] pt-4">
-          <PriceFrom amount={tour.priceFrom} unit="/ person" />
+          {/* The visitor's own residency rate: overseas visitors are never shown the citizen price. */}
+          <p className="leading-tight">
+            <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">From</span>
+            <ResidencyPrice rates={tour} currency={tour.currency} className="font-display text-xl text-[var(--ink)]" />{" "}
+            <span className="text-sm text-[var(--ink-muted)]">/ person</span>
+          </p>
           <ListingRating rating={tour.rating} reviews={tour.reviews} />
           </div>
         </div>

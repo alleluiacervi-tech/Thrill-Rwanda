@@ -109,7 +109,63 @@ export const tourSchema = z.object({
   priceNonResident: optionalShillings,
   description: z.string().trim().max(4000).optional().or(z.literal("")),
   pickupInfo: z.string().trim().max(500).optional().or(z.literal("")),
+  // The trip menu (all optional, so older forms keep working).
+  currency: z.enum(["USD", "RWF"]).default("USD"),
+  priceChild: optionalShillings,
+  singleSupplement: optionalShillings,
+  series: z.string().trim().toLowerCase().regex(/^[a-z0-9-]*$/, "Use lowercase letters, digits and dashes").max(60).default(""),
+  tier: z.string().trim().max(30).default(""),
+  minToRun: z.union([z.literal(""), z.coerce.number().int().min(1).max(200)]).default(""),
+  depositPercent: z.union([z.literal(""), z.coerce.number().int().min(1, "At least 1%").max(100)]).default(""),
+  instalments: z.coerce.number().int().min(0).max(3).default(0),
 });
+
+export type TourInput = z.infer<typeof tourSchema>;
+
+/** The tour form's fields, read the same way by the create and edit actions. */
+export function tourFormInput(formData: FormData) {
+  const read = (key: string) => formData.get(key) ?? "";
+  return {
+    name: formData.get("name"),
+    destination: formData.get("destination"),
+    durationDays: formData.get("durationDays"),
+    maxParticipants: formData.get("maxParticipants"),
+    price: formData.get("price"),
+    priceResident: read("priceResident"),
+    priceNonResident: read("priceNonResident"),
+    description: read("description"),
+    pickupInfo: read("pickupInfo"),
+    currency: formData.get("currency") || "USD",
+    priceChild: read("priceChild"),
+    singleSupplement: read("singleSupplement"),
+    series: read("series"),
+    tier: read("tier"),
+    minToRun: read("minToRun"),
+    depositPercent: read("depositPercent"),
+    instalments: formData.get("instalments") || 0,
+  };
+}
+
+/**
+ * The money and menu columns of a tour. Prices are typed in whole units;
+ * dollars are stored in cents, francs as francs (RWF has no minor unit).
+ */
+export function tourRecordFields(t: TourInput) {
+  const unit = (minor: number | null) => (minor === null ? null : t.currency === "RWF" ? Math.round(minor / 100) : minor);
+  return {
+    currency: t.currency,
+    priceMinor: unit(t.price)!,
+    priceResidentMinor: unit(t.priceResident),
+    priceNonResidentMinor: unit(t.priceNonResident),
+    priceChildMinor: unit(t.priceChild),
+    singleSupplementMinor: unit(t.singleSupplement),
+    series: t.series || null,
+    tier: t.tier || null,
+    minToRun: t.minToRun === "" ? null : t.minToRun,
+    depositPercent: t.depositPercent === "" ? null : t.depositPercent,
+    instalments: t.instalments,
+  };
+}
 
 export const hotelSchema = z.object({
   name: z.string().trim().min(2, "Property name is required").max(160),

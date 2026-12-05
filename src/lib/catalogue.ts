@@ -34,6 +34,18 @@ export type CatalogueTour = {
   priceMinor: number;
   priceResidentMinor: number | null;
   priceNonResidentMinor: number | null;
+  /** "USD", or "RWF" for offers sold to Rwandans in francs (Tembera i Wacu). */
+  currency: string;
+  /** Other lengths and styles of the same trip share this key. */
+  series: string | null;
+  /** "Comfort" or "Premium" within a series. */
+  tier: string | null;
+  priceChildMinor: number | null;
+  singleSupplementMinor: number | null;
+  /** Dated editions run once this many places are booked. */
+  minToRun: number | null;
+  instalments: number;
+  depositPercent: number | null;
   maxParticipants: number;
   activities: string[];
   summary: string;
@@ -157,6 +169,14 @@ function mapTour(t: TourRow, tallies: Map<string, Tally>): CatalogueTour {
     priceMinor: t.priceMinor,
     priceResidentMinor: t.priceResidentMinor,
     priceNonResidentMinor: t.priceNonResidentMinor,
+    currency: t.currency,
+    series: t.series,
+    tier: t.tier,
+    priceChildMinor: t.priceChildMinor,
+    singleSupplementMinor: t.singleSupplementMinor,
+    minToRun: t.minToRun,
+    instalments: t.instalments,
+    depositPercent: t.depositPercent,
     maxParticipants: t.maxParticipants,
     activities: t.activities,
     summary: t.description ?? "",

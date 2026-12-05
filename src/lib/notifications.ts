@@ -660,3 +660,54 @@ export async function notifyListingPublished(
     console.error("[notify] listing published failed", err);
   }
 }
+
+/* ------------------------------------------------------- review requests */
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Asks each traveller for a review a few days after their trip ends (Admin >
+ * Settings > Trust and reviews; 0 switches it off). Only completed bookings
+ * with no review are asked, once each, and only within a month of the trip,
+ * so a late run never mails someone about a trip from last year.
+ * Returns how many were asked.
+ */
+export async function sendReviewRequests(now = new Date()) {
+  const settings = await db.siteSettings.findUnique({ where: { id: 1 }, select: { reviewRequestDays: true } });
+  const days = settings?.reviewRequestDays ?? 2;
+  if (days <= 0) return 0;
+  const brand = await getSite();
+  const latestEnd = new Date(now.getTime() - days * DAY_MS);
+  const earliestEnd = new Date(latestEnd.getTime() - 30 * DAY_MS);
+  const due = await db.booking.findMany({
+    where: { status: "COMPLETED", review: null, endDate: { gte: earliestEnd, lte: latestEnd } },
+    select: { id: true, reference: true },
+    take: 200,
+  });
+  let asked = 0;
+  for (const { id, reference } of due) {
+    const href = `/account/bookings/${reference}`;
+    if (await db.notification.findFirst({ where: { type: "review.request", href }, select: { id: true } })) continue;
+    const parties = await bookingParties(id);
+    if (!parties) continue;
+    const first = parties.customer.name?.split(" ")[0];
+    await notify({
+      to: [parties.customer],
+      type: "review.request",
+      title: `How was ${parties.listing}?`,
+      body: "Two minutes of your time helps the next traveller choose, and tells our team what to keep doing.",
+      href,
+      email: {
+        preheader: "Rate your trip in two minutes.",
+        paragraphs: [
+          `${first ? `Hi ${first}, we` : "We"} hope ${parties.listing} was everything you hoped for.`,
+          `Would you rate it? A few honest lines help the next traveller decide, and every review is read by the ${brand.name} team.`,
+        ],
+        cta: "Rate your trip",
+        note: "One email only. We won't ask again for this trip.",
+      },
+    });
+    asked++;
+  }
+  return asked;
+}

@@ -129,10 +129,22 @@ export const policySchema = z.object({
   documentsEnabled: z.boolean(),
   evidence: z.string().trim().min(10).max(2000),
 });
+/** Where a counted button sits. Names are shown in Admin > Overview (src/lib/analytics.ts). */
+export const INTERACTION_PLACEMENTS = [
+  "HOME_HERO",
+  "HOME_SERVICES",
+  "SERVICE_REQUEST",
+  "HEADER",
+  "HOME_BAR",
+  "HOME_FARES",
+  "HOME_FILM",
+  "QUICK_ASK",
+  "TRIP_WHATSAPP",
+] as const;
 export const interactionSchema = z
   .object({
     service: z.enum(PUBLIC_SERVICES),
-    placement: z.enum(["HOME_HERO", "HOME_SERVICES", "SERVICE_REQUEST"]),
+    placement: z.enum(INTERACTION_PLACEMENTS),
   })
   .strict();
 /** Quote every field; a leading apostrophe prevents formulas even after whitespace/control prefixes. */
