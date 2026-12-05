@@ -1,10 +1,9 @@
-import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
-import { ServiceEnquiryForm } from "@/components/booking/service-enquiry-form";
+import { QuickAskCard } from "@/components/booking/quick-ask";
 import { DestinationPanel, TourCard } from "@/components/cards/listing-cards";
 import {
   JourneyHero,
@@ -211,9 +210,9 @@ export default async function ExperiencesPage() {
             Not sure yet? <em>Tell us the outline.</em>
           </>
         }
-        lede="Dates, who is travelling and what you hope to see are enough to begin. A request does not reserve anything or take a payment."
+        lede="When, how many, and how to reach you are enough to begin. A request does not reserve anything or take a payment."
       >
-        <ServiceEnquiryForm submissionKey={randomUUID()} journey="SAFARI" />
+        <QuickAskCard journey="SAFARI" subject="A trip in Rwanda" />
       </RequestSection>
 
       <PairWith keys={["flights", "weddings", "groups"]} publications={publications} />

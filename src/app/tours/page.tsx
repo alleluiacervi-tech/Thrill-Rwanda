@@ -164,7 +164,7 @@ export default async function ToursPage({
             <div className="mb-6 flex justify-end">
               <ResidencySwitch />
             </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {results.map((tour, i) => (
                 <TourCard key={tour.slug} tour={tour} priority={i < 3} />
               ))}

@@ -241,3 +241,26 @@ export function QuickAsk({
     </form>
   );
 }
+
+/** The quick ask in a card, with the full form one link away: the first step on the experience pages. */
+export function QuickAskCard({
+  journey,
+  subject,
+  className,
+}: {
+  journey: string;
+  subject: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn("rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6 shadow-[var(--shadow-lift)] sm:p-8", className)}>
+      <QuickAsk service="TRIP" journey={journey} subject={subject} />
+      <p className="mt-5 text-center text-xs text-[var(--ink-faint)]">
+        Prefer to tell us everything at once?{" "}
+        <Link href={`/enquire?journey=${journey}&subject=${encodeURIComponent(subject)}`} className="font-semibold text-forest-800 underline underline-offset-2">
+          Use the full request form
+        </Link>
+      </p>
+    </div>
+  );
+}

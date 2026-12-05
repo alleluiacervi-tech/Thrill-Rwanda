@@ -151,7 +151,7 @@ export default async function RoutePage({ params }: { params: Promise<{ code: st
               }
               lede="Gorillas, the Big Five and Lake Kivu, planned around your flights by the same desk."
             />
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {trips.map((t) => (
                 <TourCard key={t.slug} tour={t} />
               ))}

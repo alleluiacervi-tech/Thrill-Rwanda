@@ -6,12 +6,7 @@ import { FaqList } from "@/components/journey/sections";
 import { NextEdition } from "@/components/journey/editions";
 import { TemberaBand } from "@/components/journey/tembera-band";
 import { listEditions } from "@/lib/departures";
-import {
-  DestinationPanel,
-  HotelCard,
-  TourCard,
-  VehicleCard,
-} from "@/components/cards/listing-cards";
+import { TourCard } from "@/components/cards/listing-cards";
 import { Button } from "@/components/ui/button";
 import {
   Container,
@@ -19,16 +14,7 @@ import {
   Rating,
   SectionHead,
 } from "@/components/ui/primitives";
-import {
-  destinationsWithCounts,
-  listHotels,
-  listTours,
-  listVehicles,
-  type CatalogueHotel,
-  type CatalogueTour,
-  type CatalogueVehicle,
-} from "@/lib/catalogue";
-import type { Destination } from "@/lib/content";
+import { listTours, type CatalogueTour } from "@/lib/catalogue";
 import { collections, journeyImages, TEMBERA } from "@/lib/journeys";
 import type { PublicService, Publications } from "@/lib/launch-rules";
 import { getFareBoard, type FareBoard } from "@/lib/fare-board";
@@ -39,7 +25,7 @@ import { platformRating, recentReviews, type PublicReview } from "@/lib/reviews"
 import { FilmHero } from "@/components/home/film-hero";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
-import { InMotion, TrailPhotos } from "@/components/home/media-sections";
+import { InMotion } from "@/components/home/media-sections";
 import { getSite } from "@/lib/settings";
 import { site as siteMeta } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -51,13 +37,10 @@ export const revalidate = 300;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const [site, tours, hotels, vehicles, destinations, rating, reviews, nextEdition, fares] =
+  const [site, tours, rating, reviews, nextEdition, fares] =
     await Promise.all([
       getSite(),
       listTours(),
-      listHotels(),
-      listVehicles(),
-      destinationsWithCounts(),
       platformRating(),
       recentReviews(3),
       // The soonest Tembera edition, if one is scheduled. Never fails the page.
@@ -93,14 +76,9 @@ export default async function HomePage() {
       {flight && <FlightFares board={fares} publications={publications} />}
       <Testimonials rating={rating} reviews={reviews} />
       <HowItWorks publications={publications} />
-      {trips && <Destinations destinations={destinations} />}
       <InMotion preload={site.heroVideo} />
       <Occasions publications={publications} />
-      <Stays hotels={hotels} />
-      <Fleet vehicles={vehicles} />
-      <TrailPhotos />
       <Questions />
-      <ClosingCall publications={publications} />
       <ProductBar publications={publications} />
     </PageShell>
   );
@@ -650,138 +628,44 @@ function HowItWorks({ publications }: { publications: Publications }) {
   );
 }
 
-/* ============================================================ Destinations */
-
-function Destinations({ destinations }: { destinations: Destination[] }) {
-  return (
-    <section className="overflow-hidden py-20 sm:py-28">
-      <Container wide>
-        <SectionHead
-          eyebrow="Destinations"
-          title="Rwanda's parks and places"
-          lede="From the gorilla slopes of Volcanoes National Park to Nyungwe's canopy, Akagera's savannah and Kigali's hills."
-          action={
-            <Button href="/tours" variant="outline">
-              All destinations
-              <ArrowRight className="size-4" aria-hidden />
-            </Button>
-          }
-        />
-
-        {/* A swipe rail on phones; on desktop one row where the panel under the pointer widens. */}
-        <ul className="dest-rail no-bar -mx-5 mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-14 lg:h-[34rem] lg:gap-3 lg:overflow-visible lg:px-0">
-          {destinations.map((d, i) => (
-            <li
-              key={d.slug}
-              className="h-[27rem] w-[78vw] max-w-[22rem] shrink-0 snap-center lg:h-auto lg:w-auto lg:max-w-none lg:shrink"
-            >
-              <DestinationPanel destination={d} index={i} className="h-full" />
-            </li>
-          ))}
-        </ul>
-      </Container>
-    </section>
-  );
-}
-
 /* =========================================================== FeaturedTours */
 
 // Approved, published offers only. With none, the section stays off the page.
 function FeaturedTours({ tours }: { tours: CatalogueTour[] }) {
-  if (tours.length === 0) return null;
+  // One trip per series and per photograph, so the row shows four different
+  // trips rather than one trip in four sizes. Tembera has its own band below.
+  const seen = new Set<string>();
+  const picks = tours
+    .filter((t) => t.collection !== "TEMBERA")
+    .filter((t) => {
+      const keys = [t.series ?? t.slug, t.image ?? t.slug];
+      if (keys.some((k) => seen.has(k))) return false;
+      keys.forEach((k) => seen.add(k));
+      return true;
+    })
+    .slice(0, 4);
+  if (picks.length === 0) return null;
   return (
-    <section className="relative overflow-hidden bg-bone-100 py-20 sm:py-28">
-      <div aria-hidden className="contours absolute inset-0 opacity-[0.035]" />
-      <Container wide className="relative">
+    <section className="py-20 sm:py-24">
+      <Container wide>
         <SectionHead
           eyebrow="Tours & Safaris"
-          title={
-            <>
-              Itineraries to start <em>a conversation</em>
-            </>
-          }
-          lede="Review the offer details, then ask for a quote for your dates."
+          title="Trips people book most"
+          lede="Set plans with a guide price. Ask for your dates and we confirm everything in writing."
           action={
-            <Button href="/tours" variant="primary">
-              Browse all safaris
-              <ArrowRight className="size-4" aria-hidden />
+            <Button href="/tours" variant="outline">
+              See every trip
             </Button>
           }
         />
-
-        {/* Swipe rail on phones, so three trips don't cost three screens of scrolling. */}
-        <div className="no-bar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-14 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
-          {tours.slice(0, 3).map((tour, i) => (
+        {/* Swipe rail on phones, so four trips don't cost four screens of scrolling. */}
+        <div className="no-bar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-12 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
+          {picks.map((tour, i) => (
             <TourCard
               key={tour.slug}
               tour={tour}
               priority={i === 0}
-              className="w-[84vw] max-w-[22rem] shrink-0 snap-center sm:w-[44vw] lg:w-auto lg:max-w-none"
-            />
-          ))}
-        </div>
-      </Container>
-    </section>
-  );
-}
-
-/* =================================================================== Stays */
-
-function Stays({ hotels }: { hotels: CatalogueHotel[] }) {
-  if (hotels.length === 0) return null;
-  return (
-    <section className="py-20 sm:py-28">
-      <Container
-        wide
-        className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-20"
-      >
-        {/* The heading holds still while the list scrolls past it. */}
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <SectionHead
-            eyebrow="Hotels & Concierge"
-            title="Somewhere good to land"
-            lede="Lodges, lakeside stays and city suites, with the travel desk behind every enquiry."
-          />
-          <Button href="/hotels" variant="outline" className="mt-8">
-            See all stays
-            <ArrowRight className="size-4" aria-hidden />
-          </Button>
-        </div>
-
-        <div className="flex flex-col gap-5">
-          {hotels.slice(0, 3).map((hotel) => (
-            <HotelCard key={hotel.slug} hotel={hotel} />
-          ))}
-        </div>
-      </Container>
-    </section>
-  );
-}
-
-/* =================================================================== Fleet */
-
-function Fleet({ vehicles }: { vehicles: CatalogueVehicle[] }) {
-  if (vehicles.length === 0) return null;
-  return (
-    <section className="border-t border-[var(--line)] bg-bone-100 py-20 sm:py-28">
-      <Container wide>
-        <SectionHead
-          eyebrow="Car Hire"
-          title="A vehicle that suits the road"
-          lede="Self-drive or chauffeured, from compact city SUVs to safari-rigged 4x4s."
-          action={
-            <Button href="/cars" variant="outline">
-              See the full fleet
-              <ArrowRight className="size-4" aria-hidden />
-            </Button>
-          }
-        />
-        <div className="no-bar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:mt-14 lg:grid-cols-4 lg:gap-6">
-          {vehicles.slice(0, 4).map((v) => (
-            <VehicleCard
-              key={v.slug}
-              vehicle={v}
-              className="w-[78vw] max-w-[20rem] shrink-0 snap-center sm:w-auto sm:max-w-none"
+              className="w-[72vw] max-w-[19rem] shrink-0 snap-start sm:w-[40vw] lg:w-auto lg:max-w-none"
             />
           ))}
         </div>
@@ -890,62 +774,6 @@ function Questions() {
         </div>
 
         <FaqList items={questions} />
-      </Container>
-    </section>
-  );
-}
-
-/* ============================================================= ClosingCall */
-
-function ClosingCall({ publications }: { publications: Publications }) {
-  const { flight, trips, flightAction, tripAction } = offer(publications);
-  return (
-    <section className="on-dark relative overflow-hidden bg-forest-950 py-20 sm:py-28">
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(55% 90% at 85% 10%, rgb(47 128 96 / 0.5), transparent 70%)",
-        }}
-      />
-      <div aria-hidden className="contours-light absolute inset-0 opacity-[0.05]" />
-      <Container wide className="relative">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <Eyebrow className="text-sun-300">Ready when you are</Eyebrow>
-            <h2 className="mt-3 text-display-sm text-white">
-              Tell us where you are going. <em className="text-sun-400">We will take it from there.</em>
-            </h2>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
-            {trips || !flight ? (
-              <Button
-                href={trips ? "/experiences" : "/enquire"}
-                variant="accent"
-                size="lg"
-                data-service={trips ? "TRIP" : undefined}
-                data-placement="HOME_SERVICES"
-              >
-                <Compass className="size-4" aria-hidden />
-                {trips ? tripAction : "Plan your journey"}
-              </Button>
-            ) : null}
-            {flight ? (
-              <Button
-                href="/flights"
-                variant={trips ? "outline" : "accent"}
-                size="lg"
-                data-service="FLIGHT"
-                data-placement="HOME_SERVICES"
-                className={cn(trips && "border-white/40 text-white hover:border-bone-50 hover:bg-bone-50 hover:text-forest-950")}
-              >
-                <Plane className="size-4" aria-hidden />
-                {flightAction}
-              </Button>
-            ) : null}
-          </div>
-        </div>
       </Container>
     </section>
   );

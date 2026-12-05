@@ -388,7 +388,7 @@ export default async function TourDetailPage({
             eyebrow="You might also like"
             title="Other departures"
           />
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((t) => (
               <TourCard key={t.slug} tour={t} />
             ))}
