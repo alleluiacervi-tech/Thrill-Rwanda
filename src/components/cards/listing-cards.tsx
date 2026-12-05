@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowUpRight, Clock, Fuel, Gauge, MapPin, Mountain, Users } from "lucide-react";
+import { ArrowUpRight, Clock, Mountain, Users } from "lucide-react";
 import { Media } from "@/components/ui/media";
-import { Badge, Rating } from "@/components/ui/primitives";
+import { Rating } from "@/components/ui/primitives";
 import type { CatalogueHotel, CatalogueTour, CatalogueVehicle } from "@/lib/catalogue";
 import type { Destination } from "@/lib/content";
 import { destinationFocus, destinationImages } from "@/lib/images";
@@ -10,14 +10,12 @@ import { cn, formatMoney } from "@/lib/utils";
 
 /* --------------------------------------------------------------- Price tag */
 
-/** A guide "from" price. The written quote or checkout confirms the final figure. */
+/** A guide "from" price, one line. The written quote or checkout confirms the final figure. */
 function PriceFrom({ amount, unit, currency }: { amount: number; unit: string; currency?: string }) {
-  if (!amount) return <p className="text-sm font-semibold text-forest-700">Price on request</p>;
+  if (!amount) return <p className="mt-1.5 text-sm text-[var(--ink-muted)]">Price on request</p>;
   return (
-    <p className="leading-tight">
-      <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">From</span>
-      <span className="tnum font-display text-xl text-[var(--ink)]">{formatMoney(amount, currency)}</span>{" "}
-      <span className="text-sm text-[var(--ink-muted)]">{unit}</span>
+    <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
+      From <span className="tnum font-semibold text-[var(--ink)]">{formatMoney(amount, currency)}</span> {unit}
     </p>
   );
 }
@@ -28,7 +26,48 @@ export function ListingRating({ rating, reviews }: { rating: number | null; revi
   return <Rating value={rating} count={reviews} />;
 }
 
-/* --------------------------------------------------------------- Tour card */
+/* ---------------------------------------------------------- Listing tiles */
+
+/*
+ * Every bookable thing is shown the same way: the photograph does the work,
+ * and three short lines under it say what it is, where, and from what price.
+ * No box, border or shadow around the tile; the photo is the shape. On hover
+ * or keyboard focus only the photo answers (a slow zoom), so a page of tiles
+ * stays calm.
+ */
+
+const tileTitle = "font-display text-[1.1875rem] leading-snug text-[var(--ink)] transition-colors group-hover:text-forest-800";
+const tileMeta = "mt-0.5 truncate text-sm text-[var(--ink-muted)]";
+const tilePill = "tnum rounded-full bg-white/95 px-2.5 py-1 text-2xs font-semibold text-forest-950 shadow-[0_1px_2px_rgb(8_20_15/0.18)]";
+
+function TilePhoto({
+  seed,
+  src,
+  alt,
+  priority,
+  sizes,
+  children,
+}: {
+  seed: string;
+  src?: string;
+  alt: string;
+  priority?: boolean;
+  sizes?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <Media
+      seed={seed}
+      src={src}
+      alt={alt}
+      priority={priority}
+      sizes={sizes ?? "(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"}
+      className="aspect-[4/3] rounded-[1.125rem] ring-1 ring-black/5 group-has-[a:focus-visible]:ring-2 group-has-[a:focus-visible]:ring-forest-700"
+    >
+      {children}
+    </Media>
+  );
+}
 
 export function TourCard({
   tour,
@@ -40,88 +79,46 @@ export function TourCard({
   priority?: boolean;
 }) {
   return (
-    <article
-      className={cn(
-        "group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)]",
-        "transition-[transform,box-shadow,border-color] duration-500 [transition-timing-function:var(--ease-out-expo)] hover:-translate-y-1 hover:border-[var(--line-strong)] hover:shadow-[var(--shadow-float)] has-[a:focus-visible]:shadow-[var(--shadow-float)]",
-        className,
-      )}
-    >
-      <Media
-        seed={tour.slug}
-        src={tour.image}
-        alt={`${tour.name} in ${tour.destination}`}
-        priority={priority}
-        className="aspect-[4/3]"
-      >
-        <div className="absolute inset-x-0 top-0 flex items-start justify-between p-4">
-          {tour.badge ? <Badge tone="sun">{tour.badge}</Badge> : <span />}
-          <span className="tnum rounded-full bg-white/92 px-3 py-1 text-2xs font-semibold text-forest-950 shadow-[0_1px_2px_rgb(8_20_15/0.2)]">
+    <article className={cn("group relative", className)}>
+      <TilePhoto seed={tour.slug} src={tour.image} alt={`${tour.name} in ${tour.destination}`} priority={priority}>
+        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+          <span className={tilePill}>
             {tour.durationDays} {tour.durationDays === 1 ? "day" : "days"}
-            {tour.nights > 0 ? ` · ${tour.nights} ${tour.nights === 1 ? "night" : "nights"}` : ""}
           </span>
+          {tour.tier === "Premium" ? (
+            <span className="rounded-full bg-forest-950/80 px-2.5 py-1 text-2xs font-semibold text-sun-300 backdrop-blur">
+              Premium
+            </span>
+          ) : null}
         </div>
-        <p className="on-media absolute bottom-4 left-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
-          <MapPin className="size-3.5 text-sun-400" />
-          {tour.destination}
-        </p>
-      </Media>
-
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="text-[1.375rem] leading-[1.15]">
-            <Link
-              href={`/tours/${tour.slug}`}
-              className="after:absolute after:inset-0"
-            >
+      </TilePhoto>
+      <div className="mt-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className={tileTitle}>
+            <Link href={`/tours/${tour.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none">
               {tour.name}
             </Link>
           </h3>
-          <span
-            aria-hidden
-            className="grid size-8 shrink-0 place-items-center rounded-full border border-[var(--line)] text-[var(--ink-muted)] transition-colors duration-500 [transition-timing-function:var(--ease-out-expo)] group-hover:border-sun-500 group-hover:bg-sun-500 group-hover:text-forest-950"
-          >
-            <ArrowUpRight className="size-4" />
-          </span>
+          <p className={tileMeta}>{tour.destination}</p>
         </div>
-
-        <p className="mt-2.5 line-clamp-2 text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">
-          {tour.summary}
-        </p>
-
-        <ul className="mt-4 flex flex-wrap gap-1.5">
-          {tour.activities.slice(0, 3).map((a) => (
-            <li
-              key={a}
-              className="rounded-full bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] px-2.5 py-1 text-xs text-[var(--ink-muted)]"
-            >
-              {a}
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-auto pt-5">
-          <div className="flex items-end justify-between gap-3 border-t border-[var(--line)] pt-4">
-          {/* The visitor's own residency rate: overseas visitors are never shown the citizen price. */}
-          <p className="leading-tight">
-            <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">From</span>
-            <ResidencyPrice
-              rates={tour}
-              currency={tour.currency}
-              fallback={tour.collection === "TEMBERA" ? "CITIZEN" : undefined}
-              className="font-display text-xl text-[var(--ink)]"
-            />{" "}
-            <span className="text-sm text-[var(--ink-muted)]">/ person</span>
-          </p>
-          <ListingRating rating={tour.rating} reviews={tour.reviews} />
-          </div>
-        </div>
+        <ListingRating rating={tour.rating} reviews={tour.reviews} />
       </div>
+      {/* The visitor's own residency rate: overseas visitors are never shown the citizen price. */}
+      <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
+        From{" "}
+        <ResidencyPrice
+          rates={tour}
+          currency={tour.currency}
+          fallback={tour.collection === "TEMBERA" ? "CITIZEN" : undefined}
+          className="font-semibold text-[var(--ink)]"
+        />{" "}
+        per person
+      </p>
     </article>
   );
 }
 
-/* -------------------------------------------------------------- Hotel card */
+/* -------------------------------------------------------------- Hotel tile */
 
 export function HotelCard({
   hotel,
@@ -131,71 +128,31 @@ export function HotelCard({
   className?: string;
 }) {
   return (
-    <article
-      className={cn(
-        "group relative flex flex-col gap-0 overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] sm:flex-row",
-        "transition-[transform,box-shadow,border-color] duration-500 [transition-timing-function:var(--ease-out-expo)] hover:-translate-y-1 hover:border-[var(--line-strong)] hover:shadow-[var(--shadow-float)] has-[a:focus-visible]:shadow-[var(--shadow-float)]",
-        className,
-      )}
-    >
-      <Media
-        seed={hotel.slug}
-        src={hotel.image}
-        alt={hotel.name}
-        sizes="(max-width: 640px) 100vw, 220px"
-        className="aspect-[16/10] w-full shrink-0 sm:aspect-auto sm:min-h-[13.5rem] sm:w-[42%]"
-      >
-        {hotel.badge ? (
-          <Badge tone="sun" className="absolute left-3 top-3">
-            {hotel.badge}
-          </Badge>
+    <article className={cn("group relative", className)}>
+      <TilePhoto seed={hotel.slug} src={hotel.image} alt={hotel.name}>
+        {hotel.stars ? (
+          <span className={cn(tilePill, "absolute left-3 top-3 text-sun-700")} aria-label={`${hotel.stars} star`}>
+            {"★".repeat(hotel.stars)}
+          </span>
         ) : null}
-      </Media>
-
-      <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
-        <p className="flex items-center gap-1 text-xs text-[var(--ink-faint)]">
-          {hotel.stars ? (
-            <span className="text-sun-600" aria-label={`${hotel.stars} star`}>
-              {"★".repeat(hotel.stars)}
-            </span>
-          ) : null}
-          <span className="truncate">{hotel.stars ? "· " : ""}{hotel.location}</span>
-        </p>
-
-        <h3 className="mt-2 text-[1.375rem] leading-[1.15]">
-          <Link
-            href={`/hotels/${hotel.slug}`}
-            className="after:absolute after:inset-0"
-          >
-            {hotel.name}
-          </Link>
-        </h3>
-
-        <p className="mt-2.5 line-clamp-2 text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">
-          {hotel.summary}
-        </p>
-
-        <ul className="mt-3 flex flex-wrap gap-1.5">
-          {hotel.amenities.slice(0, 3).map((a) => (
-            <li
-              key={a}
-              className="rounded-full bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] px-2.5 py-1 text-xs text-[var(--ink-muted)]"
-            >
-              {a}
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-4">
-          <PriceFrom amount={hotel.priceFrom} unit="/ night" />
-          <ListingRating rating={hotel.rating} reviews={hotel.reviews} />
+      </TilePhoto>
+      <div className="mt-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className={tileTitle}>
+            <Link href={`/hotels/${hotel.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+              {hotel.name}
+            </Link>
+          </h3>
+          <p className={tileMeta}>{hotel.location}</p>
         </div>
+        <ListingRating rating={hotel.rating} reviews={hotel.reviews} />
       </div>
+      <PriceFrom amount={hotel.priceFrom} unit="per night" />
     </article>
   );
 }
 
-/* ------------------------------------------------------------ Vehicle card */
+/* ------------------------------------------------------------ Vehicle tile */
 
 export function VehicleCard({
   vehicle,
@@ -204,64 +161,26 @@ export function VehicleCard({
   vehicle: CatalogueVehicle;
   className?: string;
 }) {
-  const spec = [
-    { icon: Users, label: `${vehicle.seats} seats` },
-    { icon: Gauge, label: vehicle.transmission },
-    { icon: Fuel, label: vehicle.fuel },
-  ];
-
   return (
-    <article
-      className={cn(
-        "group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)]",
-        "transition-[transform,box-shadow,border-color] duration-500 [transition-timing-function:var(--ease-out-expo)] hover:-translate-y-1 hover:border-[var(--line-strong)] hover:shadow-[var(--shadow-float)] has-[a:focus-visible]:shadow-[var(--shadow-float)]",
-        className,
-      )}
-    >
-      <Media
-        seed={vehicle.slug}
-        src={vehicle.image}
-        alt={`${vehicle.make} ${vehicle.model}`}
-        className="aspect-[16/10]"
-      >
-        <div className="absolute inset-x-0 top-0 flex items-start justify-between p-4">
-          <Badge tone="forest">{vehicle.category}</Badge>
-          {vehicle.badge ? <Badge tone="sun">{vehicle.badge}</Badge> : null}
+    <article className={cn("group relative", className)}>
+      <TilePhoto seed={vehicle.slug} src={vehicle.image} alt={`${vehicle.make} ${vehicle.model}`}>
+        <span className={cn(tilePill, "absolute left-3 top-3")}>{vehicle.category}</span>
+      </TilePhoto>
+      <div className="mt-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className={tileTitle}>
+            <Link href={`/cars/${vehicle.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+              {vehicle.make} {vehicle.model}
+            </Link>
+          </h3>
+          <p className={cn(tileMeta, "inline-flex items-center gap-1.5")}>
+            <Users className="size-3.5" aria-hidden />
+            {vehicle.seats} seats, {vehicle.transmission.toLowerCase()}, {vehicle.fuel.toLowerCase()}
+          </p>
         </div>
-      </Media>
-
-      <div className="flex flex-1 flex-col p-5">
-        <p className="tnum text-xs text-[var(--ink-faint)]">
-          {vehicle.year} · {vehicle.provider}
-        </p>
-        <h3 className="mt-1.5 text-xl leading-[1.15]">
-          <Link
-            href={`/cars/${vehicle.slug}`}
-            className="after:absolute after:inset-0"
-          >
-            {vehicle.make} {vehicle.model}
-          </Link>
-        </h3>
-
-        <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-          {spec.map((s) => (
-            <li
-              key={s.label}
-              className="inline-flex items-center gap-1.5 text-xs text-[var(--ink-muted)]"
-            >
-              <s.icon className="size-3.5 text-forest-600" />
-              {s.label}
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-auto pt-5">
-          <div className="flex items-end justify-between gap-3 border-t border-[var(--line)] pt-4">
-            <PriceFrom amount={vehicle.pricePerDay} unit="/ day" />
-            <ListingRating rating={vehicle.rating} reviews={vehicle.reviews} />
-          </div>
-        </div>
+        <ListingRating rating={vehicle.rating} reviews={vehicle.reviews} />
       </div>
+      <PriceFrom amount={vehicle.pricePerDay} unit="per day" />
     </article>
   );
 }

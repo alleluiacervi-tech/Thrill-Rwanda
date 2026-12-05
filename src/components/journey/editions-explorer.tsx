@@ -90,7 +90,8 @@ export function EditionsExplorer({ editions, bookable }: { editions: Edition[]; 
                 </div>
                 <div className={s.body}>
                   <p className={s.run}>{formatRun(departure.startsOn, departure.lastDay)}</p>
-                  <h3><Link href={`/tours/${tour.slug}`}>{tour.name}</Link></h3>
+                  {/* On the Tembera page the campaign name is understood; each card names its own trip. */}
+                  <h3><Link href={`/tours/${tour.slug}`}>{tour.name.replace(/^Tembera i Wacu:\s*/, "")}</Link></h3>
                   {departure.note ? <p className={s.note}>{departure.note}</p> : null}
                   {tour.summary ? <p className={s.summary}>{tour.summary}</p> : null}
                   <p className={s.length}><Clock3 size={15} aria-hidden /> {tour.durationDays} {tour.durationDays === 1 ? "day" : "days"}, all-inclusive</p>
@@ -103,7 +104,7 @@ export function EditionsExplorer({ editions, bookable }: { editions: Edition[]; 
                     </p>
                     <Link href={direct && !full ? bookHref(edition) : requestHref(edition)}
                       className={cn(s.cta, direct && !full ? s.ctaBook : s.ctaAsk)} data-service="TRIP" data-placement="SERVICE_REQUEST">
-                      {full ? "Join the waiting list" : direct ? "Book this edition" : "Request a place"}
+                      {full ? "Waiting list" : direct ? "Book" : "Request a place"}
                       <ArrowRight size={16} aria-hidden />
                     </Link>
                   </div>
@@ -118,25 +119,15 @@ export function EditionsExplorer({ editions, bookable }: { editions: Edition[]; 
 }
 
 /**
- * A guaranteed departure: the edition runs once enough people book, and
- * nobody loses money if it does not. Takes away the fear of paying for a trip
- * that might be cancelled.
+ * A guaranteed departure: the edition runs once enough people book. The
+ * refund promise is stated once above the editions, not on every card.
  */
 function Guarantee({ min, booked }: { min: number; booked: number }) {
   const sure = booked >= min;
   return (
-    <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-forest-800">
-      <ShieldCheck size={14} aria-hidden className="mt-px shrink-0" />
-      <span>
-        {sure ? (
-          <strong>Guaranteed to run.</strong>
-        ) : (
-          <>
-            <strong>Runs once {min} book</strong> ({min - booked} more needed).
-          </>
-        )}{" "}
-        If it ever does not run, you get a full refund or a free move to the next date.
-      </span>
+    <p className="-mt-0.5 mb-3 flex items-center gap-1.5 text-xs text-forest-800">
+      <ShieldCheck size={13} aria-hidden className="shrink-0" />
+      {sure ? "Guaranteed to run" : `Runs once ${min} book, ${min - booked} more to go`}
     </p>
   );
 }

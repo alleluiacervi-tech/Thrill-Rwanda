@@ -136,7 +136,7 @@ export const signatureTrips: TripSeed[] = [
       "Two treks in the Virunga bamboo forest: the mountain gorillas, and the playful golden monkeys found only in this corner of Africa.",
     pickupInfo: "Pickup from your hotel in Kigali or at Kigali International Airport.",
     activities: ["Gorilla trekking", "Golden monkey trekking", "Musanze caves"],
-    images: [P("film-gorilla-face.jpg"), P("silverback-bamboo.jpg"), P("volcanoes-trek.jpeg")],
+    images: [P("silverback-bamboo.jpg"), P("film-gorilla-face.jpg"), P("volcanoes-trek.jpeg")],
     itinerary: [
       "Kigali to Musanze, with the Buhanga eco-park on the way. Evening at the lodge.",
       "Golden monkey trek in the bamboo zone of the park, then the Musanze caves in the afternoon.",
@@ -227,7 +227,7 @@ export const signatureTrips: TripSeed[] = [
       "Rwanda's two great wildlife experiences in five days: the savannah of Akagera with lions and elephants, and the mountain gorillas of the Virunga volcanoes.",
     pickupInfo: "Airport or Kigali hotel pickup.",
     activities: ["Gorilla trekking", "Game drives", "Kigali city tour"],
-    images: [P("film-gorilla-face.jpg"), P("film-lions-akagera.jpg"), P("film-game-drive.jpg"), P("kigali-skyline.jpg")],
+    images: [P("volcanoes-trek.jpeg"), P("film-lions-akagera.jpg"), P("film-game-drive.jpg"), P("kigali-skyline.jpg")],
     itinerary: [
       "Arrive in Kigali. City tour and the Kigali Genocide Memorial, dinner in town.",
       "Kigali to Akagera. Afternoon game drive and sunset boat trip on Lake Ihema.",
@@ -369,7 +369,7 @@ export const signatureTrips: TripSeed[] = [
       "For delegates and business travellers with one free day: an early start from Kigali, an hour with the mountain gorillas, and back in the city by evening.",
     pickupInfo: "Pickup at your Kigali hotel at 4:30am.",
     activities: ["Gorilla trekking", "Conference add-on"],
-    images: [P("film-gorilla-face.jpg"), P("volcanoes-trek.jpeg")],
+    images: [P("volcanoes-summit-mist.jpeg"), P("film-gorilla-face.jpg")],
     itinerary: [
       "4:30am pickup in Kigali, breakfast box on the road, briefing at Kinigi at 7am, the trek and one hour with a gorilla family, lunch in Musanze and back at your hotel by about 6pm.",
     ],
@@ -412,7 +412,7 @@ export const signatureTrips: TripSeed[] = [
       "Four slow days for two on Lake Kivu: a lakeside room, a private boat to the islands, a sunset coffee cruise and dinner on the shore.",
     pickupInfo: "Pickup in Kigali or at the airport.",
     activities: ["Private boat trip", "Coffee cruise", "Lakeside stay"],
-    images: [P("film-kivu-boat.jpg"), P("lake-kivu-islands.jpeg"), P("lake-kivu-dusk.jpg"), P("film-kivu-road.jpg")],
+    images: [P("lake-kivu-islands.jpeg"), P("film-kivu-boat.jpg"), P("lake-kivu-dusk.jpg"), P("film-kivu-road.jpg")],
     itinerary: [
       "Kigali to the lake along the Congo-Nile road. Lakeside lodge, sunset on the terrace.",
       "Private boat to the islands, a swim and a picnic.",

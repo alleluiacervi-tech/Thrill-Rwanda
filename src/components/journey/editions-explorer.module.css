@@ -48,7 +48,8 @@
 .rates input:checked + span { background: var(--color-forest-900); color: #fff; }
 .rates input:focus-visible + span, .months button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+@media (min-width: 1280px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .grid > li { display: flex; }
 
 .card {
@@ -61,8 +62,8 @@
   background: #fff;
   transition: transform 0.5s var(--ease-out-expo), box-shadow 0.5s var(--ease-out-expo), border-color 0.3s;
 }
-.card:hover { transform: translateY(-4px); border-color: var(--line-strong); box-shadow: var(--shadow-float); }
-.media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--color-forest-950); }
+.card:hover { border-color: var(--line-strong); }
+.media { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: var(--color-forest-950); }
 .media :global(img) { transition: transform 1.4s var(--ease-out-expo); }
 .card:hover .media :global(img) { transform: scale(1.05); }
 .scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgb(8 20 15 / 0.75), transparent 45%), linear-gradient(to bottom, rgb(8 20 15 / 0.25), transparent 35%); }
@@ -99,28 +100,30 @@
 .place { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 0.4rem; padding: 1rem; font-size: 0.88rem; font-weight: 600; color: #fff; text-shadow: 0 1px 8px rgb(0 0 0 / 0.5); }
 .place svg { color: var(--color-sun-400); }
 
-.body { display: flex; flex: 1; flex-direction: column; padding: 1.5rem; }
-.run { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--label); font-variant-numeric: tabular-nums; }
-.body h3 { margin-top: 0.5rem; font-size: 1.6rem; line-height: 1.1; }
+.body { display: flex; flex: 1; flex-direction: column; padding: 1.1rem 1.2rem 1.2rem; }
+.run { font-size: 0.8rem; font-weight: 650; color: var(--label); font-variant-numeric: tabular-nums; }
+.body h3 { margin-top: 0.3rem; font-size: 1.25rem; line-height: 1.2; }
 .body h3 a:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
 .note { margin-top: 0.35rem; font-size: 0.88rem; font-weight: 600; color: var(--color-clay-700); }
-.summary { display: -webkit-box; margin-top: 0.75rem; overflow: hidden; font-size: 0.94rem; line-height: 1.55; color: var(--ink-muted); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.length { display: flex; align-items: center; gap: 0.4rem; margin: 0.9rem 0 1.5rem; font-size: 0.88rem; color: var(--ink-muted); }
+.summary { display: none; margin-top: 0.75rem; overflow: hidden; font-size: 0.94rem; line-height: 1.55; color: var(--ink-muted); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.length { display: flex; align-items: center; gap: 0.4rem; margin: 0.5rem 0 0.9rem; font-size: 0.85rem; color: var(--ink-muted); }
 .length svg { color: var(--color-clay-600); }
-.foot { display: grid; gap: 1.1rem; margin-top: auto; border-top: 1px dashed var(--line-strong); padding-top: 1.25rem; }
-.price { display: grid; gap: 0.15rem; }
-.price small { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); }
-.price b { font-family: var(--font-display); font-size: 2.1rem; font-weight: 400; line-height: 1.05; color: var(--color-forest-950); font-variant-numeric: tabular-nums; }
-.price span { font-size: 0.84rem; color: var(--ink-muted); }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: auto; border-top: 1px solid var(--line); padding-top: 0.9rem; }
+.price { display: grid; gap: 0.05rem; }
+.price small { font-size: 0.75rem; color: var(--ink-faint); }
+.price b { font-family: var(--font-display); font-size: 1.35rem; font-weight: 400; line-height: 1.1; color: var(--color-forest-950); font-variant-numeric: tabular-nums; }
+.price span { display: none; }
 .quoted { font-size: 0.92rem; font-weight: 650; color: var(--color-forest-700); }
 .cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 3.1rem;
+  min-height: 2.6rem;
+  padding: 0 1rem;
+  flex-shrink: 0;
   border-radius: 999px;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   font-weight: 750;
   transition: background-color 0.2s;
 }

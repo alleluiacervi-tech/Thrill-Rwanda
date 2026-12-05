@@ -1,9 +1,8 @@
-import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
-import { ServiceEnquiryForm } from "@/components/booking/service-enquiry-form";
+import { QuickAskCard } from "@/components/booking/quick-ask";
 import {
   Arranges,
   FaqSection,
@@ -127,11 +126,7 @@ export default async function CollectionPage({ params }: { params: Params }) {
         }
         lede="A request starts the conversation. It does not reserve anything or take a payment."
       >
-        <ServiceEnquiryForm
-          submissionKey={randomUUID()}
-          journey={collection.journey}
-          context={collection.requestContext}
-        />
+        <QuickAskCard journey={collection.journey} subject={collection.name} />
       </RequestSection>
 
       <PairWith keys={collection.pairs} publications={publications} />
