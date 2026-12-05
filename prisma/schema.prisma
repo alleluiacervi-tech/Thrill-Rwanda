@@ -357,7 +357,7 @@ model ActivityLog {
   @@map("activity_logs")
 }
 
-/// A dated run of a fixed-departure tour (a Tembera u Rwanda edition).
+/// A dated run of a fixed-departure tour (a Tembera i Wacu edition).
 /// Seats are not stored here: they are the tour's own capacity, held day by
 /// day in `availability` like every other booking, so one inventory decides.
 model TourDeparture {

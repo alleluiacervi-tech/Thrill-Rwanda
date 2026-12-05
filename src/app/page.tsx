@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, MapPin, Plane } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Compass, Plane } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
-import { JourneyIcon } from "@/components/journey/icons";
 import { FaqList } from "@/components/journey/sections";
 import { NextEdition } from "@/components/journey/editions";
 import { TemberaBand } from "@/components/journey/tembera-band";
@@ -30,16 +29,14 @@ import {
   type CatalogueVehicle,
 } from "@/lib/catalogue";
 import type { Destination } from "@/lib/content";
-import { collections, doors, journeyImages } from "@/lib/journeys";
-import type { Publications } from "@/lib/launch-rules";
-import { heroClips, phoneHeroSequence, type HeroClip } from "@/lib/media";
+import { collections, journeyImages, TEMBERA } from "@/lib/journeys";
+import type { PublicService, Publications } from "@/lib/launch-rules";
+import { getFareBoard, type FareBoard } from "@/lib/fare-board";
+import { offer } from "@/lib/offer";
+import { allDestinations, type Destination as FlightDestination } from "@/lib/flight-destinations";
 import { platformRating, recentReviews, type PublicReview } from "@/lib/reviews";
-import { HeroReel } from "@/components/home/hero-reel";
-import {
-  HeroSequence,
-  HeroSequenceBackdrop,
-  HeroSequenceControls,
-} from "@/components/home/hero-sequence";
+import { FilmHero, FilmPlayButton } from "@/components/home/film-hero";
+import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
 import { InMotion, TrailPhotos } from "@/components/home/media-sections";
 import { getSite } from "@/lib/settings";
 import { site as siteMeta } from "@/lib/site";
@@ -52,7 +49,7 @@ export const revalidate = 300;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const [site, tours, hotels, vehicles, destinations, rating, reviews, nextEdition] =
+  const [site, tours, hotels, vehicles, destinations, rating, reviews, nextEdition, fares] =
     await Promise.all([
       getSite(),
       listTours(),
@@ -63,6 +60,8 @@ export default async function HomePage() {
       recentReviews(3),
       // The soonest Tembera edition, if one is scheduled. Never fails the page.
       listEditions(1).then((list) => list[0]).catch(() => undefined),
+      // Recent fares from Kigali for the fares band. Returns an empty board on any failure.
+      getFareBoard(),
     ]);
   const { publications } = site;
   const flight = publications.FLIGHT !== "HIDDEN";
@@ -75,28 +74,32 @@ export default async function HomePage() {
         // Built from Admin → Settings, never from visitor input; "<" is escaped all the same.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organisationLd(site)).replace(/</g, "\\u003c") }}
       />
+      {/* Order follows what we sell: trips, then air tickets, then the reasons to trust us, then the rest. */}
       <Hero
         title={site.heroTitle}
         subtitle={site.heroSubtitle}
-        text={site.heroText}
         publications={publications}
         video={site.heroVideo}
+        rating={rating}
       />
+      <Products publications={publications} />
       {trips && <Journeys />}
+      {trips && <FeaturedTours tours={tours} />}
       {trips && (
         <TemberaBand>{nextEdition ? <NextEdition edition={nextEdition} /> : null}</TemberaBand>
       )}
+      {flight && <FlightFares board={fares} publications={publications} />}
+      <Testimonials rating={rating} reviews={reviews} />
+      <HowItWorks publications={publications} />
       {trips && <Destinations destinations={destinations} />}
-      <FeaturedTours tours={tours} />
       <InMotion preload={site.heroVideo} />
       <Occasions publications={publications} />
-      <HowItWorks flight={flight} />
       <Stays hotels={hotels} />
       <Fleet vehicles={vehicles} />
       <TrailPhotos />
-      <Testimonials rating={rating} reviews={reviews} />
       <Questions />
-      <ClosingCall flight={flight} />
+      <ClosingCall publications={publications} />
+      <ProductBar publications={publications} />
     </PageShell>
   );
 }
@@ -104,244 +107,318 @@ export default async function HomePage() {
 /* ==================================================================== Hero */
 
 /**
- * The hero is built from Thrill Rwanda's own footage. Desktop: type on the
- * left, a triptych of silent loops on the right. Phone: the three reels play
- * full-screen in sequence behind the type. The flight quote is the one gold
- * action; the service dock closes the section and stays on the first screen.
+ * The hero is the Rwanda film: a silent loop full-bleed behind the type,
+ * framed by Imigongo corners, with the full minute (and sound) one press
+ * away. Deliberately few words: the headline, the two things we sell
+ * (trips in gold, air tickets beside them), the film, and the rating once
+ * there are enough reviews to mean something.
  */
 function Hero({
   title,
   subtitle,
-  text,
   publications,
   video,
+  rating,
 }: {
   title: string;
   subtitle: string;
-  text: string;
   publications: Publications;
-  /** Admin → Settings: play the silent clips, or show still frames only. */
+  /** Admin → Settings: play the silent loop, or show the still only. */
   video: boolean;
+  rating: { value: number | null; count: number };
 }) {
-  const flight = publications.FLIGHT !== "HIDDEN";
+  const { flight, trips, flightAction, tripAction } = offer(publications);
   return (
-    <section className="on-dark relative -mt-[4.5rem] overflow-hidden bg-forest-950 lg:-mt-24">
-      <HeroSequence clips={phoneHeroSequence} video={video}>
-        {/* Phone ground: the clips in sequence, framed to the first screen and faded into the ground below. */}
-        <HeroSequenceBackdrop className="absolute inset-x-0 top-0 h-[100svh] max-h-full [mask-image:linear-gradient(to_bottom,#000_72%,transparent)] lg:hidden" />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-b from-forest-950/75 via-forest-950/45 to-forest-950 lg:hidden"
-        />
+    <FilmHero video={video} next="services" className="-mt-[4.5rem] lg:-mt-24">
+      <div className="flex max-w-4xl flex-col items-center text-center">
+        <h1 className="on-media text-display-lg text-white">
+          <span className="reveal-line">
+            <span className="pb-[0.14em] [animation-delay:200ms]">{title}</span>
+          </span>
+          <span className="reveal-line">
+            <em className="pb-[0.1em] text-[0.56em] leading-[1.05] text-sun-400 [animation-delay:320ms]">
+              {subtitle}
+            </em>
+          </span>
+        </h1>
 
-        {/* Desktop ground: the brand green, lit from the upper right, with the contour motif. */}
-        <div
-          aria-hidden
-          className="absolute inset-0 hidden lg:block"
-          style={{
-            background:
-              "radial-gradient(60% 70% at 78% 30%, rgb(47 128 96 / 0.55), transparent 70%), linear-gradient(180deg, var(--color-forest-950), var(--color-forest-900))",
-          }}
-        />
-        <div
-          aria-hidden
-          className="contours-light absolute inset-0 hidden opacity-[0.05] lg:block"
-        />
+        {/* What we sell, in order: trips in gold, air tickets beside them. */}
+        <div className="anim-rise mt-9 flex w-full flex-col items-center justify-center gap-3 [animation-delay:560ms] sm:mt-11 sm:w-auto sm:flex-row">
+          {trips || !flight ? (
+            <Button
+              href={trips ? "/experiences" : "/enquire"}
+              variant="accent"
+              size="lg"
+              data-service={trips ? "TRIP" : undefined}
+              data-placement="HOME_HERO"
+              className="w-full max-w-xs sm:w-auto"
+            >
+              <Compass className="size-4" aria-hidden />
+              {trips ? tripAction : "Plan your journey"}
+            </Button>
+          ) : null}
+          {flight ? (
+            <Button
+              href="/flights"
+              variant={trips ? "outline" : "accent"}
+              size="lg"
+              data-service="FLIGHT"
+              data-placement="HOME_HERO"
+              className={cn(
+                "w-full max-w-xs sm:w-auto",
+                trips &&
+                  "border-white/50 bg-black/15 text-white backdrop-blur-sm hover:border-bone-50 hover:bg-bone-50 hover:text-forest-950",
+              )}
+            >
+              <Plane className="size-4" aria-hidden />
+              {flightAction}
+            </Button>
+          ) : null}
+        </div>
 
-        <Container
-          wide
-          className="relative pb-8 pt-[clamp(7.5rem,15vh,10.5rem)] sm:pb-10 lg:pb-14"
-        >
-          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.98fr)] lg:items-center lg:gap-14">
-            <div className="max-w-2xl">
-              <p className="anim-fade [animation-delay:120ms]">
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-bone-50 ring-1 ring-white/20 backdrop-blur-md">
-                  <span aria-hidden className="size-1.5 rounded-full bg-sun-500" />
-                  {flight
-                    ? "Flights · Safaris · The Land of a Thousand Hills"
-                    : "The Land of a Thousand Hills"}
+        <div className="anim-rise mt-7 flex flex-col items-center gap-4 [animation-delay:680ms] sm:mt-8">
+          <FilmPlayButton />
+          {rating.value !== null && rating.count >= 5 ? (
+            <Link
+              href="/reviews"
+              className="on-media inline-flex items-center gap-1.5 text-sm text-white/85 underline-offset-4 hover:underline"
+            >
+              <span aria-hidden className="text-sun-400">★</span>
+              <span className="tnum font-semibold text-white">{rating.value.toFixed(1)}</span>
+              <span>from {rating.count} travellers</span>
+            </Link>
+          ) : null}
+        </div>
+      </div>
+    </FilmHero>
+  );
+}
+
+/* ================================================================ Products */
+
+/**
+ * Straight after the hero: the two products as two large doors, trips
+ * first, each with
+ * one line on what the client gets and how it is bought. Everything else the
+ * desk arranges sits underneath as plain links, there when wanted, never
+ * competing.
+ */
+const alsoArranged: { label: string; href: string; service: PublicService }[] = [
+  { label: TEMBERA.name, href: TEMBERA.href, service: "TRIP" },
+  { label: "Hotels", href: "/hotels", service: "STAY" },
+  { label: "Airport transfers", href: "/transfers", service: "TRANSPORT" },
+  { label: "Events & Business", href: "/events-business", service: "EVENT" },
+  { label: "Groups & Schools", href: "/groups", service: "GROUP" },
+];
+
+function Products({ publications }: { publications: Publications }) {
+  const { flight, trips, flightAction, tripAction } = offer(publications);
+  const { tripDirect, flightDirect } = offer(publications);
+  const doors = [
+    trips && {
+      key: "trip",
+      service: "TRIP",
+      href: "/experiences",
+      image: journeyImages.safari,
+      position: "center 35%",
+      eyebrow: "Trips & safaris",
+      title: "Rwanda,",
+      titleEm: "planned for you",
+      line: tripDirect
+        ? "Gorillas, safaris and Lake Kivu. Book a set trip or have one built around your dates."
+        : "Gorillas, safaris and Lake Kivu, planned around your dates and confirmed in writing.",
+      action: tripAction,
+      icon: Compass,
+      lead: true,
+    },
+    flight && {
+      key: "flight",
+      service: "FLIGHT",
+      href: "/flights",
+      image: journeyImages.flights,
+      position: "center 55%",
+      eyebrow: "Air tickets",
+      title: "Your flights,",
+      titleEm: "ticketed in Kigali",
+      line: flightDirect
+        ? "Live fares across airlines. Pay in francs with MoMo, Airtel Money or card."
+        : "Our desk compares airlines for your dates and sends fares in writing.",
+      action: flightAction,
+      icon: Plane,
+      lead: !trips,
+    },
+  ].filter(Boolean) as {
+    key: string;
+    service: PublicService;
+    href: string;
+    image: string;
+    position: string;
+    eyebrow: string;
+    title: string;
+    titleEm: string;
+    line: string;
+    action: string;
+    icon: typeof Plane;
+    lead: boolean;
+  }[];
+  const more = alsoArranged.filter((m) => publications[m.service] !== "HIDDEN");
+  if (doors.length === 0 && more.length === 0) return null;
+
+  return (
+    <section id="services" className="on-dark relative scroll-mt-20 overflow-hidden bg-forest-950 pb-16 pt-4 sm:pb-20">
+      <div aria-hidden className="contours-light absolute inset-0 opacity-[0.04]" />
+      <Container wide className="relative">
+        <ul className={cn("grid gap-4 lg:gap-5", doors.length > 1 && "md:grid-cols-2")}>
+          {doors.map(({ key, icon: Icon, ...d }) => (
+            <li key={key}>
+              <Link
+                href={d.href}
+                data-service={d.service}
+                data-placement="HOME_SERVICES"
+                className="group relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-[var(--radius-panel)] bg-forest-900 p-6 text-white ring-1 ring-white/10 sm:min-h-[26rem] sm:p-9 lg:min-h-[30rem]"
+              >
+                <Image
+                  src={d.image}
+                  alt=""
+                  fill
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-105"
+                  style={{ objectPosition: d.position }}
+                />
+                <span aria-hidden className="scrim-deep absolute inset-0" />
+                <span className="relative inline-flex items-center gap-2 text-2xs font-semibold uppercase tracking-[0.16em] text-sun-300">
+                  <Icon className="size-3.5" aria-hidden />
+                  {d.eyebrow}
                 </span>
-              </p>
-
-              <h1 className="on-media mt-5 text-display-lg text-white lg:mt-7 lg:[text-shadow:none]">
-                <span className="reveal-line">
-                  <span className="pb-[0.14em] [animation-delay:200ms]">{title}</span>
+                <span className="on-media relative mt-3 font-display text-[2rem] leading-[1.04] sm:text-[2.6rem]">
+                  {d.title} <em className="text-sun-400">{d.titleEm}</em>
                 </span>
-                <span className="reveal-line">
-                  <em className="pb-[0.1em] text-[0.62em] leading-[1.05] text-sun-400 [animation-delay:320ms]">
-                    {subtitle}
-                  </em>
+                <span className="relative mt-3 max-w-md text-[1.0625rem] leading-relaxed text-white/88">
+                  {d.line}
                 </span>
-              </h1>
-
-              <p className="on-media anim-rise mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-white/90 [animation-delay:520ms] lg:mt-6 lg:text-lg lg:text-forest-100/90 lg:[text-shadow:none]">
-                {text}
-              </p>
-
-              <div className="anim-rise mt-7 flex flex-wrap gap-3 [animation-delay:600ms]">
-                <Button
-                  href={flight ? "/flights" : "/enquire"}
-                  variant="accent"
-                  size="lg"
-                  data-service={flight ? "FLIGHT" : undefined}
-                  data-placement="HOME_HERO"
+                <span
+                  className={cn(
+                    "relative mt-6 inline-flex h-12 w-fit items-center gap-2 rounded-full px-6 text-sm font-semibold transition-colors duration-300",
+                    d.lead
+                      ? "bg-sun-500 text-forest-950 group-hover:bg-sun-300"
+                      : "bg-white text-forest-950 group-hover:bg-sun-500",
+                  )}
                 >
-                  {flight ? (
-                    <Plane className="size-4" aria-hidden />
-                  ) : null}
-                  {flight ? "Request a flight quote" : "Plan your journey"}
-                  <ArrowRight className="size-4" aria-hidden />
-                </Button>
-                <Button
-                  href={flight ? "/enquire" : "/how-it-works"}
-                  variant="outline"
-                  size="lg"
-                  className="border-white/40 text-white hover:border-bone-50 hover:bg-bone-50 hover:text-forest-950"
-                >
-                  {flight ? "Plan a Rwanda trip" : "How it works"}
-                </Button>
-              </div>
-              <p className="on-media anim-rise mt-5 max-w-md text-sm leading-relaxed text-white/75 [animation-delay:680ms] lg:[text-shadow:none]">
-                A request starts the conversation. Availability, payment and
-                confirmation follow the checks in your written quote.
-              </p>
-              <HeroSequenceControls className="mt-5 lg:hidden" />
-            </div>
+                  {d.action}
+                  <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
 
-            <HeroTriptych video={video} />
-          </div>
-
-          <ServiceDock publications={publications} />
-        </Container>
-      </HeroSequence>
+        {more.length > 0 ? (
+          <nav aria-label="Also arranged by our desk" className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+            <span className="text-2xs font-bold uppercase tracking-[0.2em] text-white/55">Also arranged</span>
+            {more.map((m) => (
+              <Link
+                key={m.href}
+                href={m.href}
+                data-service={m.service}
+                data-placement="HOME_SERVICES"
+                className="inline-flex items-center gap-1 font-semibold text-white/85 transition-colors hover:text-sun-300"
+              >
+                {m.label}
+                <ArrowUpRight className="size-3.5 text-white/45" aria-hidden />
+              </Link>
+            ))}
+          </nav>
+        ) : null}
+      </Container>
     </section>
   );
 }
 
-/** Three film panels, staggered like frames pinned to a wall. Desktop only; decorative. */
-function HeroTriptych({ video }: { video: boolean }) {
-  const panels: {
-    clip: HeroClip;
-    frame: string;
-    drift: string;
-    delay: string;
-    eager?: boolean;
-  }[] = [
-    { clip: heroClips.gorilla, frame: "h-[78%] translate-y-[9%]", drift: "[--drift-to:-8px]", delay: "[animation-delay:420ms]" },
-    { clip: heroClips.kivu, frame: "h-full", eager: true, drift: "[--drift-from:-6px] [--drift-to:6px] [animation-delay:-2s]", delay: "[animation-delay:300ms]" },
-    { clip: heroClips.crater, frame: "h-[78%] -translate-y-[9%]", drift: "[--drift-to:10px] [animation-delay:-4s]", delay: "[animation-delay:540ms]" },
-  ];
-  return (
-    <div className="hidden h-[min(52vh,32rem)] grid-cols-[1fr_1.3fr_1fr] items-center gap-3 lg:grid xl:gap-4">
-      {panels.map(({ clip, frame, drift, delay, eager }) => (
-        <div key={clip.src} className={cn("anim-rise", frame, delay)}>
-          <HeroReel
-            {...clip}
-            media="(min-width: 1024px)"
-            sizes="(min-width: 1024px) 18vw, 1px"
-            eager={eager}
-            video={video}
-            className={cn(
-              "drift h-full rounded-[1.5rem] shadow-[0_30px_60px_-30px_rgb(4_14_10/0.8)] ring-1 ring-white/15",
-              drift,
-            )}
-          >
-            <div aria-hidden className="scrim-b absolute inset-0" />
-            <p className="on-media absolute inset-x-0 bottom-0 flex items-center gap-1.5 p-4 text-xs font-semibold text-white">
-              <MapPin className="size-3.5 shrink-0 text-sun-400" aria-hidden />
-              {clip.place}
-            </p>
-          </HeroReel>
-        </div>
-      ))}
-    </div>
-  );
-}
+/* ============================================================ Flight fares */
 
 /**
- * One travel desk, five front doors. A glass rail across the foot of the
- * hero: flights lead in gold, the rest follow in menu order (the product map
- * in src/lib/journeys.ts). A swipe rail on phones, one row on desktop.
+ * Real fares from Kigali, so a client sees prices before typing anything.
+ * Each one opens the flight search filled in with that route and day. With
+ * no fresh fares it shows the routes people ask for most, without prices.
+ * Never shows an invented price.
  */
-/** One line on each service card: written quote, or bookable online where the founder has switched that on. */
-function howBought(door: string, publications: Publications) {
-  const direct = publications.TRIP === "DIRECT";
-  if (door === "tembera") return direct ? "Book a dated edition" : "Request a place";
-  if (door === "experiences") return direct ? "Quote or book online" : "Written quote";
-  return "Written quote";
-}
+const FALLBACK_ROUTES = ["NBO", "DXB", "JNB", "EBB", "BRU", "DAR"];
 
-function ServiceDock({ publications }: { publications: Publications }) {
-  const shown = doors.filter((s) => publications[s.service] !== "HIDDEN");
-  if (shown.length === 0) return null;
+function FlightFares({ board, publications }: { board: FareBoard; publications: Publications }) {
+  const { flightAction } = offer(publications);
+  const priced = (board.cheap.length > 0 ? board.cheap : board.deals).slice(0, 6);
+  const routes = priced.length
+    ? priced.map((f) => ({
+        place: f.place,
+        href: `/flights?from=KGL&to=${f.place.code}&depart=${f.date}#flight-request`,
+        price: f.price,
+        when: new Date(`${f.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }),
+        airline: f.airline,
+      }))
+    : (board.popular.length ? board.popular.map((p) => p.place) : FALLBACK_ROUTES.map((code) => allDestinations.find((d) => d.code === code)).filter((d): d is FlightDestination => !!d))
+        .slice(0, 6)
+        .map((place) => ({ place, href: `/flights?to=${place.code}#flight-request`, price: null, when: null, airline: null }));
+  if (routes.length === 0) return null;
+
   return (
-    <nav
-      aria-label="What we arrange"
-      className="anim-rise mt-10 [animation-delay:760ms] lg:mt-14"
-    >
-      <ul className="no-bar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:overflow-visible lg:px-0 lg:pb-0">
-        {shown.map((s) => {
-          const lead = s.key === "flights";
-          return (
-            <li
-              key={s.key}
-              className="w-[68vw] max-w-[17rem] shrink-0 snap-start lg:w-auto lg:max-w-none"
-            >
+    <section className="border-b border-[var(--line)] bg-bone-100 py-16 sm:py-20">
+      <Container wide>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <Eyebrow>{priced.length ? "Fares from Kigali" : "Flights from Kigali"}</Eyebrow>
+            <h2 className="mt-3 text-display-sm">
+              {priced.length ? (
+                <>Where you can fly, <em>and what it costs</em></>
+              ) : (
+                <>Where our travellers <em>fly most</em></>
+              )}
+            </h2>
+          </div>
+          <Button href="/flights" variant="primary" data-service="FLIGHT" data-placement="HOME_SERVICES" className="w-fit">
+            <Plane className="size-4" aria-hidden />
+            {flightAction}
+          </Button>
+        </div>
+
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:mt-10 lg:grid-cols-3">
+          {routes.map((r) => (
+            <li key={r.place.code}>
               <Link
-                href={s.href}
-                data-service={s.service}
-                data-placement="HOME_SERVICES"
-                className={cn(
-                  "group flex h-full flex-col rounded-[1.25rem] p-5 ring-1 backdrop-blur-md transition duration-300 [transition-timing-function:var(--ease-out-expo)] hover:-translate-y-1",
-                  lead
-                    ? "bg-sun-500 text-forest-950 ring-sun-300 hover:bg-sun-300"
-                    : "bg-white/[0.07] text-bone-50 ring-white/15 hover:bg-white/[0.14] hover:ring-white/30",
-                )}
+                href={r.href}
+                data-service="FLIGHT"
+                data-placement="HOME_FARES"
+                className="group flex items-center gap-4 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-4 transition duration-300 hover:-translate-y-0.5 hover:border-forest-700/40 hover:shadow-[0_18px_40px_-24px_rgb(15_58_44/0.45)] sm:p-5"
               >
-                <span className="flex items-center justify-between">
-                  <span
-                    className={cn(
-                      "grid size-10 place-items-center rounded-full",
-                      lead ? "bg-forest-950 text-sun-400" : "bg-white/10 text-sun-400",
-                    )}
-                  >
-                    <JourneyIcon name={s.icon} className="size-[1.125rem]" />
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-forest-950 text-sun-400">
+                  <Plane className="size-[1.1rem]" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-display text-xl leading-tight">{r.place.city}</span>
+                  <span className="mt-0.5 block truncate text-sm text-[var(--ink-faint)]">
+                    Kigali → {r.place.code}
+                    {r.when ? ` · ${r.when}` : ""}
+                    {r.airline ? ` · ${r.airline}` : ""}
                   </span>
-                  <ArrowUpRight
-                    className={cn(
-                      "size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5",
-                      lead ? "text-forest-950/70" : "text-white/50",
-                    )}
-                    aria-hidden
-                  />
                 </span>
-                <span className="mt-4 font-display text-xl leading-tight">
-                  {s.label}
-                </span>
-                <span
-                  className={cn(
-                    "mt-1.5 text-[0.8125rem] leading-snug",
-                    lead ? "text-forest-950/80" : "text-white/70",
-                  )}
-                >
-                  {s.blurb}
-                </span>
-                {/* How it is bought, so nobody mistakes a request for a booking (brief §4.3). */}
-                <span
-                  className={cn(
-                    "mt-auto inline-flex w-fit items-center gap-1.5 pt-4 text-2xs font-semibold uppercase tracking-[0.12em]",
-                    lead ? "text-forest-950/75" : "text-sun-300",
-                  )}
-                >
-                  <span aria-hidden className={cn("size-1.5 rounded-full", lead ? "bg-forest-950/60" : "bg-sun-400")} />
-                  {howBought(s.key, publications)}
-                </span>
+                {r.price ? (
+                  <span className="shrink-0 text-right">
+                    <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">From</span>
+                    <span className="tnum block font-semibold text-forest-800">{r.price}</span>
+                  </span>
+                ) : (
+                  <ArrowRight className="size-4 shrink-0 text-forest-700 transition-transform group-hover:translate-x-1" aria-hidden />
+                )}
               </Link>
             </li>
-          );
-        })}
-      </ul>
-    </nav>
+          ))}
+        </ul>
+        {priced.length ? (
+          <p className="mt-5 text-xs text-[var(--ink-faint)]">
+            One adult, economy, recently found{board.checkedOn ? ` (checked ${new Date(`${board.checkedOn}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })})` : ""}. Airlines change fares often; the price is confirmed before you pay.
+          </p>
+        ) : null}
+      </Container>
+    </section>
   );
 }
 
@@ -528,7 +605,8 @@ const steps = [
   ["Receive confirmation", "Supplier checks and confirmed references complete the arrangement."],
 ] as const;
 
-function HowItWorks({ flight }: { flight: boolean }) {
+function HowItWorks({ publications }: { publications: Publications }) {
+  const { flight, trips, flightAction, tripAction } = offer(publications);
   return (
     <section className="border-b border-[var(--line)] bg-bone-100 py-20 sm:py-28">
       <Container
@@ -542,22 +620,28 @@ function HowItWorks({ flight }: { flight: boolean }) {
           </h2>
           <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
             {flight
-              ? "Whether it is a flight into Kigali or a week on safari, the same travel desk checks every detail and puts it in writing first."
+              ? "Whether it is a week on safari or the flight that gets you here, the same travel desk checks every detail and puts it in writing first."
               : "One travel desk checks every detail of your journey and puts it in writing first."}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
+            {trips ? (
+              <Button href="/experiences" variant="primary" data-service="TRIP" data-placement="HOME_SERVICES">
+                <Compass className="size-4" aria-hidden />
+                {tripAction}
+              </Button>
+            ) : null}
             {flight ? (
               <Button
                 href="/flights"
-                variant="primary"
+                variant={trips ? "outline" : "primary"}
                 data-service="FLIGHT"
                 data-placement="HOME_SERVICES"
               >
                 <Plane className="size-4" aria-hidden />
-                Start a flight request
+                {flightAction}
               </Button>
             ) : null}
-            <Button href="/how-it-works" variant="outline">
+            <Button href="/how-it-works" variant="quiet">
               The full process
               <ArrowRight className="size-4" aria-hidden />
             </Button>
@@ -832,7 +916,8 @@ function Questions() {
 
 /* ============================================================= ClosingCall */
 
-function ClosingCall({ flight }: { flight: boolean }) {
+function ClosingCall({ publications }: { publications: Publications }) {
+  const { flight, trips, flightAction, tripAction } = offer(publications);
   return (
     <section className="on-dark relative overflow-hidden bg-forest-950 py-20 sm:py-28">
       <div
@@ -853,24 +938,29 @@ function ClosingCall({ flight }: { flight: boolean }) {
             </h2>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
-            <Button
-              href={flight ? "/flights" : "/enquire"}
-              variant="accent"
-              size="lg"
-              data-service={flight ? "FLIGHT" : undefined}
-              data-placement="HOME_SERVICES"
-            >
-              {flight ? "Request a flight quote" : "Plan your journey"}
-              <ArrowRight className="size-4" aria-hidden />
-            </Button>
+            {trips || !flight ? (
+              <Button
+                href={trips ? "/experiences" : "/enquire"}
+                variant="accent"
+                size="lg"
+                data-service={trips ? "TRIP" : undefined}
+                data-placement="HOME_SERVICES"
+              >
+                <Compass className="size-4" aria-hidden />
+                {trips ? tripAction : "Plan your journey"}
+              </Button>
+            ) : null}
             {flight ? (
               <Button
-                href="/enquire"
-                variant="outline"
+                href="/flights"
+                variant={trips ? "outline" : "accent"}
                 size="lg"
-                className="border-white/40 text-white hover:border-bone-50 hover:bg-bone-50 hover:text-forest-950"
+                data-service="FLIGHT"
+                data-placement="HOME_SERVICES"
+                className={cn(trips && "border-white/40 text-white hover:border-bone-50 hover:bg-bone-50 hover:text-forest-950")}
               >
-                Plan a Rwanda trip
+                <Plane className="size-4" aria-hidden />
+                {flightAction}
               </Button>
             ) : null}
           </div>
@@ -878,6 +968,13 @@ function ClosingCall({ flight }: { flight: boolean }) {
       </Container>
     </section>
   );
+}
+
+/** Phones: the two products, trips first, stay a thumb away once the hero has scrolled off. */
+function ProductBar({ publications }: { publications: Publications }) {
+  const { flight, trips, flightShort, tripShort } = offer(publications);
+  if (!flight && !trips) return null;
+  return <ProductBarClient trip={trips ? tripShort : null} flight={flight ? flightShort : null} />;
 }
 
 /** Who we are, for search engines: the business, its contacts and the country it serves. */

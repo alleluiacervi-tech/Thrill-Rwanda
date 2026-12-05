@@ -41,7 +41,7 @@ export const JOURNEY_LABELS: Record<JourneyKey, string> = {
   HONEYMOON: "Honeymoon",
   CITY_TOUR: "Kigali city tour",
   SAFARI: "Tour or safari",
-  TEMBERA: "Tembera u Rwanda",
+  TEMBERA: "Tembera i Wacu",
   WEDDING: "Wedding or event",
   BUSINESS_EVENT: "Thrill Events & Business",
   SCHOOL: "School trip",
@@ -199,7 +199,7 @@ const forms: Partial<Record<JourneyKey, JourneyForm>> = {
     addOns: ["Flights", "Airport transfers", "Accommodation"],
   },
   TEMBERA: {
-    title: "Join Tembera u Rwanda",
+    title: "Join Tembera i Wacu",
     party: "Places needed",
     location: { label: "Where would you like to go?", placeholder: "Anywhere in Rwanda", value: "Anywhere in Rwanda" },
     message: {

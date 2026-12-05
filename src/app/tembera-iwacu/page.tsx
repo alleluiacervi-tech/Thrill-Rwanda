@@ -108,7 +108,7 @@ export default async function TemberaPage() {
             </span>
             <span className="reveal-line">
               <em className="pb-[0.12em] text-sun-400 [animation-delay:140ms]">
-                u Rwanda
+                i Wacu
               </em>
             </span>
           </h1>
@@ -251,7 +251,7 @@ export default async function TemberaPage() {
                 Admit one
               </p>
               <p lang="rw" className="mt-3 font-display text-3xl leading-[1.02]">
-                Tembera <em className="text-sun-400">u Rwanda</em>
+                Tembera <em className="text-sun-400">i Wacu</em>
               </p>
               <ul className="mt-6 space-y-2.5 text-sm text-forest-100">
                 {[

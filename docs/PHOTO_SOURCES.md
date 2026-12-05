@@ -51,7 +51,7 @@ traced.
 | `kigali-skyline.jpg` | Kigali skyline | `Kigali-Skyline-to-CBD` | Kigali city tour |
 | `rwandair-takeoff.jpg` | A RwandAir aircraft taking off | `A330-Rwandair-MSN1741-take-off-006` | Flights |
 | `silverback-bamboo.jpg` | Silverback gorilla in bamboo | `Volcanoes-National-Park-Silverback-in-Bamboo-1` | Safaris, gorilla tour |
-| `intore-dancers.jpg` | Intore dancers at Nyanza | `Nyanza-Traditional-Intore-Dancers` | Tembera u Rwanda |
+| `intore-dancers.jpg` | Intore dancers at Nyanza | `Nyanza-Traditional-Intore-Dancers` | Tembera i Wacu |
 | `helicopter-safari.jpg` | Helicopter and safari vehicle | `Helicopter-Safari-Charter` | Private & luxury tours |
 | `akagera-safari-vehicle.jpg` | Akagera from a safari vehicle | `Akagera-from-Safari-Vehicle` | Transport |
 | `lake-kivu-fishermen.jpg` | Fishing boat by an island, Lake Kivu | `Singing-Fishermen` | Honeymoons |

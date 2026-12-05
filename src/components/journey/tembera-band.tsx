@@ -43,7 +43,7 @@ export function TemberaBand({ children }: { children?: React.ReactNode }) {
             className="mt-4 font-display text-[clamp(3rem,1.6rem+6vw,6.5rem)] leading-[0.92] tracking-[-0.03em] text-white"
           >
             Tembera
-            <em className="block text-sun-400">u Rwanda</em>
+            <em className="block text-sun-400">i Wacu</em>
           </h2>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-forest-100/85">
             &ldquo;{TEMBERA.meaning}.&rdquo; Join a dated edition and see the

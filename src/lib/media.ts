@@ -87,47 +87,6 @@ export function featherMask(boxW: number, boxH: number, w: number, h: number, fe
   return `linear-gradient(${dir}, transparent ${a}%, #000 ${b}%, #000 ${100 - b}%, transparent ${100 - a}%)`;
 }
 
-/**
- * Short silent loops cut from the reels above for the homepage hero: 5 to 8
- * seconds, 600px wide, cross-faded at the seam, about 1.4 MB for all three.
- * Re-cut with ffmpeg from /media/videos when the footage changes.
- */
-export type HeroClip = { src: string; poster: string; place: string; alt: string };
-
-export const heroClips = {
-  gorilla: { src: "/media/hero/gorilla.mp4", poster: "/media/hero/gorilla.webp", place: "Volcanoes National Park", alt: "A mountain gorilla in the bamboo of Volcanoes National Park" },
-  kivu: { src: "/media/hero/kivu.mp4", poster: "/media/hero/kivu.webp", place: "Lake Kivu", alt: "Lake Kivu's wooded peninsulas seen from the air" },
-  crater: { src: "/media/hero/crater.mp4", poster: "/media/hero/crater.webp", place: "Virunga volcanoes", alt: "A crater lake high in the Virunga volcanoes" },
-} satisfies Record<string, HeroClip>;
-
-/**
- * The phone hero plays these in order, full-screen, a few seconds of each.
- * They point at the 720p reels rather than the 600px desktop cuts: a phone
- * screen is 1000px+ wide in device pixels, and the desktop cuts are cropped
- * to 5:7, which a tall phone has to zoom ~1.5x to fill.
- *
- * `width`/`height` are the clip's real pixel size; the hero uses them to
- * decide, per screen, whether a clip can fill it without heavy cropping or
- * should be shown whole over a blurred copy of itself. `start`/`length` (in
- * seconds) pick the moment shown. Re-cut to short 720x1280 files when the
- * footage changes, and data use drops further.
- */
-export type HeroSequenceClip = HeroClip & {
-  width: number;
-  height: number;
-  start: number;
-  length: number;
-} & Crop;
-
-export const phoneHeroSequence: HeroSequenceClip[] = [
-  // The gorilla is on screen for the reel's first ~4.8 s; after that it cuts to a montage.
-  // (`length` includes the one-second cross-fade into the next clip.)
-  { src: "/media/videos/mountain-gorilla.m4v", poster: "/media/posters/mountain-gorilla.webp", place: "Volcanoes National Park", alt: "A mountain gorilla in the bamboo of Volcanoes National Park", width: 720, height: 1280, start: 0, length: 4.7, ...GORILLA_CROP },
-  // 18 s in, the drone clears the ridge and the peninsulas open up; the poster is that frame.
-  { src: "/media/videos/lake-kivu-aerial.m4v", poster: "/media/hero/kivu-phone.webp", place: "Lake Kivu", alt: "Lake Kivu's wooded peninsulas seen from the air", width: 720, height: 1280, start: 18, length: 6 },
-  { src: "/media/videos/crater-lake.m4v", poster: "/media/posters/crater-lake.webp", place: "Virunga volcanoes", alt: "A crater lake high in the Virunga volcanoes", width: 720, height: 720, start: 0, length: 6 },
-];
-
 export type TrailPhoto = {
   src: string;
   alt: string;
@@ -143,3 +102,35 @@ export const trailPhotos: TrailPhoto[] = [
   { src: "/media/photos/volcanoes-summit-mist.jpeg", alt: "A park ranger above the cloud line in the Virunga mountains", caption: "Above the clouds with our rangers", width: 1215, height: 1215 },
   { src: "/media/photos/nyungwe-canopy-walk-2.jpeg", alt: "A traveller crossing the Nyungwe canopy walkway", caption: "Walking among the treetops", width: 1440, height: 1440 },
 ];
+
+/**
+ * The one-minute Rwanda film, the homepage hero.
+ *
+ * Cut from /media/videos/thrill-rwanda-60s-web.mp4 (1080p, ~50 MB) into
+ * web files, all H.264 with the index at the front so playback starts on
+ * the first bytes:
+ *  - ambient: 31 silent seconds (source 5.6 s to 36.5 s, wildlife to tea
+ *    hills, no burnt-in titles) that loop behind the type. 3 MB at 480p for
+ *    phones, 6 MB at 720p for larger screens. Only loaded near the viewport.
+ *  - film: the whole minute with sound, fetched only when someone presses
+ *    play. 15 MB at 720p, 28 MB at 1080p for large or dense screens.
+ * Chapters are in ambient-loop seconds and name what is on screen.
+ */
+export type FilmChapter = { at: number; title: string; place: string };
+
+export const rwandaFilm = {
+  poster: { portrait: "/media/film/poster-portrait.webp", landscape: "/media/film/poster.webp" },
+  ambient: { portrait: "/media/film/ambient-portrait.mp4", landscape: "/media/film/ambient-720.mp4" },
+  film: { small: "/media/film/film-720.mp4", large: "/media/film/film-1080.mp4" },
+  duration: 60,
+  alt: "A mountain gorilla looking out from the leaves in Volcanoes National Park",
+  chapters: [
+    { at: 0, title: "Mountain gorillas", place: "Volcanoes National Park" },
+    { at: 3, title: "The savannah", place: "Akagera National Park" },
+    { at: 12, title: "Intore, the dance of heroes", place: "Rwanda" },
+    { at: 16, title: "Game drive", place: "Akagera National Park" },
+    { at: 22.2, title: "Under the volcanoes", place: "Virunga massif" },
+    { at: 25.2, title: "Canopy walkway", place: "Nyungwe National Park" },
+    { at: 28.2, title: "Tea hills", place: "The Land of a Thousand Hills" },
+  ] satisfies FilmChapter[],
+};

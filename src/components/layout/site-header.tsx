@@ -16,6 +16,7 @@ import { destinationImages } from "@/lib/images";
 import { TEMBERA, collections, essentials, journeyImages } from "@/lib/journeys";
 import { visiblePath, type Publications } from "@/lib/launch-rules";
 import { primaryNav as allPrimaryNav } from "@/lib/site";
+import { offer } from "@/lib/offer";
 import { cn } from "@/lib/utils";
 
 /**
@@ -28,7 +29,7 @@ import { cn } from "@/lib/utils";
  *    read and comes back the moment they scroll up, or tab into it.
  *  - On desktop one highlight glides to whichever link is under the pointer,
  *    and "Tours & Experiences" opens a panel: ways to travel, where to go,
- *    the Tembera u Rwanda editions and the travel essentials.
+ *    the Tembera i Wacu editions and the travel essentials.
  *  - On phones the menu is a full-screen sheet: each section with a line of
  *    context, popular places, and the two actions people come for.
  */
@@ -80,6 +81,7 @@ const isActive = (pathname: string, href: string) =>
 export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
   const site = useSite();
   const primaryNav = allPrimaryNav.filter(n => visiblePath(n.href, site.publications));
+  const lead = headerAction(site.publications);
   const { scrolled, hidden } = useScrollState();
   const [open, setOpen] = React.useState(false);
   const [mega, setMega] = React.useState(false);
@@ -115,14 +117,26 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
   const megaTimer = React.useRef(0);
   const panelRef = React.useRef<HTMLDivElement>(null);
   const [megaLeft, setMegaLeft] = React.useState(0);
+  // Centre the panel on the bar rather than on its own link, so it never runs off a narrow screen.
+  const placeMega = React.useCallback(() => {
+    const nav = navRef.current;
+    const bar = nav?.parentElement;
+    const panel = panelRef.current;
+    if (nav && bar && panel) setMegaLeft((bar.clientWidth - panel.offsetWidth) / 2 - nav.offsetLeft);
+  }, []);
+  // Placed before it is ever opened, too: the closed panel still has a size, and must not widen the page.
+  React.useEffect(() => {
+    const frame = requestAnimationFrame(placeMega);
+    window.addEventListener("resize", placeMega);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", placeMega);
+    };
+  }, [placeMega]);
   const openMega = (delay = 90) => {
     window.clearTimeout(megaTimer.current);
     megaTimer.current = window.setTimeout(() => {
-      // Centre the panel on the bar rather than on its own link, so it never runs off a narrow screen.
-      const nav = navRef.current;
-      const bar = nav?.parentElement;
-      const panel = panelRef.current;
-      if (nav && bar && panel) setMegaLeft((bar.clientWidth - panel.offsetWidth) / 2 - nav.offsetLeft);
+      placeMega();
       setMega(true);
     }, delay);
   };
@@ -150,8 +164,10 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
 
       <header
         className={cn(
-          // The closed menu panel still takes up layout (it fades in and out), so it must not widen the page.
-          "overflow-x-clip",
+          // No overflow clipping here: Chrome then stops hit-testing the experiences
+          // panel below the header's edge, and the panel closes as the pointer moves
+          // into it. The phone sheet is fixed to the viewport and the panel is
+          // centred on the bar (placeMega), so neither widens the page.
           "sticky top-0 z-50 transition-transform duration-500 [transition-timing-function:var(--ease-out-expo)] focus-within:translate-y-0",
           tucked ? "-translate-y-[120%]" : "translate-y-0",
           floating && "on-dark",
@@ -277,8 +293,8 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
                   </span>
                   {session ? (firstName ?? "Account") : "Sign in"}
                 </Link>
-                <Button href={site.publications.FLIGHT !== "HIDDEN" ? "/flights" : "/enquire"} variant="accent" size="sm" className="group font-semibold">
-                  {site.publications.FLIGHT !== "HIDDEN" ? "Flight quote" : "Enquire"}
+                <Button href={lead.href} variant="accent" size="sm" data-service={lead.service} data-placement="HEADER" className="group font-semibold">
+                  {lead.label}
                   <ArrowRight
                     aria-hidden
                     className="hidden size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 sm:block"
@@ -549,7 +565,7 @@ function PhoneMenu({
     };
   }, [open, onClose]);
 
-  const quote = site.publications.FLIGHT !== "HIDDEN";
+  const lead = headerAction(site.publications);
   const chips = [
     ...collections.map((c) => ({ href: `/experiences/${c.slug}`, label: c.name, image: c.image })),
     { href: "/tours", label: "Tours & safaris", image: journeyImages.safari },
@@ -691,12 +707,14 @@ function PhoneMenu({
               {accountLabel}
             </Button>
             <Button
-              href={quote ? "/flights" : "/enquire"}
+              href={lead.href}
               variant="accent"
               onClick={onClose}
+              data-service={lead.service}
+              data-placement="HEADER"
               className="h-12 px-4"
             >
-              {quote ? "Flight quote" : "Enquire"}
+              {lead.label}
             </Button>
           </div>
           {phone || whatsapp ? (
@@ -725,4 +743,12 @@ function PhoneMenu({
       </div>
     </div>
   );
+}
+
+/** The one gold action in the header: the lead product that is on sale (trips, then air tickets). */
+function headerAction(publications: Publications) {
+  const o = offer(publications);
+  if (o.trips) return { href: "/experiences", label: o.tripShort, service: "TRIP" };
+  if (o.flight) return { href: "/flights", label: o.flightShort, service: "FLIGHT" };
+  return { href: "/enquire", label: "Enquire", service: undefined };
 }

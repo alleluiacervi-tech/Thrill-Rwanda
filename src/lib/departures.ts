@@ -84,7 +84,7 @@ function toDeparture(
 
 /* ---------------------------------------------------------------- editions */
 
-/** One bookable date of a Tembera u Rwanda tour, ready for a card. */
+/** One bookable date of a Tembera i Wacu tour, ready for a card. */
 export type Edition = {
   departure: Departure;
   tour: {

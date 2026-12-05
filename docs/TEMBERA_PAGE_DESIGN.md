@@ -1,4 +1,4 @@
-# Tembera u Rwanda page redesign
+# Tembera i Wacu page redesign
 
 Done 2026-11-24, following the flights and weddings pages.
 

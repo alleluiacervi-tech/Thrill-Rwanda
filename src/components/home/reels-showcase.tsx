@@ -28,6 +28,8 @@ const WARM_AFTER_LOAD_MS = 2500;
 const WARM_STEP_TIMEOUT_MS = 12000;
 
 function canPreload() {
+  // Phones download a reel only when it is opened: mobile data is the client's money.
+  if (!window.matchMedia("(min-width: 1024px)").matches) return false;
   const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   if (!c) return true;
   return !c.saveData && c.effectiveType !== "2g" && c.effectiveType !== "slow-2g";

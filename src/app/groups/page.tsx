@@ -100,7 +100,7 @@ const faqs: Faq[] = [
   ["How are school trips supervised?", "Supervision is agreed with the school before the trip. Tell us how many staff are travelling and the ages of the students, and the plan is built around that."],
   ["Can parents see the plan and the cost?", "Yes. The quote sets out the itinerary and the cost per student in writing, so the school can share it."],
   ["Do you offer a single invoice for an organisation?", "The quote states the total and the payment schedule for the group. Credit and monthly billing are agreed separately, in writing."],
-  ["Can we have an edition of Tembera u Rwanda just for our group?", "Often, yes. Ask in your request and we will tell you what is possible for your dates and numbers."],
+  ["Can we have an edition of Tembera i Wacu just for our group?", "Often, yes. Ask in your request and we will tell you what is possible for your dates and numbers."],
 ];
 
 export default async function GroupsPage() {

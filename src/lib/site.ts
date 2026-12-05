@@ -23,7 +23,7 @@ export const site = {
   legalName: "Thrill Rwanda",
   tagline: "Rwanda's volcanic peaks, forests and savannahs.",
   description:
-    "Request a checked flight quotation or plan your Rwanda trip with Thrill Rwanda. Stays, transport and group travel start with your brief.",
+    "Plan your Rwanda trip with Thrill Rwanda: gorillas, safaris and Lake Kivu, planned around your dates. Air tickets, stays and transport from the same Kigali desk.",
   url: siteUrl(),
   locale: "en_RW",
   contact: {
@@ -40,24 +40,25 @@ export const site = {
 } as const;
 
 /**
- * Primary navigation: the five front doors, flights first. Hotels, car hire
+ * Primary navigation: the five front doors, in the order we sell: trips
+ * (experiences, then the Tembera i Wacu editions), air tickets, then the rest. Hotels, car hire
  * and transfers are reached from the experiences panel and the footer
  * (see `essentials` in src/lib/journeys.ts).
  */
 /** `blurb` is the one line under each item in the phone menu. */
 export const primaryNav = [
-  { label: "Flights", href: "/flights", blurb: "Request a checked written flight quote" },
   { label: "Tours & Experiences", href: "/experiences", blurb: "Private, luxury, honeymoon and city journeys" },
-  { label: "Tembera u Rwanda", href: "/tembera-urwanda", blurb: "All-inclusive editions across the country" },
+  { label: "Tembera i Wacu", href: "/tembera-iwacu", blurb: "All-inclusive editions across the country" },
+  { label: "Flights", href: "/flights", blurb: "Air tickets, fares checked by our Kigali desk" },
   { label: "Thrill Events & Business", href: "/events-business", blurb: "Retreats, conferences and delegation travel" },
   { label: "Groups & Schools", href: "/groups", blurb: "School trips, teams and associations" },
 ] as const;
 
 export const footerNav = {
   Explore: [
-    { label: "Request a flight quote", href: "/flights" },
     { label: "Tours & Experiences", href: "/experiences" },
-    { label: "Tembera u Rwanda", href: "/tembera-urwanda" },
+    { label: "Tembera i Wacu", href: "/tembera-iwacu" },
+    { label: "Flights & air tickets", href: "/flights" },
     { label: "Thrill Events & Business", href: "/events-business" },
     { label: "Groups & Schools", href: "/groups" },
     { label: "All tours & safaris", href: "/tours" },

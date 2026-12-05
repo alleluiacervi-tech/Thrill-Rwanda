@@ -11,7 +11,7 @@ import { randomUUID } from "node:crypto";
  * Files the sample tours under collections and marks them approved, so the
  * product pages (Tours & Experiences, the collection pages, the tours filter)
  * have something to show on a developer's machine. Also creates two sample
- * Tembera u Rwanda editions with dates, and three sample wedding venues.
+ * Tembera i Wacu editions with dates, and three sample wedding venues.
  *
  *   npm run db:seed:products               editions shown, sold by request
  *   npm run db:seed:products -- --direct   also switches trips to direct booking
@@ -51,7 +51,7 @@ const filing: Record<string, string> = {
   "grand-rwanda-7-day": "PRIVATE_LUXURY",
 };
 
-/** Sample Tembera u Rwanda editions. Names, routes and prices are invented for local testing. */
+/** Sample Tembera i Wacu editions. Names, routes and prices are invented for local testing. */
 const editions = [
   {
     slug: "tembera-nyungwe-kivu-weekend",
