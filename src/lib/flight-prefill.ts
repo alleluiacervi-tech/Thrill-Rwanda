@@ -4,6 +4,12 @@ import type { ShopSearch } from "@/lib/flight-shop-rules";
 
 const label = (code: string) => `${airportCity(code) ?? code} (${code})`;
 
+/** A destination chosen elsewhere (a fare card on the homepage), with the dates left to the traveller. */
+export function prefillDestination(code: string | undefined): FlightPrefill | undefined {
+  const upper = code?.trim().toUpperCase();
+  return upper && /^[A-Z]{3}$/.test(upper) ? { destination: label(upper) } : undefined;
+}
+
 /** A search to change, in the search form's own shape: the form starts from it. */
 export function prefillFromSearch(search: ShopSearch): FlightPrefill {
   const multi = !!search.legs?.length;

@@ -126,7 +126,7 @@ export function TourForm({
           <span>
             <span className="font-medium">Runs on set dates only</span>
             <span className="block text-[var(--ink-muted)]">
-              For Tembera u Rwanda editions and other group departures. Travellers
+              For Tembera i Wacu editions and other group departures. Travellers
               choose from the dates you add after saving; no other date can be booked.
             </span>
           </span>

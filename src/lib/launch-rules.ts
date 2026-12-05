@@ -23,7 +23,7 @@ export function serviceFor(value: string): PublicService | null {
     "/transfers": "TRANSPORT",
     "/corporate": "GROUP",
     "/experiences": "TRIP",
-    "/tembera-urwanda": "TRIP",
+    "/tembera-iwacu": "TRIP",
     "/weddings": "EVENT",
     "/events-business": "EVENT",
     "/groups": "GROUP",

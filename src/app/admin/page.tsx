@@ -233,7 +233,7 @@ export default async function AdminOverviewPage({
             </p>
           ) : null}
         </Panel>
-        <Panel title="Tembera u Rwanda seats" description="Next dated editions" aside={<PanelLink href="/tembera-urwanda">Editions</PanelLink>}>
+        <Panel title="Tembera i Wacu seats" description="Next dated editions" aside={<PanelLink href="/tembera-iwacu">Editions</PanelLink>}>
           <MeterList
             rows={editions.map((e) => ({
               name: e.tour.name,

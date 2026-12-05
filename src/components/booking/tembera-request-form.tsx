@@ -99,7 +99,7 @@ export function TemberaRequestForm({ submissionKey, today, context }: { submissi
       <div hidden aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label></div>
 
       <div className={s.body}>
-        <h2 className={s.stepTitle} lang="rw">Tembera <em>u Rwanda</em></h2>
+        <h2 className={s.stepTitle} lang="rw">Tembera <em>i Wacu</em></h2>
         <div className={s.fields}>
           <fieldset className={s.group}>
             <legend>What should we tell you about?</legend>

@@ -67,3 +67,7 @@ CLAUDE.md
 
 # VPS backups
 deploy/backups/
+
+# The film's 1080p master (~50 MB). The site serves the compressed cuts in
+# public/media/film/; keep the master locally or in shared storage, not in git.
+/public/media/videos/thrill-rwanda-60s-web.mp4

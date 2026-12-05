@@ -8,7 +8,7 @@ import { FlightOffer } from "@/components/booking/flight-offer";
 import { FlightHeroBackdrop } from "@/components/booking/flight-hero-backdrop";
 import { FlightAirlines } from "@/components/booking/flight-airlines";
 import { FlightEnquiryForm, type FlightPrefill } from "@/components/booking/flight-enquiry-form";
-import { prefillFromSearch } from "@/lib/flight-prefill";
+import { prefillDestination, prefillFromSearch } from "@/lib/flight-prefill";
 import { parseShopSearch } from "@/lib/flight-shop-rules";
 import { AirportDirectoryProvider } from "@/components/booking/flight-airport-input";
 import { FlightRoutes } from "@/components/booking/flight-departures-board";
@@ -34,7 +34,9 @@ const FORM_ID = "flight-request";
 /** A search sent back here to change, or to ask the desk about: the form starts from it. */
 function prefillFrom(query: Record<string, string | string[] | undefined>): FlightPrefill | undefined {
   const parsed = parseShopSearch(query, todayInRwanda());
-  return parsed.ok ? prefillFromSearch(parsed.search) : undefined;
+  if (parsed.ok) return prefillFromSearch(parsed.search);
+  // Only a city, from a homepage card: fill it in and leave the dates to the traveller.
+  return query.depart ? undefined : prefillDestination(typeof query.to === "string" ? query.to : undefined);
 }
 
 const assurances = [

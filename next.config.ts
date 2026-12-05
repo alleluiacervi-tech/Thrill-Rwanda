@@ -45,6 +45,14 @@ const nextConfig: NextConfig = {
   // as usual. See docs/VPS_DEPLOYMENT.md.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
 
+  async redirects() {
+    return [
+      // The campaign was renamed Tembera i Wacu (the old name is someone else's).
+      // Old links, shares and search results keep working.
+      { source: "/tembera-urwanda", destination: "/tembera-iwacu", permanent: true },
+    ];
+  },
+
   async headers() {
     return [
       {

@@ -13,7 +13,7 @@ import {
 import { cn, formatMoney } from "@/lib/utils";
 
 /**
- * Tembera u Rwanda editions: one card per bookable date.
+ * Tembera i Wacu editions: one card per bookable date.
  *
  * `bookable` is true only while trips can be booked directly (Admin → Launch)
  * and the offer itself is not quote-only. Otherwise the same card asks for a

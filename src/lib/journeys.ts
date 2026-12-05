@@ -18,10 +18,10 @@ import { photo } from "@/lib/images";
  * launch; changing it here changes it everywhere.
  */
 export const TEMBERA = {
-  name: "Tembera u Rwanda",
+  name: "Tembera i Wacu",
   /** What the Kinyarwanda says, for visitors who do not read it. */
-  meaning: "Travel Rwanda",
-  href: "/tembera-urwanda",
+  meaning: "Explore our home",
+  href: "/tembera-iwacu",
 } as const;
 
 /* ------------------------------------------------------------ photography */
@@ -242,27 +242,6 @@ export const collections: Collection[] = [
 
 export const collectionBySlug = (slug: string) =>
   collections.find((c) => c.slug === slug);
-
-/* ------------------------------------------------------------------- doors */
-
-/** The five front doors, in menu order. Flights lead. */
-export type Door = {
-  key: "flights" | "experiences" | "tembera" | "weddings" | "groups";
-  service: PublicService;
-  href: string;
-  label: string;
-  /** One line for menus and the homepage dock. */
-  blurb: string;
-  icon: string;
-};
-
-export const doors: Door[] = [
-  { key: "flights", service: "FLIGHT", href: "/flights", label: "Flights", blurb: "Routes, dates and fare conditions checked before you decide.", icon: "plane" },
-  { key: "experiences", service: "TRIP", href: "/experiences", label: "Tours & Experiences", blurb: "Private, luxury, honeymoon and city journeys across Rwanda.", icon: "compass" },
-  { key: "tembera", service: "TRIP", href: TEMBERA.href, label: TEMBERA.name, blurb: "All-inclusive editions: transport, meals and stays in one booking.", icon: "ticket" },
-  { key: "weddings", service: "EVENT", href: "/events-business", label: "Thrill Events & Business", blurb: "Retreats, conferences and delegation travel coordinated in Rwanda.", icon: "heart" },
-  { key: "groups", service: "GROUP", href: "/groups", label: "Groups & Schools", blurb: "School trips, teams and associations planned from one brief.", icon: "graduation" },
-];
 
 /** Supporting services: live pages, but ingredients of a journey rather than headline products. */
 export const essentials: { service: PublicService; href: string; label: string; blurb: string; icon: string }[] = [

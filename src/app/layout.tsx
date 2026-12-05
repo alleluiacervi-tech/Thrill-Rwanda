@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(site.url),
     title: {
-      default: `${name} — Flight quotes & Rwanda travel planning`,
+      default: `${name} — Rwanda trips & air tickets`,
       template: `%s · ${name}`,
     },
     description,
@@ -50,12 +50,12 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: site.locale,
       url: site.url,
       siteName: name,
-      title: `${name} — Flights & Rwanda travel`,
+      title: `${name} — Rwanda trips & air tickets`,
       description,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${name} — Flights & Rwanda travel`,
+      title: `${name} — Rwanda trips & air tickets`,
       description,
     },
     // Ownership proof for Google Search Console and Bing Webmaster Tools: the
