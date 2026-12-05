@@ -46,6 +46,9 @@ next-env.d.ts
 .playwright-mcp/
 *.png
 !public/**/*.png
+# The site icons (Next links these from every page).
+!src/app/icon.png
+!src/app/apple-icon.png
 .env.local
 .env
 
