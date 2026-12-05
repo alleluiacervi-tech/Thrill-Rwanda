@@ -312,6 +312,10 @@ export function itineraryEmail(file: TicketingFile, enquiry: { reference: string
       "Your flights are ticketed. Your itinerary and ticket numbers are ready to download from your account.",
       ...segments,
       "Please check every name against the passport before you travel, and arrive at the airport in good time.",
+      // Every ticket is a chance to sell the trip: the same desk arranges what happens on the ground.
+      ...(option.segments.some((s) => s.destination === "KGL" || s.origin === "KGL")
+        ? [`While you are in Rwanda: we arrange airport transfers, gorilla treks, safaris and weekends on Lake Kivu around your flights. Reply to this email or message us on WhatsApp${brand.contact.whatsappNumber ? ` (${brand.contact.whatsappNumber})` : ""}.`]
+        : []),
     ],
     details: [["Booking reference (PNR)", file.pnr ?? ""], ["Travellers", String(file.passengers.length)], ["Enquiry reference", enquiry.reference]],
     cta: { label: "Open your trip", href: `/account/enquiries/${enquiry.reference}/trip` },

@@ -284,6 +284,19 @@ export default async function BookingDetailPage({
               bookedOn={toDateInput(booking.createdAt)}
               paidMinor={paid}
             />
+            {/* Groups split the cost: one message the organiser forwards, with each person's share. */}
+            {booking.guests > 1 && outstanding > 0 && payable && site.contact.whatsapp ? (
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `${subject?.title ?? "Our trip"} (${formatDateRange(booking.startDate, booking.endDate)}): each person's share is ${formatMoney(Math.ceil(booking.totalMinor / booking.guests), booking.currency)}. Pay ${site.name} by mobile money or card quoting booking ${booking.reference}, or message them on WhatsApp ${site.contact.whatsappNumber}.`,
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 flex items-center justify-center gap-2 rounded-full border border-[var(--line-strong)] px-4 py-2.5 text-sm font-semibold transition-colors hover:border-[#25D366]"
+              >
+                Share each person&rsquo;s cost ({formatMoney(Math.ceil(booking.totalMinor / booking.guests), booking.currency)}) on WhatsApp
+              </a>
+            ) : null}
 
             {booking.paymentInvoice && (!payable || !outstanding) ? (
               <Button href={`/checkout/${booking.reference}/pay`} variant="outline" className="mt-5 w-full">View payment receipts</Button>

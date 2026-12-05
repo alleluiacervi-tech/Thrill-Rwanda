@@ -6,6 +6,7 @@ import { paginateList } from "@/lib/pagination";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { FilterBar } from "@/components/search/filter-bar";
 import { TourCard } from "@/components/cards/listing-cards";
+import { ResidencySwitch } from "@/components/booking/residency-price";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { listTours, type CatalogueTour } from "@/lib/catalogue";
@@ -160,6 +161,9 @@ export default async function ToursPage({
         {results.length > 0 ? (
           <>
             <h2 className="sr-only">Results</h2>
+            <div className="mb-6 flex justify-end">
+              <ResidencySwitch />
+            </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {results.map((tour, i) => (
                 <TourCard key={tour.slug} tour={tour} priority={i < 3} />
