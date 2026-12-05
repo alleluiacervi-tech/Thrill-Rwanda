@@ -337,10 +337,11 @@ function Products({ publications }: { publications: Publications }) {
 /* ============================================================ Flight fares */
 
 /**
- * Where people fly from Kigali, as boarding-pass cards: the country's flag,
- * the city, the route and the distance (great-circle, from the airports'
- * coordinates). Real recent fares replace the distance when the fare check
- * has them. Each card opens that route's page. Never shows an invented price.
+ * Where people fly from Kigali, set as the airport's departures board: one
+ * compact row per route with the country's flag, the city, the route code,
+ * the distance (great-circle, from the airports' coordinates) and a real
+ * recent fare when the fare check has one. Each row opens that route's page.
+ * Never shows an invented price.
  */
 const FEATURED_ROUTES = ["NBO", "EBB", "DAR", "ADD", "JNB", "DXB", "BRU", "LHR"];
 
@@ -360,32 +361,18 @@ function FlightFares({ board, publications }: { board: FareBoard; publications: 
   const routes = codes
     .map((code) => allDestinations.find((d) => d.code === code))
     .filter((d): d is FlightDestination => !!d)
-    .map((place) => {
-      const fare = fares.filter((f) => f.place.code === place.code)[0];
-      return { place, fare, km: kmFromKigali(place) };
-    });
+    .map((place) => ({ place, fare: fares.find((f) => f.place.code === place.code), km: kmFromKigali(place) }));
   if (routes.length === 0) return null;
 
   return (
-    <section className="on-dark relative overflow-hidden bg-[#061a13] py-20 sm:py-24">
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{ background: "radial-gradient(45% 60% at 85% 20%, rgb(47 128 96 / 0.3), transparent 70%), radial-gradient(40% 50% at 0% 100%, rgb(248 195 0 / 0.06), transparent 70%)" }}
-      />
-      <Container wide className="relative">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <Eyebrow className="text-sun-300">Air tickets from Kigali</Eyebrow>
-            <h2 className="mt-3 text-display-sm text-white">
-              Fly anywhere, <em className="text-sun-400">ticketed in Kigali</em>
-            </h2>
-            <p className="mt-4 text-[1.0625rem] leading-relaxed text-white/75">
-              The routes our travellers book most. Our desk compares the airlines for your dates and stays with your
-              ticket until you land.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
+    <section className="on-dark bg-[#061a13] py-16 sm:py-20">
+      <Container wide className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
+        <div className="lg:pt-2">
+          <h2 className="text-display-sm text-white">Where people fly from Kigali</h2>
+          <p className="mt-4 max-w-sm text-[1.0625rem] leading-relaxed text-white/70">
+            Our desk compares the airlines for your dates and looks after the ticket until you land.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
             <Button href="/flights" variant="accent" data-service="FLIGHT" data-placement="HOME_FARES">
               <Plane className="size-4" aria-hidden />
               {flightAction}
@@ -393,72 +380,56 @@ function FlightFares({ board, publications }: { board: FareBoard; publications: 
             <Button
               href="/flights#routes"
               variant="outline"
-              className="border-white/30 text-white hover:border-bone-50 hover:bg-bone-50 hover:text-forest-950"
+              className="border-white/25 text-white hover:border-bone-50 hover:bg-bone-50 hover:text-forest-950"
             >
-              All routes
-              <ArrowRight className="size-4" aria-hidden />
+              Every route
             </Button>
           </div>
         </div>
 
-        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4 lg:gap-4">
-          {routes.map(({ place, fare, km }) => (
-            <li key={place.code}>
-              <Link
-                href={fare ? `/flights?from=KGL&to=${place.code}&depart=${fare.date}#flight-request` : `/flights/to/${place.code.toLowerCase()}`}
-                data-service="FLIGHT"
-                data-placement="HOME_FARES"
-                className="group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] bg-white/[0.06] p-5 ring-1 ring-white/10 backdrop-blur-sm transition duration-300 [transition-timing-function:var(--ease-out-expo)] hover:-translate-y-1 hover:bg-white/[0.1] hover:ring-sun-400/50"
-              >
-                <span className="flex items-center gap-3">
+        {/* The departures board. */}
+        <div className="overflow-hidden rounded-xl bg-black/25 ring-1 ring-white/10">
+          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-xs text-white/55 sm:px-5">
+            <span className="font-semibold text-white/80">Departures, Kigali International</span>
+            <span className="hidden sm:inline">{fares.length ? "Recent fares, one adult" : "Distance from Kigali"}</span>
+          </div>
+          <ul className="divide-y divide-white/[0.07]">
+            {routes.map(({ place, fare, km }) => (
+              <li key={place.code}>
+                <Link
+                  href={fare ? `/flights?from=KGL&to=${place.code}&depart=${fare.date}#flight-request` : `/flights/to/${place.code.toLowerCase()}`}
+                  data-service="FLIGHT"
+                  data-placement="HOME_FARES"
+                  className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-white/[0.05] focus-visible:bg-white/[0.08] focus-visible:outline-none sm:grid-cols-[auto_minmax(0,1fr)_5rem_7rem_auto] sm:gap-4 sm:px-5"
+                >
                   <Image
                     src={`/media/flags/${place.country.toLowerCase()}.svg`}
                     alt=""
-                    width={40}
-                    height={40}
+                    width={24}
+                    height={24}
                     unoptimized
-                    className="size-10 shrink-0 rounded-full object-cover ring-2 ring-white/20"
+                    className="size-6 rounded-full object-cover ring-1 ring-white/20"
                   />
                   <span className="min-w-0">
-                    <span className="block truncate font-display text-xl leading-tight text-white">{place.city}</span>
-                    <span className="block truncate text-xs text-white/60">{countryName(place.country)}</span>
-                  </span>
-                </span>
-
-                {/* The route, as on a boarding pass. */}
-                <span aria-hidden className="mt-5 flex items-center gap-2 text-[0.8125rem] font-semibold tracking-[0.08em] text-white/85">
-                  KGL
-                  <span className="relative flex flex-1 items-center">
-                    <span className="h-px w-full border-t border-dashed border-white/30" />
-                    <Plane className="absolute left-1/2 size-4 -translate-x-1/2 rotate-45 fill-sun-400 text-sun-400 transition-transform duration-500 group-hover:translate-x-[calc(-50%+12px)]" />
-                  </span>
-                  {place.code}
-                </span>
-
-                <span className="mt-5 flex items-end justify-between gap-3 border-t border-white/10 pt-4">
-                  {fare ? (
-                    <span>
-                      <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-white/55">
-                        From · {new Date(`${fare.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}
-                      </span>
-                      <span className="tnum font-display text-xl text-sun-300">{fare.price}</span>
+                    <span className="block truncate font-semibold text-white">{place.city}</span>
+                    <span className="flex gap-3 truncate text-xs text-white/50 sm:hidden">
+                      <span className="tnum font-semibold text-sun-300">{place.code}</span>
+                      <span className="tnum">{fare ? fare.price : km ? `${km.toLocaleString("en-GB")} km` : countryName(place.country)}</span>
                     </span>
-                  ) : (
-                    <span className="text-xs text-white/60">
-                      {km ? <span className="tnum">{km.toLocaleString("en-GB")} km from Kigali</span> : "Fares checked for your dates"}
-                    </span>
-                  )}
-                  <ArrowUpRight className="size-4 shrink-0 text-white/50 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sun-300" aria-hidden />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {fares.length ? (
-          <p className="mt-5 text-xs text-white/50">
-            Fares are one adult, economy, recently found by our fare check. Airlines change fares often; the price is confirmed before you pay.
-          </p>
-        ) : null}
+                    <span className="hidden truncate text-xs text-white/50 sm:block">{countryName(place.country)}</span>
+                  </span>
+                  <span className="tnum hidden text-sm font-semibold tracking-wide text-sun-300 sm:block">{place.code}</span>
+                  <span className="tnum hidden text-right text-sm text-white/75 sm:block">
+                    {fare ? <span className="font-semibold text-white">{fare.price}</span> : km ? `${km.toLocaleString("en-GB")} km` : ""}
+                  </span>
+                  <span className="text-sm font-semibold text-white/60 transition-colors group-hover:text-sun-300">
+                    See fares
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </Container>
     </section>
   );

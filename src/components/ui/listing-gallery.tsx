@@ -301,16 +301,17 @@ function Lightbox({
 const SLIDE_MS = 6500;
 /** Each photo drifts a different way, so the sequence never feels mechanical. */
 const DRIFTS = [
-  { from: "scale(1.14) translate(-1.5%, 1%)", to: "scale(1.02) translate(0.5%, -0.5%)" },
-  { from: "scale(1.04) translate(1%, 0)", to: "scale(1.15) translate(-1%, -1%)" },
-  { from: "scale(1.12) translate(1.5%, -1%)", to: "scale(1.02) translate(-0.5%, 0.5%)" },
-  { from: "scale(1.03) translate(-1%, -0.5%)", to: "scale(1.14) translate(1%, 1%)" },
+  { from: "scale(1.08) translate(-1%, 0.5%)", to: "scale(1.01)" },
+  { from: "scale(1.01)", to: "scale(1.08) translate(-0.8%, -0.6%)" },
+  { from: "scale(1.07) translate(1%, -0.5%)", to: "scale(1.01)" },
+  { from: "scale(1.01)", to: "scale(1.07) translate(0.8%, 0.6%)" },
 ];
 
 /**
  * A listing's hero as a short film: each photo cross-fades in and drifts
- * slowly (a Ken Burns move), with story-style progress bars along the
- * foot. It advances on its own every few seconds, and holds still while
+ * slowly (a gentle Ken Burns move, a different direction each time). The
+ * counter shows where you are. It advances on its own every few seconds,
+ * and holds still while
  * the pointer is over it, while it is off screen or the tab is hidden, and
  * entirely for visitors who ask for reduced motion. Swipe, the arrows or
  * the keyboard move it by hand; the counter opens the full-screen view.
@@ -419,22 +420,6 @@ function HeroSlideshow({
         })}
 
         <div className="pointer-events-none absolute inset-0 z-[2]">{children}</div>
-
-        {/* Story-style progress: one bar per photo, the current one filling. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[3] flex gap-1.5 px-4 pt-[5.25rem] sm:px-6 lg:pt-28">
-          {images.map((src, i) => (
-            <span key={src + i} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/25">
-              <span
-                key={i === index ? `fill-${index}-${running}` : "idle"}
-                className={cn(
-                  "block h-full origin-left rounded-full bg-white",
-                  i < index ? "scale-x-100" : i > index ? "scale-x-0" : running ? "hero-progress" : "scale-x-0",
-                )}
-                style={{ "--progress-ms": `${SLIDE_MS}ms` } as React.CSSProperties}
-              />
-            </span>
-          ))}
-        </div>
 
         {/* Bottom-right, clear of the title and breadcrumbs on the left. */}
         <div className="absolute inset-x-0 bottom-0 z-[3] flex justify-end p-4 sm:p-6">
