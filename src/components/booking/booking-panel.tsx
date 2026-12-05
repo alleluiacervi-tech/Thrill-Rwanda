@@ -28,7 +28,7 @@ import {
   type Residency,
   type TourRates,
 } from "@/lib/residency";
-import { depositMinor } from "@/lib/deposit";
+import { depositFor } from "@/lib/deposit";
 import { formatRun } from "@/lib/departure-rules";
 import type { Departure } from "@/lib/departures";
 import { useSite } from "@/components/layout/site-context";
@@ -59,6 +59,7 @@ const initial: BookingState = { status: "idle" };
  */
 export function BookingPanel({
   enquiryOnly,
+  residencyFallback,
   journey,
   ...props
 }: Parameters<typeof DirectBookingPanel>[0] & {
@@ -66,6 +67,8 @@ export function BookingPanel({
   enquiryOnly?: boolean;
   /** The collection the offer is filed under, so the request form asks the right questions. */
   journey?: string;
+  /** The rate shown before a visitor chooses: citizen for offers sold to Rwandans (Tembera). */
+  residencyFallback?: Residency;
 }) {
   const site = useSite();
   const service = serviceFor(props.mode)!;
@@ -78,6 +81,7 @@ export function BookingPanel({
     priceMinor: props.priceMinor,
     unitLabel: props.unitLabel,
     currency: props.currency,
+    residencyFallback,
   };
   if (site.publications[service] !== "DIRECT" || enquiryOnly) return <QuotePanel {...quote} />;
   // A dated tour with nothing left to sell has no form to show.
@@ -99,8 +103,10 @@ function QuotePanel({
   priceMinor,
   unitLabel,
   currency,
+  residencyFallback,
   waiting = false,
 }: {
+  residencyFallback?: Residency;
   service: string;
   journey?: string;
   title: string;
@@ -126,13 +132,13 @@ function QuotePanel({
             <p className="leading-tight">
               <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">Guide price from</span>
               {rates ? (
-                <ResidencyPrice rates={rates} currency={currency} className="font-display text-3xl text-[var(--ink)]" />
+                <ResidencyPrice rates={rates} currency={currency} fallback={residencyFallback} className="font-display text-3xl text-[var(--ink)]" />
               ) : (
                 <span className="tnum font-display text-3xl text-[var(--ink)]">{formatMoney(priceMinor, currency)}</span>
               )}{" "}
               <span className="text-sm text-[var(--ink-muted)]">{unitLabel}</span>
             </p>
-            {rates ? <ResidencySwitch /> : null}
+            {rates ? <ResidencySwitch fallback={residencyFallback} /> : null}
           </div>
         ) : null}
 
@@ -215,6 +221,7 @@ function DirectBookingPanel({
   rates,
   departures,
   currency = "USD",
+  instalments = 0,
   className,
 }: {
   title: string;
@@ -240,6 +247,8 @@ function DirectBookingPanel({
   departures?: Departure[];
   /** "USD", or "RWF" for offers sold in francs. */
   currency?: string;
+  /** The balance may be paid in up to this many parts. */
+  instalments?: number;
   className?: string;
 }) {
   const money = (amountMinor: number) => formatMoney(amountMinor, currency);
@@ -326,7 +335,7 @@ function DirectBookingPanel({
   // The server prices the driver again on submit; this is the preview.
   const driverTotal = withDriver && driverPerDay ? driverPerDay * days : 0;
   const subtotal = unitPrice * units + driverTotal;
-  const deposit = depositMinor(subtotal, depositPercent);
+  const deposit = depositFor(subtotal, depositPercent, currency);
 
   // An unauthenticated attempt returns the sign-in URL rather than throwing,
   // so the customer keeps their dates when they come back.
@@ -648,7 +657,7 @@ function DirectBookingPanel({
                 <dd className="tnum">{money(deposit)}</dd>
               </div>
               <div className="flex justify-between text-[var(--ink-faint)]">
-                <dt>Balance, paid later</dt>
+                <dt>{instalments > 1 ? `Balance, in up to ${instalments} parts` : "Balance, paid later"}</dt>
                 <dd className="tnum">{money(subtotal - deposit)}</dd>
               </div>
             </>

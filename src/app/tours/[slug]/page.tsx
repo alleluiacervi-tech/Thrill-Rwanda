@@ -85,6 +85,8 @@ export default async function TourDetailPage({
   // Dated editions: the only days this tour can be booked, with live seat counts.
   const departures = tour.fixedDepartures ? await upcomingDepartures(tour) : undefined;
   const bookable = site.publications.TRIP === "DIRECT" && !tour.enquiryOnly;
+  // Tembera i Wacu is sold to Rwandans first: their rate until a visitor chooses another.
+  const tembera = tour.collection === "TEMBERA";
 
   /* Step 19: structured data so this page can win a rich result. */
   const jsonLd = {
@@ -194,7 +196,7 @@ export default async function TourDetailPage({
                           {t.tier ? ` · ${t.tier}` : ""}
                         </span>
                         <span className={cn("text-xs", current ? "text-white/75" : "text-[var(--ink-faint)]")}>
-                          from <ResidencyPrice rates={t} currency={t.currency} />
+                          from <ResidencyPrice rates={t} currency={t.currency} fallback={tembera ? "CITIZEN" : undefined} />
                         </span>
                       </Link>
                     </li>
@@ -356,11 +358,13 @@ export default async function TourDetailPage({
             slug={tour.slug}
             unitLabel="per person"
             currency={tour.currency}
+            residencyFallback={tembera ? "CITIZEN" : undefined}
             priceMinor={tour.priceFrom}
             maxGuests={tour.maxParticipants}
             durationDays={tour.durationDays}
             mode="TOUR"
-            depositPercent={depositPercent}
+            depositPercent={tour.depositPercent ?? depositPercent}
+            instalments={tour.instalments}
             rates={{
               priceMinor: tour.priceMinor,
               priceResidentMinor: tour.priceResidentMinor,

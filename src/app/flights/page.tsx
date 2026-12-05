@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { allDestinations } from "@/lib/flight-destinations";
 import { Headset, Plane, ReceiptText, ShieldCheck, Smartphone, Ticket } from "lucide-react";
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { Container, Eyebrow } from "@/components/ui/primitives";
@@ -185,6 +187,25 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
               </p>
             </div>
           </FlightRoutes>
+        </Container>
+      </section>
+
+      {/* Every route has its own page: recent fares, a fare alert and trips to add. */}
+      <section className="border-b border-[var(--line)] py-12">
+        <Container wide>
+          <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">Routes from Kigali</p>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {allDestinations.map((d) => (
+              <li key={d.code}>
+                <Link
+                  href={`/flights/to/${d.code.toLowerCase()}`}
+                  className="inline-flex rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm transition-colors hover:border-forest-700 hover:text-forest-800"
+                >
+                  {d.city}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 

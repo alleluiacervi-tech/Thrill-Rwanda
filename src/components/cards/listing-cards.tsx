@@ -105,7 +105,12 @@ export function TourCard({
           {/* The visitor's own residency rate: overseas visitors are never shown the citizen price. */}
           <p className="leading-tight">
             <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">From</span>
-            <ResidencyPrice rates={tour} currency={tour.currency} className="font-display text-xl text-[var(--ink)]" />{" "}
+            <ResidencyPrice
+              rates={tour}
+              currency={tour.currency}
+              fallback={tour.collection === "TEMBERA" ? "CITIZEN" : undefined}
+              className="font-display text-xl text-[var(--ink)]"
+            />{" "}
             <span className="text-sm text-[var(--ink-muted)]">/ person</span>
           </p>
           <ListingRating rating={tour.rating} reviews={tour.reviews} />

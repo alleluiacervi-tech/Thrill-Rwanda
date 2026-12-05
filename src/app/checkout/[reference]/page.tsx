@@ -30,8 +30,9 @@ export const metadata: Metadata = {
 /** The listing's photo and what the price includes, for the order summary. */
 async function summaryExtras(serviceType: string, resourceId: string) {
   if (serviceType === "TOUR") {
-    const t = await db.tour.findUnique({ where: { id: resourceId }, select: { images: true } });
-    return { image: t?.images[0], includes: tourIncludes };
+    const t = await db.tour.findUnique({ where: { id: resourceId }, select: { images: true, inclusions: true } });
+    // The trip's own inclusions; the generic list only for older offers that set none.
+    return { image: t?.images[0], includes: t?.inclusions.length ? t.inclusions : tourIncludes };
   }
   if (serviceType === "ROOM") {
     const r = await db.room.findUnique({
