@@ -191,7 +191,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       </section>
 
       {/* Every route has its own page: recent fares, a fare alert and trips to add. */}
-      <section className="border-b border-[var(--line)] py-12">
+      <section id="routes" className="scroll-mt-24 border-b border-[var(--line)] py-12">
         <Container wide>
           <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">Routes from Kigali</p>
           <ul className="mt-4 flex flex-wrap gap-2">

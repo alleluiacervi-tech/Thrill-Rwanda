@@ -528,7 +528,7 @@
   animation: sw-drift 7s ease-in-out infinite alternate;
 }
 
-/* THE FILM BAND (components/home/film-band.tsx)
+/* THE FILM HERO (components/home/film-hero.tsx)
    Imigongo corner brackets draw themselves in when the band first comes
    into view. They are decorative and drawn by default: only once the script
    has armed the band ([data-armed]) are the strokes hidden, and the first
@@ -565,19 +565,36 @@
   }
 }
 
-/* The play button breathes: a ring leaves it every few seconds. */
-@keyframes film-ripple {
+/* Listing hero slideshow (components/ui/listing-gallery.tsx): each photo
+   drifts slowly while it is on screen. */
+@keyframes hero-drift {
   from {
-    opacity: 0.55;
-    transform: scale(1);
+    transform: var(--drift-a);
   }
   to {
-    opacity: 0;
-    transform: scale(1.75);
+    transform: var(--drift-b);
   }
 }
-.film-ripple {
-  animation: film-ripple 2.8s var(--ease-out-quint) infinite;
+.hero-drift {
+  animation: hero-drift var(--drift-ms, 8s) linear both;
+}
+/* Route map (components/home/route-map.tsx): the routes draw out from
+   Kigali once on load; a focused city gets a visible ring. */
+@keyframes route-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.route-line {
+  stroke-dasharray: 1;
+  animation: route-draw 1.4s var(--ease-out-expo) both;
+}
+.route-city:focus-visible circle:nth-of-type(2) {
+  stroke: var(--color-sun-300);
+  stroke-width: 3;
 }
 
 /* The scroll cue sinks and returns, like a slow breath. */
@@ -594,57 +611,6 @@
   animation: film-bob 2.6s ease-in-out infinite;
 }
 
-/* The scrub bar: a hairline that thickens under the pointer, gold fill. */
-.film-scrub {
-  appearance: none;
-  height: 1.25rem;
-  background: transparent;
-  cursor: pointer;
-}
-.film-scrub::-webkit-slider-runnable-track {
-  height: 3px;
-  border-radius: 9999px;
-  background: linear-gradient(
-    90deg,
-    var(--color-sun-400) var(--p, 0%),
-    rgb(255 255 255 / 0.28) var(--p, 0%)
-  );
-  transition: height 0.2s;
-}
-.film-scrub::-moz-range-track {
-  height: 3px;
-  border-radius: 9999px;
-  background: linear-gradient(
-    90deg,
-    var(--color-sun-400) var(--p, 0%),
-    rgb(255 255 255 / 0.28) var(--p, 0%)
-  );
-}
-.film-scrub:hover::-webkit-slider-runnable-track,
-.film-scrub:focus-visible::-webkit-slider-runnable-track {
-  height: 5px;
-}
-.film-scrub::-webkit-slider-thumb {
-  appearance: none;
-  width: 0.875rem;
-  height: 0.875rem;
-  margin-top: calc((3px - 0.875rem) / 2);
-  border-radius: 9999px;
-  background: var(--color-sun-300);
-  box-shadow: 0 0 0 4px rgb(248 195 0 / 0.25);
-}
-.film-scrub:hover::-webkit-slider-thumb,
-.film-scrub:focus-visible::-webkit-slider-thumb {
-  margin-top: calc((5px - 0.875rem) / 2);
-}
-.film-scrub::-moz-range-thumb {
-  width: 0.875rem;
-  height: 0.875rem;
-  border: 0;
-  border-radius: 9999px;
-  background: var(--color-sun-300);
-  box-shadow: 0 0 0 4px rgb(248 195 0 / 0.25);
-}
 
 /* Destination rail: the panel under the pointer widens, its neighbours yield. */
 @media (min-width: 1024px) {

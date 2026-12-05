@@ -82,6 +82,8 @@ export default async function TourDetailPage({
         .filter((t) => t.series === tour.series)
         .sort((a, b) => a.durationDays - b.durationDays || (a.tier ?? "").localeCompare(b.tier ?? ""))
     : [];
+  // Two versions with the same length and style can only be told apart by name.
+  const named = new Set(siblings.map((t) => `${t.durationDays}-${t.tier}`)).size < siblings.length;
   // Dated editions: the only days this tour can be booked, with live seat counts.
   const departures = tour.fixedDepartures ? await upcomingDepartures(tour) : undefined;
   const bookable = site.publications.TRIP === "DIRECT" && !tour.enquiryOnly;
@@ -128,6 +130,8 @@ export default async function TourDetailPage({
           className="h-[62svh] min-h-[26rem] w-full"
         >
           <div aria-hidden className="scrim-t absolute inset-x-0 top-0 h-44" />
+          {/* A floor under the title, so it reads over any photo. */}
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[65%] bg-gradient-to-t from-forest-950/90 via-forest-950/45 to-transparent" />
         </ListingGallery>
         <Container
           wide
@@ -155,8 +159,8 @@ export default async function TourDetailPage({
               {tour.rating !== null ? <Rating value={tour.rating} count={tour.reviews} /> : null}
               <span className="inline-flex items-center gap-1.5">
                 <Clock3 className="size-4 text-sun-400" />
-                {tour.durationDays} days
-                {tour.nights > 0 ? ` / ${tour.nights} nights` : ""}
+                {tour.durationDays} {tour.durationDays === 1 ? "day" : "days"}
+                {tour.nights > 0 ? ` / ${tour.nights} ${tour.nights === 1 ? "night" : "nights"}` : ""}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Users className="size-4 text-sun-400" />
@@ -192,6 +196,8 @@ export default async function TourDetailPage({
                         )}
                       >
                         <span className="font-semibold">
+                          {/* Editions of one campaign are told apart by name; one trip's versions by length and style. */}
+                          {named ? `${t.name.split(": ").at(-1)} · ` : ""}
                           {t.durationDays} {t.durationDays === 1 ? "day" : "days"}
                           {t.tier ? ` · ${t.tier}` : ""}
                         </span>

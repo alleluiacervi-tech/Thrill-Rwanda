@@ -104,25 +104,27 @@ export const trailPhotos: TrailPhoto[] = [
 ];
 
 /**
- * The one-minute Rwanda film, the homepage hero.
+ * The Rwanda film, playing full-bleed behind the homepage hero.
  *
- * Cut from /media/videos/thrill-rwanda-60s-web.mp4 (1080p, ~50 MB) into
- * web files, all H.264 with the index at the front so playback starts on
- * the first bytes:
- *  - ambient: 31 silent seconds (source 5.6 s to 36.5 s, wildlife to tea
- *    hills, no burnt-in titles) that loop behind the type. 3 MB at 480p for
- *    phones, 6 MB at 720p for larger screens. Only loaded near the viewport.
- *  - film: the whole minute with sound, fetched only when someone presses
- *    play. 15 MB at 720p, 28 MB at 1080p for large or dense screens.
- * Chapters are in ambient-loop seconds and name what is on screen.
+ * Cut from /media/videos/thrill-rwanda-60s-web.mp4 (the 1080p master): the
+ * footage from 5.6 s to 53.8 s, gorillas through to the Intore dancers. The
+ * burned-in opening title and end card are left out so they never sit under
+ * the hero's own headline. H.264 with AAC sound, index at the front so
+ * playback starts on the first bytes:
+ *  - 1080p (28 MB) for wide or dense screens
+ *  - 720p (14 MB) for the rest
+ *  - a 720x1280 portrait framing (12 MB) for phones held upright
+ * Chapters are in seconds of this cut and name the place on screen.
  */
 export type FilmChapter = { at: number; title: string; place: string };
 
 export const rwandaFilm = {
   poster: { portrait: "/media/film/poster-portrait.webp", landscape: "/media/film/poster.webp" },
-  ambient: { portrait: "/media/film/ambient-portrait.mp4", landscape: "/media/film/ambient-720.mp4" },
-  film: { small: "/media/film/film-720.mp4", large: "/media/film/film-1080.mp4" },
-  duration: 60,
+  video: {
+    hd: "/media/film/hero-1080.mp4",
+    sd: "/media/film/hero-720.mp4",
+    portrait: "/media/film/hero-portrait.mp4",
+  },
   alt: "A mountain gorilla looking out from the leaves in Volcanoes National Park",
   chapters: [
     { at: 0, title: "Mountain gorillas", place: "Volcanoes National Park" },
@@ -132,5 +134,8 @@ export const rwandaFilm = {
     { at: 22.2, title: "Under the volcanoes", place: "Virunga massif" },
     { at: 25.2, title: "Canopy walkway", place: "Nyungwe National Park" },
     { at: 28.2, title: "Tea hills", place: "The Land of a Thousand Hills" },
+    { at: 31.2, title: "Lake Kivu", place: "Lake Kivu" },
+    { at: 36.9, title: "Kigali", place: "Kigali" },
+    { at: 46.8, title: "Intore dancers", place: "Rwanda" },
   ] satisfies FilmChapter[],
 };

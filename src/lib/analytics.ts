@@ -213,7 +213,6 @@ export async function adminAnalytics(range: Range) {
     HEADER: "Header button",
     HOME_BAR: "Phone product bar",
     HOME_FARES: "Homepage fares",
-    HOME_FILM: "Watch the film",
     QUICK_ASK: "Quick price requests",
     TRIP_WHATSAPP: "WhatsApp from a trip",
   };
