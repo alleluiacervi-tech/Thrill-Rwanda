@@ -37,6 +37,7 @@ import { allDestinations, KIGALI, type Destination as FlightDestination } from "
 import { countryName } from "@/lib/flight-geography";
 import { platformRating, recentReviews, type PublicReview } from "@/lib/reviews";
 import { FilmHero } from "@/components/home/film-hero";
+import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
 import { InMotion, TrailPhotos } from "@/components/home/media-sections";
 import { getSite } from "@/lib/settings";
@@ -337,99 +338,66 @@ function Products({ publications }: { publications: Publications }) {
 /* ============================================================ Flight fares */
 
 /**
- * Where people fly from Kigali, set as the airport's departures board: one
- * compact row per route with the country's flag, the city, the route code,
- * the distance (great-circle, from the airports' coordinates) and a real
- * recent fare when the fare check has one. Each row opens that route's page.
- * Never shows an invented price.
+ * Where people fly from Kigali, as an airline route map (RouteMap): each city
+ * placed by its real bearing and distance from Kigali, with its flag. A real
+ * recent fare shows when the fare check has one; nothing is ever invented.
+ * Spread round the compass so no two labels collide: east and south Africa,
+ * the Gulf, Europe, West Africa.
  */
-const FEATURED_ROUTES = ["NBO", "EBB", "DAR", "ADD", "JNB", "DXB", "BRU", "LHR"];
+const FEATURED_ROUTES = ["NBO", "EBB", "DAR", "ADD", "JNB", "DXB", "IST", "BRU", "LOS"];
 
-/** Great-circle distance from Kigali, rounded to 10 km. */
-function kmFromKigali(place: FlightDestination) {
+/** Distance (km, great-circle, rounded to 10) and bearing (degrees from north) from Kigali. */
+function fromKigali(place: FlightDestination) {
   if (place.lat === undefined || place.lon === undefined) return null;
   const rad = (d: number) => (d * Math.PI) / 180;
-  const [lat1, lon1, lat2, lon2] = [KIGALI.lat, KIGALI.lon, place.lat, place.lon].map(rad);
-  const h = Math.sin((lat2 - lat1) / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin((lon2 - lon1) / 2) ** 2;
-  return Math.round((2 * 6371 * Math.asin(Math.sqrt(h))) / 10) * 10;
+  const [p1, l1, p2, l2] = [KIGALI.lat, KIGALI.lon, place.lat, place.lon].map(rad);
+  const dl = l2 - l1;
+  const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+  const km = Math.round((2 * 6371 * Math.asin(Math.sqrt(h))) / 10) * 10;
+  const y = Math.sin(dl) * Math.cos(p2);
+  const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+  const bearing = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+  return { km, bearing };
 }
 
 function FlightFares({ board, publications }: { board: FareBoard; publications: Publications }) {
   const { flightAction } = offer(publications);
   const fares = [...board.cheap, ...board.deals];
-  const codes = [...new Set([...board.popular.map((p) => p.place.code), ...FEATURED_ROUTES])].slice(0, 8);
-  const routes = codes
-    .map((code) => allDestinations.find((d) => d.code === code))
-    .filter((d): d is FlightDestination => !!d)
-    .map((place) => ({ place, fare: fares.find((f) => f.place.code === place.code), km: kmFromKigali(place) }));
+  const routes: MapRoute[] = FEATURED_ROUTES.flatMap((code) => {
+    const place = allDestinations.find((d) => d.code === code);
+    const geo = place && fromKigali(place);
+    if (!place || !geo) return [];
+    const fare = fares.find((f) => f.place.code === code);
+    return [
+      {
+        code,
+        city: place.city,
+        country: place.country,
+        countryName: countryName(place.country),
+        ...geo,
+        href: fare ? `/flights?from=KGL&to=${code}&depart=${fare.date}#flight-request` : `/flights/to/${code.toLowerCase()}`,
+        fare: fare?.price,
+      },
+    ];
+  });
   if (routes.length === 0) return null;
 
   return (
-    <section className="on-dark bg-[#061a13] py-16 sm:py-20">
-      <Container wide className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
-        <div className="lg:pt-2">
-          <h2 className="text-display-sm text-white">Where people fly from Kigali</h2>
-          <p className="mt-4 max-w-sm text-[1.0625rem] leading-relaxed text-white/70">
-            Our desk compares the airlines for your dates and looks after the ticket until you land.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button href="/flights" variant="accent" data-service="FLIGHT" data-placement="HOME_FARES">
-              <Plane className="size-4" aria-hidden />
-              {flightAction}
-            </Button>
-            <Button
-              href="/flights#routes"
-              variant="outline"
-              className="border-white/25 text-white hover:border-bone-50 hover:bg-bone-50 hover:text-forest-950"
-            >
-              Every route
-            </Button>
-          </div>
-        </div>
-
-        {/* The departures board. */}
-        <div className="overflow-hidden rounded-xl bg-black/25 ring-1 ring-white/10">
-          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-xs text-white/55 sm:px-5">
-            <span className="font-semibold text-white/80">Departures, Kigali International</span>
-            <span className="hidden sm:inline">{fares.length ? "Recent fares, one adult" : "Distance from Kigali"}</span>
-          </div>
-          <ul className="divide-y divide-white/[0.07]">
-            {routes.map(({ place, fare, km }) => (
-              <li key={place.code}>
-                <Link
-                  href={fare ? `/flights?from=KGL&to=${place.code}&depart=${fare.date}#flight-request` : `/flights/to/${place.code.toLowerCase()}`}
-                  data-service="FLIGHT"
-                  data-placement="HOME_FARES"
-                  className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-white/[0.05] focus-visible:bg-white/[0.08] focus-visible:outline-none sm:grid-cols-[auto_minmax(0,1fr)_5rem_7rem_auto] sm:gap-4 sm:px-5"
-                >
-                  <Image
-                    src={`/media/flags/${place.country.toLowerCase()}.svg`}
-                    alt=""
-                    width={24}
-                    height={24}
-                    unoptimized
-                    className="size-6 rounded-full object-cover ring-1 ring-white/20"
-                  />
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold text-white">{place.city}</span>
-                    <span className="flex gap-3 truncate text-xs text-white/50 sm:hidden">
-                      <span className="tnum font-semibold text-sun-300">{place.code}</span>
-                      <span className="tnum">{fare ? fare.price : km ? `${km.toLocaleString("en-GB")} km` : countryName(place.country)}</span>
-                    </span>
-                    <span className="hidden truncate text-xs text-white/50 sm:block">{countryName(place.country)}</span>
-                  </span>
-                  <span className="tnum hidden text-sm font-semibold tracking-wide text-sun-300 sm:block">{place.code}</span>
-                  <span className="tnum hidden text-right text-sm text-white/75 sm:block">
-                    {fare ? <span className="font-semibold text-white">{fare.price}</span> : km ? `${km.toLocaleString("en-GB")} km` : ""}
-                  </span>
-                  <span className="text-sm font-semibold text-white/60 transition-colors group-hover:text-sun-300">
-                    See fares
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <section className="on-dark overflow-hidden bg-[#061a13] py-16 sm:py-24">
+      <Container wide>
+        <RouteMap
+          routes={routes}
+          flightAction={flightAction}
+          intro={
+            <>
+              <h2 className="text-display-sm text-white">Where people fly from Kigali</h2>
+              <p className="mt-4 max-w-md text-[1.0625rem] leading-relaxed text-white/70">
+                Point at a city to see the route. Our desk compares the airlines for your dates and looks
+                after the ticket until you land.
+              </p>
+            </>
+          }
+        />
       </Container>
     </section>
   );
