@@ -35,7 +35,7 @@ import { getFareBoard, type FareBoard } from "@/lib/fare-board";
 import { offer } from "@/lib/offer";
 import { allDestinations, type Destination as FlightDestination } from "@/lib/flight-destinations";
 import { platformRating, recentReviews, type PublicReview } from "@/lib/reviews";
-import { FilmHero, FilmPlayButton } from "@/components/home/film-hero";
+import { FilmHero } from "@/components/home/film-hero";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
 import { InMotion, TrailPhotos } from "@/components/home/media-sections";
 import { getSite } from "@/lib/settings";
@@ -107,11 +107,11 @@ export default async function HomePage() {
 /* ==================================================================== Hero */
 
 /**
- * The hero is the Rwanda film: a silent loop full-bleed behind the type,
- * framed by Imigongo corners, with the full minute (and sound) one press
- * away. Deliberately few words: the headline, the two things we sell
- * (trips in gold, air tickets beside them), the film, and the rating once
- * there are enough reviews to mean something.
+ * The hero is the Rwanda film in HD, full-bleed behind the type, framed by
+ * Imigongo corners, with a sound button in the corner. Deliberately few
+ * words: the headline, the two things we sell (trips in gold, air tickets
+ * beside them), and the rating once there are enough reviews to mean
+ * something.
  */
 function Hero({
   title,
@@ -176,9 +176,8 @@ function Hero({
           ) : null}
         </div>
 
-        <div className="anim-rise mt-7 flex flex-col items-center gap-4 [animation-delay:680ms] sm:mt-8">
-          <FilmPlayButton />
-          {rating.value !== null && rating.count >= 5 ? (
+        {rating.value !== null && rating.count >= 5 ? (
+          <div className="anim-rise mt-7 flex justify-center [animation-delay:680ms] sm:mt-8">
             <Link
               href="/reviews"
               className="on-media inline-flex items-center gap-1.5 text-sm text-white/85 underline-offset-4 hover:underline"
@@ -187,8 +186,8 @@ function Hero({
               <span className="tnum font-semibold text-white">{rating.value.toFixed(1)}</span>
               <span>from {rating.count} travellers</span>
             </Link>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
     </FilmHero>
   );

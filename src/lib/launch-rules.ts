@@ -137,7 +137,6 @@ export const INTERACTION_PLACEMENTS = [
   "HEADER",
   "HOME_BAR",
   "HOME_FARES",
-  "HOME_FILM",
   "QUICK_ASK",
   "TRIP_WHATSAPP",
 ] as const;
