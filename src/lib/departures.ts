@@ -98,6 +98,10 @@ export type Edition = {
     priceResidentMinor: number | null;
     priceNonResidentMinor: number | null;
     priceFrom: number;
+    /** "USD", or "RWF" for editions sold in francs. */
+    currency: string;
+    /** Runs once this many places are booked (a guaranteed departure). */
+    minToRun: number | null;
     inclusions: string[];
     /** True when this edition is sold by written quote rather than booked. */
     enquiryOnly: boolean;
@@ -153,6 +157,8 @@ export async function listEditions(limit = 12): Promise<Edition[]> {
           priceResidentMinor: tour.priceResidentMinor,
           priceNonResidentMinor: tour.priceNonResidentMinor,
           priceFrom: lowestRate(tour),
+          currency: tour.currency,
+          minToRun: tour.minToRun,
           inclusions: tour.inclusions,
           enquiryOnly: tour.enquiryOnly,
         },

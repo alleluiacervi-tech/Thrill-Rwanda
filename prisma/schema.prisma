@@ -231,6 +231,21 @@ model Tour {
   /// Runs only on the dates in tour_departures. Any other start date is refused.
   fixedDepartures Boolean @default(false) @map("fixed_departures")
   departures TourDeparture[]
+  /// Offers that are one trip in several lengths or styles share a series
+  /// key; the trip page links them ("3 days · 5 days · 10 days").
+  series String?
+  /// The style within a series, e.g. "Comfort" or "Premium". Null means one style only.
+  tier String?
+  /// Per child under 12, when it differs from the adult rate. Shown as a guide; the quote confirms.
+  priceChildMinor Int? @map("price_child_minor")
+  /// Extra per person for a room alone. Prices assume two sharing.
+  singleSupplementMinor Int? @map("single_supplement_minor")
+  /// Dated editions run once this many places are booked (a guaranteed departure). Null: no minimum.
+  minToRun Int? @map("min_to_run") @db.SmallInt
+  /// Share paid to book this offer, overriding the site-wide deposit. Null: the site-wide setting.
+  depositPercent Int? @map("deposit_percent") @db.SmallInt
+  /// The balance may be paid in up to this many payments, the last due 14 days before travel. 0: one balance payment.
+  instalments Int @default(0) @db.SmallInt
   itinerary String @default("")
   suitability String @default("")
   inclusions String[] @default([])
@@ -262,6 +277,7 @@ model Tour {
   @@index([destination])
   @@index([providerId])
   @@index([collection])
+  @@index([series])
   @@map("tours")
   
 }
@@ -795,6 +811,14 @@ model SiteSettings {
   email          String?
   address        String?
   openingHours   String?  @map("opening_hours")
+
+  // Trust details shown beside prices and at checkout. Each shows only when set.
+  /// The RDB tour-operator licence number.
+  tourOperatorLicence String? @map("tour_operator_licence")
+  /// How air tickets are issued: IATA number or the accredited partner's name.
+  ticketingAccreditation String? @map("ticketing_accreditation")
+  /// Days after a trip ends to ask the traveller for a review. 0 switches the request off.
+  reviewRequestDays Int @default(2) @map("review_request_days") @db.SmallInt
 
   // Social links; the footer shows only those set.
   facebookUrl    String?  @map("facebook_url")

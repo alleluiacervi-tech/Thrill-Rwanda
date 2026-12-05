@@ -85,3 +85,21 @@ Replace before launch.
 | Private & luxury page, "The idea" | A lodge interior |
 | Sign-in and sign-up panel | Any wide Rwanda landscape |
 | Sample wedding venues (local demo data only) | Replaced when real venues are added |
+
+## Stills from the Rwanda film
+
+`film-*.jpg` are frames taken from the one-minute Rwanda film used in the
+homepage hero (`public/media/film/`), which the owner confirmed may be used
+(footage credited to Visit Rwanda in the film's end card). Used as trip
+photographs by `scripts/catalogue/trips.ts`.
+
+| File | Shows |
+|---|---|
+| `film-gorilla-face.jpg`, `film-gorilla-mother.jpg` | Mountain gorillas, Volcanoes National Park |
+| `film-giraffes-akagera.jpg`, `film-lions-akagera.jpg`, `film-elephant-akagera.jpg`, `film-hippo-akagera.jpg`, `film-game-drive.jpg`, `film-fish-eagle.jpg` | Wildlife and a game drive, Akagera National Park |
+| `film-balloon-akagera.jpg`, `film-balloon-dawn.jpg` | Hot-air balloon over Akagera |
+| `film-intore-dancer.jpg`, `film-kigali-dance.jpg`, `film-choir.jpg`, `film-basket-weaver.jpg` | Culture: Intore dance, street dance, a choir, basket weaving |
+| `film-sabyinyo-tea.jpg`, `film-tea-fields.jpg` | Tea under the Virunga volcanoes |
+| `film-nyungwe-canopy.jpg`, `film-waterfall.jpg` | Nyungwe canopy walkway and a forest waterfall |
+| `film-kivu-boat.jpg`, `film-kivu-road.jpg` | Lake Kivu |
+| `film-kigali-roundabout.jpg` | Kigali from above |

@@ -357,7 +357,7 @@ function FlightFares({ board, publications }: { board: FareBoard; publications: 
       }))
     : (board.popular.length ? board.popular.map((p) => p.place) : FALLBACK_ROUTES.map((code) => allDestinations.find((d) => d.code === code)).filter((d): d is FlightDestination => !!d))
         .slice(0, 6)
-        .map((place) => ({ place, href: `/flights?to=${place.code}#flight-request`, price: null, when: null, airline: null }));
+        .map((place) => ({ place, href: `/flights/to/${place.code.toLowerCase()}`, price: null, when: null, airline: null }));
   if (routes.length === 0) return null;
 
   return (

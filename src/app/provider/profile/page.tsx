@@ -34,7 +34,7 @@ export default async function ProviderProfilePage() {
           <div className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-sunken)] p-6">
             <h2 className="text-lg">Verification</h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
-              Your KRA PIN and licence number are checked by our team. You
+              Your RRA TIN and licence number are checked by our team. You
               can update them here, but only an admin can change your
               verification status — that&rsquo;s deliberate.
             </p>

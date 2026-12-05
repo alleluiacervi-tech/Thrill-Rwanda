@@ -28,13 +28,14 @@ import { resolveBookingSubjectDetails } from "@/lib/booking-display";
 import { bookingExtras } from "@/lib/booking-extras";
 import { DOCUMENT_ACCEPT, DOCUMENT_LABELS, requiredDocuments } from "@/lib/booking-documents";
 import { db } from "@/lib/db";
-import { nextCharge, quotedDepositPercent } from "@/lib/deposit";
+import { nextCharge, quotedDepositPercent, quotedInstalments } from "@/lib/deposit";
+import { PaymentPlan } from "@/components/booking/payment-plan";
 import { CHECKOUT_STATUSES } from "@/lib/payments";
 import { bookingPaymentAvailability } from "@/lib/collections/checkout";
 import { requireUser } from "@/lib/session";
 import { getSiteSettings } from "@/lib/settings";
 import { getSite } from "@/lib/settings";
-import { formatDateRange, formatMoney } from "@/lib/utils";
+import { formatDateRange, formatMoney, toDateInput } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Booking",
@@ -119,11 +120,13 @@ export default async function BookingDetailPage({
 
   // A confirmed booking can still owe its balance after the deposit, so it stays payable.
   const payable = (CHECKOUT_STATUSES as readonly string[]).includes(booking.status);
+  const depositSetting = (await getSiteSettings()).depositPercent;
   const charge = nextCharge(
     booking.totalMinor,
     paid,
-    quotedDepositPercent(booking.details, (await getSiteSettings()).depositPercent),
+    quotedDepositPercent(booking.details, depositSetting),
     booking.currency,
+    quotedInstalments(booking.details),
   );
   const onlinePayments = Boolean(booking.paymentInvoice) || await bookingPaymentAvailability(booking, paid);
 
@@ -272,6 +275,28 @@ export default async function BookingDetailPage({
                 <dd className="tnum">{formatMoney(outstanding, booking.currency)}</dd>
               </div>
             </dl>
+            <PaymentPlan
+              totalMinor={booking.totalMinor}
+              percent={quotedDepositPercent(booking.details, depositSetting)}
+              currency={booking.currency}
+              instalments={quotedInstalments(booking.details)}
+              startDate={toDateInput(booking.startDate)}
+              bookedOn={toDateInput(booking.createdAt)}
+              paidMinor={paid}
+            />
+            {/* Groups split the cost: one message the organiser forwards, with each person's share. */}
+            {booking.guests > 1 && outstanding > 0 && payable && site.contact.whatsapp ? (
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `${subject?.title ?? "Our trip"} (${formatDateRange(booking.startDate, booking.endDate)}): each person's share is ${formatMoney(Math.ceil(booking.totalMinor / booking.guests), booking.currency)}. Pay ${site.name} by mobile money or card quoting booking ${booking.reference}, or message them on WhatsApp ${site.contact.whatsappNumber}.`,
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 flex items-center justify-center gap-2 rounded-full border border-[var(--line-strong)] px-4 py-2.5 text-sm font-semibold transition-colors hover:border-[#25D366]"
+              >
+                Share each person&rsquo;s cost ({formatMoney(Math.ceil(booking.totalMinor / booking.guests), booking.currency)}) on WhatsApp
+              </a>
+            ) : null}
 
             {booking.paymentInvoice && (!payable || !outstanding) ? (
               <Button href={`/checkout/${booking.reference}/pay`} variant="outline" className="mt-5 w-full">View payment receipts</Button>

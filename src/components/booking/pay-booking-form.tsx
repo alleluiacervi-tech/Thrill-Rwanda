@@ -25,7 +25,7 @@ export function PayBookingForm({
   reference: string;
   amount: string;
   /** Which payment this is, so the button says what is actually being charged. */
-  kind?: "full" | "deposit" | "balance";
+  kind?: "full" | "deposit" | "balance" | "instalment";
   /** What will still be owed after a deposit. */
   balanceAfter?: string;
 }) {
@@ -72,6 +72,8 @@ export function PayBookingForm({
             ? `Pay ${amount} deposit`
             : kind === "balance"
               ? `Pay balance ${amount}`
+              : kind === "instalment"
+                ? `Pay next instalment ${amount}`
               : `Pay ${amount}`}
         </Button>
       )}

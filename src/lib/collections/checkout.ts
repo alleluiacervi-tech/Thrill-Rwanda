@@ -6,7 +6,7 @@ import { canFinance } from "@/lib/finance-rules";
 import { quoteContentHash } from "@/lib/quote-render";
 import type { QuoteSnapshot } from "@/lib/quote-rules";
 import { getSiteSettings, paysOnline } from "@/lib/settings";
-import { depositMinor, quotedDepositPercent } from "@/lib/deposit";
+import { depositFor, quotedDepositPercent, quotedInstalments } from "@/lib/deposit";
 import { storedTrip } from "@/lib/flight-stored-trip";
 import { paymentOrigin } from "./urubuto";
 import { configuredGateways } from "./registry";
@@ -169,12 +169,11 @@ export async function bookingPaymentAvailability(booking: {
 }, paid: number) {
   if (!["TOUR", "VEHICLE"].includes(booking.serviceType) || !(await paysOnline(booking.serviceType))) return false;
   const deposit = bookingDeposit(booking, (await getSiteSettings()).depositPercent);
-  return Boolean((await routedPaymentMethods(booking.currency, invoiceCharge(booking.totalMinor, paid, deposit))).length);
+  return Boolean((await routedPaymentMethods(booking.currency, invoiceCharge(booking.totalMinor, paid, deposit, quotedInstalments(booking.details), booking.currency))).length);
 }
 
 function bookingDeposit(booking: { currency: string; totalMinor: number; details: unknown }, fallback: number) {
-  const percent = quotedDepositPercent(booking.details, fallback);
-  return booking.currency === "RWF" ? Math.ceil(booking.totalMinor * percent / 100) : depositMinor(booking.totalMinor, percent);
+  return depositFor(booking.totalMinor, quotedDepositPercent(booking.details, fallback), booking.currency);
 }
 
 async function readInvoice(access: CollectionAccess) {
@@ -204,7 +203,7 @@ export async function prepareBookingInvoice(reference: string, customerId: strin
       where: { bookingId: row.id, status: "SUCCEEDED", currency: row.currency }, _sum: { amountMinor: true },
     });
     const depositMinor = bookingDeposit(row, settings.depositPercent);
-    if (!(await routedPaymentMethods(row.currency, invoiceCharge(row.totalMinor, paid._sum.amountMinor ?? 0, depositMinor), tx)).length) return false;
+    if (!(await routedPaymentMethods(row.currency, invoiceCharge(row.totalMinor, paid._sum.amountMinor ?? 0, depositMinor, quotedInstalments(row.details), row.currency), tx)).length) return false;
     await tx.paymentInvoice.create({
       data: { bookingId: row.id, number: invoiceNumber(), currency: row.currency, totalMinor: row.totalMinor, depositMinor },
     });
@@ -217,7 +216,7 @@ export async function collectionCheckout(access: CollectionAccess) {
   if (!invoice) return null;
   const paid = await invoiceBalance(invoice, db);
   const attempt = openAttempt(invoice) ?? invoice.attempts[0];
-  const amount = invoiceCharge(invoice.totalMinor, paid, invoice.depositMinor);
+  const amount = invoiceCharge(invoice.totalMinor, paid, invoice.depositMinor, quotedInstalments(invoice.booking?.details), invoice.currency);
   const legacyOpen = invoice.bookingId && await db.payment.count({
     where: { bookingId: invoice.bookingId, gateway: "PESAPAL", status: { in: ["INITIATED", "PENDING"] } },
   });
@@ -352,7 +351,7 @@ export async function beginCollection(access: CollectionAccess, input: NewPaymen
       where: { caseId: invoice.caseId, status: "ACTIVE", receipt: { status: "PENDING" } },
     })) throw new CollectionError("Finance is checking a bank transfer for this invoice.");
     const paid = await invoiceBalance(invoice, tx);
-    const amountMinor = invoiceCharge(invoice.totalMinor, paid, invoice.depositMinor);
+    const amountMinor = invoiceCharge(invoice.totalMinor, paid, invoice.depositMinor, quotedInstalments(invoice.booking?.details), invoice.currency);
     if (amountMinor !== input.expectedMinor) throw new CollectionError("The amount due changed. Refresh and review the new total.");
     const gateway = isFxportInvoice(invoice)
       ? (await collectionRoutes(invoice.currency, amountMinor, tx)).find(r => r.gateway.provider.environment === "live" && r.methods.includes(input.method))?.gateway

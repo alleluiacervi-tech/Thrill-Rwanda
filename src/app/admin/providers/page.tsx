@@ -186,7 +186,7 @@ export default async function AdminProvidersPage({
                         </span>
                         <span className="block text-2xs text-[var(--ink-faint)]">
                           {p.licenceNumber ? `Reg ${p.licenceNumber}` : "No registration on file"}
-                          {p.kraPin ? ` · KRA ${p.kraPin}` : ""}
+                          {p.kraPin ? ` · TIN ${p.kraPin}` : ""}
                         </span>
                       </div>
                     </div>

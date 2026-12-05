@@ -345,7 +345,7 @@ export function SignUpWizard() {
           name="registrationNumber"
           hint="Optional now — required before you're verified."
         />
-        <Field label="KRA PIN / Tax ID" name="taxId" />
+        <Field label="RRA TIN (tax number)" name="taxId" />
         <Field
           label="City"
           name="city"

@@ -210,6 +210,12 @@ export async function adminAnalytics(range: Range) {
     HOME_HERO: "Homepage hero",
     HOME_SERVICES: "Homepage services",
     SERVICE_REQUEST: "Service pages",
+    HEADER: "Header button",
+    HOME_BAR: "Phone product bar",
+    HOME_FARES: "Homepage fares",
+    HOME_FILM: "Watch the film",
+    QUICK_ASK: "Quick price requests",
+    TRIP_WHATSAPP: "WhatsApp from a trip",
   };
   const serviceName: Record<string, string> = {
     FLIGHT: "Flights",
