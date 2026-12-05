@@ -336,7 +336,9 @@ export default async function TemberaPage() {
               <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
                 {bookable
                   ? "Choose a date, pick the rate that matches your ID and pay to secure your place."
-                  : "Choose a date and ask for a place. We confirm the price and your seat in writing."}
+                  : "Choose a date and ask for a place. We confirm the price and your seat in writing."}{" "}
+                Every edition is guaranteed once enough people book; if one ever does not run, you get a full
+                refund or a free move to the next date.
               </p>
               <div className="mt-10 lg:mt-14">
                 <EditionsExplorer editions={editions} bookable={bookable} />
