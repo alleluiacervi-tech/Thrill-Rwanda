@@ -20,16 +20,36 @@ import { todayInRwanda } from "@/lib/flight-enquiry-schema";
 import type { Faq } from "@/lib/journeys";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
-import { shopAvailability } from "@/lib/flight-shop";
+import { shopAvailability, type ShopAvailability } from "@/lib/flight-shop";
 import { getCurrentUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Flights",
-  description:
-    "Plan your flight with Thrill Rwanda. Choose your route and our Kigali travel desk checks fares for your dates and sends them in writing. Nothing is charged until you accept.",
-  alternates: { canonical: "/flights" },
-};
+
+const quoteDescription =
+  "Tell us where you are flying. Our desk in Kigali compares airlines for your dates and sends you the fares in writing.";
+const liveDescription =
+  "Search live fares, pay in francs and get your e-ticket by email. Our Kigali desk stays with your booking until you land.";
+
+/** Same switch as the page: online booking only when the shop is actually open. */
+function bookingOnline(shop: ShopAvailability, query: Record<string, string | string[] | undefined>) {
+  return (process.env.NODE_ENV !== "production" && query.online === "1") ||
+    (shop.open && (shop.config.provider === "fxport" || (!!shop.pricing && !!shop.ownerId)));
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const [query, viewer] = await Promise.all([searchParams, getCurrentUser()]);
+  const shop = await shopAvailability(viewer);
+  const online = bookingOnline(shop, query);
+  return {
+    title: "Flights",
+    description: online ? liveDescription : quoteDescription,
+    alternates: { canonical: "/flights" },
+  };
+}
 
 const FORM_ID = "flight-request";
 
@@ -94,8 +114,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
   // Live fares open to this visitor: everyone once Admin opens online booking, staff before that.
   const shop = await shopAvailability(viewer);
   // ?online=1 previews the online-booking wording locally; never in production.
-  const online = (process.env.NODE_ENV !== "production" && query.online === "1") ||
-    (shop.open && (shop.config.provider === "fxport" || (!!shop.pricing && !!shop.ownerId)));
+  const online = bookingOnline(shop, query);
   // Sample fares to review the design locally; never in production.
   const fares: FareBoard = process.env.NODE_ENV !== "production" && query.fares === "sample" ? sampleFareBoard(query.source === "skyscanner" ? "skyscanner" : "duffel") : live;
   const priced = fares.cheap.length > 0 || fares.deals.length > 0;
@@ -254,7 +273,11 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
         publications={publications}
         eyebrow="When you land"
         title={<>Arrive to <em className="text-sun-400">everything ready</em></>}
-        lede="Add an airport pickup, a room or a day in Kigali to the same request. One desk, one written quote."
+        lede={
+          online
+            ? "Add an airport pickup, a room or a day in Kigali. Ask the desk, or use the links, and they can sit with the same booking."
+            : "Add an airport pickup, a room or a day in Kigali to the same request. One desk, one written quote."
+        }
       />
     </PageShell>
   );

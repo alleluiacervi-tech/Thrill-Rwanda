@@ -10,13 +10,21 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { listHotels, type CatalogueHotel } from "@/lib/catalogue";
 import { destinationImages } from "@/lib/images";
+import { robotsForCount } from "@/lib/search-visibility";
 
-export const metadata: Metadata = {
-  title: "Hotels, Lodges & Camps in Rwanda",
-  description:
-    "Explore Rwanda stays and ask the desk to check room options, inclusions and prices for your dates.",
-  alternates: { canonical: "/hotels" },
-};
+const hotelsDescription =
+  "Explore Rwanda stays and ask the desk to check room options, inclusions and prices for your dates.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const count = await listHotels().then((rows) => rows.length).catch(() => 0);
+  const robots = robotsForCount(count);
+  return {
+    title: "Hotels, Lodges & Camps in Rwanda",
+    description: hotelsDescription,
+    alternates: { canonical: "/hotels" },
+    ...(robots ? { robots } : {}),
+  };
+}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -102,7 +110,8 @@ export default async function HotelsPage({
     Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0]! : v ?? ""]),
   ) as Record<string, string>;
 
-  const all = applyFilters(await listHotels(), sp);
+  const catalogue = await listHotels();
+  const all = applyFilters(catalogue, sp);
   const { page, items: results } = paginateList(sp, all, 12);
 
   return (
@@ -110,7 +119,11 @@ export default async function HotelsPage({
       <PageHero
         eyebrow="Hotels & Concierge"
         title="Somewhere good to land"
-        lede="Beach lodges, tented camps and serviced city apartments. We visit and verify each one before it goes on the platform."
+        lede={
+          catalogue.length
+            ? "Stays listed for Rwanda. Ask the desk to check room options, inclusions and prices for your dates."
+            : "Ask the desk to check a stay for your dates. Nothing is listed on this page yet."
+        }
         crumbs={[{ label: "Hotels" }]}
         image={destinationImages["lake-kivu"]}
       />
@@ -137,11 +150,11 @@ export default async function HotelsPage({
         ) : (
           <div className="mx-auto max-w-md py-20 text-center">
             <p className="font-display text-6xl text-clay-300">—</p>
-            <h2 className="mt-6 text-2xl">No properties match</h2>
+            <h2 className="mt-6 text-2xl">{catalogue.length === 0 ? "No stays are listed yet" : "No properties match"}</h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
-              We work with more properties than are listed here. Tell us the
-              area and dates and the concierge desk will come back with
-              options.
+              {catalogue.length === 0
+                ? "Tell us the area and dates and the desk will check what is available."
+                : "No stays are listed for this search. Tell us the area and dates and the desk will check what is available."}
             </p>
             <div className="mt-8 flex justify-center gap-3">
               <Button href="/hotels" variant="outline">

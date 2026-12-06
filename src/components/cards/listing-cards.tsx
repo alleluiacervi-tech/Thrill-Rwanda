@@ -206,7 +206,7 @@ export function DestinationPanel({
   const hasCounts = destination.stays + destination.tours > 0;
   return (
     <Link
-      href={`/tours?q=${encodeURIComponent(destination.name)}`}
+      href="/tours"
       className={cn(
         "group @container relative block min-w-0 overflow-hidden rounded-[var(--radius-card)] bg-forest-950 focus-visible:outline-offset-4",
         className,

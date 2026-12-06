@@ -32,10 +32,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const place = placeFor((await params).code);
   if (!place) return {};
+  const canonical = `/flights/to/${place.code.toLowerCase()}`;
   return {
     title: `Flights from Kigali to ${place.city}`,
-    description: `Fares between Kigali and ${place.city}, ${countryName(place.country)}, checked by our Kigali travel desk. Compare airlines, get a fare alert, and add a trip in Rwanda.`,
-    alternates: { canonical: `/flights/to/${place.code.toLowerCase()}` },
+    description: `Fares between Kigali and ${place.city}, ${countryName(place.country)}. Prices from the fare check are shown when one is stored; otherwise the desk checks your dates.`,
+    alternates: { canonical },
+    openGraph: { url: canonical },
   };
 }
 

@@ -2,8 +2,10 @@ import { getPublications } from "@/lib/publication";
 import { visiblePath } from "@/lib/launch-rules";
 import type { MetadataRoute } from "next";
 import { listHotels, listTours, listVehicles } from "@/lib/catalogue";
+import { listEditions } from "@/lib/departures";
 import { TEMBERA, collections } from "@/lib/journeys";
 import { allDestinations } from "@/lib/flight-destinations";
+import { emptyPublicCataloguePaths } from "@/lib/search-visibility";
 import { site } from "@/lib/site";
 
 // Step 19. Built from the live catalogue, refreshed hourly.
@@ -14,6 +16,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const publications = await getPublications();
   const now = new Date();
   const url = (path: string) => `${site.url}${path}`;
+
+  // A database hiccup yields no catalogue rows, so those doors drop out rather
+  // than advertising an empty list. Fixed pages above the catalogues still ship.
+  const [tours, hotels, vehicles, editions] = await Promise.all([
+    listTours().catch(() => []),
+    listHotels().catch(() => []),
+    listVehicles().catch(() => []),
+    listEditions().catch(() => []),
+  ]);
+  const omitted = new Set(emptyPublicCataloguePaths({
+    tours: tours.length,
+    hotels: hotels.length,
+    vehicles: vehicles.length,
+    editions: editions.length,
+  }));
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { path: "/", priority: 1, changeFrequency: "daily" as const },
@@ -36,17 +53,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/corporate", priority: 0.7, changeFrequency: "monthly" as const },
     { path: "/about", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "/contact", priority: 0.6, changeFrequency: "monthly" as const },
-  ].filter(r => visiblePath(r.path, publications)).map((r) => ({
+  ].filter(r => visiblePath(r.path, publications) && !omitted.has(r.path)).map((r) => ({
     url: url(r.path),
     lastModified: now,
     changeFrequency: r.changeFrequency,
     priority: r.priority,
   }));
-
-  // A database hiccup still yields a valid sitemap of the fixed pages.
-  const [tours, hotels, vehicles] = await Promise.all([listTours(), listHotels(), listVehicles()]).catch(
-    () => [[], [], []] as [Awaited<ReturnType<typeof listTours>>, Awaited<ReturnType<typeof listHotels>>, Awaited<ReturnType<typeof listVehicles>>],
-  );
 
   const tourRoutes: MetadataRoute.Sitemap = tours.map((t) => ({
     url: url(`/tours/${t.slug}`),

@@ -1,11 +1,25 @@
+import { headers } from "next/headers";
 import { PageShell } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { primaryNav } from "@/lib/site";
 import { getSite } from "@/lib/settings";
+import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata = { title: "Page not found", robots: { index: false, follow: true } };
+const notFoundDescription = "That page is not on this site.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const path = (await headers()).get("x-pathname") || "/";
+  return {
+    title: "Page not found",
+    description: notFoundDescription,
+    robots: { index: false, follow: true },
+    alternates: { canonical: path },
+    openGraph: { url: path, description: notFoundDescription },
+    twitter: { description: notFoundDescription },
+  };
+}
 
 export default async function NotFound() {
   const site = await getSite();
@@ -67,7 +81,7 @@ export default async function NotFound() {
           </div>
 
           <p className="mt-8 text-sm text-forest-300">
-            Or call {site.contact.phone} — daily, 7am to 9pm EAT.
+            Or call {site.contact.phone}.
           </p>
         </Container>
       </section>

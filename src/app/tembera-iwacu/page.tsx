@@ -31,17 +31,27 @@ import {
   RESIDENCY_HINTS,
   RESIDENCY_LABELS,
 } from "@/lib/residency";
+import { robotsForCount } from "@/lib/search-visibility";
 import { getSite } from "@/lib/settings";
 
 // The request form needs a fresh submission token on every load.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: `${TEMBERA.name}: all-inclusive journeys across Rwanda`,
-  description:
-    "Join a dated, all-inclusive edition across Rwanda. Transport, meals, stays, a guide and entries in one booking, for Rwandans, residents and visitors.",
-  alternates: { canonical: TEMBERA.href },
-};
+const openDescription =
+  "Join a dated, all-inclusive edition across Rwanda. Transport, meals, stays, a guide and entries in one booking, for Rwandans, residents and visitors.";
+const waitingDescription =
+  "Tembera i Wacu editions are not open for booking yet. Leave your details and the desk will write when a date is scheduled.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const count = await listEditions().then((rows) => rows.length).catch(() => 0);
+  const robots = robotsForCount(count);
+  return {
+    title: `${TEMBERA.name}: all-inclusive journeys across Rwanda`,
+    description: count > 0 ? openDescription : waitingDescription,
+    alternates: { canonical: TEMBERA.href },
+    ...(robots ? { robots } : {}),
+  };
+}
 
 const run = [
   ["Choose an edition", "Pick the dates and the route that suit you, and book your place."],
