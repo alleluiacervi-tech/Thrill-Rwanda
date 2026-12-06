@@ -21,7 +21,8 @@
  */
 import { db } from "@/lib/db";
 import { duffel } from "@/lib/duffel/client";
-import { toMinor } from "@/lib/duffel/mapping";
+import { durationText, toMinor } from "@/lib/duffel/mapping";
+import { durationMinutes as minutesFromText } from "@/lib/flight-itinerary";
 import type { DuffelOffer, DuffelOfferRequest } from "@/lib/duffel/types";
 import { isFareSource, sourceReadiness, type FareSource } from "@/lib/fare-sources";
 import { KIGALI } from "@/lib/flight-destinations";
@@ -67,7 +68,24 @@ export function cheapestOffer(offers: DuffelOffer[]): DuffelOffer | null {
   return best;
 }
 
-type Found = { departureDate: string; currency: string; totalMinor: number; airline: string; stops: number; checkedAt: Date };
+type Found = {
+  departureDate: string;
+  currency: string;
+  totalMinor: number;
+  airline: string;
+  stops: number;
+  checkedAt: Date;
+  /** Set only from a duration the source sent. Never guessed. */
+  durationMinutes: number | null;
+};
+
+/** Minutes from an ISO 8601 slice duration (Duffel). Null when the source omitted it or it does not parse. */
+export function sliceDurationMinutes(iso: string | null | undefined): number | null {
+  const text = durationText(iso);
+  if (!text) return null;
+  const minutes = minutesFromText(text);
+  return Number.isFinite(minutes) && minutes > 0 ? minutes : null;
+}
 type Search = (destination: string, departureDate: string) => Promise<Found | null>;
 
 function duffelSearch(now: Date): Search {
@@ -91,6 +109,7 @@ function duffelSearch(now: Date): Search {
       totalMinor: toMinor(offer.total_amount, offer.total_currency),
       airline: offer.owner?.name ?? "",
       stops: Math.max(0, (offer.slices?.[0]?.segments?.length ?? 1) - 1),
+      durationMinutes: sliceDurationMinutes(offer.slices?.[0]?.duration),
       checkedAt: now,
     };
   };
@@ -111,12 +130,14 @@ function fxportSearch(now: Date): Search {
       if (!best || fare.totalMinor < best.totalMinor) best = fare;
     }
     if (!best) return null;
+    const minutes = best.slices[0]?.minutes;
     return {
       departureDate,
       currency: best.currency,
       totalMinor: best.totalMinor,
       airline: best.airline.name,
       stops: best.slices[0]?.stops ?? 0,
+      durationMinutes: typeof minutes === "number" && Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : null,
       checkedAt: now,
     };
   };
@@ -135,6 +156,8 @@ function skyscannerSearch(now: Date): Search {
       totalMinor: toMinor(fare.amount.toFixed(2), config.currency),
       airline: fare.airline,
       stops: fare.stops,
+      // Skyscanner indicative quotes say direct or not. They do not include a duration.
+      durationMinutes: null,
       checkedAt: fare.foundAt,
     };
   };
@@ -158,6 +181,8 @@ function travelpayoutsSearch(now: Date): Search {
       totalMinor: toMinor(fare.amount.toFixed(2), config.currency),
       airline: fare.airline,
       stops: fare.stops,
+      // prices_for_dates has price, airline, date and transfers. It does not include a duration.
+      durationMinutes: null,
       // The cache gives no time of its own; this is when we read it.
       checkedAt: now,
     };
@@ -203,6 +228,7 @@ export async function runFareWatch(now = new Date(), chosen?: FareSource): Promi
             totalMinor: found.totalMinor,
             airline: found.airline,
             stops: found.stops,
+            durationMinutes: found.durationMinutes,
             source,
             checkedAt: found.checkedAt,
           },

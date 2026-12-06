@@ -3,8 +3,8 @@
  *
  * A route is indexable only from fare observations already stored. This file
  * does not fetch fares and does not fill in an airline, a duration, or a price.
- * Flight duration is not a column on fare_snapshots, so a real read fails that
- * check until a duration is actually stored.
+ * A missing duration is not a failure. Duration is stated, and required, only
+ * when an observation for that route already has one stored.
  */
 
 export const ROUTE_OBSERVATION_DAYS = 60;
@@ -58,7 +58,7 @@ export function countWords(text: string) {
 export function routeSpecificCopy(city: string, code: string, observations: RouteObservation[]) {
   const names = airlineNames(observations);
   const nonstop = observations.filter((row) => row.stops === 0).length;
-  const durations = observations.filter((row) => row.durationMinutes != null && row.durationMinutes > 0);
+  const durations = [...new Set(observations.flatMap((row) => (row.durationMinutes != null && row.durationMinutes > 0 ? [row.durationMinutes] : [])))];
   const lines = [
     `Stored observations for Kigali (KGL) to ${city} (${code}) in the last ${ROUTE_OBSERVATION_DAYS} days: ${observations.length}.`,
     names.length
@@ -71,10 +71,10 @@ export function routeSpecificCopy(city: string, code: string, observations: Rout
         : nonstop === 0
           ? `Nonstop: no. None of the ${observations.length} ${observations.length === 1 ? "observation is" : "observations are"} stored as nonstop.`
           : `Nonstop: mixed. ${nonstop} ${nonstop === 1 ? "observation is" : "observations are"} stored as nonstop and ${observations.length - nonstop} ${observations.length - nonstop === 1 ? "is" : "are"} not.`,
-    durations.length === 0
-      ? "Flight duration: not stored on these observations."
-      : `Flight duration stored, in minutes, on ${durations.length} observations: ${[...new Set(durations.map((row) => row.durationMinutes))].join(", ")}.`,
   ];
+  if (durations.length) {
+    lines.push(`Flight duration stored, in minutes, on these observations: ${durations.join(", ")}.`);
+  }
   const checked = observations.map((row) => row.checkedAt.getTime()).sort((a, b) => a - b);
   if (checked.length) {
     lines.push(
@@ -83,8 +83,9 @@ export function routeSpecificCopy(city: string, code: string, observations: Rout
   }
   for (const row of observations) {
     const airline = row.airline.trim() || "no airline name stored";
+    const duration = row.durationMinutes != null && row.durationMinutes > 0 ? `, duration ${row.durationMinutes} minutes` : "";
     lines.push(
-      `Checked ${isoDay(row.checkedAt)} UTC, departing ${isoDay(row.departureDate)}, ${airline}, ${stopsText(row.stops)}, source ${row.source}.`,
+      `Checked ${isoDay(row.checkedAt)} UTC, departing ${isoDay(row.departureDate)}, ${airline}, ${stopsText(row.stops)}${duration}, source ${row.source}.`,
     );
   }
   return lines.join(" ");
@@ -101,8 +102,10 @@ export function assessStoredRoute(city: string, code: string, observations: Rout
   if (airlineNames(observations).length === 0) {
     reasons.push("no airline name is stored on those observations");
   }
-  if (!observations.some((row) => row.durationMinutes != null && row.durationMinutes > 0)) {
-    reasons.push("flight duration is not stored on these observations");
+  // Missing duration is not a failure. A duration that was stored has to appear in the copy.
+  const storedDurations = observations.flatMap((row) => (row.durationMinutes != null && row.durationMinutes > 0 ? [row.durationMinutes] : []));
+  if (storedDurations.some((minutes) => !copy.includes(`${minutes} minutes`))) {
+    reasons.push("a stored flight duration is missing from the route copy");
   }
   if (observations.length === 0 || observations.some((row) => typeof row.stops !== "number" || !Number.isFinite(row.stops))) {
     reasons.push("nonstop yes/no cannot be stated from the stored stops");

@@ -12,7 +12,7 @@ export type RouteObservationRead =
  * Fare snapshots already stored for Kigali, last 60 days.
  * A connection failure is `reachable: false`. Callers must leave indexing
  * unchanged in that case. An empty map is a real zero, not a guess.
- * Duration is always null: fare_snapshots does not store one.
+ * duration_minutes is null when that source did not send one. A null is not a failed gate.
  */
 export const readRouteObservations = cache(async (): Promise<RouteObservationRead> => {
   const since = new Date(Date.now() - ROUTE_OBSERVATION_DAYS * 86_400_000);
@@ -28,6 +28,7 @@ export const readRouteObservations = cache(async (): Promise<RouteObservationRea
         currency: true,
         totalMinor: true,
         source: true,
+        durationMinutes: true,
       },
       orderBy: [{ destination: "asc" }, { checkedAt: "asc" }],
     });
@@ -42,7 +43,7 @@ export const readRouteObservations = cache(async (): Promise<RouteObservationRea
         currency: row.currency,
         totalMinor: row.totalMinor,
         source: row.source,
-        durationMinutes: null,
+        durationMinutes: row.durationMinutes != null && row.durationMinutes > 0 ? row.durationMinutes : null,
       });
       byDestination.set(row.destination, list);
     }

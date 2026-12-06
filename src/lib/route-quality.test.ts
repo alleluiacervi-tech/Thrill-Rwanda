@@ -18,23 +18,22 @@ function observation(partial: Partial<RouteObservation> = {}): RouteObservation 
 }
 
 describe("route quality gate", () => {
-  it("fails an empty read on every requirement and does not invent a duration", () => {
+  it("fails an empty read without treating a missing duration as a failure", () => {
     const gate = assessStoredRoute("Nairobi", "NBO", []);
     expect(gate.index).toBe(false);
     expect(gate.reasons).toEqual([
       "fewer than 5 observations in the last 60 days (0)",
       "no airline name is stored on those observations",
-      "flight duration is not stored on these observations",
       "nonstop yes/no cannot be stated from the stored stops",
       `route-specific copy is ${gate.words} words, under 150`,
     ]);
     expect(gate.copy).toContain("Stored observations for Kigali (KGL) to Nairobi (NBO)");
-    expect(gate.copy).not.toMatch(/\d+\s*h/);
+    expect(gate.copy).not.toContain("Flight duration");
     expect(gate.words).toBe(countWords(gate.copy));
     expect(gate.words).toBeLessThan(MIN_ROUTE_WORDS);
   });
 
-  it("still fails when five observations have an airline and stops but no duration", () => {
+  it("does not fail five observations that have an airline and stops but no duration", () => {
     const rows = Array.from({ length: 5 }, (_, i) =>
       observation({
         checkedAt: day(`2026-11-${String(10 + i).padStart(2, "0")}`),
@@ -44,16 +43,30 @@ describe("route quality gate", () => {
     );
     const gate = assessStoredRoute("Nairobi", "NBO", rows);
     expect(gate.index).toBe(false);
-    expect(gate.reasons.some((reason) => reason.startsWith("fewer than"))).toBe(false);
-    expect(gate.reasons.some((reason) => reason.includes("airline"))).toBe(false);
-    expect(gate.reasons.some((reason) => reason.includes("nonstop"))).toBe(false);
-    expect(gate.reasons).toContain("flight duration is not stored on these observations");
+    expect(gate.reasons).toEqual([`route-specific copy is ${gate.words} words, under 150`]);
+    expect(gate.copy).not.toContain("Flight duration");
     expect(gate.copy).toContain("Airlines named on those observations: RwandAir, Uganda Airlines.");
     expect(gate.copy).toContain("Nonstop: mixed. 1 observation is stored as nonstop and 4 are not.");
     expect(gate.copy).not.toContain("10000");
   });
 
-  it("indexes only when duration is stored and the specific copy is long enough", () => {
+  it("indexes a long enough route with no stored duration", () => {
+    const rows = Array.from({ length: 12 }, (_, i) =>
+      observation({
+        airline: i % 3 === 0 ? "RwandAir" : "Kenya Airways",
+        stops: i % 4 === 0 ? 0 : 1,
+        checkedAt: day(`2026-10-${String(10 + i).padStart(2, "0")}`),
+        departureDate: day(`2026-12-${String(10 + (i % 9)).padStart(2, "0")}`),
+      }),
+    );
+    const gate = assessStoredRoute("Nairobi", "NBO", rows);
+    expect(gate.words).toBeGreaterThanOrEqual(MIN_ROUTE_WORDS);
+    expect(gate.index).toBe(true);
+    expect(gate.reasons).toEqual([]);
+    expect(gate.copy).not.toContain("Flight duration");
+  });
+
+  it("states a duration only when one is stored, and still indexes", () => {
     const rows = Array.from({ length: 12 }, (_, i) =>
       observation({
         airline: i % 3 === 0 ? "RwandAir" : "Kenya Airways",
@@ -68,6 +81,7 @@ describe("route quality gate", () => {
     expect(gate.words).toBeGreaterThanOrEqual(MIN_ROUTE_WORDS);
     expect(gate.index).toBe(true);
     expect(gate.reasons).toEqual([]);
-    expect(gate.copy).toContain("Flight duration stored, in minutes, on 12 observations: 95.");
+    expect(gate.copy).toContain("Flight duration stored, in minutes, on these observations: 95.");
+    expect(gate.copy).toContain("duration 95 minutes");
   });
 });
