@@ -4,6 +4,7 @@ import { Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
 import { filterMeetingSpaces, layouts, meetingCapacity, spaceTypes, type MeetingSpace, type MeetingVenue } from "@/lib/meeting-directory";
+import { venuePath, venueSource } from "@/lib/venue-page";
 
 type Search = Record<string, string | string[] | undefined>;
 const single = (value: Search[string]) => typeof value === "string" ? value : "";
@@ -21,7 +22,11 @@ export function MeetingDirectory({ search, catalogue }: {
   const count = single(search.attendees);
   const attendees = /^\d{1,5}$/.test(count) ? Math.min(Number(count), 10000) : 0;
   const filtered = Boolean(query || venue || type || layout || attendees);
-  const spaces = filterMeetingSpaces({ venue, query, type, layout, attendees }, catalogue);
+  const sourced = new Set(meetingVenues.filter((item) => venueSource(item)).map((item) => item.slug));
+  const visibleSpaces = catalogue.spaces.map((space) =>
+    sourced.has(space.venue) ? space : { ...space, capacities: {}, publishedMaximum: undefined },
+  );
+  const spaces = filterMeetingSpaces({ venue, query, type, layout, attendees }, { venues: meetingVenues, spaces: visibleSpaces });
   const compare = [search.compare].flat().filter((value): value is string => typeof value === "string");
   const matches = spaces.filter((space) => compare.includes(`${space.venue}/${space.id}`));
   const selected = matches.slice(0, 4);
@@ -150,10 +155,12 @@ export function MeetingDirectory({ search, catalogue }: {
                 <p className="flex items-center gap-2 text-sm">
                   <Building2 className="size-4" aria-hidden /> {property.kind}
                 </p>
-                <h3 className="mt-2 text-2xl">{property.name}</h3>
+                <h3 className="mt-2 text-2xl">
+                  <Link href={venuePath(property.slug)} className="underline underline-offset-4">{property.name}</Link>
+                </h3>
                 <p className="mt-2">{property.description}</p>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                  <Link href={`/events-business?venue=${property.slug}#request`} aria-label={`Enquire about ${property.name}`} className="underline underline-offset-4">
+                  <Link href={`${venuePath(property.slug)}#request`} aria-label={`Enquire about ${property.name}`} className="underline underline-offset-4">
                     Enquire about this property
                   </Link>
                   {property.source && (
@@ -187,7 +194,8 @@ export function MeetingDirectory({ search, catalogue }: {
                           </p>
                         )}
                         <Link
-                          href={`/events-business?${new URLSearchParams({ venue: property.slug, room: space.id, ...(attendees ? { attendees: String(attendees) } : {}), ...(layout ? { layout } : {}) })}#request`}
+                          href={`${venuePath(property.slug)}?${new URLSearchParams({ room: space.id, ...(attendees ? { attendees: String(attendees) } : {}), ...(layout ? { layout } : {}) })}#request`}
+                          rel="nofollow"
                           aria-label={`Enquire about ${space.name} at ${property.name}`}
                           className="mt-2 inline-block text-sm font-semibold underline underline-offset-4"
                         >

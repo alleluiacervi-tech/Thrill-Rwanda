@@ -71,7 +71,6 @@ function useScrollState() {
   return state;
 }
 
-const toursFor = (name: string) => `/tours?destination=${encodeURIComponent(name)}`;
 
 /** The item that opens the panel, and the section it stays lit for. */
 const PANEL_HREF = "/experiences";
@@ -447,7 +446,7 @@ function ExperiencesPanel({
             {destinations.map((d) => (
               <li key={d.slug}>
                 <Link
-                  href={toursFor(d.name)}
+                  href="/tours"
                   onClick={onNavigate}
                   className="group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-white focus-visible:bg-white"
                 >

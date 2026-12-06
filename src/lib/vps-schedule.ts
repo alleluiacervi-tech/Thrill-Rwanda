@@ -30,6 +30,8 @@ export const VPS_JOBS: ScheduledJob[] = [
   { name: "review-requests", path: "/api/cron/review-requests", dailyAt: "10:00" },
   // Unanswered quotes back on the owner's list on days 2, 5 and 10 (src/lib/quote-follow-ups.ts).
   { name: "quote-follow-ups", path: "/api/cron/quote-follow-ups", dailyAt: "08:00" },
+  // Facts registry entries past their review date (src/lib/facts.ts). Same moment as the Vercel cron (04:30 UTC).
+  { name: "facts-review", path: "/api/cron/facts", dailyAt: "06:30" },
 ];
 
 const KIGALI_OFFSET_MINUTES = 120;

@@ -15,6 +15,8 @@ export type Reel = {
   place: string;
   /** Seconds, shown on the card. */
   duration: number;
+  /** The day the clip went up on the site (git history), for VideoObject uploadDate. */
+  publishedOn: string;
   /** The clip's real pixel size, so a frame of another shape can show it whole instead of zooming. */
   width: number;
   height: number;
@@ -50,10 +52,10 @@ export function cropStyle(cropTop?: number): CSSProperties | undefined {
 const GORILLA_CROP: Crop = { cropTop: 0.21, maxZoom: 1.6 };
 
 export const reels: Reel[] = [
-  { src: "/media/videos/mountain-gorilla.m4v", poster: "/media/posters/mountain-gorilla.webp", title: "Face to face with a mountain gorilla", place: "Volcanoes National Park", duration: 18, width: 720, height: 1280, ...GORILLA_CROP },
-  { src: "/media/videos/lake-kivu-aerial.m4v", poster: "/media/posters/lake-kivu-aerial.webp", title: "Lake Kivu from above", place: "Western Province", duration: 27, width: 720, height: 1280 },
-  { src: "/media/videos/crater-lake.m4v", poster: "/media/posters/crater-lake.webp", title: "The crater lake above the clouds", place: "Virunga volcanoes", duration: 14, width: 720, height: 720 },
-  { src: "/media/videos/cultural-village-drive.m4v", poster: "/media/posters/cultural-village-drive.webp", title: "Welcome to Volcanoes National Park", place: "Musanze, Northern Province", duration: 53, width: 720, height: 1280 },
+  { src: "/media/videos/mountain-gorilla.m4v", poster: "/media/posters/mountain-gorilla.webp", title: "Face to face with a mountain gorilla", place: "Volcanoes National Park", duration: 18, publishedOn: "2026-11-14", width: 720, height: 1280, ...GORILLA_CROP },
+  { src: "/media/videos/lake-kivu-aerial.m4v", poster: "/media/posters/lake-kivu-aerial.webp", title: "Lake Kivu from above", place: "Western Province", duration: 27, publishedOn: "2026-11-14", width: 720, height: 1280 },
+  { src: "/media/videos/crater-lake.m4v", poster: "/media/posters/crater-lake.webp", title: "The crater lake above the clouds", place: "Virunga volcanoes", duration: 14, publishedOn: "2026-11-14", width: 720, height: 720 },
+  { src: "/media/videos/cultural-village-drive.m4v", poster: "/media/posters/cultural-village-drive.webp", title: "Welcome to Volcanoes National Park", place: "Musanze, Northern Province", duration: 53, publishedOn: "2026-11-14", width: 720, height: 1280 },
 ];
 
 export type Fit = "cover" | "contain";
@@ -139,3 +141,18 @@ export const rwandaFilm = {
     { at: 46.8, title: "Intore dancers", place: "Rwanda" },
   ] satisfies FilmChapter[],
 };
+
+/** schema.org VideoObject for an owned reel, as shown on `pageUrl`. */
+export function reelJsonLd(reel: Reel, siteUrl: string) {
+  return {
+    "@type": "VideoObject",
+    name: reel.title,
+    description: `${reel.title}: ${reel.place}, Rwanda. Filmed on a Thrill Rwanda trip.`,
+    thumbnailUrl: new URL(reel.poster, siteUrl).toString(),
+    contentUrl: new URL(reel.src, siteUrl).toString(),
+    uploadDate: `${reel.publishedOn}T08:00:00+02:00`,
+    duration: `PT${reel.duration}S`,
+    width: reel.width,
+    height: reel.height,
+  };
+}

@@ -7,16 +7,17 @@ import { EnquiryForm } from "@/components/booking/enquiry-form";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { getSite } from "@/lib/settings";
 import { destinationImages } from "@/lib/images";
+import { withSharing } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
-  return {
+  return withSharing({
     title: "Contact",
     description: `Contact ${site.name} about Rwanda travel experiences.`,
     alternates: { canonical: "/contact" },
-  };
+  }, "film");
 }
 
 export default async function ContactPage() {

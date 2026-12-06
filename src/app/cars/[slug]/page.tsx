@@ -16,6 +16,7 @@ import { getVehicle, listVehicles } from "@/lib/catalogue";
 import { formatMoney } from "@/lib/utils";
 import { damageLiabilityStatement, getSiteSettings } from "@/lib/settings";
 import { getSite } from "@/lib/settings";
+import { withSharing } from "@/lib/seo";
 
 // Prebuild the pages that exist now; any listing added later renders on its first visit.
 export const revalidate = 300;
@@ -40,12 +41,12 @@ export async function generateMetadata({
   if (!v) return { title: "Vehicle not found" };
 
   const name = `${v.make} ${v.model} (${v.year})`;
-  return {
+  return withSharing({
     title: `${name} hire`,
     description: `Hire a ${name} in Rwanda — ${v.seats} seats, ${v.transmission.toLowerCase()}, ${v.fuel.toLowerCase()}. ${v.features.join(", ")}.`,
     alternates: { canonical: `/cars/${v.slug}` },
     openGraph: { title: `${name} · ${site.name}` },
-  };
+  }, "film");
 }
 
 export default async function VehicleDetailPage({

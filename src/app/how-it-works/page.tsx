@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
-export const metadata: Metadata = {
+import { withSharing } from "@/lib/seo";
+export const metadata: Metadata = withSharing({
   title: "How it works",
   description:
     "From enquiry and written quotation to payment verification, supplier confirmation and travel support.",
   alternates: { canonical: "/how-it-works" },
-};
+}, "film");
 export default async function Page() {
   const flights = (await getPublications()).FLIGHT !== "HIDDEN";
   return (

@@ -5,8 +5,12 @@ import { InteractionCounter } from "@/components/layout/interaction-counter";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Karla } from "next/font/google";
 import { SiteProvider } from "@/components/layout/site-context";
+import { verificationToken } from "@/lib/search-visibility";
 import { site } from "@/lib/site";
+import { homeTitle } from "@/lib/titles";
 import { getSite } from "@/lib/settings";
+import { JsonLd } from "@/components/seo/json-ld";
+import { organizationJsonLd } from "@/lib/organization-ld";
 import "./globals.css";
 
 /**
@@ -30,42 +34,40 @@ const body = Karla({
 // The business name comes from Admin → Settings, so titles follow it.
 export async function generateMetadata(): Promise<Metadata> {
   const { name, description } = await getSite();
+  // Path only, never the query. Filtered URLs such as /tours?q= keep this
+  // path as their canonical, so the social URL matches that canonical.
+  const path = (await headers()).get("x-pathname") || "/";
+  const google = verificationToken(process.env.GOOGLE_SITE_VERIFICATION);
+  const bing = verificationToken(process.env.BING_SITE_VERIFICATION);
   return {
     metadataBase: new URL(site.url),
     title: {
-      default: `${name} — Rwanda trips & air tickets`,
+      default: homeTitle(name),
       template: `%s · ${name}`,
     },
     description,
-    keywords: [
-      "Rwanda safari booking",
-      "Kigali airport transfer",
-      "car hire Rwanda",
-      "gorilla trekking Rwanda",
-      "Volcanoes National Park lodges",
-      "Akagera safari",
-    ],
+    // Title and description are left unset here so each page's own metadata
+    // fills og:title, og:description and the Twitter card. The shared image
+    // is app/opengraph-image.tsx.
     openGraph: {
       type: "website",
       locale: site.locale,
-      url: site.url,
+      url: path,
       siteName: name,
-      title: `${name} — Rwanda trips & air tickets`,
-      description,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${name} — Rwanda trips & air tickets`,
-      description,
     },
-    // Ownership proof for Google Search Console and Bing Webmaster Tools: the
-    // tag's content value, set on the host (docs/FARES_SEO_PAYMENTS_PLAN.md).
-    verification: {
-      google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined,
-      other: process.env.BING_SITE_VERIFICATION?.trim()
-        ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION.trim() }
-        : undefined,
-    },
+    // A real Search Console or Bing token, set on the host. The placeholder
+    // string is ignored. Do not invent a code.
+    ...(google || bing
+      ? {
+          verification: {
+            ...(google ? { google } : {}),
+            ...(bing ? { other: { "msvalidate.01": bing } } : {}),
+          },
+        }
+      : {}),
     robots: {
       index: process.env.SOFT_LAUNCH_PRIVATE !== "true",
       follow: true,
@@ -94,6 +96,7 @@ export default async function RootLayout({
     if (!previewExemptPath(path) && !(await publicPreviewAllowed()))
       redirect("/soft-launch");
   }
+  const info = await getSite();
   return (
     <html
       lang="en-RW"
@@ -110,7 +113,8 @@ export default async function RootLayout({
         >
           Skip to content
         </a>
-        <SiteProvider value={await getSite()}>
+        <SiteProvider value={info}>
+          <JsonLd data={organizationJsonLd(info)} />
           <InteractionCounter />
           {children}
         </SiteProvider>

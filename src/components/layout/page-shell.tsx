@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { Analytics } from "@/components/layout/analytics";
+import { breadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { getSite } from "@/lib/settings";
 import { cn } from "@/lib/utils";
@@ -89,8 +90,10 @@ export function Breadcrumbs({
   items: Crumb[];
   className?: string;
 }) {
+  // The visible trail is also the BreadcrumbList, so the markup never claims a path the page does not show.
   return (
     <nav aria-label="Breadcrumb" className={className}>
+      <JsonLd data={breadcrumbJsonLd(items)} />
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
         <li>
           <Link href="/" className="relative after:absolute after:-inset-x-1 after:-inset-y-3 opacity-65 transition-opacity hover:opacity-100">

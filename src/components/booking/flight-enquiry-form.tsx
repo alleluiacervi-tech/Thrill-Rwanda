@@ -18,6 +18,7 @@ import { AirlineLogo } from "./flight-marks";
 import { AirportFlag, AirportInput } from "./flight-airport-input";
 import { Calendar, DropField, fieldDate, itineraryDate, latestDate, nightsBetween, Stepper } from "./flight-search-controls";
 import s from "./flight-planner.module.css";
+import { track } from "@/lib/track";
 
 type LegDraft = Omit<FlightLeg, "origin"> & { origin?: string; id: number };
 const cabins = { ECONOMY: "Economy", PREMIUM_ECONOMY: "Premium economy", BUSINESS: "Business", FIRST: "First" };
@@ -184,6 +185,10 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
     else if (review) reviewTitle.current?.focus();
   }, [review, state.status]);
 
+  useEffect(() => {
+    if (state.status === "success") track("quote_submit", { service: "FLIGHT" });
+  }, [state.status]);
+
   // The departures board below fills the destination and opens the calendar.
   useEffect(() => {
     // A fare row also carries its date: the fare is one way, so the search becomes one way on that day.
@@ -306,6 +311,7 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
       if (problem) return;
       setPanel(null);
       remember();
+      track("flight_search", { placement: "flights_form" });
       // Live fares, when the trip is one the online shop can book; the desk handles the rest.
       const online = onlineSearch();
       if (online && (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") !== "desk") {

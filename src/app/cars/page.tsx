@@ -10,13 +10,21 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { listVehicles, type CatalogueVehicle } from "@/lib/catalogue";
 import { vehicleImages } from "@/lib/images";
+import { canonicalPath, robotsForCount } from "@/lib/search-visibility";
+import { withSharing } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Car Hire in Rwanda — Self-Drive & Chauffeured",
-  description:
-    "Safari-ready 4x4s, executive sedans and compact SUVs for hire in Kigali and across Rwanda. Self-drive or with a driver, unlimited mileage options.",
-  alternates: { canonical: "/cars" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const count = await listVehicles().then((rows) => rows.length).catch(() => 0);
+  const robots = robotsForCount(count);
+  return withSharing({
+    title: "Car Hire in Rwanda — Self-Drive & Chauffeured",
+    description: count
+      ? "Vehicles listed for hire in Rwanda, self-drive or with a driver. The desk checks availability and the price for your dates."
+      : "Ask about self-drive or chauffeured transport in Rwanda. No vehicles are listed yet; the desk checks availability for your dates.",
+    alternates: { canonical: canonicalPath("/cars") },
+    ...(robots ? { robots } : {}),
+  }, "film");
+}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -104,7 +112,8 @@ export default async function CarsPage({
     Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0]! : v ?? ""]),
   ) as Record<string, string>;
 
-  const all = applyFilters(await listVehicles(), sp);
+  const catalogue = await listVehicles();
+  const all = applyFilters(catalogue, sp);
   const { page, items: results } = paginateList(sp, all, 12);
 
   return (
@@ -140,10 +149,11 @@ export default async function CarsPage({
         ) : (
           <div className="mx-auto max-w-md py-20 text-center">
             <p className="font-display text-6xl text-clay-300">—</p>
-            <h2 className="mt-6 text-2xl">No vehicles match</h2>
+            <h2 className="mt-6 text-2xl">{catalogue.length === 0 ? "No vehicles are listed yet" : "No vehicles match"}</h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
-              Our fleet partners hold more stock than is listed here,
-              especially for longer hires. Tell us the dates and we will check.
+              {catalogue.length === 0
+                ? "Tell us the dates and the desk will check what is available."
+                : "No vehicles are listed for this search. Tell us the dates and the desk will check what is available."}
             </p>
             <div className="mt-8 flex justify-center gap-3">
               <Button href="/cars" variant="outline">

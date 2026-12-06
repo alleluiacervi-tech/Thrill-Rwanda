@@ -60,6 +60,71 @@ export const destinationRegions: DestinationRegion[] = [
 
 export const allDestinations: Destination[] = destinationRegions.flatMap((region) => region.places);
 
+/** "Dar es Salaam" → "dar-es-salaam". Lowercase, hyphenated, ASCII only. */
+export const citySlug = (city: string) =>
+  city
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** The one URL for a route from Kigali: /flights/kigali-to-nairobi. /flights/to/{iata} redirects here. */
+export const routePath = (place: Pick<Destination, "city">) => `/flights/kigali-to-${citySlug(place.city)}`;
+
+/** The destination a /flights/kigali-to-{city} slug names, or undefined. */
+export const placeForRouteSlug = (slug: string) =>
+  slug.startsWith("kigali-to-") ? allDestinations.find((place) => `kigali-to-${citySlug(place.city)}` === slug) : undefined;
+
+/**
+ * The main international airport each code names. Facts about the airport,
+ * not about any airline or service.
+ */
+export const arrivalAirports: Record<string, string> = {
+  NBO: "Jomo Kenyatta International Airport",
+  EBB: "Entebbe International Airport",
+  DAR: "Julius Nyerere International Airport",
+  ZNZ: "Abeid Amani Karume International Airport",
+  ADD: "Addis Ababa Bole International Airport",
+  BJM: "Melchior Ndadaye International Airport",
+  JNB: "O. R. Tambo International Airport",
+  CPT: "Cape Town International Airport",
+  LOS: "Murtala Muhammed International Airport",
+  ACC: "Kotoka International Airport",
+  FIH: "N'djili International Airport",
+  CAI: "Cairo International Airport",
+  DXB: "Dubai International Airport",
+  DOH: "Hamad International Airport",
+  IST: "Istanbul Airport",
+  BOM: "Chhatrapati Shivaji Maharaj International Airport",
+  LHR: "London Heathrow Airport",
+  BRU: "Brussels Airport",
+  AMS: "Amsterdam Airport Schiphol",
+  CDG: "Paris Charles de Gaulle Airport",
+  FRA: "Frankfurt Airport",
+  ZRH: "Zurich Airport",
+};
+
+/** Great-circle distance in km between two places with coordinates. */
+export function distanceKm(a: Pick<Destination, "lat" | "lon">, b: Pick<Destination, "lat" | "lon">) {
+  if (a.lat === undefined || a.lon === undefined || b.lat === undefined || b.lon === undefined) return null;
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad;
+  const dLon = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)));
+}
+
+/** The routes nearest to this one (by where they land), for "related routes". */
+export function nearestRoutes(place: Destination, count = 4) {
+  return allDestinations
+    .filter((other) => other.code !== place.code)
+    .map((other) => ({ other, km: distanceKm(place, other) ?? Number.POSITIVE_INFINITY }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, count)
+    .map(({ other }) => other);
+}
+
 /** Shown in the airport search before anything is typed. */
 export const popularDestinations: Destination[] = ["NBO", "EBB", "DXB", "JNB", "LHR", "BRU", "DOH", "ADD"].map(
   (code) => allDestinations.find((place) => place.code === code)!,

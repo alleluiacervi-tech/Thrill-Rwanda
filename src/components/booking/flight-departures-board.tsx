@@ -1,13 +1,41 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { allDestinations, destinationRegions, KIGALI, PICK_DESTINATION_EVENT, placeLabel, popularDestinations, type Destination, type DestinationPick } from "@/lib/flight-destinations";
 import type { BoardFare, FareBoard } from "@/lib/fare-board";
-import { FlightGlobe } from "./flight-globe";
 import s from "./flight-departures-board.module.css";
+import { track } from "@/lib/track";
+
+function LazyFlightGlobe(props: {
+  places: Array<Destination & { lat: number; lon: number }>;
+  highlight: string[];
+  focus: string | null;
+  onPick: (place: Destination & { lat: number; lon: number }) => void;
+  prices?: Record<string, string>;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [Globe, setGlobe] = useState<typeof import("./flight-globe").FlightGlobe | null>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      void import("./flight-globe").then((mod) => setGlobe(() => mod.FlightGlobe));
+    }, { rootMargin: "200px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={s.globe}>
+      {Globe ? <Globe {...props} /> : null}
+      <p className={s.globeHint} aria-hidden>Drag to turn. Choose a city to plan the route.</p>
+    </div>
+  );
+}
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 const dateText = (iso: string) =>
@@ -59,6 +87,7 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
 
   const choose = useCallback((place: Destination, departureDate?: string) => {
     if (bookOnline && departureDate) {
+      track("flight_search", { placement: "departures_board" });
       router.push(`/flights/book?${new URLSearchParams({ from: KIGALI.code, to: place.code, depart: departureDate })}`);
       return;
     }
@@ -210,10 +239,7 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
           ) : null}
         </div>
       </div>
-      <div className={s.globe}>
-        <FlightGlobe places={routed} highlight={lit} focus={focus} onPick={(place) => choose(place)} prices={prices} />
-        <p className={s.globeHint} aria-hidden>Drag to turn. Choose a city to plan the route.</p>
-      </div>
+      <LazyFlightGlobe places={routed} highlight={lit} focus={focus} onPick={(place) => choose(place)} prices={prices} />
     </div>
   );
 }

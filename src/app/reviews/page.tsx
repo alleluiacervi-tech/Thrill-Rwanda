@@ -3,13 +3,24 @@ import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { Container, Rating, SectionHead } from "@/components/ui/primitives";
 import { platformRating, recentReviews } from "@/lib/reviews";
+import { robotsForCount } from "@/lib/search-visibility";
+import { withSharing } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Reviews",
-  description:
-    "What travellers say about booking safaris, hotels, car hire and airport transfers through us. Every review comes from a completed booking.",
-  alternates: { canonical: "/reviews" },
-};
+const publishedDescription =
+  "What travellers say after a completed booking. Reviews are published only once the trip is marked complete.";
+const emptyDescription =
+  "Reviews from completed bookings will appear here after a trip. None are published yet.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const count = await platformRating().then((summary) => summary.count).catch(() => 0);
+  const robots = robotsForCount(count);
+  return withSharing({
+    title: "Reviews",
+    description: count > 0 ? publishedDescription : emptyDescription,
+    alternates: { canonical: "/reviews" },
+    ...(robots ? { robots } : {}),
+  }, "film");
+}
 
 // Reviews change as customers leave them and admins approve them.
 export const revalidate = 300;

@@ -6,9 +6,16 @@ export type MeetingVenue = {
   kind: "Hotel" | "Convention centre";
   name: string;
   description: string;
+  /** The operator's own page the capacity figures come from. */
   source?: string;
+  /** The date the capacity figures were last compared with `source`, YYYY-MM-DD. */
+  capacitiesCheckedAt?: string;
+  /** Street address as the operator publishes it, with the page it was read from. */
+  address?: { text: string; source: string; checkedAt: string };
   image?: string;
   imageAlt?: string;
+  /** docs/PHOTO_SOURCES.md: our own, used with written permission, or not yet confirmed. */
+  imageRights?: "owned" | "licensed" | "unconfirmed";
 };
 
 export const meetingVenues: MeetingVenue[] = [
@@ -20,6 +27,7 @@ export const meetingVenues: MeetingVenue[] = [
     source: "https://www.radissonhotels.com/en-us/hotels/radisson-blu-convention-kigali/meeting-events",
     image: "/media/photos/kigali-convention-centre-night.jpeg",
     imageAlt: "Kigali Convention Centre’s illuminated dome at night",
+    imageRights: "owned",
   },
   {
     slug: "intare-conference-arena",
@@ -29,6 +37,9 @@ export const meetingVenues: MeetingVenue[] = [
     source: "https://intare.rw/?page=facility",
     image: "/media/photos/intare-conference-arena.jpg",
     imageAlt: "The arched entrance and landscaped grounds of Intare Conference Arena",
+    imageRights: "unconfirmed",
+    capacitiesCheckedAt: "2026-12-06",
+    address: { text: "Rusororo, Gasabo, Kigali", source: "https://intare.rw/?page=contact", checkedAt: "2026-12-06" },
   },
   {
     slug: "kigali-marriott-hotel",
@@ -38,6 +49,8 @@ export const meetingVenues: MeetingVenue[] = [
     source: "https://www.marriott.com/en-us/hotels/kglmc-kigali-marriott-hotel/events/",
     image: "/media/photos/kigali-marriott-ballroom.jpg",
     imageAlt: "Kigali Marriott Hotel ballroom set for a banquet",
+    imageRights: "unconfirmed",
+    address: { text: "KN 3 Avenue, Nyarugenge, Kigali", source: "https://www.marriott.com/en-us/hotels/kglmc-kigali-marriott-hotel/events/", checkedAt: "2026-12-06" },
   },
   {
     slug: "kigali-serena-hotel",
@@ -47,6 +60,9 @@ export const meetingVenues: MeetingVenue[] = [
     source: "https://www.serenahotels.com/kigali/",
     image: "/media/photos/kigali-serena-auditorium.jpg",
     imageAlt: "Kigali Serena Hotel auditorium arranged with round tables",
+    imageRights: "unconfirmed",
+    capacitiesCheckedAt: "2026-12-06",
+    address: { text: "KN 3 Avenue, Kigali", source: "https://www.serenahotels.com/kigali/", checkedAt: "2026-12-06" },
   },
   {
     slug: "four-points-kigali",
@@ -54,6 +70,7 @@ export const meetingVenues: MeetingVenue[] = [
     name: "Four Points by Sheraton Kigali",
     description: "Ballroom, breakout rooms and smaller meeting spaces.",
     source: "https://www.marriott.com/en-us/hotels/kglfp-four-points-kigali/events/",
+    address: { text: "KN 3 Avenue, Nyarugenge, Kigali", source: "https://www.marriott.com/en-us/hotels/kglfp-four-points-kigali/events/", checkedAt: "2026-12-06" },
   },
   {
     slug: "park-inn-kigali",
@@ -68,6 +85,8 @@ export const meetingVenues: MeetingVenue[] = [
     name: "ONOMO Hotel Kigali",
     description: "Meeting rooms for workshops, seminars and team sessions.",
     source: "https://www.onomohotels.com/en/hotel/onomo-hotel-kigali/",
+    capacitiesCheckedAt: "2026-12-06",
+    address: { text: "KN 1 Avenue, Rugenge, Nyarugenge, Kigali", source: "https://www.onomohotels.com/en/hotel/onomo-hotel-kigali/", checkedAt: "2026-12-06" },
   },
 ];
 
@@ -167,7 +186,11 @@ const inventory: Record<string, Room[]> = {
     ["Ballroom 1+2", "Ballroom", [], 400], ["Victory Gallery", "Meeting room"],
     ["Heroes Hall", "Meeting room"],
   ],
-  "onomo-kigali": [["Meeting Room 1", "Meeting room", [], 80]],
+  // From the operator's page on 6 Dec 2026: "iJuru 1 and iJuru 2 (up to 50 guests each, 100 when combined) and Amahoro 3 (up to 30 guests)".
+  "onomo-kigali": [
+    ["iJuru 1", "Meeting room", [], 50], ["iJuru 2", "Meeting room", [], 50],
+    ["iJuru 1 + 2", "Meeting room", [], 100], ["Amahoro 3", "Meeting room", [], 30],
+  ],
 };
 
 export const meetingSpaces: MeetingSpace[] = Object.entries(inventory).flatMap(([venue, rooms]) =>

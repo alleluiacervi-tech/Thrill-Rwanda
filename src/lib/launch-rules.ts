@@ -26,6 +26,8 @@ export function serviceFor(value: string): PublicService | null {
     "/tembera-iwacu": "TRIP",
     "/weddings": "EVENT",
     "/events-business": "EVENT",
+    "/venues": "EVENT",
+    "/data": "FLIGHT",
     "/groups": "GROUP",
   };
   return Object.hasOwn(routes, value)

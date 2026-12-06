@@ -21,17 +21,19 @@
  */
 import { db } from "@/lib/db";
 import { duffel } from "@/lib/duffel/client";
-import { toMinor } from "@/lib/duffel/mapping";
+import { durationText, toMinor } from "@/lib/duffel/mapping";
+import { durationMinutes as minutesFromText } from "@/lib/flight-itinerary";
 import type { DuffelOffer, DuffelOfferRequest } from "@/lib/duffel/types";
 import { isFareSource, sourceReadiness, type FareSource } from "@/lib/fare-sources";
-import { KIGALI } from "@/lib/flight-destinations";
+import { allDestinations, KIGALI, routePath } from "@/lib/flight-destinations";
 import { indicativeCheapest, skyscannerConfig } from "@/lib/skyscanner";
 import { cachedCheapest, popularDestinations, travelpayoutsConfig } from "@/lib/travelpayouts";
 
 /** Where the daily popular-destinations list is kept (src/lib/fare-board.ts reads it). */
 export const POPULAR_KEY = `popular:${KIGALI.code}`;
 
-export const WATCHED = ["NBO", "EBB", "DAR", "ZNZ", "ADD", "JNB", "LOS", "DXB", "DOH", "IST", "LHR", "BRU"] as const;
+/** Every route with a page (brief §6.3: all 22 routes from Kigali), one search each per day. */
+export const WATCHED: readonly string[] = allDestinations.map((place) => place.code);
 const OFFSETS_DAYS = [14, 21, 30, 45, 63];
 const KEEP_DAYS = 120;
 const CONCURRENCY = 3;
@@ -67,7 +69,24 @@ export function cheapestOffer(offers: DuffelOffer[]): DuffelOffer | null {
   return best;
 }
 
-type Found = { departureDate: string; currency: string; totalMinor: number; airline: string; stops: number; checkedAt: Date };
+type Found = {
+  departureDate: string;
+  currency: string;
+  totalMinor: number;
+  airline: string;
+  stops: number;
+  checkedAt: Date;
+  /** Set only from a duration the source sent. Never guessed. */
+  durationMinutes: number | null;
+};
+
+/** Minutes from an ISO 8601 slice duration (Duffel). Null when the source omitted it or it does not parse. */
+export function sliceDurationMinutes(iso: string | null | undefined): number | null {
+  const text = durationText(iso);
+  if (!text) return null;
+  const minutes = minutesFromText(text);
+  return Number.isFinite(minutes) && minutes > 0 ? minutes : null;
+}
 type Search = (destination: string, departureDate: string) => Promise<Found | null>;
 
 function duffelSearch(now: Date): Search {
@@ -91,6 +110,7 @@ function duffelSearch(now: Date): Search {
       totalMinor: toMinor(offer.total_amount, offer.total_currency),
       airline: offer.owner?.name ?? "",
       stops: Math.max(0, (offer.slices?.[0]?.segments?.length ?? 1) - 1),
+      durationMinutes: sliceDurationMinutes(offer.slices?.[0]?.duration),
       checkedAt: now,
     };
   };
@@ -111,12 +131,14 @@ function fxportSearch(now: Date): Search {
       if (!best || fare.totalMinor < best.totalMinor) best = fare;
     }
     if (!best) return null;
+    const minutes = best.slices[0]?.minutes;
     return {
       departureDate,
       currency: best.currency,
       totalMinor: best.totalMinor,
       airline: best.airline.name,
       stops: best.slices[0]?.stops ?? 0,
+      durationMinutes: typeof minutes === "number" && Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : null,
       checkedAt: now,
     };
   };
@@ -135,6 +157,8 @@ function skyscannerSearch(now: Date): Search {
       totalMinor: toMinor(fare.amount.toFixed(2), config.currency),
       airline: fare.airline,
       stops: fare.stops,
+      // Skyscanner indicative quotes say direct or not. They do not include a duration.
+      durationMinutes: null,
       checkedAt: fare.foundAt,
     };
   };
@@ -158,6 +182,8 @@ function travelpayoutsSearch(now: Date): Search {
       totalMinor: toMinor(fare.amount.toFixed(2), config.currency),
       airline: fare.airline,
       stops: fare.stops,
+      // prices_for_dates has price, airline, date and transfers. It does not include a duration.
+      durationMinutes: null,
       // The cache gives no time of its own; this is when we read it.
       checkedAt: now,
     };
@@ -181,6 +207,7 @@ export async function runFareWatch(now = new Date(), chosen?: FareSource): Promi
           : travelpayoutsSearch(now);
   const queue = plannedSearches(now);
   const result: FareWatchResult = { source, saved: 0, searched: queue.length, failed: 0 };
+  const changed = new Set<string>();
 
   async function worker() {
     for (let next = queue.shift(); next; next = queue.shift()) {
@@ -203,11 +230,13 @@ export async function runFareWatch(now = new Date(), chosen?: FareSource): Promi
             totalMinor: found.totalMinor,
             airline: found.airline,
             stops: found.stops,
+            durationMinutes: found.durationMinutes,
             source,
             checkedAt: found.checkedAt,
           },
         });
         result.saved++;
+        changed.add(next.destination);
       } catch {
         // One route failing (no offers, a timeout) must not stop the others.
         result.failed++;
@@ -229,5 +258,11 @@ export async function runFareWatch(now = new Date(), chosen?: FareSource): Promi
     }
   }
   await db.fareSnapshot.deleteMany({ where: { checkedAt: { lt: new Date(now.getTime() - KEEP_DAYS * 86_400_000) } } });
+  if (result.saved > 0) {
+    // The pages whose figures just changed: each route checked, and the pages built from all of them.
+    const { notifyIndexNow } = await import("@/lib/indexnow");
+    const routes = allDestinations.filter((place) => changed.has(place.code)).map(routePath);
+    await notifyIndexNow(["/flights", "/flights/cheap-flights-from-kigali", "/data/kigali-airfare-index", ...routes]);
+  }
   return result;
 }

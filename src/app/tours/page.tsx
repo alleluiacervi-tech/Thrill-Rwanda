@@ -13,13 +13,23 @@ import { listTours, type CatalogueTour } from "@/lib/catalogue";
 import { destinations } from "@/lib/content";
 import { JOURNEY_LABELS, TOUR_COLLECTIONS } from "@/lib/journey-requests";
 import { destinationImages } from "@/lib/images";
+import { canonicalPath, robotsForCount } from "@/lib/search-visibility";
+import { withSharing } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Tours & Safaris in Rwanda",
-  description:
-    "Explore Rwanda itineraries and request a checked quote for your dates, group size and interests.",
-  alternates: { canonical: "/tours" },
-};
+const toursDescription =
+  "Explore Rwanda itineraries and request a checked quote for your dates, group size and interests.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const count = await listTours().then((rows) => rows.length).catch(() => 0);
+  const robots = robotsForCount(count);
+  return withSharing({
+    title: "Tours & Safaris in Rwanda",
+    description: toursDescription,
+    // /tours?destination= and /tours?q= canonicalise here. They are not separate pages.
+    alternates: { canonical: canonicalPath("/tours") },
+    ...(robots ? { robots } : {}),
+  }, "volcanoes");
+}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -127,7 +137,8 @@ export default async function ToursPage({
     Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0]! : v ?? ""]),
   ) as Record<string, string>;
 
-  const all = applyFilters(await listTours(), sp);
+  const catalogue = await listTours();
+  const all = applyFilters(catalogue, sp);
   const { page, items: results } = paginateList(sp, all, 12);
 
   return (
@@ -171,7 +182,7 @@ export default async function ToursPage({
             </div>
           </>
         ) : (
-          <EmptyState />
+          <EmptyState unlisted={catalogue.length === 0} />
         )}
 
         <Pagination page={page} pathname="/tours" params={raw} label="safaris" />
@@ -180,14 +191,15 @@ export default async function ToursPage({
   );
 }
 
-function EmptyState() {
+function EmptyState({ unlisted }: { unlisted: boolean }) {
   return (
     <div className="mx-auto max-w-md py-20 text-center">
       <p className="font-display text-6xl text-clay-300">—</p>
-      <h2 className="mt-6 text-2xl">Nothing matches those filters</h2>
+      <h2 className="mt-6 text-2xl">{unlisted ? "No tours are listed yet" : "Nothing matches those filters"}</h2>
       <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
-        Try widening the dates or budget. If you tell us what you had in mind,
-        we can usually build it as a private departure.
+        {unlisted
+          ? "Tell us the dates and what you want to see. The desk will reply with what it can arrange."
+          : "Try widening the search. If you tell us what you had in mind, the desk can look at a private departure."}
       </p>
       <div className="mt-8 flex justify-center gap-3">
         <Button href="/tours" variant="outline">

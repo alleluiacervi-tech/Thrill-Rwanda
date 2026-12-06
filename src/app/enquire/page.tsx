@@ -7,13 +7,14 @@ import type { Metadata } from "next";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
 import { ServiceEnquiryForm } from "@/components/booking/service-enquiry-form";
+import { withSharing } from "@/lib/seo";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: "Plan a trip",
   description:
     "Request assistance with trips, stays, transport and group travel. All services are subject to staff and supplier checks.",
   alternates: { canonical: "/enquire" },
-};
+}, "film");
 export default async function Page({
   searchParams,
 }: {

@@ -3,13 +3,14 @@ import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { CorporateRateForm } from "@/components/booking/corporate-rate-form";
 import { Container, SectionHead } from "@/components/ui/primitives";
 import { requirePublicService } from "@/lib/publication";
+import { withSharing } from "@/lib/seo";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: "Corporate & group travel",
   description:
     "Request a checked proposal for team travel, conferences, retreats and events in Rwanda.",
   alternates: { canonical: "/corporate" },
-};
+}, "film");
 export default async function CorporatePage() {
   await requirePublicService("GROUP");
   return (

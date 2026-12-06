@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { allDestinations, routePath } from "./src/lib/flight-destinations";
 
 /**
  * Security headers (Step 18) and image policy (Step 19).
@@ -50,6 +51,21 @@ const nextConfig: NextConfig = {
       // The campaign was renamed Tembera i Wacu (the old name is someone else's).
       // Old links, shares and search results keep working.
       { source: "/tembera-urwanda", destination: "/tembera-iwacu", permanent: true },
+      // One URL per route (brief §7): /flights/to/nbo → /flights/kigali-to-nairobi.
+      ...allDestinations.map((place) => ({
+        source: `/flights/to/${place.code.toLowerCase()}`,
+        destination: routePath(place),
+        statusCode: 301,
+      })),
+      // Venue pages live at /venues/{slug}. The directory's ?venue= links go there
+      // (the room, layout and headcount carry over, so the request starts filled in).
+      { source: "/events-business/venues/:slug", destination: "/venues/:slug", statusCode: 301 },
+      {
+        source: "/events-business",
+        has: [{ type: "query" as const, key: "venue", value: "(?<venue>[a-z0-9-]+)" }],
+        destination: "/venues/:venue",
+        statusCode: 301,
+      },
     ];
   },
 

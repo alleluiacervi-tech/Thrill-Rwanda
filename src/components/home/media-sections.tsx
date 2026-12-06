@@ -2,7 +2,9 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
-import { reels, trailPhotos } from "@/lib/media";
+import { reelJsonLd, reels, trailPhotos } from "@/lib/media";
+import { JsonLd } from "@/components/seo/json-ld";
+import { site } from "@/lib/site";
 import { ReelsShowcase } from "@/components/home/reels-showcase";
 
 /* ============================================================== InMotion */
@@ -10,6 +12,7 @@ import { ReelsShowcase } from "@/components/home/reels-showcase";
 export function InMotion({ preload = true }: { preload?: boolean }) {
   return (
     <section id="in-motion" className="on-dark relative overflow-hidden bg-forest-950 py-24 sm:py-32">
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": reels.map((reel) => reelJsonLd(reel, site.url)) }} />
       <div aria-hidden className="contours absolute inset-0 opacity-[0.06]" />
       <Container wide className="relative">
         <SectionHead

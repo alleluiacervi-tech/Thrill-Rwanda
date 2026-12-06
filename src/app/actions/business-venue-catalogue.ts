@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { requireAdmin } from "@/lib/session";
 import { layouts, meetingVenues, spaceTypes } from "@/lib/meeting-directory";
+import { venueSource } from "@/lib/venue-page";
 
 const id = z.string().uuid().or(z.literal(""));
 const optionalLink = z.url({ protocol: /^https$/ }).max(1000).or(z.literal(""));
@@ -55,6 +56,11 @@ export async function saveBusinessVenue(_state: BusinessVenueState, form: FormDa
     await logActivity(actor.id, { action: "business_venue.save", area: "Venues", target: saved.name, targetId: saved.id, summary: `Saved business venue as ${input.visibility}` });
     revalidatePath("/admin/business-venues");
     revalidatePath("/events-business");
+    revalidatePath(`/events-business/venues/${saved.slug}`);
+    if (saved.isPublished && venueSource(saved)) {
+      const { notifyIndexNow } = await import("@/lib/indexnow");
+      await notifyIndexNow([`/events-business/venues/${saved.slug}`]);
+    }
     return { status: "ok", message: "Venue saved. Add at least one published room to show it in the directory." };
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "P2002")
@@ -86,6 +92,12 @@ export async function saveBusinessVenueSpace(_state: BusinessVenueState, form: F
     await logActivity(actor.id, { action: "business_venue.space.save", area: "Venues", target: saved.name, targetId: saved.id, summary: `Saved meeting space as ${input.visibility}` });
     revalidatePath("/admin/business-venues");
     revalidatePath("/events-business");
+    const parent = await db.businessVenue.findUnique({ where: { id: input.venueId }, select: { slug: true, source: true, isPublished: true } });
+    if (parent?.isPublished && venueSource(parent)) {
+      revalidatePath(`/events-business/venues/${parent.slug}`);
+      const { notifyIndexNow } = await import("@/lib/indexnow");
+      await notifyIndexNow([`/events-business/venues/${parent.slug}`]);
+    }
     return { status: "ok", message: "Meeting space saved." };
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "P2002")

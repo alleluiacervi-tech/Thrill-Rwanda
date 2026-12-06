@@ -19,7 +19,7 @@ import { collections, journeyImages, TEMBERA } from "@/lib/journeys";
 import type { PublicService, Publications } from "@/lib/launch-rules";
 import { getFareBoard, type FareBoard } from "@/lib/fare-board";
 import { offer } from "@/lib/offer";
-import { allDestinations, KIGALI, type Destination as FlightDestination } from "@/lib/flight-destinations";
+import { allDestinations, KIGALI, routePath, type Destination as FlightDestination } from "@/lib/flight-destinations";
 import { countryName } from "@/lib/flight-geography";
 import { platformRating, recentReviews, type PublicReview } from "@/lib/reviews";
 import { FilmHero } from "@/components/home/film-hero";
@@ -27,7 +27,6 @@ import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
 import { InMotion } from "@/components/home/media-sections";
 import { getSite } from "@/lib/settings";
-import { site as siteMeta } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 
@@ -54,11 +53,6 @@ export default async function HomePage() {
 
   return (
     <PageShell overHero>
-      <script
-        type="application/ld+json"
-        // Built from Admin → Settings, never from visitor input; "<" is escaped all the same.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organisationLd(site)).replace(/</g, "\\u003c") }}
-      />
       {/* Order follows what we sell: trips, then air tickets, then the reasons to trust us, then the rest. */}
       <Hero
         title={site.heroTitle}
@@ -76,7 +70,7 @@ export default async function HomePage() {
       {flight && <FlightFares board={fares} publications={publications} />}
       <Testimonials rating={rating} reviews={reviews} />
       <HowItWorks publications={publications} />
-      <InMotion preload={site.heroVideo} />
+      <InMotion preload={false} />
       <Occasions publications={publications} />
       <Questions />
       <ProductBar publications={publications} />
@@ -353,7 +347,7 @@ function FlightFares({ board, publications }: { board: FareBoard; publications: 
         country: place.country,
         countryName: countryName(place.country),
         ...geo,
-        href: fare ? `/flights?from=KGL&to=${code}&depart=${fare.date}#flight-request` : `/flights/to/${code.toLowerCase()}`,
+        href: fare ? `/flights?from=KGL&to=${code}&depart=${fare.date}#flight-request` : routePath(place),
         fare: fare?.price,
       },
     ];
@@ -786,21 +780,3 @@ function ProductBar({ publications }: { publications: Publications }) {
   return <ProductBarClient trip={trips ? tripShort : null} flight={flight ? flightShort : null} />;
 }
 
-/** Who we are, for search engines: the business, its contacts and the country it serves. */
-function organisationLd(site: Awaited<ReturnType<typeof getSite>>) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "TravelAgency",
-    name: site.name,
-    legalName: site.legalName,
-    description: site.description,
-    url: siteMeta.url,
-    logo: `${siteMeta.url}/icon.png`,
-    image: `${siteMeta.url}/opengraph-image.png`,
-    email: site.contact.email || undefined,
-    telephone: site.contact.phone || undefined,
-    address: { "@type": "PostalAddress", addressLocality: "Kigali", addressCountry: "RW" },
-    areaServed: { "@type": "Country", name: "Rwanda" },
-    sameAs: site.socials.map((link) => link.url),
-  };
-}

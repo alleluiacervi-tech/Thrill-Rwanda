@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { QuickAskCard } from "@/components/booking/quick-ask";
 import {
@@ -12,12 +11,13 @@ import {
   Story,
 } from "@/components/journey/sections";
 import { TourCard } from "@/components/cards/listing-cards";
-import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
 import { listTours } from "@/lib/catalogue";
 import { collectionBySlug } from "@/lib/journeys";
+import { canonicalPath } from "@/lib/search-visibility";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
+import { withSharing } from "@/lib/seo";
 
 // The request form needs a fresh submission token on every load.
 export const dynamic = "force-dynamic";
@@ -32,11 +32,11 @@ export async function generateMetadata({
   const { collection: slug } = await params;
   const collection = collectionBySlug(slug);
   if (!collection) return { title: "Experience not found" };
-  return {
+  return withSharing({
     title: `${collection.name} in Rwanda`,
     description: collection.lede,
-    alternates: { canonical: `/experiences/${collection.slug}` },
-  };
+    alternates: { canonical: canonicalPath(`/experiences/${collection.slug}`) },
+  }, "volcanoes");
 }
 
 export default async function CollectionPage({ params }: { params: Params }) {
@@ -100,17 +100,10 @@ export default async function CollectionPage({ params }: { params: Params }) {
                 </>
               }
               lede="Use one of these as it stands, or as the outline for something of your own."
-              action={
-                offers.length > 3 ? (
-                  <Button href={`/tours?collection=${collection.journey}`} variant="outline">
-                    See all {offers.length}
-                    <ArrowRight className="size-4" aria-hidden />
-                  </Button>
-                ) : undefined
-              }
             />
             <div className="no-bar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-14 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
-              {offers.slice(0, 3).map((tour) => (
+              {/* All of them, here: this page is the collection's one URL, so no filtered list is linked. */}
+              {offers.map((tour) => (
                 <TourCard key={tour.slug} tour={tour} className="w-[84vw] max-w-[22rem] shrink-0 snap-center sm:w-[44vw] lg:w-auto lg:max-w-none" />
               ))}
             </div>

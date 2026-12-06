@@ -53,9 +53,10 @@ export function ReelsShowcase({
   const railRef = React.useRef<HTMLUListElement>(null);
   const thumbRef = React.useRef<HTMLSpanElement>(null);
 
-  // Start the background warm-up: in idle time after load, or when the section draws near.
+  // Warm a clip only once this section is near the viewport. The idle warm
+  // (bytes before anyone scrolls) runs only when preload is on.
   React.useEffect(() => {
-    if (!preload || !canPreload()) return;
+    if (!canPreload()) return;
     let started = false;
     const start = () => {
       if (started) return;
@@ -71,13 +72,15 @@ export function ReelsShowcase({
         else start();
       }, WARM_AFTER_LOAD_MS);
     };
-    if (document.readyState === "complete") scheduleIdle();
-    else window.addEventListener("load", scheduleIdle, { once: true });
+    if (preload) {
+      if (document.readyState === "complete") scheduleIdle();
+      else window.addEventListener("load", scheduleIdle, { once: true });
+    }
 
     const el = railRef.current;
     const io =
       el && typeof IntersectionObserver !== "undefined"
-        ? new IntersectionObserver(([e]) => e?.isIntersecting && start(), { rootMargin: "250% 0px" })
+        ? new IntersectionObserver(([e]) => e?.isIntersecting && start(), { rootMargin: preload ? "250% 0px" : "200px 0px" })
         : null;
     if (el && io) io.observe(el);
 

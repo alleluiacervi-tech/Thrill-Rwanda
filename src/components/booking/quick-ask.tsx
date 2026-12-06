@@ -75,7 +75,7 @@ export function QuickAsk({
     });
   }, []);
   React.useEffect(() => {
-    if (state.status === "success") track("quick_ask_sent", { service, subject });
+    if (state.status === "success") track("quote_submit", { service, subject });
   }, [state, service, subject]);
 
   const error = (field: string) => (state.status === "error" ? state.fieldErrors?.[field] : undefined);
@@ -104,7 +104,7 @@ export function QuickAsk({
             href={`${site.contact.whatsapp}?text=${encodeURIComponent(text)}`}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => track("whatsapp_open", { placement: "quick_ask_done" })}
+            data-placement="quick_ask_done"
             className="mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-[#25D366] px-5 font-semibold text-white hover:bg-[#1fb855]"
           >
             <WhatsAppIcon className="size-5 fill-current" />

@@ -4,13 +4,14 @@ import { db } from "@/lib/db";
 import { getSite } from "@/lib/settings";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
+import { withSharing } from "@/lib/seo";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: "Travel support & changes",
   description:
     "Contact the travel desk about an existing arrangement, changes, supplier issues or refund queries.",
   alternates: { canonical: "/support" },
-};
+}, "film");
 export default async function Page() {
   const [site, policy] = await Promise.all([
     getSite(),
