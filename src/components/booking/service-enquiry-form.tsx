@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { ArrowRight, Check, CircleCheck, ShieldCheck } from "lucide-react";
 import {
   captureManualEnquiry,
@@ -25,6 +25,7 @@ import {
 } from "@/lib/journey-requests";
 import { serviceFor } from "@/lib/launch-rules";
 import { cn, todayLocal } from "@/lib/utils";
+import { track } from "@/lib/track";
 
 /**
  * The request form, in every door's shape.
@@ -207,6 +208,10 @@ export function ServiceEnquiryForm({
       {error(name) ? <p className="mt-1.5 text-sm text-red-700">{error(name)}</p> : null}
     </fieldset>
   );
+
+  useEffect(() => {
+    if (state.status === "success") track("quote_submit", { service });
+  }, [state.status, service]);
 
   if (state.status === "success")
     return (

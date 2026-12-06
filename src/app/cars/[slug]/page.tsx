@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { Fuel, Gauge, ShieldCheck, Users } from "lucide-react";
 import { ListingGallery } from "@/components/ui/listing-gallery";
 import { PageShell, Breadcrumbs } from "@/components/layout/page-shell";
-import { breadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
 import { BookingPanel } from "@/components/booking/booking-panel";
 import { VehicleCard } from "@/components/cards/listing-cards";
 import {
@@ -17,6 +16,7 @@ import { getVehicle, listVehicles } from "@/lib/catalogue";
 import { formatMoney } from "@/lib/utils";
 import { damageLiabilityStatement, getSiteSettings } from "@/lib/settings";
 import { getSite } from "@/lib/settings";
+import { withSharing } from "@/lib/seo";
 
 // Prebuild the pages that exist now; any listing added later renders on its first visit.
 export const revalidate = 300;
@@ -41,12 +41,12 @@ export async function generateMetadata({
   if (!v) return { title: "Vehicle not found" };
 
   const name = `${v.make} ${v.model} (${v.year})`;
-  return {
+  return withSharing({
     title: `${name} hire`,
     description: `Hire a ${name} in Rwanda — ${v.seats} seats, ${v.transmission.toLowerCase()}, ${v.fuel.toLowerCase()}. ${v.features.join(", ")}.`,
     alternates: { canonical: `/cars/${v.slug}` },
     openGraph: { title: `${name} · ${site.name}` },
-  };
+  }, "film");
 }
 
 export default async function VehicleDetailPage({
@@ -59,7 +59,6 @@ export default async function VehicleDetailPage({
   if (!vehicle) notFound();
 
   const name = `${vehicle.make} ${vehicle.model}`;
-  const crumbs = [{ label: "Car Hire", href: "/cars" }, { label: name, href: `/cars/${vehicle.slug}` }];
   const { depositPercent, damageLiabilityText } = await getSiteSettings();
   const related = (await listVehicles()).filter((v) => v.slug !== vehicle.slug).slice(0, 3);
 
@@ -71,7 +70,6 @@ export default async function VehicleDetailPage({
 
   return (
     <PageShell>
-      <JsonLd data={breadcrumbJsonLd(crumbs)} />
       {/* A car crops badly full-bleed, so the photos sit in a frame below the title instead. */}
       <section className="border-b border-[var(--line)] bg-[var(--paper-raised)] pb-8 pt-8">
         <Container wide>

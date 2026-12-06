@@ -7,13 +7,14 @@ import { Container } from "@/components/ui/primitives";
 import { activeAirportRates, airportMapConfig } from "@/lib/airport-transfer-maps";
 import { requirePublicService } from "@/lib/publication";
 import { listActiveZones } from "@/lib/transfers";
+import { withSharing } from "@/lib/seo";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: "Airport transfers & transport",
   description:
     "Request a checked transfer quote for Kigali airport and journeys within Rwanda. Pickup details, vehicle, inclusions and price follow supplier checks.",
   alternates: { canonical: "/transfers" },
-};
+}, "film");
 export default async function Page() {
   const mode = await requirePublicService("TRANSPORT");
   const airportEstimates = mode === "ENQUIRY" && !!airportMapConfig() && !!(await activeAirportRates().catch(() => null));

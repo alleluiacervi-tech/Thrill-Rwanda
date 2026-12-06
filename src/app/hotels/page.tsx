@@ -11,6 +11,7 @@ import { Container } from "@/components/ui/primitives";
 import { listHotels, type CatalogueHotel } from "@/lib/catalogue";
 import { destinationImages } from "@/lib/images";
 import { canonicalPath, robotsForCount } from "@/lib/search-visibility";
+import { withSharing } from "@/lib/seo";
 
 const hotelsDescription =
   "Explore Rwanda stays and ask the desk to check room options, inclusions and prices for your dates.";
@@ -18,12 +19,12 @@ const hotelsDescription =
 export async function generateMetadata(): Promise<Metadata> {
   const count = await listHotels().then((rows) => rows.length).catch(() => 0);
   const robots = robotsForCount(count);
-  return {
+  return withSharing({
     title: "Hotels, Lodges & Camps in Rwanda",
     description: hotelsDescription,
     alternates: { canonical: canonicalPath("/hotels") },
     ...(robots ? { robots } : {}),
-  };
+  }, "film");
 }
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

@@ -3,7 +3,6 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { useSite } from "@/components/layout/site-context";
-import { track } from "@/lib/track";
 
 /**
  * Floating WhatsApp button on public pages.
@@ -63,7 +62,7 @@ export function WhatsAppButton() {
         const better = messageFromTitle(site.name);
         if (better) e.currentTarget.href = `${site.contact.whatsapp}?text=${encodeURIComponent(better)}`;
       }}
-      onClick={() => track("whatsapp_open", { placement: "floating" })}
+      data-placement="floating"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

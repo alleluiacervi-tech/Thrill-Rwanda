@@ -9,6 +9,8 @@ import { verificationToken } from "@/lib/search-visibility";
 import { site } from "@/lib/site";
 import { homeTitle } from "@/lib/titles";
 import { getSite } from "@/lib/settings";
+import { JsonLd } from "@/components/seo/json-ld";
+import { organizationJsonLd } from "@/lib/organization-ld";
 import "./globals.css";
 
 /**
@@ -94,6 +96,7 @@ export default async function RootLayout({
     if (!previewExemptPath(path) && !(await publicPreviewAllowed()))
       redirect("/soft-launch");
   }
+  const info = await getSite();
   return (
     <html
       lang="en-RW"
@@ -110,7 +113,8 @@ export default async function RootLayout({
         >
           Skip to content
         </a>
-        <SiteProvider value={await getSite()}>
+        <SiteProvider value={info}>
+          <JsonLd data={organizationJsonLd(info)} />
           <InteractionCounter />
           {children}
         </SiteProvider>

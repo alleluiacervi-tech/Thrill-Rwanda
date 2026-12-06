@@ -33,6 +33,7 @@ import {
 } from "@/lib/residency";
 import { robotsForCount } from "@/lib/search-visibility";
 import { getSite } from "@/lib/settings";
+import { withSharing } from "@/lib/seo";
 
 // The request form needs a fresh submission token on every load.
 export const dynamic = "force-dynamic";
@@ -45,12 +46,12 @@ const waitingDescription =
 export async function generateMetadata(): Promise<Metadata> {
   const count = await listEditions().then((rows) => rows.length).catch(() => 0);
   const robots = robotsForCount(count);
-  return {
+  return withSharing({
     title: `${TEMBERA.name}: all-inclusive journeys across Rwanda`,
     description: count > 0 ? openDescription : waitingDescription,
     alternates: { canonical: TEMBERA.href },
     ...(robots ? { robots } : {}),
-  };
+  }, "summit");
 }
 
 const run = [

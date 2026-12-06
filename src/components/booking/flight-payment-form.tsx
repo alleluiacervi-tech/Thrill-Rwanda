@@ -5,6 +5,7 @@ import { COLLECTION_METHOD_LABEL, paymentStatusLabel, type CollectionMethod } fr
 import { useCollection, type CheckoutData } from "./collection-checkout";
 import c from "./flight-checkout.module.css";
 import s from "./flight-payment.module.css";
+import { track } from "@/lib/track";
 
 const METHOD_NOTE: Record<CollectionMethod, string> = {
   MOMO: "You approve it on your phone",
@@ -57,7 +58,12 @@ export function FlightPaymentForm({ data, token, phone: deskPhone, phoneHref }: 
       {data.existingPaymentUnderReview ? <p className={s.message}>Our finance team is checking an earlier payment for this booking. Call the desk before paying again.</p> : null}
 
       {data.methods.length && !open ? (
-        <form action={action} onReset={(event) => event.preventDefault()} className={s.form}>
+        <form
+          action={action}
+          onSubmit={() => track("flight_payment_start", { method: chosen ?? "" })}
+          onReset={(event) => event.preventDefault()}
+          className={s.form}
+        >
           {identity}
           <input type="hidden" name="expectedMinor" value={data.amountMinor} />
           <fieldset disabled={pending}>

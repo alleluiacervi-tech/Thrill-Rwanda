@@ -16,16 +16,17 @@ import { Container, Eyebrow } from "@/components/ui/primitives";
 import { journeyImages, type Faq, type Point } from "@/lib/journeys";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
+import { withSharing } from "@/lib/seo";
 
 // The request form needs a fresh submission token on every load.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: "Group & school tours in Rwanda",
   description:
     "School trips, university field visits, teams and associations travelling across Rwanda, planned from one brief and confirmed by written quote.",
   alternates: { canonical: "/groups" },
-};
+}, "film");
 
 const audiences = [
   {

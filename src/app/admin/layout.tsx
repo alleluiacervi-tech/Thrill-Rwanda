@@ -97,6 +97,7 @@ export default async function AdminLayout({
         { label: "Legal pages", href: "/admin/legal", icon: "legal" },
         { label: "Launch readiness", href: "/admin/readiness", icon: "settings" },
         { label: "Launch controls", href: "/admin/launch", icon: "settings" },
+        { label: "Search quality", href: "/admin/search", icon: "overview" },
         { label: "Settings", href: "/admin/settings", icon: "settings" },
       ],
     },

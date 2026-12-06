@@ -11,18 +11,19 @@ import { Container } from "@/components/ui/primitives";
 import { listVehicles, type CatalogueVehicle } from "@/lib/catalogue";
 import { vehicleImages } from "@/lib/images";
 import { canonicalPath, robotsForCount } from "@/lib/search-visibility";
+import { withSharing } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const count = await listVehicles().then((rows) => rows.length).catch(() => 0);
   const robots = robotsForCount(count);
-  return {
+  return withSharing({
     title: "Car Hire in Rwanda — Self-Drive & Chauffeured",
     description: count
       ? "Vehicles listed for hire in Rwanda, self-drive or with a driver. The desk checks availability and the price for your dates."
       : "Ask about self-drive or chauffeured transport in Rwanda. No vehicles are listed yet; the desk checks availability for your dates.",
     alternates: { canonical: canonicalPath("/cars") },
     ...(robots ? { robots } : {}),
-  };
+  }, "film");
 }
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

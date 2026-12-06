@@ -4,6 +4,7 @@ import * as React from "react";
 import Script from "next/script";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { contactEvent, landingPage, track } from "@/lib/track";
 
 /**
  * Google Analytics 4 and the Meta pixel, behind a consent choice.
@@ -48,6 +49,18 @@ function choose(choice: "granted" | "denied") {
 export function Analytics() {
   const choice = React.useSyncExternalStore(subscribe, read, () => "denied" as Choice);
   const pathname = usePathname();
+
+  // Every WhatsApp and phone link on the site, wherever it sits, counts as a contact.
+  React.useEffect(() => {
+    landingPage();
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.("a[href]");
+      const name = contactEvent(link?.getAttribute("href") ?? null);
+      if (name) track(name, { placement: link?.getAttribute("data-placement") ?? "link" });
+    };
+    document.addEventListener("click", onClick, { capture: true });
+    return () => document.removeEventListener("click", onClick, { capture: true });
+  }, []);
   if (!GA_ID && !PIXEL_ID) return null;
   if (PRIVATE.test(pathname)) return null;
 

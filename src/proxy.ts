@@ -42,6 +42,6 @@ export default function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Everything except static assets and the auth API itself.
-    "/((?!_next/static|_next/image|favicon.ico|api/auth|robots.txt|sitemap.xml).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/auth|robots.txt|sitemap.xml|sitemaps/).*)",
   ],
 };

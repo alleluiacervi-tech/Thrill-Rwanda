@@ -14,6 +14,7 @@ import { destinations } from "@/lib/content";
 import { JOURNEY_LABELS, TOUR_COLLECTIONS } from "@/lib/journey-requests";
 import { destinationImages } from "@/lib/images";
 import { canonicalPath, robotsForCount } from "@/lib/search-visibility";
+import { withSharing } from "@/lib/seo";
 
 const toursDescription =
   "Explore Rwanda itineraries and request a checked quote for your dates, group size and interests.";
@@ -21,13 +22,13 @@ const toursDescription =
 export async function generateMetadata(): Promise<Metadata> {
   const count = await listTours().then((rows) => rows.length).catch(() => 0);
   const robots = robotsForCount(count);
-  return {
+  return withSharing({
     title: "Tours & Safaris in Rwanda",
     description: toursDescription,
     // /tours?destination= and /tours?q= canonicalise here. They are not separate pages.
     alternates: { canonical: canonicalPath("/tours") },
     ...(robots ? { robots } : {}),
-  };
+  }, "volcanoes");
 }
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

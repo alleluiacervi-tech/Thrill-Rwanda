@@ -18,6 +18,17 @@ function siteUrl() {
   return "http://localhost:3000";
 }
 
+/**
+ * The company as registered with the Office of the Registrar General (RDB).
+ * Public registry facts, used on About and in the Organization markup.
+ */
+export const company = {
+  registeredName: "Thrill Rwanda Ltd",
+  /** RDB company code, which is also the TIN. */
+  companyCode: "119543509",
+  registeredOn: "2021-10-12",
+} as const;
+
 export const site = {
   name: "Thrill Rwanda",
   legalName: "Thrill Rwanda",
@@ -66,6 +77,9 @@ export const footerNav = {
     { label: "Car hire", href: "/cars" },
     { label: "Airport transfers", href: "/transfers" },
     { label: "Corporate travel", href: "/corporate" },
+    { label: "Kigali venues & capacities", href: "/venues" },
+    { label: "Cheap flights from Kigali", href: "/flights/cheap-flights-from-kigali" },
+    { label: "Rwanda travel guides", href: "/guides" },
   ],
   Company: [
     { label: "How it works", href: "/how-it-works" },

@@ -17,7 +17,8 @@ import { getHotel, listHotels } from "@/lib/catalogue";
 import { getSiteSettings } from "@/lib/settings";
 import { getSite } from "@/lib/settings";
 import { formatMoney } from "@/lib/utils";
-import { breadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
+import { JsonLd } from "@/components/seo/json-ld";
+import { withSharing } from "@/lib/seo";
 
 // Prebuild the pages that exist now; any listing added later renders on its first visit.
 export const revalidate = 300;
@@ -41,12 +42,12 @@ export async function generateMetadata({
   const hotel = await getHotel(slug);
   if (!hotel) return { title: "Property not found" };
 
-  return {
+  return withSharing({
     title: hotel.name,
     description: hotel.summary,
     alternates: { canonical: `/hotels/${hotel.slug}` },
     openGraph: { title: `${hotel.name} · ${site.name}`, description: hotel.summary },
-  };
+  }, "film");
 }
 
 export default async function HotelDetailPage({
@@ -82,12 +83,10 @@ export default async function HotelDetailPage({
       ? { aggregateRating: { "@type": "AggregateRating", ratingValue: hotel.rating, reviewCount: hotel.reviews } }
       : {}),
   };
-  const crumbs = [{ label: "Hotels", href: "/hotels" }, { label: hotel.name, href: `/hotels/${hotel.slug}` }];
 
   return (
     <PageShell overHero>
       <JsonLd data={jsonLd} />
-      <JsonLd data={breadcrumbJsonLd(crumbs)} />
 
       <section className="on-dark relative -mt-[4.5rem] bg-forest-950 lg:-mt-24">
         <ListingGallery

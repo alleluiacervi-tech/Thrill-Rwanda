@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Container, Rating, SectionHead } from "@/components/ui/primitives";
 import { platformRating, recentReviews } from "@/lib/reviews";
 import { robotsForCount } from "@/lib/search-visibility";
+import { withSharing } from "@/lib/seo";
 
 const publishedDescription =
   "What travellers say after a completed booking. Reviews are published only once the trip is marked complete.";
@@ -13,12 +14,12 @@ const emptyDescription =
 export async function generateMetadata(): Promise<Metadata> {
   const count = await platformRating().then((summary) => summary.count).catch(() => 0);
   const robots = robotsForCount(count);
-  return {
+  return withSharing({
     title: "Reviews",
     description: count > 0 ? publishedDescription : emptyDescription,
     alternates: { canonical: "/reviews" },
     ...(robots ? { robots } : {}),
-  };
+  }, "film");
 }
 
 // Reviews change as customers leave them and admins approve them.

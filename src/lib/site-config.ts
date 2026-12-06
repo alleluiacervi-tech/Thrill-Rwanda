@@ -100,9 +100,13 @@ const text = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null)
 export const defaultHeroText = (tagline: string) =>
   `${tagline} Tell us your plans. Prices, availability and confirmation follow staff and supplier checks.`;
 
-/** The client's description, with the registered name the admin set. */
-export const describe = (legalName: string) =>
-  `Request a checked flight quotation or plan your Rwanda trip with ${legalName}. Stays, transport and group travel start with your brief.`;
+/**
+ * The sitewide description: the positioning line (search brief §1), saying
+ * only what every visitor can do today. Pages set their own; this is the
+ * fallback. Add "paid with MoMo" once mobile money is live for flights.
+ */
+export const describe = (_legalName: string) =>
+  "Rwanda's own travel desk in Kigali: air tickets priced in francs, trips across Rwanda, events and group travel. One desk, written prices, real people on WhatsApp.";
 
 /** Digits only, with Rwanda's 250 in front of a local 0… number. */
 export function phoneDigits(phone: string) {

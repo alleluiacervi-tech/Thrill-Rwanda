@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { allDestinations, destinationRegions, KIGALI, PICK_DESTINATION_EVENT, placeLabel, popularDestinations, type Destination, type DestinationPick } from "@/lib/flight-destinations";
 import type { BoardFare, FareBoard } from "@/lib/fare-board";
 import s from "./flight-departures-board.module.css";
+import { track } from "@/lib/track";
 
 function LazyFlightGlobe(props: {
   places: Array<Destination & { lat: number; lon: number }>;
@@ -86,6 +87,7 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
 
   const choose = useCallback((place: Destination, departureDate?: string) => {
     if (bookOnline && departureDate) {
+      track("flight_search", { placement: "departures_board" });
       router.push(`/flights/book?${new URLSearchParams({ from: KIGALI.code, to: place.code, depart: departureDate })}`);
       return;
     }

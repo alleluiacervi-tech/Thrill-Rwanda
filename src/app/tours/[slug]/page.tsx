@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Check, Clock3, MapPin, ShieldCheck, Users, X } from "lucide-react";
 import { ListingGallery } from "@/components/ui/listing-gallery";
 import { PageShell, Breadcrumbs } from "@/components/layout/page-shell";
-import { breadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
+import { JsonLd } from "@/components/seo/json-ld";
 import { BookingPanel } from "@/components/booking/booking-panel";
 import { TourCard } from "@/components/cards/listing-cards";
 import {
@@ -28,6 +28,9 @@ import { TrustStrip } from "@/components/booking/trust-strip";
 import { cn, formatMoney } from "@/lib/utils";
 
 import { getSite } from "@/lib/settings";
+import { pageMetadata } from "@/lib/seo";
+import { site as siteMeta } from "@/lib/site";
+import { tourGate } from "@/lib/tour-gate";
 
 // Prebuild the pages that exist now; any listing added later renders on its first visit.
 export const revalidate = 300;
@@ -51,16 +54,18 @@ export async function generateMetadata({
   const tour = await getTour(slug);
   if (!tour) return { title: "Tour not found" };
 
-  return {
-    title: tour.name,
+  const gate = tourGate(tour, site.trust.licence);
+  const nights = tour.durationDays > 1 ? `${tour.durationDays} days` : "1 day";
+  return pageMetadata({
+    title: `${tour.name} from Kigali · ${nights} | ${site.name}`,
+    absolute: true,
     description: tour.summary,
-    alternates: { canonical: `/tours/${tour.slug}` },
-    openGraph: {
-      title: `${tour.name} · ${site.name}`,
-      description: tour.summary,
-      type: "article",
-    },
-  };
+    path: `/tours/${tour.slug}`,
+    photo: "volcanoes",
+    kicker: tour.destination,
+    type: "article",
+    index: gate.index,
+  });
 }
 
 export default async function TourDetailPage({
@@ -92,36 +97,56 @@ export default async function TourDetailPage({
   const tembera = tour.collection === "TEMBERA";
 
   /* Step 19: structured data so this page can win a rich result. */
+  // Offers only in a currency the page may show (brief §2), one per residency rate.
+  const priceShown = tour.currency === "RWF" || !!site.trust.licence;
+  const rates = [
+    { label: "Rwandan and EAC citizens", minor: tour.priceMinor },
+    ...(tour.priceResidentMinor ? [{ label: "Residents of Rwanda", minor: tour.priceResidentMinor }] : []),
+    ...(tour.priceNonResidentMinor ? [{ label: "Visitors", minor: tour.priceNonResidentMinor }] : []),
+  ];
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
     name: tour.name,
     description: tour.summary,
-    touristType: "Safari",
+    url: new URL(`/tours/${tour.slug}`, siteMeta.url).toString(),
+    ...(tour.images.length ? { image: tour.images.slice(0, 4).map((src) => new URL(src, siteMeta.url).toString()) } : {}),
     itinerary: {
       "@type": "ItemList",
-      numberOfItems: tour.durationDays,
+      numberOfItems: itinerary.length,
+      itemListElement: itinerary.map((day) => ({
+        "@type": "ListItem",
+        position: day.day,
+        item: { "@type": "TouristAttraction", name: `Day ${day.day}`, description: day.body },
+      })),
     },
+    ...(priceShown
+      ? {
+          offers: rates.map((rate) => ({
+            "@type": "Offer",
+            name: rate.label,
+            price: (rate.minor / (tour.currency === "RWF" ? 1 : 100)).toFixed(tour.currency === "RWF" ? 0 : 2),
+            priceCurrency: tour.currency,
+            availability: "https://schema.org/InStock",
+            url: new URL(`/tours/${tour.slug}`, siteMeta.url).toString(),
+          })),
+        }
+      : {}),
     provider: {
       "@type": "TravelAgency",
       name: site.legalName,
       telephone: site.contact.phone,
-      address: site.contact.address,
+      url: siteMeta.url,
     },
     // Only real reviews: Google penalises structured ratings a page cannot back up.
     ...(tour.rating !== null && tour.reviews > 0
       ? { aggregateRating: { "@type": "AggregateRating", ratingValue: tour.rating, reviewCount: tour.reviews } }
       : {}),
   };
-  const crumbs = [
-    { label: "Tours & Safaris", href: "/tours" },
-    { label: tour.name, href: `/tours/${tour.slug}` },
-  ];
 
   return (
     <PageShell overHero>
       <JsonLd data={jsonLd} />
-      <JsonLd data={breadcrumbJsonLd(crumbs)} />
 
       {/* ---------------------------------------------------------- Gallery */}
       <section className="on-dark relative -mt-[4.5rem] bg-forest-950 lg:-mt-24">

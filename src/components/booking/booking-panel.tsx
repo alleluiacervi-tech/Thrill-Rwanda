@@ -18,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/layout/whatsapp-button";
 import { QuickAsk } from "@/components/booking/quick-ask";
 import { chooseResidency, ResidencyPrice, ResidencySwitch, useChosenResidency } from "@/components/booking/residency-price";
-import { track } from "@/lib/track";
 import { useSession } from "@/lib/auth-client";
 import {
   RESIDENCIES,
@@ -180,7 +179,6 @@ function QuotePanel({
             rel="noopener noreferrer"
             data-service={quickService === "GENERAL" ? undefined : quickService}
             data-placement="TRIP_WHATSAPP"
-            onClick={() => track("whatsapp_open", { placement: "trip", subject: title })}
             className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[var(--line-strong)] font-semibold text-[var(--ink)] transition hover:border-[#25D366] hover:text-[#128C7E]"
           >
             <WhatsAppIcon className="size-5 fill-[#25D366]" />

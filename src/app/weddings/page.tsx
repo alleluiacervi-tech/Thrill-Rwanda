@@ -22,16 +22,17 @@ import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
 import { capacityLabel, venueContext } from "@/lib/venue-rules";
 import { listVenues, publishedVenue } from "@/lib/venues";
+import { withSharing } from "@/lib/seo";
 
 // The request form needs a fresh submission token on every load.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: "Wedding venues & events in Rwanda",
   description:
     "Reserve a wedding venue in Rwanda with guest transport, rooms and the honeymoon planned by one travel desk. Dates checked and confirmed by written quote.",
   alternates: { canonical: "/weddings" },
-};
+}, "film");
 
 /** Under the date checker: what a request sets in motion. */
 const assurances = [

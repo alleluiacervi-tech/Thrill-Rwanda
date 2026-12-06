@@ -20,16 +20,17 @@ import { collections, journeyImages } from "@/lib/journeys";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
 import { cn } from "@/lib/utils";
+import { withSharing } from "@/lib/seo";
 
 // The request form needs a fresh submission token on every load.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSharing({
   title: "Tours & Experiences in Rwanda",
   description:
     "Private and luxury tours, honeymoons, Kigali city tours and safaris across Rwanda, planned by one travel desk and confirmed by written quote.",
   alternates: { canonical: "/experiences" },
-};
+}, "volcanoes");
 
 /** The bento: each way to travel as a photograph you can walk into. */
 const ways = [
