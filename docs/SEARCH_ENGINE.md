@@ -41,7 +41,7 @@ The loop: **facts → entities → pages → quality gates → sitemaps → meas
 1. **Search Console**: already verified by DNS TXT on 24 Nov 2026 (docs/FARES_SEO_PAYMENTS_PLAN.md). On the server, delete
    `GOOGLE_SITE_VERIFICATION=PASTE_CODE_HERE` (the code now ignores it), then submit `https://thrillrwanda.com/sitemap.xml`.
 2. **Bing Webmaster Tools**: import from Search Console, set `BING_SITE_VERIFICATION` if it asks for a meta tag, submit the sitemap.
-3. **IndexNow**: create a key (any 32 hex characters), set `INDEXNOW_KEY`. `/indexnow.txt` then serves it and every fare check and venue save pings IndexNow and Bing.
+3. **IndexNow**: on thrillrwanda.com the site's own key is built in (`src/lib/indexnow.ts`; IndexNow keys are public by design), so `/indexnow.txt` serves it and every fare check and venue save pings IndexNow and Bing. `INDEXNOW_KEY` on the host overrides it.
 4. **Admin → Settings**: legal name `THRILL RWANDA LTD`, the RDB Tourism Operating Licence number, ticketing accreditation, opening hours and the street address customers can visit. These feed the About page, the trust strip and the Organization markup.
 5. **Venue photos**: confirm in writing the reuse of the Intare, Marriott ballroom and Serena auditorium photos (docs/PHOTO_SOURCES.md), or replace them with ours, then set `imageRights` in `src/lib/meeting-directory.ts`. Send the street addresses of Kigali Convention Centre and Park Inn (their operator pages block automated reading).
 6. **GA4**: set `NEXT_PUBLIC_GA_ID`; mark `quote_submit`, `whatsapp_click`, `call_click` and `flight_payment_start` as key events and register `landing_page` as a custom dimension. `booking_complete` needs a Measurement Protocol API secret (payment pages are never measured in the browser).
