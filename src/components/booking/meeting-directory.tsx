@@ -160,7 +160,7 @@ export function MeetingDirectory({ search, catalogue }: {
                 </h3>
                 <p className="mt-2">{property.description}</p>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                  <Link href={`/events-business?venue=${property.slug}#request`} aria-label={`Enquire about ${property.name}`} className="underline underline-offset-4">
+                  <Link href={`${venuePath(property.slug)}#request`} aria-label={`Enquire about ${property.name}`} className="underline underline-offset-4">
                     Enquire about this property
                   </Link>
                   {property.source && (
@@ -194,7 +194,8 @@ export function MeetingDirectory({ search, catalogue }: {
                           </p>
                         )}
                         <Link
-                          href={`/events-business?${new URLSearchParams({ venue: property.slug, room: space.id, ...(attendees ? { attendees: String(attendees) } : {}), ...(layout ? { layout } : {}) })}#request`}
+                          href={`${venuePath(property.slug)}?${new URLSearchParams({ room: space.id, ...(attendees ? { attendees: String(attendees) } : {}), ...(layout ? { layout } : {}) })}#request`}
+                          rel="nofollow"
                           aria-label={`Enquire about ${space.name} at ${property.name}`}
                           className="mt-2 inline-block text-sm font-semibold underline underline-offset-4"
                         >

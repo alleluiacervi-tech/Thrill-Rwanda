@@ -10,7 +10,8 @@ import { Container, SectionHead } from "@/components/ui/primitives";
 import { layouts } from "@/lib/meeting-directory";
 import { publicBusinessVenueCatalogue } from "@/lib/business-venue-catalogue";
 import { getPublications, requirePublicService } from "@/lib/publication";
-import { canonicalPath } from "@/lib/search-visibility";
+import { pageMetadata } from "@/lib/seo";
+import { getSite } from "@/lib/settings";
 import { eventsCanonical } from "@/lib/venue-page";
 
 export const dynamic = "force-dynamic";
@@ -21,14 +22,18 @@ export async function generateMetadata({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const search = await searchParams;
-  const catalogue = await publicBusinessVenueCatalogue().catch(() => ({ venues: [], spaces: [] }));
-  const canonical = canonicalPath(eventsCanonical(search, catalogue.venues));
-  return {
-    title: "Events and business",
-    description: "Request a written proposal for corporate retreats, conferences and delegation travel in Rwanda.",
-    alternates: { canonical },
-    openGraph: { url: canonical },
-  };
+  const [catalogue, { name }] = await Promise.all([
+    publicBusinessVenueCatalogue().catch(() => ({ venues: [], spaces: [] })),
+    getSite(),
+  ]);
+  return pageMetadata({
+    title: `Conferences, retreats & events in Kigali | ${name}`,
+    absolute: true,
+    description: `Compare ${catalogue.spaces.length} meeting spaces at ${catalogue.venues.length} Kigali venues by capacity, then ask our Kigali desk for a written proposal for your conference, retreat or delegation.`,
+    path: eventsCanonical(search, catalogue.venues),
+    photo: "kigali",
+    kicker: "Thrill Events & Business",
+  });
 }
 
 const services = [
@@ -78,7 +83,7 @@ export default async function EventsBusinessPage({
       />
       <Container wide className="py-12 sm:py-16">
         <div className="flex flex-wrap gap-3">
-          <Button href="#venues">Explore Kigali venues</Button>
+          <Button href="/venues">Compare Kigali venues</Button>
           <Button href="#request" variant="outline">Request an event proposal</Button>
         </div>
         <ul className="mt-8 grid gap-5 md:grid-cols-3">
