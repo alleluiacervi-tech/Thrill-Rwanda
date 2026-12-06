@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { allDestinations } from "@/lib/flight-destinations";
+import { allDestinations, routePath } from "@/lib/flight-destinations";
 import { Headset, Plane, ReceiptText, ShieldCheck, Smartphone, Ticket } from "lucide-react";
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { Container, Eyebrow } from "@/components/ui/primitives";
@@ -21,8 +21,9 @@ import type { Faq } from "@/lib/journeys";
 import { requirePublicService } from "@/lib/publication";
 import { canonicalPath } from "@/lib/search-visibility";
 import { getSite } from "@/lib/settings";
-import { shopAvailability, type ShopAvailability } from "@/lib/flight-shop";
+import { shopAvailability, soldOnline, type ShopAvailability } from "@/lib/flight-shop";
 import { getCurrentUser } from "@/lib/session";
+import { withSharing } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -33,8 +34,7 @@ const liveDescription =
 
 /** Same switch as the page: online booking only when the shop is actually open. */
 function bookingOnline(shop: ShopAvailability, query: Record<string, string | string[] | undefined>) {
-  return (process.env.NODE_ENV !== "production" && query.online === "1") ||
-    (shop.open && (shop.config.provider === "fxport" || (!!shop.pricing && !!shop.ownerId)));
+  return (process.env.NODE_ENV !== "production" && query.online === "1") || soldOnline(shop);
 }
 
 export async function generateMetadata({
@@ -45,11 +45,11 @@ export async function generateMetadata({
   const [query, viewer] = await Promise.all([searchParams, getCurrentUser()]);
   const shop = await shopAvailability(viewer);
   const online = bookingOnline(shop, query);
-  return {
-    title: "Flights",
+  return withSharing({
+    title: "Flights from Kigali: fares and air tickets",
     description: online ? liveDescription : quoteDescription,
     alternates: { canonical: canonicalPath("/flights") },
-  };
+  }, "film");
 }
 
 const FORM_ID = "flight-request";
@@ -215,10 +215,18 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
         <Container wide>
           <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">Routes from Kigali</p>
           <ul className="mt-4 flex flex-wrap gap-2">
+            <li>
+              <Link
+                href="/flights/cheap-flights-from-kigali"
+                className="inline-flex rounded-full bg-forest-800 px-4 py-2 text-sm text-white transition-colors hover:bg-forest-700"
+              >
+                Cheapest fares this month
+              </Link>
+            </li>
             {allDestinations.map((d) => (
               <li key={d.code}>
                 <Link
-                  href={`/flights/to/${d.code.toLowerCase()}`}
+                  href={routePath(d)}
                   className="inline-flex rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm transition-colors hover:border-forest-700 hover:text-forest-800"
                 >
                   {d.city}

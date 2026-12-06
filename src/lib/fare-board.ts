@@ -57,7 +57,8 @@ function fxportPrice(pricing: FlightPricing | null): Price {
   };
 }
 
-async function currentPricing(now: Date): Promise<FlightPricing | null> {
+/** The desk's current franc rate for fares, or null while none is set or it is stale. */
+export async function currentPricing(now: Date): Promise<FlightPricing | null> {
   const settings = await db.siteSettings.findUnique({
     where: { id: 1 },
     select: { flightUsdRwf: true, flightRateSetAt: true, flightFxBufferPercent: true, flightFeeRwf: true },

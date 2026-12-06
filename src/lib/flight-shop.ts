@@ -38,6 +38,20 @@ export type ShopAvailability =
     }
   | { open: false };
 
+/** Whether a traveller can book and pay for a ticket on the site now, rather than ask for a written quote. */
+export function soldOnline(shop: ShopAvailability) {
+  return shop.open && (shop.config.provider === "fxport" || (!!shop.pricing && !!shop.ownerId));
+}
+
+/** The public answer to soldOnline: what a visitor who is not signed in gets. Never throws. */
+export async function flightsSoldOnline() {
+  try {
+    return soldOnline(await shopAvailability(null));
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Who may shop, and on what terms. Travellers need a live Duffel token, the
  * Admin switch on, a current exchange rate and a desk owner. Staff can always
