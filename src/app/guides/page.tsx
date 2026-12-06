@@ -1,51 +1,49 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageShell } from "@/components/layout/page-shell";
+import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
-import { publishedFacts } from "@/lib/facts";
-import { canonicalPath } from "@/lib/search-visibility";
+import { factDate } from "@/lib/facts";
+import { GUIDES, resolveGuide } from "@/lib/guides";
+import { pageMetadata } from "@/lib/seo";
+import { getSite } from "@/lib/settings";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const facts = publishedFacts();
-  return {
-    title: "Guides",
-    description: "Official figures for Rwanda travel, each copied from its source page with the date it was read.",
-    alternates: { canonical: canonicalPath("/guides") },
-    openGraph: { url: "/guides" },
-    ...(facts.length === 0 ? { robots: { index: false, follow: true } } : {}),
-  };
+  const { name } = await getSite();
+  const live = GUIDES.map((g) => resolveGuide(g, new Date())).filter((g) => g.index);
+  return pageMetadata({
+    title: `Rwanda travel guides: permits, visas and fees, checked at the source | ${name}`,
+    absolute: true,
+    description: "Gorilla permit prices, visa fees and other Rwanda travel facts, each quoted from its official source with the day we last checked it.",
+    path: "/guides",
+    photo: "volcanoes",
+    kicker: "Rwanda travel guides",
+    index: live.length > 0,
+  });
 }
 
 export default function GuidesPage() {
-  const facts = publishedFacts();
+  const guides = GUIDES.map((g) => resolveGuide(g, new Date())).filter((g) => g.facts.length > 0);
   return (
     <PageShell>
-      <Container className="max-w-3xl py-16">
-        <h1 className="text-display">Guides</h1>
-        {facts.length === 0 ? (
-          <p className="mt-6">
-            Park fees, visa fees, transfer prices and fares are not published on this page.
-            A figure appears here only after it is copied from an official page, with that page’s URL and the date it was read.
-          </p>
-        ) : (
-          <ul className="mt-8 space-y-6">
-            {facts.map((fact) => (
-              <li key={fact.id}>
-                <h2 className="text-2xl">{fact.label}</h2>
-                <p className="mt-2">{fact.quote}</p>
-                <p className="mt-2 tabular-nums">
-                  {fact.value} {fact.unit}
-                </p>
-                <p className="mt-2 text-sm">
-                  Copied from <a href={fact.sourceUrl} className="underline underline-offset-4">{fact.sourceUrl}</a> on {fact.verifiedAt}.
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="mt-8 text-sm">
-          <Link href="/enquire" className="underline underline-offset-4">Ask the desk for a written quote</Link>
+      <Container className="max-w-3xl py-12 sm:py-16">
+        <Breadcrumbs items={[{ label: "Guides" }]} className="mb-6" />
+        <h1 className="text-display">Rwanda travel guides</h1>
+        <p className="mt-4 text-lg text-[var(--ink-muted)]">
+          Fees and rules for travelling in Rwanda, each quoted from its official source with the day we last read it. When a source
+          changes, the guide changes the same day and the change is logged on{" "}
+          <Link href="/updates" className="underline underline-offset-4">What changed</Link>.
         </p>
+        <ul className="mt-10 space-y-6">
+          {guides.map(({ guide, lastVerified }) => (
+            <li key={guide.slug} className="rounded-2xl border border-[var(--line)] p-6">
+              <h2 className="text-2xl">
+                <Link href={`/guides/${guide.slug}`} className="underline-offset-4 hover:underline">{guide.title}</Link>
+              </h2>
+              <p className="mt-2 text-[var(--ink-muted)]">{guide.description}</p>
+              {lastVerified ? <p className="mt-2 text-sm text-[var(--ink-faint)]">Checked {factDate(lastVerified)}</p> : null}
+            </li>
+          ))}
+        </ul>
       </Container>
     </PageShell>
   );
