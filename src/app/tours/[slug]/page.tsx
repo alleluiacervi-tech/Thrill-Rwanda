@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Check, Clock3, MapPin, ShieldCheck, Users, X } from "lucide-react";
 import { ListingGallery } from "@/components/ui/listing-gallery";
 import { PageShell, Breadcrumbs } from "@/components/layout/page-shell";
+import { breadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
 import { BookingPanel } from "@/components/booking/booking-panel";
 import { TourCard } from "@/components/cards/listing-cards";
 import {
@@ -108,18 +109,19 @@ export default async function TourDetailPage({
       address: site.contact.address,
     },
     // Only real reviews: Google penalises structured ratings a page cannot back up.
-    ...(tour.rating !== null
+    ...(tour.rating !== null && tour.reviews > 0
       ? { aggregateRating: { "@type": "AggregateRating", ratingValue: tour.rating, reviewCount: tour.reviews } }
       : {}),
   };
+  const crumbs = [
+    { label: "Tours & Safaris", href: "/tours" },
+    { label: tour.name, href: `/tours/${tour.slug}` },
+  ];
 
   return (
     <PageShell overHero>
-      <script
-        type="application/ld+json"
-        // Data is authored above, not user input.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
+      <JsonLd data={breadcrumbJsonLd(crumbs)} />
 
       {/* ---------------------------------------------------------- Gallery */}
       <section className="on-dark relative -mt-[4.5rem] bg-forest-950 lg:-mt-24">

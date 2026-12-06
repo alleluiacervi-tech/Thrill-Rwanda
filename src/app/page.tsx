@@ -76,7 +76,7 @@ export default async function HomePage() {
       {flight && <FlightFares board={fares} publications={publications} />}
       <Testimonials rating={rating} reviews={reviews} />
       <HowItWorks publications={publications} />
-      <InMotion preload={site.heroVideo} />
+      <InMotion preload={false} />
       <Occasions publications={publications} />
       <Questions />
       <ProductBar publications={publications} />

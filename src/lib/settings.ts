@@ -58,6 +58,16 @@ const readSite = unstable_cache(
 /** The business name, contacts, rules and payment switches, as the admin set them. */
 export const getSite = cache(readSite);
 
+/** When the settings row was last saved. Null if the database cannot be read. */
+export const getSiteUpdatedAt = cache(async (): Promise<Date | null> => {
+  try {
+    const row = await db.siteSettings.findUnique({ where: { id: 1 }, select: { updatedAt: true } });
+    return row?.updatedAt ?? null;
+  } catch {
+    return null;
+  }
+});
+
 /** After a save: every page picks up the new details straight away. */
 export function refreshSite() {
   revalidateTag(SITE_TAG, { expire: 0 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyPublicCataloguePaths, robotsForCount, verificationToken } from "./search-visibility";
+import { emptyPublicCataloguePaths, robotsForCount, verificationToken, canonicalPath } from "./search-visibility";
 
 describe("verificationToken", () => {
   it("drops the Search Console placeholder and blanks", () => {
@@ -33,5 +33,14 @@ describe("empty catalogues", () => {
   it("noindexes only an empty list", () => {
     expect(robotsForCount(0)).toEqual({ index: false, follow: true });
     expect(robotsForCount(3)).toBeUndefined();
+  });
+});
+
+describe("canonical paths", () => {
+  it("drops a query and a hash", () => {
+    expect(canonicalPath("/tours?destination=kigali&q=gorilla")).toBe("/tours");
+    expect(canonicalPath("/flights?to=NBO")).toBe("/flights");
+    expect(canonicalPath("/events-business?venue=kigali-marriott#rooms")).toBe("/events-business");
+    expect(canonicalPath("/flights/to/nbo")).toBe("/flights/to/nbo");
   });
 });

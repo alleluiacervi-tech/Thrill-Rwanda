@@ -409,7 +409,7 @@ function HeroSlideshow({
                 fill
                 sizes="100vw"
                 preload={i === 0}
-                loading={i < 2 ? "eager" : "lazy"}
+                loading={i === 0 ? "eager" : "lazy"}
                 // The drift restarts each time this photo comes back (key on the index it is shown at).
                 key={active ? `on-${index}` : "off"}
                 className={cn("object-cover will-change-transform", active && !still && "hero-drift")}

@@ -17,6 +17,7 @@ import { getHotel, listHotels } from "@/lib/catalogue";
 import { getSiteSettings } from "@/lib/settings";
 import { getSite } from "@/lib/settings";
 import { formatMoney } from "@/lib/utils";
+import { breadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
 
 // Prebuild the pages that exist now; any listing added later renders on its first visit.
 export const revalidate = 300;
@@ -68,22 +69,25 @@ export default async function HotelDetailPage({
     name: hotel.name,
     description: hotel.summary,
     ...(hotel.stars ? { starRating: { "@type": "Rating", ratingValue: hotel.stars } } : {}),
-    address: { "@type": "PostalAddress", addressLocality: hotel.location, addressCountry: "KE" },
+    address: {
+      "@type": "PostalAddress",
+      ...(hotel.location ? { addressLocality: hotel.location } : {}),
+      addressCountry: "RW",
+    },
     amenityFeature: hotel.amenities.map((a) => ({
       "@type": "LocationFeatureSpecification",
       name: a,
     })),
-    ...(hotel.rating !== null
+    ...(hotel.rating !== null && hotel.reviews > 0
       ? { aggregateRating: { "@type": "AggregateRating", ratingValue: hotel.rating, reviewCount: hotel.reviews } }
       : {}),
   };
+  const crumbs = [{ label: "Hotels", href: "/hotels" }, { label: hotel.name, href: `/hotels/${hotel.slug}` }];
 
   return (
     <PageShell overHero>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
+      <JsonLd data={breadcrumbJsonLd(crumbs)} />
 
       <section className="on-dark relative -mt-[4.5rem] bg-forest-950 lg:-mt-24">
         <ListingGallery

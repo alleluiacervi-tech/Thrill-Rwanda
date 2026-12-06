@@ -19,6 +19,7 @@ import { sampleFareBoard } from "@/lib/fare-board-sample";
 import { todayInRwanda } from "@/lib/flight-enquiry-schema";
 import type { Faq } from "@/lib/journeys";
 import { requirePublicService } from "@/lib/publication";
+import { canonicalPath } from "@/lib/search-visibility";
 import { getSite } from "@/lib/settings";
 import { shopAvailability, type ShopAvailability } from "@/lib/flight-shop";
 import { getCurrentUser } from "@/lib/session";
@@ -47,7 +48,7 @@ export async function generateMetadata({
   return {
     title: "Flights",
     description: online ? liveDescription : quoteDescription,
-    alternates: { canonical: "/flights" },
+    alternates: { canonical: canonicalPath("/flights") },
   };
 }
 

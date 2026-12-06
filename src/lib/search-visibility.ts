@@ -13,6 +13,12 @@ export function verificationToken(value: string | undefined | null): string | un
   return token;
 }
 
+/** Canonical is the path. A query or hash on the same page is not a second URL. */
+export function canonicalPath(path: string) {
+  const bare = path.split("#")[0]?.split("?")[0] || "/";
+  return bare.startsWith("/") ? bare : `/${bare}`;
+}
+
 /**
  * Catalogue doors with nothing to show. They stay followable and out of the
  * sitemap until a published listing or a scheduled edition exists.

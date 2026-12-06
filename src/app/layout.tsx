@@ -7,6 +7,7 @@ import { Fraunces, Karla } from "next/font/google";
 import { SiteProvider } from "@/components/layout/site-context";
 import { verificationToken } from "@/lib/search-visibility";
 import { site } from "@/lib/site";
+import { homeTitle } from "@/lib/titles";
 import { getSite } from "@/lib/settings";
 import "./globals.css";
 
@@ -39,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(site.url),
     title: {
-      default: `${name} — Rwanda trips & air tickets`,
+      default: homeTitle(name),
       template: `%s · ${name}`,
     },
     description,

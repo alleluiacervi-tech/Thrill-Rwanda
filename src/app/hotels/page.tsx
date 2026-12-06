@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { listHotels, type CatalogueHotel } from "@/lib/catalogue";
 import { destinationImages } from "@/lib/images";
-import { robotsForCount } from "@/lib/search-visibility";
+import { canonicalPath, robotsForCount } from "@/lib/search-visibility";
 
 const hotelsDescription =
   "Explore Rwanda stays and ask the desk to check room options, inclusions and prices for your dates.";
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Hotels, Lodges & Camps in Rwanda",
     description: hotelsDescription,
-    alternates: { canonical: "/hotels" },
+    alternates: { canonical: canonicalPath("/hotels") },
     ...(robots ? { robots } : {}),
   };
 }

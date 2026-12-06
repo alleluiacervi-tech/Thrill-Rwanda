@@ -13,7 +13,7 @@ import { listTours, type CatalogueTour } from "@/lib/catalogue";
 import { destinations } from "@/lib/content";
 import { JOURNEY_LABELS, TOUR_COLLECTIONS } from "@/lib/journey-requests";
 import { destinationImages } from "@/lib/images";
-import { robotsForCount } from "@/lib/search-visibility";
+import { canonicalPath, robotsForCount } from "@/lib/search-visibility";
 
 const toursDescription =
   "Explore Rwanda itineraries and request a checked quote for your dates, group size and interests.";
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Tours & Safaris in Rwanda",
     description: toursDescription,
     // /tours?destination= and /tours?q= canonicalise here. They are not separate pages.
-    alternates: { canonical: "/tours" },
+    alternates: { canonical: canonicalPath("/tours") },
     ...(robots ? { robots } : {}),
   };
 }

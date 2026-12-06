@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
 import { listTours } from "@/lib/catalogue";
 import { collectionBySlug } from "@/lib/journeys";
+import { canonicalPath } from "@/lib/search-visibility";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
 
@@ -35,7 +36,7 @@ export async function generateMetadata({
   return {
     title: `${collection.name} in Rwanda`,
     description: collection.lede,
-    alternates: { canonical: `/experiences/${collection.slug}` },
+    alternates: { canonical: canonicalPath(`/experiences/${collection.slug}`) },
   };
 }
 

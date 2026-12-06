@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { listVehicles, type CatalogueVehicle } from "@/lib/catalogue";
 import { vehicleImages } from "@/lib/images";
-import { robotsForCount } from "@/lib/search-visibility";
+import { canonicalPath, robotsForCount } from "@/lib/search-visibility";
 
 export async function generateMetadata(): Promise<Metadata> {
   const count = await listVehicles().then((rows) => rows.length).catch(() => 0);
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: count
       ? "Vehicles listed for hire in Rwanda, self-drive or with a driver. The desk checks availability and the price for your dates."
       : "Ask about self-drive or chauffeured transport in Rwanda. No vehicles are listed yet; the desk checks availability for your dates.",
-    alternates: { canonical: "/cars" },
+    alternates: { canonical: canonicalPath("/cars") },
     ...(robots ? { robots } : {}),
   };
 }

@@ -255,5 +255,9 @@ export async function runFareWatch(now = new Date(), chosen?: FareSource): Promi
     }
   }
   await db.fareSnapshot.deleteMany({ where: { checkedAt: { lt: new Date(now.getTime() - KEEP_DAYS * 86_400_000) } } });
+  if (result.saved > 0) {
+    const { notifyIndexNow } = await import("@/lib/indexnow");
+    await notifyIndexNow(["/flights"]);
+  }
   return result;
 }

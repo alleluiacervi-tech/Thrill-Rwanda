@@ -8,7 +8,9 @@ import { allDestinations } from "@/lib/flight-destinations";
 import { readRouteObservations } from "@/lib/route-observations";
 import { assessStoredRoute } from "@/lib/route-quality";
 import { emptyPublicCataloguePaths } from "@/lib/search-visibility";
+import { lastModifiedFrom } from "@/lib/sitemap-lastmod";
 import { site } from "@/lib/site";
+import { getSiteUpdatedAt } from "@/lib/settings";
 
 // Step 19. Built from the live catalogue, refreshed hourly.
 export const dynamic = "force-dynamic";
@@ -16,7 +18,9 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if(process.env.SOFT_LAUNCH_PRIVATE === "true")return [];
   const publications = await getPublications();
-  const now = new Date();
+  // Only the homepage has a stored updatedAt (site settings). Catalogue rows
+  // have no updatedAt, so their URLs omit lastmod rather than stamp "now".
+  const homeUpdated = lastModifiedFrom(await getSiteUpdatedAt());
   const url = (path: string) => `${site.url}${path}`;
 
   // A database hiccup yields no catalogue rows, so those doors drop out rather
@@ -67,28 +71,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/contact", priority: 0.6, changeFrequency: "monthly" as const },
   ].filter(r => visiblePath(r.path, publications) && !omitted.has(r.path)).map((r) => ({
     url: url(r.path),
-    lastModified: now,
+    ...(r.path === "/" && homeUpdated ? { lastModified: homeUpdated } : {}),
     changeFrequency: r.changeFrequency,
     priority: r.priority,
   }));
 
   const tourRoutes: MetadataRoute.Sitemap = tours.map((t) => ({
     url: url(`/tours/${t.slug}`),
-    lastModified: now,
     changeFrequency: "weekly",
     priority: 0.8,
   }));
 
   const hotelRoutes: MetadataRoute.Sitemap = hotels.map((h) => ({
     url: url(`/hotels/${h.slug}`),
-    lastModified: now,
     changeFrequency: "weekly",
     priority: 0.8,
   }));
 
   const vehicleRoutes: MetadataRoute.Sitemap = vehicles.map((v) => ({
     url: url(`/cars/${v.slug}`),
-    lastModified: now,
     changeFrequency: "weekly",
     priority: 0.7,
   }));

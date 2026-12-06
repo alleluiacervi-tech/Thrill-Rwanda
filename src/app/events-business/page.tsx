@@ -10,12 +10,13 @@ import { Container, SectionHead } from "@/components/ui/primitives";
 import { layouts } from "@/lib/meeting-directory";
 import { publicBusinessVenueCatalogue } from "@/lib/business-venue-catalogue";
 import { getPublications, requirePublicService } from "@/lib/publication";
+import { canonicalPath } from "@/lib/search-visibility";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: { absolute: "Thrill Events & Business" },
+  title: "Events and business",
   description: "Request a written proposal for corporate retreats, conferences and delegation travel in Rwanda.",
-  alternates: { canonical: "/events-business" },
+  alternates: { canonical: canonicalPath("/events-business") },
 };
 
 const services = [

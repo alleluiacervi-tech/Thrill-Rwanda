@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Plane } from "lucide-react";
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
+import { breadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
 import { Container, Eyebrow, SectionHead } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { QuickAsk } from "@/components/booking/quick-ask";
@@ -15,6 +16,7 @@ import { countryName } from "@/lib/flight-geography";
 import { requirePublicService } from "@/lib/publication";
 import { readRouteObservations } from "@/lib/route-observations";
 import { assessStoredRoute } from "@/lib/route-quality";
+import { canonicalPath } from "@/lib/search-visibility";
 
 /**
  * One page per popular route from Kigali: the page a traveller lands on when
@@ -34,7 +36,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const place = placeFor((await params).code);
   if (!place) return {};
-  const canonical = `/flights/to/${place.code.toLowerCase()}`;
+  const canonical = canonicalPath(`/flights/to/${place.code.toLowerCase()}`);
   const read = await readRouteObservations();
   const gate = read.reachable ? assessStoredRoute(place.city, place.code, read.byDestination.get(place.code) ?? []) : null;
   return {
@@ -67,6 +69,12 @@ export default async function RoutePage({ params }: { params: Promise<{ code: st
 
   return (
     <PageShell>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { label: "Flights", href: "/flights" },
+          { label: place.city, href: `/flights/to/${place.code.toLowerCase()}` },
+        ])}
+      />
       <section className="on-dark relative overflow-hidden bg-[#061a13] py-14 sm:py-20">
         <div
           aria-hidden
