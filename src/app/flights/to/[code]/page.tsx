@@ -13,6 +13,8 @@ import { getFareBoard } from "@/lib/fare-board";
 import { allDestinations } from "@/lib/flight-destinations";
 import { countryName } from "@/lib/flight-geography";
 import { requirePublicService } from "@/lib/publication";
+import { readRouteObservations } from "@/lib/route-observations";
+import { assessStoredRoute } from "@/lib/route-quality";
 
 /**
  * One page per popular route from Kigali: the page a traveller lands on when
@@ -33,11 +35,16 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
   const place = placeFor((await params).code);
   if (!place) return {};
   const canonical = `/flights/to/${place.code.toLowerCase()}`;
+  const read = await readRouteObservations();
+  const gate = read.reachable ? assessStoredRoute(place.city, place.code, read.byDestination.get(place.code) ?? []) : null;
   return {
     title: `Flights from Kigali to ${place.city}`,
-    description: `Fares between Kigali and ${place.city}, ${countryName(place.country)}. Prices from the fare check are shown when one is stored; otherwise the desk checks your dates.`,
+    description: gate
+      ? `Stored fare-check observations for Kigali to ${place.city}: ${gate.observations} in the last 60 days. The desk checks a fare for your dates before you pay.`
+      : `Fares between Kigali and ${place.city}, ${countryName(place.country)}. Prices from the fare check are shown when one is stored; otherwise the desk checks your dates.`,
     alternates: { canonical },
     openGraph: { url: canonical },
+    ...(gate && !gate.index ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -48,7 +55,8 @@ export default async function RoutePage({ params }: { params: Promise<{ code: st
   await requirePublicService("FLIGHT");
   const place = placeFor((await params).code);
   if (!place) notFound();
-  const [board, tours] = await Promise.all([getFareBoard(), listTours()]);
+  const [board, tours, read] = await Promise.all([getFareBoard(), listTours(), readRouteObservations()]);
+  const gate = read.reachable ? assessStoredRoute(place.city, place.code, read.byDestination.get(place.code) ?? []) : null;
   const fares = [...board.cheap, ...board.deals]
     .filter((f) => f.place.code === place.code)
     .filter((f, i, all) => all.findIndex((g) => g.date === f.date && g.price === f.price) === i)
@@ -128,6 +136,12 @@ export default async function RoutePage({ params }: { params: Promise<{ code: st
             </p>
           )}
           <TrustStrip flights className="mt-8" />
+          {gate ? (
+            <section className="mt-10" aria-label="Stored fare observations">
+              <h2 className="text-lg">What the fare check has stored</h2>
+              <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">{gate.copy}</p>
+            </section>
+          ) : null}
         </div>
 
         <aside className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6 shadow-[var(--shadow-lift)] lg:self-start">

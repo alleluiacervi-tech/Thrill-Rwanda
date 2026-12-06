@@ -5,6 +5,8 @@ import { listHotels, listTours, listVehicles } from "@/lib/catalogue";
 import { listEditions } from "@/lib/departures";
 import { TEMBERA, collections } from "@/lib/journeys";
 import { allDestinations } from "@/lib/flight-destinations";
+import { readRouteObservations } from "@/lib/route-observations";
+import { assessStoredRoute } from "@/lib/route-quality";
 import { emptyPublicCataloguePaths } from "@/lib/search-visibility";
 import { site } from "@/lib/site";
 
@@ -31,6 +33,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     vehicles: vehicles.length,
     editions: editions.length,
   }));
+
+  // Route pages stay listed when the fare table cannot be read. A successful
+  // read drops a route that fails the stored-observation gate.
+  const fares = await readRouteObservations();
+  if (fares.reachable) {
+    for (const place of allDestinations) {
+      const gate = assessStoredRoute(place.city, place.code, fares.byDestination.get(place.code) ?? []);
+      if (!gate.index) omitted.add(`/flights/to/${place.code.toLowerCase()}`);
+    }
+  }
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { path: "/", priority: 1, changeFrequency: "daily" as const },
