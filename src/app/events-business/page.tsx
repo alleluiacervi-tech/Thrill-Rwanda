@@ -11,13 +11,25 @@ import { layouts } from "@/lib/meeting-directory";
 import { publicBusinessVenueCatalogue } from "@/lib/business-venue-catalogue";
 import { getPublications, requirePublicService } from "@/lib/publication";
 import { canonicalPath } from "@/lib/search-visibility";
+import { eventsCanonical } from "@/lib/venue-page";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Events and business",
-  description: "Request a written proposal for corporate retreats, conferences and delegation travel in Rwanda.",
-  alternates: { canonical: canonicalPath("/events-business") },
-};
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const search = await searchParams;
+  const catalogue = await publicBusinessVenueCatalogue().catch(() => ({ venues: [], spaces: [] }));
+  const canonical = canonicalPath(eventsCanonical(search, catalogue.venues));
+  return {
+    title: "Events and business",
+    description: "Request a written proposal for corporate retreats, conferences and delegation travel in Rwanda.",
+    alternates: { canonical },
+    openGraph: { url: canonical },
+  };
+}
 
 const services = [
   {

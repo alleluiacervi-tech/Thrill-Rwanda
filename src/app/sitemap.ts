@@ -11,6 +11,9 @@ import { emptyPublicCataloguePaths } from "@/lib/search-visibility";
 import { lastModifiedFrom } from "@/lib/sitemap-lastmod";
 import { site } from "@/lib/site";
 import { getSiteUpdatedAt } from "@/lib/settings";
+import { meetingVenues } from "@/lib/meeting-directory";
+import { readBusinessVenues } from "@/lib/business-venue-catalogue";
+import { venuePath, venueSource } from "@/lib/venue-page";
 
 // Step 19. Built from the live catalogue, refreshed hourly.
 export const dynamic = "force-dynamic";
@@ -94,5 +97,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...tourRoutes, ...hotelRoutes, ...vehicleRoutes];
+  const knownVenues = new Set(meetingVenues.map((venue) => venue.slug));
+  const venueRoutes: MetadataRoute.Sitemap = meetingVenues.flatMap((venue) =>
+    venueSource(venue) ? [{ url: url(venuePath(venue.slug)), changeFrequency: "monthly" as const, priority: 0.6 }] : [],
+  );
+  try {
+    const rows = await readBusinessVenues(true);
+    for (const row of rows ?? []) {
+      if (knownVenues.has(row.slug) || !venueSource(row)) continue;
+      const updated = lastModifiedFrom(row.updatedAt);
+      venueRoutes.push({
+        url: url(venuePath(row.slug)),
+        ...(updated ? { lastModified: updated } : {}),
+        changeFrequency: "monthly",
+        priority: 0.6,
+      });
+    }
+  } catch {
+    // The static venue pages above still ship when the venue table cannot be read.
+  }
+
+  return [...staticRoutes, ...tourRoutes, ...hotelRoutes, ...vehicleRoutes, ...venueRoutes];
 }
