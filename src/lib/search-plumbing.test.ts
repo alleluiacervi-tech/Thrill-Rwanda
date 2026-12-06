@@ -28,7 +28,7 @@ describe("IndexNow", () => {
     vi.restoreAllMocks();
   });
 
-  it("does not call the network until a key exists", async () => {
+  it("does not call the network off the live domain until a key is set", async () => {
     delete process.env.INDEXNOW_KEY;
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     expect(indexNowKey()).toBeNull();
@@ -36,6 +36,18 @@ describe("IndexNow", () => {
     process.env.INDEXNOW_KEY = "PASTE_CODE_HERE";
     await expect(notifyIndexNow(["/flights"])).resolves.toEqual({ sent: false, reason: "no-key" });
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("uses the live site's own key on thrillrwanda.com, and INDEXNOW_KEY over it", async () => {
+    delete process.env.INDEXNOW_KEY;
+    vi.resetModules();
+    vi.doMock("@/lib/site", () => ({ site: { url: "https://thrillrwanda.com" } }));
+    const live = await import("@/lib/indexnow");
+    expect(live.indexNowKey()).toMatch(/^[0-9a-f]{32}$/);
+    process.env.INDEXNOW_KEY = "host-key";
+    expect(live.indexNowKey()).toBe("host-key");
+    vi.doUnmock("@/lib/site");
+    vi.resetModules();
   });
 
   it("posts the same key to IndexNow and Bing when one is set", async () => {
