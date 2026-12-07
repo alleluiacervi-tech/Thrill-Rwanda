@@ -12,7 +12,6 @@ import { Container } from "@/components/ui/primitives";
 import { listTours, type CatalogueTour } from "@/lib/catalogue";
 import { destinations } from "@/lib/content";
 import { JOURNEY_LABELS, TOUR_COLLECTIONS } from "@/lib/journey-requests";
-import { destinationImages } from "@/lib/images";
 import { canonicalPath, robotsForCount } from "@/lib/search-visibility";
 import { withSharing } from "@/lib/seo";
 
@@ -148,8 +147,10 @@ export default async function ToursPage({
         title="Guided by people who live there"
         lede="Explore approved itineraries and request a checked quotation for your dates, group and travel preferences."
         crumbs={[{ label: "Tours & Safaris" }]}
-        image={destinationImages["volcanoes-national-park"]}
-        imagePosition="center 60%"
+        image="/media/film/tours-poster.jpg"
+        imagePosition="center 45%"
+        video={{ sd: "/media/film/tours-720.mp4", hd: "/media/film/tours-1080.mp4" }}
+        edge={false}
       />
 
       <Suspense fallback={<div className="h-16" />}>
