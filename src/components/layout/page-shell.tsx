@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { Analytics } from "@/components/layout/analytics";
 import { breadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
+import { HeroVideo } from "@/components/layout/hero-video";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { getSite } from "@/lib/settings";
 import { cn } from "@/lib/utils";
@@ -128,6 +129,8 @@ export function PageHero({
   crumbs,
   image,
   imagePosition = "center",
+  video,
+  edge = true,
   children,
   className,
 }: {
@@ -138,6 +141,10 @@ export function PageHero({
   /** Background photograph. Without one the banner falls back to the plain forest ground. */
   image?: string;
   imagePosition?: string;
+  /** A silent looping film over the photograph (which is then its still): 720p and 1080p files. */
+  video?: { sd: string; hd: string };
+  /** The hills-and-sun line along the bottom. Off for a clean cut into the page. */
+  edge?: boolean;
   children?: React.ReactNode;
   className?: string;
 }) {
@@ -159,6 +166,7 @@ export function PageHero({
             className="object-cover"
             style={{ objectPosition: imagePosition }}
           />
+          {video ? <HeroVideo sd={video.sd} hd={video.hd} position={imagePosition} /> : null}
           {/* Heavier at the top for the nav and lower left where the type sits; neutral, so the photograph keeps its colour. */}
           <div
             aria-hidden
@@ -198,7 +206,7 @@ export function PageHero({
         ) : null}
         {children}
       </Container>
-      <HillsEdge />
+      {edge ? <HillsEdge /> : null}
     </section>
   );
 }
