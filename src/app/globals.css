@@ -745,3 +745,14 @@
 @media (prefers-reduced-motion: reduce) {
   .partners-track { animation: none; }
 }
+/* Scroll-journey pins on the satellite map (src/components/journey/satellite-map.tsx). */
+.journey-pin { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.journey-pin[data-quiet="true"] .journey-pin-label { display: none; }
+.journey-pin-label {
+  display: inline-flex; white-space: nowrap; border-radius: 999px; padding: 0.2rem 0.6rem;
+  font-size: 0.75rem; font-weight: 600; color: #fff; background: rgb(11 26 20 / 0.85);
+  box-shadow: 0 6px 18px -6px rgb(4 14 10 / 0.6); transition: background-color 400ms, color 400ms;
+}
+.journey-pin[data-on="true"] .journey-pin-label { background: var(--color-sun-400); color: var(--color-forest-950); }
+.journey-pin-dot { margin-top: 4px; width: 9px; height: 9px; border-radius: 999px; background: var(--color-forest-950); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9); }
+.journey-pin[data-on="true"] .journey-pin-dot { background: var(--color-sun-400); }
