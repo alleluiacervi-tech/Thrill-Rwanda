@@ -4,7 +4,9 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { QuickAskCard } from "@/components/booking/quick-ask";
-import { DestinationPanel, TourCard } from "@/components/cards/listing-cards";
+import { TourCard } from "@/components/cards/listing-cards";
+import { RwandaJourney } from "@/components/journey/rwanda-journey";
+import { journeyStops } from "@/lib/rwanda-journey";
 import {
   JourneyHero,
   PairWith,
@@ -15,7 +17,7 @@ import { TemberaBand } from "@/components/journey/tembera-band";
 import { listEditions } from "@/lib/departures";
 import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
-import { destinationsWithCounts, listTours } from "@/lib/catalogue";
+import { listTours } from "@/lib/catalogue";
 import { collections, journeyImages } from "@/lib/journeys";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
@@ -57,10 +59,9 @@ const spans = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7
 
 export default async function ExperiencesPage() {
   await requirePublicService("TRIP");
-  const [{ publications }, tours, destinations, nextEdition] = await Promise.all([
+  const [{ publications }, tours, nextEdition] = await Promise.all([
     getSite(),
     listTours(),
-    destinationsWithCounts(),
     listEditions(1).then((list) => list[0]).catch(() => undefined),
   ]);
 
@@ -150,7 +151,7 @@ export default async function ExperiencesPage() {
       <TemberaBand>{nextEdition ? <NextEdition edition={nextEdition} /> : null}</TemberaBand>
 
       {/* ----------------------------------------------------- Destinations */}
-      <section className="overflow-hidden py-20 sm:py-28">
+      <section className="py-20 sm:py-28">
         <Container wide>
           <SectionHead
             eyebrow="Where to go"
@@ -163,16 +164,9 @@ export default async function ExperiencesPage() {
               </Button>
             }
           />
-          <ul className="dest-rail no-bar -mx-5 mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-14 lg:h-[34rem] lg:gap-3 lg:overflow-visible lg:px-0">
-            {destinations.map((d, i) => (
-              <li
-                key={d.slug}
-                className="h-[27rem] w-[78vw] max-w-[22rem] shrink-0 snap-center lg:h-auto lg:w-auto lg:max-w-none lg:shrink"
-              >
-                <DestinationPanel destination={d} index={i} className="h-full" />
-              </li>
-            ))}
-          </ul>
+          <div className="mt-6 lg:mt-10">
+            <RwandaJourney stops={journeyStops} />
+          </div>
         </Container>
       </section>
 
