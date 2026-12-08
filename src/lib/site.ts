@@ -103,11 +103,12 @@ export const footerNav = {
 } as const;
 
 /**
- * Businesses we work with, shown with their own logos (supplied by them).
- * `url` only where the partner's site is known.
+ * Businesses we work with. Logos are their own, recut as single-colour
+ * transparent PNGs so they sit together; `wordmark: false` adds the name in
+ * type beside a symbol-only logo. `url` only where the partner's site is known.
  */
-export const partners: { name: string; logo: string; url?: string; what?: string }[] = [
-  { name: "Sawa Cars", logo: "/media/partners/sawa-cars.jpg", url: "https://sawacars.com", what: "Inspected cars to buy and rent in Rwanda" },
-  { name: "Motorheads", logo: "/media/partners/motorheads.jpg" },
-  { name: "Motorheads Customs", logo: "/media/partners/motorheads-customs.jpg" },
+export const partners: { name: string; logo: string; width: number; height: number; wordmark: boolean; size: "sm" | "md" | "lg"; url?: string; what?: string }[] = [
+  { name: "Sawa Cars", logo: "/media/partners/sawa-cars-mark.png", width: 365, height: 640, wordmark: false, size: "sm", url: "https://sawacars.com", what: "Inspected cars to buy and rent in Rwanda" },
+  { name: "Motorheads", logo: "/media/partners/motorheads.png", width: 640, height: 486, wordmark: true, size: "lg" },
+  { name: "Motorheads Customs", logo: "/media/partners/motorheads-customs.png", width: 640, height: 510, wordmark: true, size: "md" },
 ];
