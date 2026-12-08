@@ -20,6 +20,10 @@ import { signatureTrips, temberaEditions, type TripSeed } from "./catalogue/trip
  *                        only when the provider does not exist yet
  *   --approve-local      local databases only: approve everything at once,
  *                        stamped as local, to see the site as it will look
+ *   --refresh            also overwrite trips that already exist with the
+ *                        catalogue file. Without it, a trip already in the
+ *                        database is left exactly as Admin edited it (price,
+ *                        itinerary, photos); only missing trips and dates are added.
  */
 
 const args = new Map(
@@ -34,6 +38,7 @@ if (!connectionString) throw new Error("DIRECT_URL / DATABASE_URL not set");
 const host = new URL(connectionString).hostname;
 const local = ["localhost", "127.0.0.1", "::1"].includes(host);
 const approveLocal = args.has("approve-local");
+const refresh = args.has("refresh");
 if (approveLocal && !local) {
   console.error(`Refusing --approve-local on ${host}: approve offers in Admin > Launch on a real database.`);
   process.exit(1);
@@ -111,7 +116,8 @@ async function load(trip: TripSeed, providerId: string) {
   const tour = await db.tour.upsert({
     where: { slug: trip.slug },
     // A trip already on sale stays on sale: re-running never takes the menu off the site.
-    update: { ...content, ...(approveLocal ? { offerApproval: LOCAL_STAMP } : {}) },
+    // Admin's edits win: an existing trip is only rewritten from the file with --refresh.
+    update: { ...(refresh ? content : {}), ...(approveLocal ? { offerApproval: LOCAL_STAMP } : {}) },
     create: { slug: trip.slug, ...content, offerApproval: approveLocal ? LOCAL_STAMP : null },
     select: { id: true },
   });
@@ -127,10 +133,12 @@ async function load(trip: TripSeed, providerId: string) {
     })),
     skipDuplicates: true,
   });
-  await db.availability.updateMany({
-    where: { serviceType: "TOUR", resourceId: tour.id },
-    data: { unitsTotal: trip.maxParticipants },
-  });
+  if (refresh || !before) {
+    await db.availability.updateMany({
+      where: { serviceType: "TOUR", resourceId: tour.id },
+      data: { unitsTotal: trip.maxParticipants },
+    });
+  }
 
   let dates = 0;
   for (const d of trip.departures ?? []) {
