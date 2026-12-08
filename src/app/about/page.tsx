@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { getSite } from "@/lib/settings";
 import { withSharing } from "@/lib/seo";
 import { company } from "@/lib/site";
+import { Partners } from "@/components/home/partners";
 
 const registeredYear = company.registeredOn.slice(0, 4);
 
@@ -101,6 +102,8 @@ export default async function Page() {
             {site.contact.hours ? <li>{site.contact.hours}</li> : null}
           </ul>
         </section>
+
+        <Partners className="border-t-0" />
 
         <div className="flex flex-wrap gap-4">
           <Button href="/enquire">Share your plans</Button>

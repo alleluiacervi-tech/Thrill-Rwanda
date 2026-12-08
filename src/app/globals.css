@@ -738,6 +738,13 @@
   border-radius: 0.25rem;
 }
 
+/* Partner logos sliding endlessly (src/components/home/partners.tsx): the track holds two identical halves. */
+@keyframes partners-slide { to { transform: translateX(-50%); } }
+.partners-track { animation: partners-slide 45s linear infinite; }
+.partners-marquee:hover .partners-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .partners-track { animation: none; }
+}
 /* Scroll-journey pins on the satellite map (src/components/journey/satellite-map.tsx). */
 .journey-pin { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
 .journey-pin[data-quiet="true"] .journey-pin-label { display: none; }
