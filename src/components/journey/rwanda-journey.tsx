@@ -7,6 +7,9 @@ import { ArrowRight, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RELIEF_MAP, type JourneyStop } from "@/lib/rwanda-journey";
 import { cn } from "@/lib/utils";
+import { canUseLiveMap, LiveMap } from "@/components/journey/live-map";
+
+const noop = () => () => {};
 
 /**
  * A scroll journey across Rwanda: a tilted relief map stays in view while
@@ -130,6 +133,9 @@ function StopMedia({ stop, active }: { stop: JourneyStop; active: boolean }) {
 
 export function RwandaJourney({ stops, cta = true }: { stops: JourneyStop[]; cta?: boolean }) {
   const [active, setActive] = React.useState(0);
+  const [ready, setReady] = React.useState(false);
+  // The live map where the device can draw it; the relief map otherwise, and until it has.
+  const live = React.useSyncExternalStore(noop, canUseLiveMap, () => false);
   const steps = React.useRef<(HTMLElement | null)[]>([]);
 
   React.useEffect(() => {
@@ -149,8 +155,18 @@ export function RwandaJourney({ stops, cta = true }: { stops: JourneyStop[]; cta
     <div className="relative lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
       {/* The map: pinned under the header on phones, beside the stories on wide screens. */}
       <div className="sticky top-[4.5rem] z-10 -mx-5 h-[42svh] bg-[var(--paper)] px-5 pb-3 pt-2 sm:-mx-8 sm:px-8 lg:order-2 lg:top-28 lg:mx-0 lg:h-[calc(100svh-9rem)] lg:px-0 lg:pb-0 lg:pt-0">
-        <div className="h-full [container-type:size]">
+        <div className="relative h-full [container-type:size]">
           <Map stops={stops} active={active} />
+          {live ? (
+            <div
+              className={cn(
+                "absolute inset-0 overflow-hidden rounded-[var(--radius-card)] transition-opacity duration-700",
+                ready ? "opacity-100" : "opacity-0",
+              )}
+            >
+              <LiveMap stops={stops} active={active} onReady={() => setReady(true)} />
+            </div>
+          ) : null}
         </div>
       </div>
 

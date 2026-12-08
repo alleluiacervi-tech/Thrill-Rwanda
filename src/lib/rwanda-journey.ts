@@ -23,6 +23,8 @@ export type JourneyStop = {
   highlights: string[];
   x: number;
   y: number;
+  /** Where the map camera looks, and from which side. */
+  camera: { lon: number; lat: number; zoom: number; bearing: number };
   image: string;
   imageAlt: string;
   /** Our own clip, played while the stop is in view. */
@@ -31,6 +33,22 @@ export type JourneyStop = {
 };
 
 /** The relief image's size, for its aspect ratio. */
+/** The country view the satellite map opens on. */
+export const RWANDA_VIEW = { lon: 29.9, lat: -1.98, zoom: 7.55, bearing: 0 } as const;
+
+/**
+ * The live map: OpenFreeMap's street map (free, no key, OpenStreetMap data)
+ * with our own terrain tiles under it for real hills, and Rwanda's border.
+ */
+export const LIVE_MAP = {
+  style: "https://tiles.openfreemap.org/styles/liberty",
+  dem: "/media/map/dem/{z}/{x}/{y}.png",
+  bounds: [28.75, -2.95, 31.0, -0.95] as [number, number, number, number],
+  border: "/media/map/rwanda-border.geojson",
+  mask: "/media/map/rwanda-mask.geojson",
+  attribution: "Terrain: Mapzen / AWS Terrain Tiles · Border: geoBoundaries",
+} as const;
+
 export const RELIEF_MAP = { src: "/media/photos/rwanda-relief.webp", width: 1602, height: 1414 } as const;
 
 export const journeyStops: JourneyStop[] = [
@@ -44,6 +62,7 @@ export const journeyStops: JourneyStop[] = [
     highlights: ["Kigali Genocide Memorial", "Kimironko market", "Art galleries and coffee"],
     x: 58.3,
     y: 49.7,
+    camera: { lon: 30.0619, lat: -1.9441, zoom: 11.6, bearing: -20 },
     image: "/media/photos/film-kigali-roundabout.jpg",
     imageAlt: "A roundabout in central Kigali",
     link: { href: "/experiences/kigali-city-tour", label: "Kigali city tour" },
@@ -58,6 +77,7 @@ export const journeyStops: JourneyStop[] = [
     highlights: ["Lions, elephants, rhinos, buffalo and leopards", "Giraffes and zebras", "Boat trips on Lake Ihema"],
     x: 85.5,
     y: 42.3,
+    camera: { lon: 30.72, lat: -1.83, zoom: 10.4, bearing: 25 },
     image: "/media/photos/film-giraffes-akagera.jpg",
     imageAlt: "Giraffes in Akagera National Park",
   },
@@ -71,9 +91,9 @@ export const journeyStops: JourneyStop[] = [
     highlights: ["Gorilla trekking", "Golden monkeys", "Hike to Dian Fossey's research site"],
     x: 36.9,
     y: 23.2,
-    image: "/media/posters/mountain-gorilla.webp",
+    camera: { lon: 29.55, lat: -1.5, zoom: 11.2, bearing: 0 },
+    image: "/media/photos/film-gorilla-face.jpg",
     imageAlt: "A mountain gorilla in Volcanoes National Park",
-    video: "/media/videos/mountain-gorilla.m4v",
     link: { href: "/guides/rwanda-gorilla-permit-price", label: "Gorilla permit prices" },
   },
   {
@@ -87,6 +107,7 @@ export const journeyStops: JourneyStop[] = [
     highlights: ["Lakes Burera and Ruhondo", "Musanze caves", "Village and cultural visits"],
     x: 42.8,
     y: 26.3,
+    camera: { lon: 29.72, lat: -1.47, zoom: 11.0, bearing: -30 },
     image: "/media/photos/volcanoes-trek.jpeg",
     imageAlt: "Trekkers walking toward the Virunga volcanoes",
   },
@@ -100,6 +121,7 @@ export const journeyStops: JourneyStop[] = [
     highlights: ["Rubavu beaches", "Island boat trips", "Congo Nile Trail"],
     x: 21.9,
     y: 36.6,
+    camera: { lon: 29.25, lat: -1.8, zoom: 9.9, bearing: -60 },
     image: "/media/posters/lake-kivu-aerial.webp",
     imageAlt: "Lake Kivu from above",
     video: "/media/videos/lake-kivu-aerial.m4v",
@@ -114,6 +136,7 @@ export const journeyStops: JourneyStop[] = [
     highlights: ["Canopy walkway", "Chimpanzee tracking", "Colobus monkeys"],
     x: 20.1,
     y: 77.3,
+    camera: { lon: 29.22, lat: -2.48, zoom: 10.6, bearing: 40 },
     image: "/media/photos/nyungwe-canopy-walk.jpeg",
     imageAlt: "The suspended canopy walkway over Nyungwe forest",
   },
@@ -127,6 +150,7 @@ export const journeyStops: JourneyStop[] = [
     highlights: ["King's Palace Museum", "Inyambo cattle", "Intore dance"],
     x: 44.2,
     y: 70.6,
+    camera: { lon: 29.75, lat: -2.35, zoom: 11.6, bearing: 10 },
     image: "/media/photos/kings-palace-nyanza.jpg",
     imageAlt: "The King's Palace in Nyanza",
   },
