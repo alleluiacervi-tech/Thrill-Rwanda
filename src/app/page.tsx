@@ -26,6 +26,7 @@ import { FilmHero } from "@/components/home/film-hero";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
 import { InMotion } from "@/components/home/media-sections";
+import { Partners } from "@/components/home/partners";
 import { getSite } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
@@ -73,6 +74,7 @@ export default async function HomePage() {
       <InMotion preload={false} />
       <Occasions publications={publications} />
       <Questions />
+      <Partners />
       <ProductBar publications={publications} />
     </PageShell>
   );

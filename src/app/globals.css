@@ -737,3 +737,11 @@
   font-size: 0.8125rem;
   border-radius: 0.25rem;
 }
+
+/* Partner logos sliding endlessly (src/components/home/partners.tsx): the track holds two identical halves. */
+@keyframes partners-slide { to { transform: translateX(-50%); } }
+.partners-track { animation: partners-slide 40s linear infinite; }
+.partners-marquee:hover .partners-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .partners-track { animation: none; }
+}
