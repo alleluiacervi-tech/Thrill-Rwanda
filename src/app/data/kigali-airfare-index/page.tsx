@@ -56,6 +56,8 @@ export default async function AirfareIndexPage() {
     url: pageUrl,
     creator: { "@type": "Organization", name: site.name, url: siteMeta.url },
     isAccessibleForFree: true,
+    // Free to reuse with credit, so journalists and researchers can cite it.
+    license: "https://creativecommons.org/licenses/by/4.0/",
     keywords: ["Kigali", "Rwanda", "airfares", "flight prices", "RWF"],
     measurementTechnique: "Daily automated search of one adult, economy, one-way fares; the cheapest offer per departure date is kept.",
     variableMeasured: ["Lowest one-way fare (RWF)", "Median one-way fare (RWF)", "Number of fare checks"],
@@ -139,7 +141,9 @@ export default async function AirfareIndexPage() {
             </p>
             <p>
               Fares change by the hour, so these figures describe what we found, not what you will pay today: the price is confirmed
-              before you pay. Questions about the data:{" "}
+              before you pay. The index is free to reuse with credit to {site.name} under{" "}
+              <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener" className="underline underline-offset-4">CC BY 4.0</a>.
+              Questions about the data:{" "}
               <a href={`mailto:${site.contact.email}`} className="underline underline-offset-4">{site.contact.email}</a>.
             </p>
           </div>
