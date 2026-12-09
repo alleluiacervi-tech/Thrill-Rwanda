@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const count = await listTours().then((rows) => rows.length).catch(() => 0);
   const robots = robotsForCount(count);
   return withSharing({
-    title: "Tours & Safaris in Rwanda",
+    title: "Tours and safaris in Rwanda",
     description: toursDescription,
     // /tours?destination= and /tours?q= canonicalise here. They are not separate pages.
     alternates: { canonical: canonicalPath("/tours") },

@@ -7,6 +7,21 @@ import { company, site as siteMeta } from "@/lib/site";
  * name, phone, email and address as everywhere else, from Admin → Settings.
  * The licence number appears only once it is set there.
  */
+/**
+ * What the desk sells, each with its page: the offer catalogue in the
+ * Organization markup and the service list in /llms.txt.
+ */
+export const SERVICES = [
+  { name: "Trips across Rwanda", path: "/experiences", about: "Gorilla trekking, Akagera safaris, Nyungwe, Lake Kivu and Kigali, planned around the traveller's dates." },
+  { name: "Tours and safaris", path: "/tours", about: "Ready-made itineraries with day-by-day plans, inclusions and residency rates." },
+  { name: "Tembera i Wacu", path: "/tembera-iwacu", about: "All-inclusive trips across Rwanda for people who live in Rwanda and East Africa, priced in RWF." },
+  { name: "Flights from Kigali", path: "/flights", about: "Air tickets from Kigali International Airport (KGL) on many airlines, priced in Rwandan francs." },
+  { name: "Kigali airport transfers", path: "/transfers", about: "Pickups and drop-offs between Kigali International Airport and the city." },
+  { name: "Conferences and events in Kigali", path: "/events-business", about: "Venue sourcing, retreats and delegation travel, with a directory of Kigali venue capacities." },
+  { name: "Weddings and events", path: "/weddings", about: "Wedding venues and event planning in Rwanda." },
+  { name: "School and group trips", path: "/groups", about: "School trips, teams and associations travelling together in Rwanda." },
+] as const;
+
 export function organizationJsonLd(site: SiteInfo) {
   const id = `${siteMeta.url}/#organization`;
   return {
@@ -42,6 +57,22 @@ export function organizationJsonLd(site: SiteInfo) {
             : []),
         ],
         ...(site.socials.length ? { sameAs: site.socials.map((link) => link.url) } : {}),
+        slogan: "One desk, written prices, real people on WhatsApp.",
+        knowsAbout: ["Travel in Rwanda", "Gorilla trekking", "Volcanoes National Park", "Akagera National Park", "Nyungwe Forest", "Lake Kivu", "Flights from Kigali", "Events in Kigali"],
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Thrill Rwanda services",
+          itemListElement: SERVICES.map((service) => ({
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: service.name,
+              description: service.about,
+              url: new URL(service.path, siteMeta.url).toString(),
+              areaServed: { "@type": "Country", name: "Rwanda" },
+            },
+          })),
+        },
       },
       {
         "@type": "WebSite",

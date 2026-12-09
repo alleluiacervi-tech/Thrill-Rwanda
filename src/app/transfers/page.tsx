@@ -10,7 +10,7 @@ import { listActiveZones } from "@/lib/transfers";
 import { withSharing } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = withSharing({
-  title: "Airport transfers & transport",
+  title: "Kigali airport transfers",
   description:
     "Request a checked transfer quote for Kigali airport and journeys within Rwanda. Pickup details, vehicle, inclusions and price follow supplier checks.",
   alternates: { canonical: "/transfers" },

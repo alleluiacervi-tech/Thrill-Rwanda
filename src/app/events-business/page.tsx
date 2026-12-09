@@ -27,7 +27,7 @@ export async function generateMetadata({
     getSite(),
   ]);
   return pageMetadata({
-    title: `Conferences, retreats & events in Kigali | ${name}`,
+    title: `Conferences and events in Kigali | ${name}`,
     absolute: true,
     description: `Compare ${catalogue.spaces.length} meeting spaces at ${catalogue.venues.length} Kigali venues by capacity, then ask our Kigali desk for a written proposal for your conference, retreat or delegation.`,
     path: eventsCanonical(search, catalogue.venues),

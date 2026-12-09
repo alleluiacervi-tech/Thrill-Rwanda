@@ -46,7 +46,7 @@ export async function generateMetadata({
   const shop = await shopAvailability(viewer);
   const online = bookingOnline(shop, query);
   return withSharing({
-    title: "Flights from Kigali: fares and air tickets",
+    title: "Book flights from Kigali",
     description: online ? liveDescription : quoteDescription,
     alternates: { canonical: canonicalPath("/flights") },
   }, "film");

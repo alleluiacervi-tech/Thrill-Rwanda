@@ -28,7 +28,7 @@ import { withSharing } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = withSharing({
-  title: "Tours & Experiences in Rwanda",
+  title: "Book a trip in Rwanda",
   description:
     "Private and luxury tours, honeymoons, Kigali city tours and safaris across Rwanda, planned by one travel desk and confirmed by written quote.",
   alternates: { canonical: "/experiences" },
