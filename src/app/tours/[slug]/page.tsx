@@ -31,6 +31,8 @@ import { getSite } from "@/lib/settings";
 import { pageMetadata } from "@/lib/seo";
 import { site as siteMeta } from "@/lib/site";
 import { tourGate } from "@/lib/tour-gate";
+import { clipForTrip } from "@/lib/trip-clips";
+import { TripClip } from "@/components/booking/trip-clip";
 
 // Prebuild the pages that exist now; any listing added later renders on its first visit.
 export const revalidate = 300;
@@ -95,6 +97,7 @@ export default async function TourDetailPage({
   const bookable = site.publications.TRIP === "DIRECT" && !tour.enquiryOnly;
   // Tembera i Wacu is sold to Rwandans first: their rate until a visitor chooses another.
   const tembera = tour.collection === "TEMBERA";
+  const clip = clipForTrip(tour.slug);
 
   /* Step 19: structured data so this page can win a rich result. */
   // Offers only in a currency the page may show (brief §2), one per residency rate.
@@ -259,6 +262,20 @@ export default async function TourDetailPage({
               </li>
             ))}
           </ul>
+
+          {clip ? (
+            <section className="mt-14 flex flex-col-reverse gap-6 rounded-[var(--radius-card)] bg-[var(--paper-sunken)] p-6 sm:flex-row sm:items-center sm:gap-10 sm:p-8">
+              <TripClip reel={clip} />
+              <div>
+                <Eyebrow>Filmed on our trips</Eyebrow>
+                <h2 className="mt-4 text-2xl sm:text-3xl">{clip.title}</h2>
+                <p className="mt-2 text-sm text-[var(--ink-faint)]">{clip.place}</p>
+                <p className="mt-4 max-w-sm text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">
+                  Real footage from a Thrill Rwanda trip, not stock: what you will see on this one.
+                </p>
+              </div>
+            </section>
+          ) : null}
 
           {/* Rates show in quote mode too, as guide prices: a client decides on a price, not a promise of one. */}
           {hasTieredPricing(tour) ? (
