@@ -14,6 +14,7 @@ import {
 } from "@/lib/journeys";
 import type { PublicService, Publications } from "@/lib/launch-rules";
 import { cn } from "@/lib/utils";
+import { JsonLd } from "@/components/seo/json-ld";
 
 /**
  * The sections every product page is assembled from. Each page chooses its
@@ -362,6 +363,18 @@ export function PairWith({
 export function FaqList({ items }: { items: readonly Faq[] }) {
   return (
     <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+      {/* The questions as shown, for search and answer engines (FAQPage). */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: items.map(([question, answer]) => ({
+            "@type": "Question",
+            name: question,
+            acceptedAnswer: { "@type": "Answer", text: answer },
+          })),
+        }}
+      />
       {items.map(([question, answer]) => (
         <details key={question} className="group">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-display text-xl leading-snug [&::-webkit-details-marker]:hidden">
