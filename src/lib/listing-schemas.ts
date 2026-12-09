@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PARK_IDS } from "@/lib/national-parks";
 
 /**
  * Validation shared by the listing create and edit actions.
@@ -121,6 +122,12 @@ export const tourSchema = z.object({
 });
 
 export type TourInput = z.infer<typeof tourSchema>;
+
+/** The parks ticked on the tour form, limited to the four we know. */
+export function tourParks(formData: FormData) {
+  const known = new Set<string>(PARK_IDS);
+  return [...new Set(formData.getAll("parks").map(String))].filter((id) => known.has(id));
+}
 
 /** The tour form's fields, read the same way by the create and edit actions. */
 export function tourFormInput(formData: FormData) {

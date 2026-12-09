@@ -22,6 +22,8 @@ export type CatalogueTour = {
   suitability: string;
   inclusions: string[];
   exclusions: string[];
+  /** National parks the trip visits (src/lib/national-parks.ts ids). */
+  parks: string[];
   id: string;
   slug: string;
   name: string;
@@ -158,7 +160,7 @@ function mapTour(t: TourRow, tallies: Map<string, Tally>): CatalogueTour {
     collection: isTourCollection(t.collection) ? t.collection : null,
     enquiryOnly: t.enquiryOnly,
     fixedDepartures: t.fixedDepartures,
-    itinerary: t.itinerary, suitability: t.suitability, inclusions: t.inclusions, exclusions: t.exclusions,
+    itinerary: t.itinerary, suitability: t.suitability, inclusions: t.inclusions, exclusions: t.exclusions, parks: t.parks,
     id: t.id,
     slug: t.slug,
     name: t.name,
