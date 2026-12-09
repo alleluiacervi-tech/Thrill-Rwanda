@@ -13,6 +13,13 @@ import { homeForRole } from "@/lib/session-routes";
 import { useSite } from "@/components/layout/site-context";
 import { destinations } from "@/lib/content";
 import { destinationImages } from "@/lib/images";
+
+/** Where each "Where to go" entry leads: the park's own story, or the journey across Rwanda. */
+const DESTINATION_PAGE: Record<string, string> = {
+  "volcanoes-national-park": "/national-parks/volcanoes",
+  "nyungwe-national-park": "/national-parks/nyungwe",
+  "akagera-national-park": "/national-parks/akagera",
+};
 import { TEMBERA, collections, essentials, journeyImages } from "@/lib/journeys";
 import { visiblePath, type Publications } from "@/lib/launch-rules";
 import { primaryNav as allPrimaryNav } from "@/lib/site";
@@ -446,7 +453,7 @@ function ExperiencesPanel({
             {destinations.map((d) => (
               <li key={d.slug}>
                 <Link
-                  href="/tours"
+                  href={DESTINATION_PAGE[d.slug] ?? "/experiences"}
                   onClick={onNavigate}
                   className="group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-white focus-visible:bg-white"
                 >

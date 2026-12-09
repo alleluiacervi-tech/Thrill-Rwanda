@@ -6,6 +6,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { QuickAskCard } from "@/components/booking/quick-ask";
 import { TourCard } from "@/components/cards/listing-cards";
 import { RwandaJourney } from "@/components/journey/rwanda-journey";
+import { ParksBand } from "@/components/journey/park-cards";
 import { journeyStops } from "@/lib/rwanda-journey";
 import {
   JourneyHero,
@@ -169,6 +170,8 @@ export default async function ExperiencesPage() {
           </div>
         </Container>
       </section>
+
+      <ParksBand />
 
       {/* ------------------------------------------------- Approved offers */}
       {tours.length > 0 ? (
