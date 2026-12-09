@@ -49,9 +49,9 @@ async function directory() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [{ venues, spaces }, { name }] = await Promise.all([directory(), getSite()]);
+  const [{ venues }, { name }] = await Promise.all([directory(), getSite()]);
   return pageMetadata({
-    title: `Kigali conference venues & capacities: ${spaces} spaces at ${venues.length} venues | ${name}`,
+    title: `Kigali venues and capacities | ${name}`,
     absolute: true,
     description: `Meeting rooms, ballrooms, halls and gardens at ${venues.length} Kigali venues, with the capacity each operator publishes by layout and a link to the source. Ask the Kigali desk to check a date.`,
     path: VENUES_PATH,

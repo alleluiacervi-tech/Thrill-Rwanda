@@ -47,7 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const count = await listEditions().then((rows) => rows.length).catch(() => 0);
   const robots = robotsForCount(count);
   return withSharing({
-    title: `${TEMBERA.name}: all-inclusive journeys across Rwanda`,
+    title: `${TEMBERA.name}: trips for Rwanda residents`,
     description: count > 0 ? openDescription : waitingDescription,
     alternates: { canonical: TEMBERA.href },
     ...(robots ? { robots } : {}),

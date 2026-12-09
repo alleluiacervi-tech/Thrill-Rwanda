@@ -22,7 +22,7 @@ import { withSharing } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = withSharing({
-  title: "Group & school tours in Rwanda",
+  title: "School and group trips",
   description:
     "School trips, university field visits, teams and associations travelling across Rwanda, planned from one brief and confirmed by written quote.",
   alternates: { canonical: "/groups" },
