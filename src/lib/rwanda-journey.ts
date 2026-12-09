@@ -108,8 +108,9 @@ export const journeyStops: JourneyStop[] = [
     x: 42.8,
     y: 26.3,
     camera: { lon: 29.72, lat: -1.47, zoom: 11.0, bearing: -30 },
-    image: "/media/photos/volcanoes-trek.jpeg",
-    imageAlt: "Trekkers walking toward the Virunga volcanoes",
+    image: "/media/posters/crater-lake.webp",
+    imageAlt: "A crater lake above the clouds in the Virunga volcanoes",
+    video: "/media/videos/crater-lake.m4v",
   },
   {
     id: "kivu",
