@@ -19,6 +19,10 @@ export type Park = {
   imageAlt?: string;
   /** A second, smaller photograph. */
   detail?: { src: string; alt: string };
+  /** Two more frames, pinned beside the main photograph like prints on a wall. */
+  gallery: { src: string; alt: string }[];
+  /** The line on the ticket stub. */
+  stub: string;
   pins: { x: number; y: number }[];
   links: { href: string; label: string }[];
   /** The park's own page: the longer story, in our words. */
@@ -31,7 +35,7 @@ export type Park = {
 
 export const parkPath = (park: Pick<Park, "id">) => `${PARKS_PATH}/${park.id}`;
 
-export const PARKS_PATH = "/rwanda/national-parks";
+export const PARKS_PATH = "/national-parks";
 
 export const parks: Park[] = [
   {
@@ -46,6 +50,11 @@ export const parks: Park[] = [
     image: "/media/photos/silverback-bamboo.jpg",
     imageAlt: "A silverback mountain gorilla in bamboo forest, Volcanoes National Park",
     detail: { src: "/media/photos/virunga-volcano.jpg", alt: "Cloud over a Virunga volcano" },
+    gallery: [
+      { src: "/media/photos/film-gorilla-mother.jpg", alt: "A mother gorilla with her young" },
+      { src: "/media/photos/volcanoes-summit-mist.jpeg", alt: "A ranger above the clouds in the Virungas" },
+    ],
+    stub: "Gorillas · golden monkeys · crater lakes",
     pins: [{ x: 33.7, y: 24.3 }],
     links: [
       { href: "/tours", label: "Gorilla trips" },
@@ -99,6 +108,11 @@ export const parks: Park[] = [
     image: "/media/photos/film-giraffes-akagera.jpg",
     imageAlt: "Giraffes on the savannah in Akagera National Park",
     detail: { src: "/media/photos/film-elephant-akagera.jpg", alt: "An elephant in Akagera National Park" },
+    gallery: [
+      { src: "/media/photos/film-lions-akagera.jpg", alt: "Lions in Akagera National Park" },
+      { src: "/media/photos/film-hippo-akagera.jpg", alt: "A hippo in Lake Ihema" },
+    ],
+    stub: "Big Five · giraffes · Lake Ihema",
     pins: [{ x: 85.1, y: 39.7 }],
     links: [
       { href: "/tours", label: "Akagera trips" },
@@ -151,6 +165,11 @@ export const parks: Park[] = [
     image: "/media/photos/nyungwe-canopy-walk.jpeg",
     imageAlt: "The canopy walkway over Nyungwe forest",
     detail: { src: "/media/photos/nyungwe-colobus.jpg", alt: "Colobus monkeys in Nyungwe forest" },
+    gallery: [
+      { src: "/media/photos/nyungwe-colobus.jpg", alt: "Colobus monkeys in Nyungwe" },
+      { src: "/media/photos/nyungwe-canopy-walk-2.jpeg", alt: "A traveller on the Nyungwe canopy walkway" },
+    ],
+    stub: "Chimpanzees · canopy walk · colobus",
     pins: [{ x: 20.1, y: 77.3 }],
     links: [
       { href: "/tours", label: "Nyungwe trips" },
@@ -197,6 +216,8 @@ export const parks: Park[] = [
     body: "Gishwati-Mukura is quiet and little visited, which is its charm. The forests are home to a small group of chimpanzees, golden, blue and L'Hoest's monkeys, and many forest birds, and local community guides lead the walks. It sits between Lake Kivu and the volcanoes, so it fits into a trip along the western side of the country.",
     highlights: ["Chimpanzees", "Golden, blue and L'Hoest's monkeys", "Birdwatching", "Community-led walks"],
     bestFor: "Quiet forest walks off the usual route.",
+    gallery: [],
+    stub: "Chimpanzees · birds · community walks",
     pins: [
       { x: 27.3, y: 42.3 },
       { x: 35.1, y: 54.1 },

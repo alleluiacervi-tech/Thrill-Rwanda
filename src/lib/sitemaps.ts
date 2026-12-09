@@ -10,7 +10,7 @@ import { visiblePath } from "@/lib/launch-rules";
 import { rwandaFilm } from "@/lib/media";
 import { getPublications } from "@/lib/publication";
 import { getRouteEngine } from "@/lib/route-engine";
-import { parkPath, parks } from "@/lib/national-parks";
+import { parkPath, parks, PARKS_PATH } from "@/lib/national-parks";
 import { emptyPublicCataloguePaths } from "@/lib/search-visibility";
 import { getSite, getSiteUpdatedAt } from "@/lib/settings";
 import { site } from "@/lib/site";
@@ -56,7 +56,7 @@ async function pages(): Promise<SitemapEntry[]> {
     { path: "/support", priority: 0.7, changeFrequency: "monthly" },
     { path: "/enquire", priority: 0.8, changeFrequency: "weekly" },
     { path: "/experiences", priority: 0.9, changeFrequency: "weekly" },
-    { path: "/rwanda/national-parks", priority: 0.8, changeFrequency: "monthly" },
+    { path: PARKS_PATH, priority: 0.8, changeFrequency: "monthly" },
     ...parks.map((park) => ({ path: parkPath(park), priority: 0.7, changeFrequency: "monthly" as const })),
     ...collections.map((c) => ({ path: `/experiences/${c.slug}`, priority: 0.8, changeFrequency: "weekly" as const })),
     { path: TEMBERA.href, priority: 0.9, changeFrequency: "daily" },

@@ -5,12 +5,12 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
+import { ParkCollage } from "@/components/journey/park-cards";
 import { Button } from "@/components/ui/button";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { factDate } from "@/lib/facts";
 import { parkPath, parks, PARKS_PATH } from "@/lib/national-parks";
 import { requirePublicService } from "@/lib/publication";
-import { RELIEF_MAP } from "@/lib/rwanda-journey";
 import { withSharing } from "@/lib/seo";
 import { site } from "@/lib/site";
 
@@ -63,20 +63,14 @@ export default async function ParkPage({ params }: { params: Promise<{ park: str
       />
       <Container wide className="pt-10 sm:pt-14">
         <Breadcrumbs items={[{ label: "National parks", href: PARKS_PATH }, { label: park.name }]} className="mb-6" />
-        <div className="grid items-end gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
           <div>
             <Eyebrow>{park.region}</Eyebrow>
             <h1 className="mt-4 text-display">{park.name}</h1>
             <p className="mt-3 font-display text-2xl italic text-forest-800">{park.title}</p>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--ink-muted)]">{park.intro}</p>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-[#e9e5d8]">
-            {park.image ? (
-              <Image src={park.image} alt={park.imageAlt ?? park.name} fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
-            ) : (
-              <Image src={RELIEF_MAP.src} alt="" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-contain p-4" />
-            )}
-          </div>
+          <ParkCollage park={park} priority className="lg:mb-4" />
         </div>
       </Container>
 

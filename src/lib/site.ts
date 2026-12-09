@@ -73,7 +73,7 @@ export const footerNav = {
     { label: "Thrill Events & Business", href: "/events-business" },
     { label: "Groups & Schools", href: "/groups" },
     { label: "All tours & safaris", href: "/tours" },
-    { label: "Rwanda's national parks", href: "/rwanda/national-parks" },
+    { label: "Rwanda's national parks", href: "/national-parks" },
     { label: "Hotels & stays", href: "/hotels" },
     { label: "Car hire", href: "/cars" },
     { label: "Airport transfers", href: "/transfers" },

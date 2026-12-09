@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
+import { ParkCollage } from "@/components/journey/park-cards";
 import { Button } from "@/components/ui/button";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { parkPath, parks, PARKS_PATH, type Park } from "@/lib/national-parks";
@@ -107,19 +108,8 @@ export default async function NationalParksPage() {
           className={cn("scroll-mt-28 py-16 sm:py-24", i % 2 === 1 && "bg-bone-100")}
         >
           <Container wide className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            <div className={cn("relative", i % 2 === 1 && "lg:order-2")}>
-              {park.image ? (
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)]">
-                  <Image src={park.image} alt={park.imageAlt ?? park.name} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
-                </div>
-              ) : (
-                <ParkMap park={park} large />
-              )}
-              {park.detail ? (
-                <div className="absolute -bottom-6 right-4 hidden aspect-square w-36 overflow-hidden rounded-2xl shadow-[0_18px_40px_-18px_rgb(4_14_10/0.6)] ring-4 ring-[var(--paper)] sm:block lg:w-44">
-                  <Image src={park.detail.src} alt={park.detail.alt} fill sizes="180px" className="object-cover" />
-                </div>
-              ) : null}
+            <div className={cn(i % 2 === 1 && "lg:order-2")}>
+              <ParkCollage park={park} priority={i === 0} />
             </div>
 
             <div>

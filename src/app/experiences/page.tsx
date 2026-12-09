@@ -6,6 +6,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { QuickAskCard } from "@/components/booking/quick-ask";
 import { TourCard } from "@/components/cards/listing-cards";
 import { RwandaJourney } from "@/components/journey/rwanda-journey";
+import { ParksBand } from "@/components/journey/park-cards";
 import { journeyStops } from "@/lib/rwanda-journey";
 import {
   JourneyHero,
@@ -158,16 +159,10 @@ export default async function ExperiencesPage() {
             title="Rwanda's parks and places"
             lede="Small enough to cross in a day, varied enough to fill a fortnight."
             action={
-              <div className="flex flex-wrap gap-3">
-                <Button href="/rwanda/national-parks" variant="outline">
-                  Rwanda&apos;s national parks
-                  <ArrowRight className="size-4" aria-hidden />
-                </Button>
-                <Button href="/tours" variant="outline">
-                  All tours & safaris
-                  <ArrowRight className="size-4" aria-hidden />
-                </Button>
-              </div>
+              <Button href="/tours" variant="outline">
+                All tours & safaris
+                <ArrowRight className="size-4" aria-hidden />
+              </Button>
             }
           />
           <div className="mt-6 lg:mt-10">
@@ -175,6 +170,8 @@ export default async function ExperiencesPage() {
           </div>
         </Container>
       </section>
+
+      <ParksBand />
 
       {/* ------------------------------------------------- Approved offers */}
       {tours.length > 0 ? (
