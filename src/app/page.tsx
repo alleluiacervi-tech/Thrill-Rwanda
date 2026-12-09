@@ -25,7 +25,6 @@ import { platformRating, recentReviews, type PublicReview } from "@/lib/reviews"
 import { FilmHero } from "@/components/home/film-hero";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
-import { InMotion } from "@/components/home/media-sections";
 import { Partners } from "@/components/home/partners";
 import { getSite } from "@/lib/settings";
 import { cn } from "@/lib/utils";
@@ -71,7 +70,6 @@ export default async function HomePage() {
       {flight && <FlightFares board={fares} publications={publications} />}
       <Testimonials rating={rating} reviews={reviews} />
       <HowItWorks publications={publications} />
-      <InMotion preload={false} />
       <Occasions publications={publications} />
       <Questions />
       <Partners />

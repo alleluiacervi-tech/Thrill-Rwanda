@@ -7,7 +7,7 @@ import { allDestinations, routePath } from "@/lib/flight-destinations";
 import { GUIDES, resolveGuide } from "@/lib/guides";
 import { collections, TEMBERA } from "@/lib/journeys";
 import { visiblePath } from "@/lib/launch-rules";
-import { reels, rwandaFilm } from "@/lib/media";
+import { rwandaFilm } from "@/lib/media";
 import { getPublications } from "@/lib/publication";
 import { getRouteEngine } from "@/lib/route-engine";
 import { emptyPublicCataloguePaths } from "@/lib/search-visibility";
@@ -179,19 +179,11 @@ async function catalogue(): Promise<SitemapEntry[]> {
 }
 
 async function media(): Promise<SitemapEntry[]> {
-  // Our own footage and photographs, on the page that shows them (docs/PHOTO_SOURCES.md).
+  // Our own photographs, on the page that shows them (docs/PHOTO_SOURCES.md).
   return [
     {
       url: url("/"),
       images: [{ loc: url(rwandaFilm.poster.landscape), title: "Rwanda, filmed on our trips", caption: rwandaFilm.alt }],
-      videos: reels.map((reel) => ({
-        title: reel.title,
-        description: `${reel.title}: ${reel.place}, Rwanda. Filmed on a Thrill Rwanda trip.`,
-        thumbnailLoc: url(reel.poster),
-        contentLoc: url(reel.src),
-        duration: reel.duration,
-        publicationDate: `${reel.publishedOn}T08:00:00+02:00`,
-      })),
     },
   ];
 }
