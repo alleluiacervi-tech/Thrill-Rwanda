@@ -6,7 +6,7 @@ import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { Container, Eyebrow } from "@/components/ui/primitives";
-import { parks, PARKS_PATH, type Park } from "@/lib/national-parks";
+import { parkPath, parks, PARKS_PATH, type Park } from "@/lib/national-parks";
 import { requirePublicService } from "@/lib/publication";
 import { RELIEF_MAP } from "@/lib/rwanda-journey";
 import { withSharing } from "@/lib/seo";
@@ -60,7 +60,7 @@ export default async function NationalParksPage() {
         "@type": ["Park", "TouristAttraction"],
         name: park.name,
         description: park.intro,
-        url: new URL(`${PARKS_PATH}#${park.id}`, site.url).toString(),
+        url: new URL(parkPath(park), site.url).toString(),
         address: { "@type": "PostalAddress", addressCountry: "RW" },
         ...(park.image ? { image: new URL(park.image, site.url).toString() } : {}),
       },
@@ -130,6 +130,9 @@ export default async function NationalParksPage() {
               <p className="mt-2 font-display text-xl italic text-forest-800">{park.title}</p>
               <p className="mt-5 text-[1.0625rem] leading-relaxed">{park.intro}</p>
               <p className="mt-4 leading-relaxed text-[var(--ink-muted)]">{park.body}</p>
+              <Link href={parkPath(park)} className="mt-4 inline-flex items-center gap-1 font-semibold text-forest-800 underline underline-offset-4">
+                Read the full story <ArrowRight className="size-4" aria-hidden />
+              </Link>
               <ul className="mt-6 flex flex-wrap gap-2">
                 {park.highlights.map((h) => (
                   <li key={h} className="rounded-full border border-[var(--line-strong)] px-3 py-1 text-sm">
