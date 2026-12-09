@@ -21,6 +21,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { destinations } from "@/lib/content";
 import { JOURNEY_LABELS, TOUR_COLLECTIONS } from "@/lib/journey-requests";
+import { PARK_IDS, PARK_NAMES } from "@/lib/national-parks";
 import { cn } from "@/lib/utils";
 
 const initial: ListingState = { status: "idle" };
@@ -50,6 +51,7 @@ export type TourInitial = {
   minToRun?: number | null;
   depositPercent?: number | null;
   instalments?: number;
+  parks?: string[];
 };
 
 /** One component for both create and edit — `existing` switches the action. */
@@ -176,6 +178,31 @@ export function TourForm({
           <option value="RWF">Rwandan francs (RWF)</option>
         </select>
       </Labelled>
+
+      {/* Ticking a park lists this trip on that park's page, where it can be booked. */}
+      <fieldset className="rounded-[var(--radius-inset)] border border-[var(--line-strong)] p-4">
+        <legend className="px-1 text-sm font-medium text-[var(--ink)]">National parks this trip visits</legend>
+        <p className="text-xs text-[var(--ink-faint)]">
+          The trip is offered for booking on each ticked park&apos;s page. Leave all unticked for a trip outside the parks.
+        </p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {PARK_IDS.map((id) => (
+            <label
+              key={id}
+              className="flex cursor-pointer items-center gap-3 rounded-[var(--radius-inset)] border border-[var(--line)] bg-[var(--paper-raised)] px-3 py-2.5 text-sm has-[:checked]:border-forest-700 has-[:checked]:bg-forest-100/60"
+            >
+              <input
+                type="checkbox"
+                name="parks"
+                value={id}
+                defaultChecked={existing?.parks?.includes(id)}
+                className="size-4 accent-forest-700"
+              />
+              {PARK_NAMES[id]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Labelled label="Destination" error={errors.destination}>

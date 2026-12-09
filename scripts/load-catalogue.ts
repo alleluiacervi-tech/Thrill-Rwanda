@@ -81,6 +81,7 @@ async function load(trip: TripSeed, providerId: string) {
     providerId,
     name: trip.name,
     destination: trip.destination,
+    parks: trip.parks ?? [],
     description: trip.description,
     pickupInfo: trip.pickupInfo,
     collection: trip.collection,

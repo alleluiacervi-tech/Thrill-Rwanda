@@ -250,6 +250,8 @@ model Tour {
   suitability String @default("")
   inclusions String[] @default([])
   exclusions String[] @default([])
+  /// National parks the trip visits (src/lib/national-parks.ts ids): it is listed on those park pages.
+  parks String[] @default([])
   offerApproval String? @map("offer_approval")
   id              String   @id @default(uuid()) @db.Uuid
   providerId      String   @map("provider_id") @db.Uuid

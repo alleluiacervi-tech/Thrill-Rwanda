@@ -6,10 +6,13 @@ import { ArrowRight, Check } from "lucide-react";
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ParkCollage } from "@/components/journey/park-cards";
+import { TourCard } from "@/components/cards/listing-cards";
+import { ResidencySwitch } from "@/components/booking/residency-price";
 import { Button } from "@/components/ui/button";
 import { Container, Eyebrow } from "@/components/ui/primitives";
+import { listTours } from "@/lib/catalogue";
 import { factDate } from "@/lib/facts";
-import { parkPath, parks, PARKS_PATH } from "@/lib/national-parks";
+import { parkPath, parks, PARKS_PATH, tripsInPark } from "@/lib/national-parks";
 import { requirePublicService } from "@/lib/publication";
 import { withSharing } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -44,6 +47,8 @@ export default async function ParkPage({ params }: { params: Promise<{ park: str
   const park = find((await params).park);
   if (!park) notFound();
   const others = parks.filter((p) => p.id !== park.id);
+  const trips = tripsInPark(park.id, await listTours());
+  const short = park.name.replace(" National Park", "");
   const url = new URL(parkPath(park), site.url).toString();
 
   return (
@@ -135,12 +140,45 @@ export default async function ParkPage({ params }: { params: Promise<{ park: str
                 </li>
               ))}
             </ul>
-            <Button href="/enquire" variant="accent" className="mt-6 w-full">
-              Plan a visit with us
+            <Button href={trips.length ? "#trips" : "/enquire"} variant="accent" className="mt-6 w-full">
+              {trips.length ? `See ${trips.length === 1 ? "the trip" : `${trips.length} trips`} to ${short}` : "Plan a visit with us"}
             </Button>
           </div>
         </aside>
       </Container>
+
+      {/* The trips an admin has placed in this park, bookable from here. */}
+      <section id="trips" className="scroll-mt-24 border-t border-[var(--line)] py-16 sm:py-20">
+        <Container wide>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <Eyebrow>Book a trip</Eyebrow>
+              <h2 className="mt-4 text-display-sm">Trips to {park.name}</h2>
+              <p className="mt-3 leading-relaxed text-[var(--ink-muted)]">
+                {trips.length
+                  ? "Written prices per person, with transport, guide and permits handled by us. Pick a trip and choose your dates."
+                  : `We are putting together set trips to ${short}. Tell us your dates and we will plan one around you.`}
+              </p>
+            </div>
+            {trips.length ? <ResidencySwitch /> : null}
+          </div>
+          {trips.length ? (
+            <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {trips.map((tour) => (
+                <TourCard key={tour.slug} tour={tour} />
+              ))}
+            </div>
+          ) : null}
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Button href="/enquire" variant={trips.length ? "outline" : "accent"}>
+              {trips.length ? "Ask for a private trip" : `Plan a trip to ${short}`}
+            </Button>
+            <Button href="/tours" variant="ghost">
+              All trips in Rwanda <ArrowRight className="size-4" aria-hidden />
+            </Button>
+          </div>
+        </Container>
+      </section>
 
       <section className="border-t border-[var(--line)] bg-bone-100 py-14">
         <Container wide>

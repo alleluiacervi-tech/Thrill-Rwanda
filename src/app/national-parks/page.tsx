@@ -7,7 +7,8 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ParkCollage } from "@/components/journey/park-cards";
 import { Button } from "@/components/ui/button";
 import { Container, Eyebrow } from "@/components/ui/primitives";
-import { parkPath, parks, PARKS_PATH, type Park } from "@/lib/national-parks";
+import { listTours } from "@/lib/catalogue";
+import { parkPath, parks, PARKS_PATH, tripsInPark, type Park } from "@/lib/national-parks";
 import { requirePublicService } from "@/lib/publication";
 import { RELIEF_MAP } from "@/lib/rwanda-journey";
 import { withSharing } from "@/lib/seo";
@@ -50,6 +51,7 @@ function ParkMap({ park, large = false }: { park: Park; large?: boolean }) {
 
 export default async function NationalParksPage() {
   await requirePublicService("TRIP");
+  const tours = await listTours();
   const ld = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -120,9 +122,12 @@ export default async function NationalParksPage() {
               <p className="mt-2 font-display text-xl italic text-forest-800">{park.title}</p>
               <p className="mt-5 text-[1.0625rem] leading-relaxed">{park.intro}</p>
               <p className="mt-4 leading-relaxed text-[var(--ink-muted)]">{park.body}</p>
-              <Link href={parkPath(park)} className="mt-4 inline-flex items-center gap-1 font-semibold text-forest-800 underline underline-offset-4">
-                Read the full story <ArrowRight className="size-4" aria-hidden />
-              </Link>
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link href={parkPath(park)} className="inline-flex items-center gap-1 font-semibold text-forest-800 underline underline-offset-4">
+                  Read the full story <ArrowRight className="size-4" aria-hidden />
+                </Link>
+                <TripsLink park={park} count={tripsInPark(park.id, tours).length} />
+              </div>
               <ul className="mt-6 flex flex-wrap gap-2">
                 {park.highlights.map((h) => (
                   <li key={h} className="rounded-full border border-[var(--line-strong)] px-3 py-1 text-sm">
@@ -167,5 +172,18 @@ export default async function NationalParksPage() {
         </Container>
       </section>
     </PageShell>
+  );
+}
+
+/** How many bookable trips go to this park, linking straight to them. */
+function TripsLink({ park, count }: { park: Park; count: number }) {
+  if (!count) return null;
+  return (
+    <Link
+      href={`${parkPath(park)}#trips`}
+      className="inline-flex items-center gap-2 rounded-full bg-sun-500 px-4 py-2 text-sm font-semibold text-forest-950 transition-colors hover:bg-sun-300"
+    >
+      {count === 1 ? "1 trip to book" : `${count} trips to book`} <ArrowRight className="size-4" aria-hidden />
+    </Link>
   );
 }

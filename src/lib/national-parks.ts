@@ -35,6 +35,24 @@ export type Park = {
 
 export const parkPath = (park: Pick<Park, "id">) => `${PARKS_PATH}/${park.id}`;
 
+/** The park ids a trip form may send; anything else is dropped. */
+export const PARK_IDS = ["volcanoes", "akagera", "nyungwe", "gishwati-mukura"] as const;
+
+export const PARK_NAMES: Record<string, string> = {
+  volcanoes: "Volcanoes National Park",
+  akagera: "Akagera National Park",
+  nyungwe: "Nyungwe National Park",
+  "gishwati-mukura": "Gishwati-Mukura National Park",
+};
+
+/** The trips that visit a park: ticked for it in Admin, or (for older trips) named after it. */
+export function tripsInPark<T extends { parks: string[]; destination: string }>(parkId: string, trips: T[]) {
+  const name = PARK_NAMES[parkId]?.toLowerCase().split(" ")[0] ?? parkId;
+  return trips.filter((trip) =>
+    trip.parks.length ? trip.parks.includes(parkId) : trip.destination.toLowerCase().startsWith(name),
+  );
+}
+
 export const PARKS_PATH = "/national-parks";
 
 export const parks: Park[] = [
