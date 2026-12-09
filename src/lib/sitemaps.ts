@@ -55,6 +55,7 @@ async function pages(): Promise<SitemapEntry[]> {
     { path: "/support", priority: 0.7, changeFrequency: "monthly" },
     { path: "/enquire", priority: 0.8, changeFrequency: "weekly" },
     { path: "/experiences", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/rwanda/national-parks", priority: 0.8, changeFrequency: "monthly" },
     ...collections.map((c) => ({ path: `/experiences/${c.slug}`, priority: 0.8, changeFrequency: "weekly" as const })),
     { path: TEMBERA.href, priority: 0.9, changeFrequency: "daily" },
     { path: "/weddings", priority: 0.8, changeFrequency: "weekly" },

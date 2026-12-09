@@ -158,10 +158,16 @@ export default async function ExperiencesPage() {
             title="Rwanda's parks and places"
             lede="Small enough to cross in a day, varied enough to fill a fortnight."
             action={
-              <Button href="/tours" variant="outline">
-                All tours & safaris
-                <ArrowRight className="size-4" aria-hidden />
-              </Button>
+              <div className="flex flex-wrap gap-3">
+                <Button href="/rwanda/national-parks" variant="outline">
+                  Rwanda&apos;s national parks
+                  <ArrowRight className="size-4" aria-hidden />
+                </Button>
+                <Button href="/tours" variant="outline">
+                  All tours & safaris
+                  <ArrowRight className="size-4" aria-hidden />
+                </Button>
+              </div>
             }
           />
           <div className="mt-6 lg:mt-10">
