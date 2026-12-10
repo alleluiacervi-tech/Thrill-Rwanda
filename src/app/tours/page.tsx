@@ -16,13 +16,13 @@ import { canonicalPath, robotsForCount } from "@/lib/search-visibility";
 import { withSharing } from "@/lib/seo";
 
 const toursDescription =
-  "Explore Rwanda itineraries and request a checked quote for your dates, group size and interests.";
+  "Trips across Rwanda from our Kigali desk: gorilla treks, Akagera safaris, Nyungwe, Lake Kivu and Kigali days, each with a day-by-day plan and a written quote.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const count = await listTours().then((rows) => rows.length).catch(() => 0);
   const robots = robotsForCount(count);
   return withSharing({
-    title: "Tours and safaris in Rwanda",
+    title: "Rwanda tours and safaris: gorilla treks, Akagera, Nyungwe and Kigali",
     description: toursDescription,
     // /tours?destination= and /tours?q= canonicalise here. They are not separate pages.
     alternates: { canonical: canonicalPath("/tours") },

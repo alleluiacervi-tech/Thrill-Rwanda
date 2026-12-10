@@ -8,6 +8,7 @@ import { ParkCollage } from "@/components/journey/park-cards";
 import { Button } from "@/components/ui/button";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { listTours } from "@/lib/catalogue";
+import { fact, factDate, factValue } from "@/lib/facts";
 import { parkPath, parks, PARKS_PATH, tripsInPark, type Park } from "@/lib/national-parks";
 import { requirePublicService } from "@/lib/publication";
 import { RELIEF_MAP } from "@/lib/rwanda-journey";
@@ -156,6 +157,8 @@ export default async function NationalParksPage() {
         </section>
       ))}
 
+      <ParkCosts />
+
       <section className="border-t border-[var(--line)] py-16 sm:py-20">
         <Container className="max-w-3xl text-center">
           <h2 className="text-display-sm">See more than one park</h2>
@@ -172,6 +175,75 @@ export default async function NationalParksPage() {
         </Container>
       </section>
     </PageShell>
+  );
+}
+
+/** What each park charges, from the facts registry: a line is shown only while its figures are in date. */
+function ParkCosts() {
+  const now = new Date();
+  const value = (key: string) => {
+    const found = fact(key, now);
+    return found ? factValue(found) : null;
+  };
+  const gorilla = value("gorilla-permit-standard");
+  const akagera = [value("akagera-entry-citizen"), value("akagera-entry-international")];
+  const nyungwe = [value("nyungwe-canopy-citizen"), value("nyungwe-canopy-international")];
+  const checked = fact("akagera-entry-citizen", now)?.verifiedAt ?? fact("gorilla-permit-standard", now)?.verifiedAt;
+  const lines = [
+    gorilla
+      ? {
+          park: "Volcanoes",
+          text: `A gorilla permit costs ${gorilla} for foreign visitors, with lower rates for residents and African citizens.`,
+          href: "/guides/rwanda-gorilla-permit-price",
+          label: "Gorilla permit prices",
+        }
+      : null,
+    akagera[0] && akagera[1]
+      ? {
+          park: "Akagera",
+          text: `Entry is ${akagera[0]} for Rwandan and EAC citizens and ${akagera[1]} for international visitors, for a day or a night.`,
+          href: "/guides/akagera-national-park-entrance-fees",
+          label: "Akagera entrance fees",
+        }
+      : null,
+    nyungwe[0] && nyungwe[1]
+      ? {
+          park: "Nyungwe",
+          text: `The canopy walk is ${nyungwe[0]} for Rwandan and EAC citizens and ${nyungwe[1]} for international visitors, plus park entry.`,
+          href: "/guides/nyungwe-canopy-walk-and-chimpanzee-trekking-prices",
+          label: "Nyungwe prices",
+        }
+      : null,
+  ].flatMap((line) => (line ? [line] : []));
+  if (!lines.length) return null;
+  return (
+    <section className="border-t border-[var(--line)] py-16 sm:py-20">
+      <Container className="max-w-3xl">
+        <h2 className="text-display-sm">What the parks charge</h2>
+        <p className="mt-4 text-[var(--ink-muted)]">
+          Park fees are set by the Rwanda Development Board and the parks, and are the same whoever you travel with.
+          {checked ? ` Checked ${factDate(checked)} against their own price lists.` : ""}
+        </p>
+        <dl className="mt-8 space-y-6">
+          {lines.map((line) => (
+            <div key={line.park}>
+              <dt className="font-display text-xl">{line.park}</dt>
+              <dd className="mt-1 text-[var(--ink-muted)]">
+                {line.text}{" "}
+                <Link href={line.href} className="font-semibold text-forest-800 underline underline-offset-4">
+                  {line.label}
+                </Link>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-8 text-sm text-[var(--ink-muted)]">
+          Planning when to go?{" "}
+          <Link href="/guides/best-time-to-visit-rwanda" className="underline underline-offset-4">Best time to visit Rwanda</Link> and{" "}
+          <Link href="/guides/how-many-days-in-rwanda" className="underline underline-offset-4">How many days in Rwanda</Link>.
+        </p>
+      </Container>
+    </section>
   );
 }
 

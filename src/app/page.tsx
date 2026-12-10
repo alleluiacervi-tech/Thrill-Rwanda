@@ -750,6 +750,9 @@ function Questions() {
           <h2 className="mt-3 text-display-sm">Questions, answered</h2>
           <ul className="mt-8 space-y-3 text-[0.9375rem] font-medium">
             {[
+              ["Rwanda travel guides", "/guides"],
+              ["How to book a gorilla permit", "/guides/how-to-book-a-gorilla-permit-in-rwanda"],
+              ["Best time to visit Rwanda", "/guides/best-time-to-visit-rwanda"],
               ["Support & changes", "/support"],
               ["Cancellation terms", "/legal/cancellation"],
               ["Privacy notice", "/legal/privacy"],
