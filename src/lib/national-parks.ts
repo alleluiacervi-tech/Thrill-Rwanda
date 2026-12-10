@@ -117,8 +117,8 @@ export const parks: Park[] = [
     source: { name: "Visit Rwanda", url: "https://visitrwanda.com/destinations/volcanoes-national-park/", checked: "2026-12-10" },
     // Where treks start and the daily permit limit; the Karisoke Research Centre and Dian Fossey's grave.
     moreSources: [
-      { name: "Visit Rwanda on gorilla tracking", url: "https://visitrwanda.com/interests/gorilla-tracking/", checked: "2026-12-10" },
-      { name: "Visit Rwanda on hiking", url: "https://visitrwanda.com/interests/hiking/", checked: "2026-12-10" },
+      { name: "Visit Rwanda's gorilla tracking page", url: "https://visitrwanda.com/interests/gorilla-tracking/", checked: "2026-12-10" },
+      { name: "Visit Rwanda's hiking page", url: "https://visitrwanda.com/interests/hiking/", checked: "2026-12-10" },
     ],
   },
   {
