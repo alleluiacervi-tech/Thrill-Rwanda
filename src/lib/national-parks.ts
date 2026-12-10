@@ -33,6 +33,13 @@ export type Park = {
   source: { name: string; url: string; checked: string };
   /** Other pages of the same source that statements on this page rest on, linked beside it. */
   moreSources?: { name: string; url: string; checked: string }[];
+  /**
+   * What the park charges, as facts-registry keys (src/lib/facts.ts): the page prints each
+   * figure from the registry, only while that fact is in date, and links the guide that
+   * gives every rate with its source.
+   */
+  fees?: { label: string; key: string }[];
+  feesGuide?: { href: string; label: string };
 };
 
 export const parkPath = (park: Pick<Park, "id">) => `${PARKS_PATH}/${park.id}`;
@@ -79,7 +86,15 @@ export const parks: Park[] = [
     links: [
       { href: "/tours", label: "Gorilla trips" },
       { href: "/guides/rwanda-gorilla-permit-price", label: "Gorilla permit prices" },
+      { href: "/guides/how-to-book-a-gorilla-permit-in-rwanda", label: "How to book a gorilla permit" },
     ],
+    fees: [
+      { label: "Gorilla permit, foreign visitors", key: "gorilla-permit-standard" },
+      { label: "Gorilla permit, African citizens and residents", key: "gorilla-permit-promo-african" },
+      { label: "Gorilla permit, Rwandan and EAC citizens", key: "gorilla-permit-promo-rwandan-eac" },
+      { label: "Golden monkey permit, foreign visitors", key: "golden-monkey-permit" },
+    ],
+    feesGuide: { href: "/guides/rwanda-gorilla-permit-price", label: "Rwanda gorilla permit price" },
     story: [
       {
         heading: "A wall of volcanoes",
@@ -142,7 +157,15 @@ export const parks: Park[] = [
     links: [
       { href: "/tours", label: "Akagera trips" },
       { href: "/tembera-iwacu", label: "Tembera i Wacu: Akagera day out" },
+      { href: "/guides/akagera-national-park-entrance-fees", label: "Akagera entrance fees" },
     ],
+    fees: [
+      { label: "Day or night entry, Rwandan and EAC citizens", key: "akagera-entry-citizen" },
+      { label: "Day or night entry, foreign residents of Rwanda and the EAC", key: "akagera-entry-foreign-resident" },
+      { label: "Day or night entry, international visitors", key: "akagera-entry-international" },
+      { label: "Boat trip on Lake Ihema", key: "akagera-boat-trip" },
+    ],
+    feesGuide: { href: "/guides/akagera-national-park-entrance-fees", label: "Akagera National Park entrance fees" },
     story: [
       {
         heading: "Savannah, lakes and wetland",
@@ -200,7 +223,19 @@ export const parks: Park[] = [
     links: [
       { href: "/tours", label: "Nyungwe trips" },
       { href: "/tembera-iwacu", label: "Tembera i Wacu: Nyungwe and Kivu" },
+      { href: "/guides/nyungwe-canopy-walk-and-chimpanzee-trekking-prices", label: "Canopy walk and chimpanzee prices" },
     ],
+    fees: [
+      { label: "Park entry, Rwandan and EAC citizens", key: "nyungwe-entry-citizen" },
+      { label: "Park entry, international visitors", key: "nyungwe-entry-international" },
+      { label: "Canopy walk, Rwandan and EAC citizens", key: "nyungwe-canopy-citizen" },
+      { label: "Canopy walk, international visitors", key: "nyungwe-canopy-international" },
+      { label: "Chimpanzee tracking, international visitors", key: "nyungwe-chimp-international" },
+    ],
+    feesGuide: {
+      href: "/guides/nyungwe-canopy-walk-and-chimpanzee-trekking-prices",
+      label: "Nyungwe canopy walk and chimpanzee trekking prices",
+    },
     story: [
       {
         heading: "One of Africa's oldest rainforests",
@@ -224,7 +259,7 @@ export const parks: Park[] = [
     facts: [
       { label: "Primate species", value: "Chimpanzees and 12 others" },
       { label: "Found only in the region", value: "L'Hoest's monkey (Albertine Rift)" },
-      { label: "Signature walk", value: "The canopy walkway" },
+      { label: "Signature walk", value: "The canopy walkway, 160 m long and 70 m high" },
     ],
     goodToKnow: [
       "Bring a waterproof: it rains often in the forest, even in the dry seasons.",
@@ -232,6 +267,8 @@ export const parks: Park[] = [
       "Nyungwe pairs naturally with Lake Kivu on the way back north.",
     ],
     source: { name: "Visit Rwanda", url: "https://visitrwanda.com/destinations/nyungwe-national-park/", checked: "2026-12-09" },
+    // The length and height of the canopy walkway.
+    moreSources: [{ name: "Visit Rwanda's canopy walkway page", url: "https://visitrwanda.com/interests/canopy-walkway/", checked: "2026-12-10" }],
   },
   {
     id: "gishwati-mukura",
