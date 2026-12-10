@@ -6,7 +6,9 @@
  *  - at least 5 observations in the last 60 days
  *  - an airline name on them
  *  - a stored flight duration
- *  - nonstop yes/no stated from the stored stops
+ *  - direct (one flight number) yes/no stated from the stored stops. The
+ *    stops the sources store cannot tell a direct flight from a nonstop one
+ *    (src/lib/fare-stops.ts), so the page never says "nonstop".
  *  - at least 150 words written from this route's data alone
  *  - under 60% similar (5-word shingles) to every sibling route page
  * A failing page is noindex,follow, out of the sitemap, and listed with its
@@ -22,7 +24,7 @@ export const MAX_SIBLING_SIMILARITY = 0.6;
 
 export type RouteObservation = {
   airline: string;
-  /** 0 is nonstop. Above 0 is that many stops. -1 is a connection whose stop count was not stored. */
+  /** 0 is one flight number (direct; it may still land on the way). Above 0 is that many stops. -1 is a connection whose stop count was not stored. */
   stops: number;
   checkedAt: Date;
   departureDate: Date;
@@ -54,8 +56,8 @@ function ownReasons(stats: RouteStats, words: number) {
     reasons.push(`fewer than ${MIN_ROUTE_OBSERVATIONS} fare observations in the last ${ROUTE_OBSERVATION_DAYS} days (${stats.checks})`);
   }
   if (!stats.airlines.length) reasons.push("no airline name is stored on those observations");
-  if (!stats.durationNonstop && !stats.durationConnecting) reasons.push("no flight duration is stored for this route yet");
-  if (stats.nonstop === null) reasons.push("nonstop yes/no cannot be stated from the stored stops");
+  if (!stats.durationDirect && !stats.durationConnecting) reasons.push("no flight duration is stored for this route yet");
+  if (stats.direct === null) reasons.push("direct yes/no cannot be stated from the stored stops");
   if (words < MIN_ROUTE_WORDS) reasons.push(`route-specific copy is ${words} words, under ${MIN_ROUTE_WORDS}`);
   return reasons;
 }
