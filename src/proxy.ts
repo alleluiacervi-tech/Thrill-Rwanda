@@ -16,7 +16,7 @@ import { getSessionCookie } from "better-auth/cookies";
  */
 const PROTECTED = ["/account", "/provider", "/admin", "/staff"];
 
-export default function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   const headers = new Headers(request.headers);
@@ -32,6 +32,23 @@ export default function proxy(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = "/sign-in";
       url.search = `?next=${encodeURIComponent(pathname + search)}`;
+      return NextResponse.redirect(url);
+    }
+  }
+
+  // Private preview. Off in normal operation, so Prisma stays off this path.
+  // Pages only: files, /media and /api (payment callbacks, crons) stay reachable.
+  const page =
+    process.env.SOFT_LAUNCH_PRIVATE === "true" &&
+    !pathname.startsWith("/api") &&
+    !pathname.startsWith("/media") &&
+    !/\.[a-zA-Z0-9]+$/.test(pathname);
+  if (page) {
+    const { previewExemptPath, softLaunchAllows } = await import("@/lib/soft-launch");
+    if (!previewExemptPath(pathname) && !(await softLaunchAllows(request.headers))) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/soft-launch";
+      url.search = "";
       return NextResponse.redirect(url);
     }
   }

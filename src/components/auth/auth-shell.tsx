@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { AuthPanelPhoto } from "@/components/auth/auth-panel-photo";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/primitives";
 import { getSite } from "@/lib/settings";
@@ -78,15 +78,7 @@ export async function AuthShell({
           with the quote clipped at the edge. sticky + h-svh keeps it
           composed at any form length. */}
       <aside className="on-dark relative hidden overflow-hidden bg-forest-900 lg:sticky lg:top-0 lg:block lg:h-svh lg:self-start">
-     
-        <Image
-          src="/media/photos/volcanoes-summit-mist.jpeg"
-          alt=""
-          fill
-          preload
-          sizes="(max-width: 1024px) 0px, 45vw"
-          className="object-cover"
-        />
+        <AuthPanelPhoto />
         <div
           aria-hidden
           className="absolute inset-0"

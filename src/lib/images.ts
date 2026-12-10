@@ -5,7 +5,8 @@
  * pictures, and photographs from Visit Rwanda, which the owner confirmed
  * may be used on this site (docs/PHOTO_SOURCES.md lists every file and where
  * it came from). Everything built with photo() is still an Unsplash
- * stand-in: the hotels, the vehicles and the sign-in panel.
+ * stand-in: some gallery frames, the vehicles and the sign-in panel.
+ * The two lodge cards that used to be stand-ins now use our own photographs.
  *
  * When real photography arrives:
  *   1. Upload to R2 and set R2_PUBLIC_URL (next.config.ts then allows that
@@ -45,10 +46,10 @@ export const tourImages: Record<string, string> = {
 };
 
 export const hotelImages: Record<string, string> = {
-  "volcanoes-ridge-lodge": photo("photo-1781039869379-5561fe260d26"),
+  "volcanoes-ridge-lodge": "/media/photos/volcanoes-summit-mist.jpeg",
   "kivu-lakeshore-lodge": "/media/photos/lake-kivu-islands.jpeg",
   "kigali-parkside-suites": "/media/photos/kigali-skyline.jpg",
-  "akagera-savannah-camp": photo("photo-1779216175784-a67b6da108bb"),
+  "akagera-savannah-camp": "/media/photos/akagera-lioness.jpg",
 };
 
 export const vehicleImages: Record<string, string> = {

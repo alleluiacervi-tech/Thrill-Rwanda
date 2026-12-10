@@ -32,7 +32,8 @@ function LazyFlightGlobe(props: {
   }, []);
   return (
     <div ref={ref} className={s.globe}>
-      {Globe ? <Globe {...props} /> : null}
+      {/* The square is reserved before the canvas arrives, so the departures board does not jump down. */}
+      <div className={s.globeFrame}>{Globe ? <Globe {...props} /> : null}</div>
       <p className={s.globeHint} aria-hidden>Drag to turn. Choose a city to plan the route.</p>
     </div>
   );

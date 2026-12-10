@@ -17,7 +17,7 @@ import { submitBooking, type BookingState } from "@/app/actions/booking";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/layout/whatsapp-button";
 import { QuickAsk } from "@/components/booking/quick-ask";
-import { chooseResidency, ResidencyPrice, ResidencySwitch, useChosenResidency } from "@/components/booking/residency-price";
+import { chooseResidency, ResidencyPrice, ResidencySwitch, useChosenResidency, VISITOR_LABELS } from "@/components/booking/residency-price";
 import { useSession } from "@/lib/auth-client";
 import {
   RESIDENCIES,
@@ -85,7 +85,7 @@ export function BookingPanel({
   if (site.publications[service] !== "DIRECT" || enquiryOnly) return <QuotePanel {...quote} />;
   // A dated tour with nothing left to sell has no form to show.
   if (props.departures && !props.departures.some((d) => d.seatsLeft > 0)) return <QuotePanel {...quote} waiting />;
-  return <DirectBookingPanel {...props} />;
+  return <DirectBookingPanel {...props} residencyFallback={residencyFallback} />;
 }
 
 /**
@@ -220,6 +220,7 @@ function DirectBookingPanel({
   departures,
   currency = "USD",
   instalments = 0,
+  residencyFallback,
   className,
 }: {
   title: string;
@@ -247,6 +248,8 @@ function DirectBookingPanel({
   currency?: string;
   /** The balance may be paid in up to this many parts. */
   instalments?: number;
+  /** The rate shown before a visitor chooses: citizen for offers sold to Rwandans (Tembera). */
+  residencyFallback?: Residency;
   className?: string;
 }) {
   const money = (amountMinor: number) => formatMoney(amountMinor, currency);
@@ -292,12 +295,12 @@ function DirectBookingPanel({
   // A room's own capacity and price win over the hotel-level figures.
   // On a dated tour nobody can book more places than the run has left.
   const guestLimit = Math.min(room?.capacity ?? maxGuests, departure?.seatsLeft ?? Infinity);
-  // Safari rates depend on residency, so nothing is assumed: they pick, here
-  // or once anywhere on the site (the choice is remembered for every price).
+  // The rate already chosen anywhere on the site, else the page's fallback
+  // (international, or citizen on Tembera). The big figure names that rate.
   const chosen = useChosenResidency();
   const [picked, setResidency] = React.useState<Residency | "">("");
-  const residency: Residency | "" = picked || chosen || "";
-  const tourRate = rates && residency ? rateFor(rates, residency) : priceMinor;
+  const residency: Residency = picked || chosen || residencyFallback || "NON_RESIDENT";
+  const tourRate = rates ? rateFor(rates, residency) : priceMinor;
   const unitPrice = room?.pricePerNight ?? (mode === "TOUR" ? tourRate : priceMinor);
   const [guests, setGuests] = React.useState(() => Math.min(2, guestLimit));
   const [withDriver, setWithDriver] = React.useState(false);
@@ -392,6 +395,9 @@ function DirectBookingPanel({
           </span>
           <span className="text-sm text-[var(--ink-faint)]">{unitLabel}</span>
         </p>
+        {mode === "TOUR" && rates ? (
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">{VISITOR_LABELS[residency]}</p>
+        ) : null}
       </div>
 
       <div className="space-y-4 px-6 py-5">

@@ -1,6 +1,3 @@
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { publicPreviewAllowed, previewExemptPath } from "@/lib/soft-launch";
 import { InteractionCounter } from "@/components/layout/interaction-counter";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Karla } from "next/font/google";
@@ -34,9 +31,8 @@ const body = Karla({
 // The business name comes from Admin → Settings, so titles follow it.
 export async function generateMetadata(): Promise<Metadata> {
   const { name, description } = await getSite();
-  // Path only, never the query. Filtered URLs such as /tours?q= keep this
-  // path as their canonical, so the social URL matches that canonical.
-  const path = (await headers()).get("x-pathname") || "/";
+  // No request headers here. Reading them would opt every page out of the
+  // cache. Each page sets its own og:url through pageMetadata or withSharing.
   const google = verificationToken(process.env.GOOGLE_SITE_VERIFICATION);
   const bing = verificationToken(process.env.BING_SITE_VERIFICATION);
   return {
@@ -52,7 +48,6 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       locale: site.locale,
-      url: path,
       siteName: name,
     },
     twitter: {
@@ -80,8 +75,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Access policy is evaluated on each request, including private soft-launch changes.
-export const dynamic = "force-dynamic";
+// Public pages can be cached. A private preview is gated in the proxy instead,
+// so this layout does not have to read the request on every visit.
+export const revalidate = 300;
 
 export const viewport: Viewport = {
   themeColor: "#1c5c45",
@@ -91,11 +87,6 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  if (process.env.SOFT_LAUNCH_PRIVATE === "true") {
-    const path = (await headers()).get("x-pathname") ?? "/";
-    if (!previewExemptPath(path) && !(await publicPreviewAllowed()))
-      redirect("/soft-launch");
-  }
   const info = await getSite();
   return (
     <html

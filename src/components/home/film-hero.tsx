@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { MapPin, Volume2, VolumeX } from "lucide-react";
+import { linkBudget, subscribeLink, type LinkBudget } from "@/lib/link-budget";
 import { rwandaFilm, type FilmChapter } from "@/lib/media";
 import { cn } from "@/lib/utils";
 
@@ -10,12 +11,13 @@ import { cn } from "@/lib/utils";
  * corner brackets.
  *
  * The still is in the server HTML and is the largest paint. The film fades
- * in over it once it plays, in HD on wide or dense screens, 720p elsewhere,
- * and in a portrait framing on phones held upright. It plays muted (browsers
- * allow nothing else) with a sound button in the corner, loops, and pauses
- * when the hero is scrolled away. Only with motion allowed, no data saver and
- * the hero video switch on (Admin → Settings). A caption names the place on
- * screen. The hero's type is passed in as children.
+ * in over it once it plays, in HD on a fast wide or dense screen, 720p on a
+ * slower link, and in a portrait framing on phones held upright. A 2G/3G
+ * link or data saver keeps the still. It plays muted (browsers allow nothing
+ * else) with a sound button in the corner, loops, and leaves the page when
+ * the hero is scrolled away so the download stops. Only with motion allowed
+ * and the hero video switch on (Admin → Settings). A caption names the place
+ * on screen. The hero's type is passed in as children.
  */
 
 const PORTRAIT = "(max-aspect-ratio: 4/5)";
@@ -37,13 +39,13 @@ function useMedia(query: string) {
   );
 }
 
-function saveData() {
-  return !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+/** True only in the browser, with motion allowed. */
+function useMotionAllowed() {
+  return useMedia("(prefers-reduced-motion: no-preference)");
 }
 
-/** True only in the browser, with motion allowed and no data saver. */
-function useMotionAllowed() {
-  return useMedia("(prefers-reduced-motion: no-preference)") && typeof navigator !== "undefined" && !saveData();
+function useLinkBudget() {
+  return React.useSyncExternalStore(subscribeLink, linkBudget, () => "full" as LinkBudget);
 }
 
 /** 1080p where it shows: a wide or dense screen. */
@@ -72,14 +74,22 @@ export function FilmHero({
 }) {
   const { chapters } = rwandaFilm;
   const motion = useMotionAllowed() && video;
+  const budget = useLinkBudget();
   const portrait = useMedia(PORTRAIT);
   const hd = useHd();
-  const src = portrait ? rwandaFilm.video.portrait : hd ? rwandaFilm.video.hd : rwandaFilm.video.sd;
-
   const heroRef = React.useRef<HTMLElement>(null);
   const videoRef = React.useRef<HTMLVideoElement>(null);
 
-  const [onScreen, setOnScreen] = React.useState(true);
+  const [onScreen, setOnScreen] = React.useState(false);
+  // 1080p only on a fast link. Phones held upright keep the portrait cut,
+  // which is the smaller file. Nothing is requested until the hero is in view.
+  const file = portrait
+    ? rwandaFilm.video.portrait
+    : budget === "sd" || !hd
+      ? rwandaFilm.video.sd
+      : rwandaFilm.video.hd;
+  const src = motion && budget !== "off" && onScreen ? file : null;
+
   const [live, setLive] = React.useState(false);
   const [chapter, setChapter] = React.useState(0);
   const [muted, setMuted] = React.useState(true);
@@ -87,7 +97,10 @@ export function FilmHero({
   // Arm the corners for their draw-in once the script runs, then draw them at first sight.
   React.useEffect(() => {
     const hero = heroRef.current;
-    if (!hero || typeof IntersectionObserver === "undefined") return;
+    if (!hero || typeof IntersectionObserver === "undefined") {
+      setOnScreen(true);
+      return;
+    }
     hero.dataset.armed = "";
     const io = new IntersectionObserver(
       ([e]) => {
@@ -145,7 +158,7 @@ export function FilmHero({
             className="absolute inset-0 size-full object-cover"
           />
         </picture>
-        {motion ? (
+        {src ? (
           <video
             ref={videoRef}
             key={src}
@@ -154,7 +167,7 @@ export function FilmHero({
             loop
             autoPlay
             playsInline
-            preload="auto"
+            preload="none"
             tabIndex={-1}
             disablePictureInPicture
             onPlaying={() => setLive(true)}

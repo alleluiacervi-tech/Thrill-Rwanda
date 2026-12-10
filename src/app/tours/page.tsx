@@ -149,8 +149,8 @@ export default async function ToursPage({
         crumbs={[{ label: "Tours & Safaris" }]}
         image="/media/film/tours-poster.jpg"
         imagePosition="center 45%"
-        video={{ sd: "/media/film/tours-720.mp4", hd: "/media/film/tours-1080.mp4" }}
         edge={false}
+        className="pb-6 pt-[6.5rem] sm:pb-8 lg:pt-32"
       />
 
       <Suspense fallback={<div className="h-16" />}>

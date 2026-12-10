@@ -2,58 +2,53 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Compass, Plane } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
-import { FaqList } from "@/components/journey/sections";
-import { NextEdition } from "@/components/journey/editions";
-import { TemberaBand } from "@/components/journey/tembera-band";
-import { listEditions } from "@/lib/departures";
 import { TourCard } from "@/components/cards/listing-cards";
 import { Button } from "@/components/ui/button";
-import {
-  Container,
-  Eyebrow,
-  Rating,
-  SectionHead,
-} from "@/components/ui/primitives";
+import { Container, SectionHead } from "@/components/ui/primitives";
 import { listTours, type CatalogueTour } from "@/lib/catalogue";
-import { collections, journeyImages, TEMBERA } from "@/lib/journeys";
+import { journeyImages, TEMBERA } from "@/lib/journeys";
 import type { PublicService, Publications } from "@/lib/launch-rules";
 import { getFareBoard, type FareBoard } from "@/lib/fare-board";
 import { offer } from "@/lib/offer";
 import { allDestinations, KIGALI, routePath, type Destination as FlightDestination } from "@/lib/flight-destinations";
 import { countryName } from "@/lib/flight-geography";
-import { platformRating, recentReviews, type PublicReview } from "@/lib/reviews";
+import { platformRating } from "@/lib/reviews";
 import { FilmHero } from "@/components/home/film-hero";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
-import { Partners } from "@/components/home/partners";
 import { getSite } from "@/lib/settings";
+import { withSharing } from "@/lib/seo";
+import { homeTitle } from "@/lib/titles";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 
 // Listings come from the database. Edits refresh this at once; this is only the safety net.
 export const revalidate = 300;
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { name, description } = await getSite();
+  return withSharing({
+    title: { absolute: homeTitle(name) },
+    description,
+    alternates: { canonical: "/" },
+  });
+}
 
 export default async function HomePage() {
-  const [site, tours, rating, reviews, nextEdition, fares] =
-    await Promise.all([
-      getSite(),
-      listTours(),
-      platformRating(),
-      recentReviews(3),
-      // The soonest Tembera edition, if one is scheduled. Never fails the page.
-      listEditions(1).then((list) => list[0]).catch(() => undefined),
-      // Recent fares from Kigali for the fares band. Returns an empty board on any failure.
-      getFareBoard(),
-    ]);
+  const [site, tours, rating, fares] = await Promise.all([
+    getSite(),
+    listTours(),
+    platformRating(),
+    // Recent fares from Kigali for the fares band. Returns an empty board on any failure.
+    getFareBoard(),
+  ]);
   const { publications } = site;
   const flight = publications.FLIGHT !== "HIDDEN";
   const trips = publications.TRIP !== "HIDDEN";
 
   return (
     <PageShell overHero>
-      {/* Order follows what we sell: trips, then air tickets, then the reasons to trust us, then the rest. */}
+      {/* The film, the two doors, one row of trips, then where people fly. */}
       <Hero
         title={site.heroTitle}
         subtitle={site.heroSubtitle}
@@ -62,17 +57,8 @@ export default async function HomePage() {
         rating={rating}
       />
       <Products publications={publications} />
-      {trips && <Journeys />}
       {trips && <FeaturedTours tours={tours} />}
-      {trips && (
-        <TemberaBand>{nextEdition ? <NextEdition edition={nextEdition} /> : null}</TemberaBand>
-      )}
       {flight && <FlightFares board={fares} publications={publications} />}
-      <Testimonials rating={rating} reviews={reviews} />
-      <HowItWorks publications={publications} />
-      <Occasions publications={publications} />
-      <Questions />
-      <Partners />
       <ProductBar publications={publications} />
     </PageShell>
   );
@@ -375,259 +361,12 @@ function FlightFares({ board, publications }: { board: FareBoard; publications: 
   );
 }
 
-/* ================================================================ Journeys */
-
-/** The ways to travel, as four tall frames: three collections and the safaris. */
-function Journeys() {
-  const frames = [
-    ...collections.map((c) => ({
-      href: `/experiences/${c.slug}`,
-      eyebrow: c.eyebrow,
-      name: c.name,
-      blurb: c.blurb,
-      image: c.image,
-      position: c.imagePosition,
-    })),
-    {
-      href: "/tours",
-      eyebrow: "Tours & safaris",
-      name: "Into the parks",
-      blurb: "Gorillas, chimpanzees and the Big Five",
-      image: journeyImages.safari,
-      position: "center 40%",
-    },
-  ];
-  return (
-    <section className="overflow-hidden py-20 sm:py-28">
-      <Container wide>
-        <SectionHead
-          eyebrow="Tours & Experiences"
-          title={
-            <>
-              Choose your <em>kind of journey</em>
-            </>
-          }
-          lede="Private or shared, a day or a fortnight. Each one is planned for your dates and confirmed in a written quote."
-          action={
-            <Button href="/experiences" variant="outline">
-              All experiences
-              <ArrowRight className="size-4" aria-hidden />
-            </Button>
-          }
-        />
-
-        <ul className="no-bar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-14 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
-          {frames.map((frame, i) => (
-            <li
-              key={frame.href}
-              className={cn(
-                "w-[76vw] max-w-[21rem] shrink-0 snap-center lg:w-auto lg:max-w-none",
-                // Alternate frames sit a little lower, so the row reads as hung by hand.
-                i % 2 === 1 && "lg:mt-10",
-              )}
-            >
-              <Link
-                href={frame.href}
-                className="group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[var(--radius-panel)] bg-forest-950 p-6 text-white"
-              >
-                <Image
-                  src={frame.image}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 25vw, 76vw"
-                  className="object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-105"
-                  style={frame.position ? { objectPosition: frame.position } : undefined}
-                />
-                <span aria-hidden className="scrim-b absolute inset-0" />
-                <span
-                  aria-hidden
-                  className="absolute right-5 top-5 grid size-10 place-items-center rounded-full bg-white/15 ring-1 ring-white/25 backdrop-blur-md transition-colors duration-500 group-hover:bg-sun-500 group-hover:text-forest-950"
-                >
-                  <ArrowUpRight className="size-4" />
-                </span>
-                <span className="relative text-2xs font-semibold uppercase tracking-[0.16em] text-sun-300">
-                  {frame.eyebrow}
-                </span>
-                <span className="on-media relative mt-2 font-display text-[1.875rem] leading-[1.05]">
-                  {frame.name}
-                </span>
-                <span className="relative mt-2 text-[0.9375rem] leading-snug text-white/85">
-                  {frame.blurb}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Container>
-    </section>
-  );
-}
-
-/* =============================================================== Occasions */
-
-const occasions = [
-  {
-    service: "EVENT" as const,
-    href: "/weddings",
-    eyebrow: "Weddings & events",
-    title: "Your wedding,",
-    titleEm: "held in the hills.",
-    body: "We reserve the venue for your date, bring your guests to it and plan the honeymoon that follows.",
-    cta: "Check a date",
-    image: journeyImages.weddings,
-    position: "center 60%",
-  },
-  {
-    service: "GROUP" as const,
-    href: "/groups",
-    eyebrow: "Groups & schools",
-    title: "Travel together,",
-    titleEm: "planned as one.",
-    body: "School trips, teams and associations: one brief, one quote and a journey for everyone on it.",
-    cta: "Plan a group trip",
-    image: journeyImages.groups,
-    position: "center 45%",
-  },
-];
-
-/** The two occasions people travel for together. Each hides with its service. */
-function Occasions({ publications }: { publications: Publications }) {
-  const shown = occasions.filter((o) => publications[o.service] !== "HIDDEN");
-  if (shown.length === 0) return null;
-  return (
-    <section className="py-20 sm:py-28">
-      <Container wide>
-        <SectionHead
-          eyebrow="For the days that matter"
-          title={
-            <>
-              When everyone <em>travels together</em>
-            </>
-          }
-          lede="A marriage, a class, a team. The same desk plans the journey for all of them."
-        />
-        <ul className={cn("mt-10 grid gap-4 lg:mt-14 lg:gap-5", shown.length > 1 && "lg:grid-cols-2")}>
-          {shown.map((o) => (
-            <li key={o.href}>
-              <Link
-                href={o.href}
-                data-service={o.service}
-                data-placement="HOME_SERVICES"
-                className="group relative flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-[var(--radius-panel)] bg-forest-950 p-7 text-white sm:min-h-[32rem] sm:p-10"
-              >
-                <Image
-                  src={o.image}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-105"
-                  style={{ objectPosition: o.position }}
-                />
-                <span aria-hidden className="scrim-deep absolute inset-0" />
-                <span className="relative text-2xs font-semibold uppercase tracking-[0.16em] text-sun-300">
-                  {o.eyebrow}
-                </span>
-                <span className="on-media relative mt-3 font-display text-[2.25rem] leading-[1.02] sm:text-5xl">
-                  {o.title} <em className="text-sun-400">{o.titleEm}</em>
-                </span>
-                <span className="relative mt-4 max-w-md text-[1.0625rem] leading-relaxed text-white/88">
-                  {o.body}
-                </span>
-                <span className="relative mt-7 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-forest-950 transition-colors duration-300 group-hover:bg-sun-500">
-                  {o.cta}
-                  <ArrowRight
-                    className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-                    aria-hidden
-                  />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Container>
-    </section>
-  );
-}
-
-/* ============================================================== HowItWorks */
-
-const steps = [
-  ["Tell us your plans", "Share dates, preferences and how we can reach you."],
-  ["Review a written quote", "Check the total, service fee, validity and supplier conditions."],
-  ["Accept and arrange payment", "Use approved instructions. Finance verifies funds before supplier processing."],
-  ["Receive confirmation", "Supplier checks and confirmed references complete the arrangement."],
-] as const;
-
-function HowItWorks({ publications }: { publications: Publications }) {
-  const { flight, trips, flightAction, tripAction } = offer(publications);
-  return (
-    <section className="border-b border-[var(--line)] bg-bone-100 py-20 sm:py-28">
-      <Container
-        wide
-        className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-20"
-      >
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <Eyebrow>How it works</Eyebrow>
-          <h2 className="mt-3 text-display-sm">
-            Clear steps <em>before you commit</em>
-          </h2>
-          <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
-            {flight
-              ? "Whether it is a week on safari or the flight that gets you here, the same travel desk checks every detail and puts it in writing first."
-              : "One travel desk checks every detail of your journey and puts it in writing first."}
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {trips ? (
-              <Button href="/experiences" variant="primary" data-service="TRIP" data-placement="HOME_SERVICES">
-                <Compass className="size-4" aria-hidden />
-                {tripAction}
-              </Button>
-            ) : null}
-            {flight ? (
-              <Button
-                href="/flights"
-                variant={trips ? "outline" : "primary"}
-                data-service="FLIGHT"
-                data-placement="HOME_SERVICES"
-              >
-                <Plane className="size-4" aria-hidden />
-                {flightAction}
-              </Button>
-            ) : null}
-            <Button href="/how-it-works" variant="quiet">
-              The full process
-              <ArrowRight className="size-4" aria-hidden />
-            </Button>
-          </div>
-        </div>
-
-        <ol className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
-          {steps.map(([title, body], i) => (
-            <li key={title} className="border-t border-[var(--line-strong)] pt-6">
-              <span
-                aria-hidden
-                className="display-italic tnum font-display text-2xl text-clay-600"
-              >
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-4 text-2xl">{title}</h3>
-              <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">
-                {body}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </Container>
-    </section>
-  );
-}
-
 /* =========================================================== FeaturedTours */
 
 // Approved, published offers only. With none, the section stays off the page.
 function FeaturedTours({ tours }: { tours: CatalogueTour[] }) {
   // One trip per series and per photograph, so the row shows four different
-  // trips rather than one trip in four sizes. Tembera has its own band below.
+  // trips rather than one trip in four sizes.
   const seen = new Set<string>();
   const picks = tours
     .filter((t) => t.collection !== "TEMBERA")
@@ -663,114 +402,6 @@ function FeaturedTours({ tours }: { tours: CatalogueTour[] }) {
             />
           ))}
         </div>
-      </Container>
-    </section>
-  );
-}
-
-/* ============================================================ Testimonials */
-
-// Published reviews only. Until there are some, the section stays off the page rather than showing invented quotes.
-function Testimonials({
-  rating,
-  reviews,
-}: {
-  rating: { value: number | null; count: number };
-  reviews: PublicReview[];
-}) {
-  if (reviews.length === 0 || rating.value === null) return null;
-
-  return (
-    <section className="border-y border-[var(--line)] bg-bone-100 py-20 sm:py-28">
-      <Container wide>
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <Eyebrow>Reviews</Eyebrow>
-            <h2 className="mt-3 text-display-sm">What travellers told us</h2>
-          </div>
-          <Rating value={rating.value} count={rating.count} className="text-base" />
-        </div>
-
-        <div className="mt-10 grid gap-5 lg:mt-14 lg:grid-cols-3 lg:gap-6">
-          {reviews.map((r) => (
-            <figure
-              key={r.id}
-              className="flex flex-col rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-7"
-            >
-              <Rating value={r.rating} />
-              <blockquote className="mt-5 flex-1 font-display text-xl leading-snug text-[var(--ink)]">
-                {r.comment}
-              </blockquote>
-              <figcaption className="mt-6 border-t border-[var(--line)] pt-5">
-                <p className="font-medium">{r.authorName}</p>
-                <p className="mt-0.5 text-sm text-[var(--ink-faint)]">{r.subject}</p>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <Button href="/reviews" variant="quiet" className="mt-8">
-          Read all reviews
-          <ArrowRight className="size-4" aria-hidden />
-        </Button>
-      </Container>
-    </section>
-  );
-}
-
-/* =============================================================== Questions */
-
-const questions = [
-  [
-    "Does an enquiry reserve a flight or service?",
-    "No. We check options first. A written quote states its validity and any supplier conditions; confirmation follows acceptance, payment verification and supplier checks.",
-  ],
-  [
-    "What is included in the price?",
-    "Your quote separates supplier charges and our service fee, with taxes, exclusions and payment deadlines stated for your arrangement.",
-  ],
-  [
-    "Can I change or cancel?",
-    "Contact the travel desk with your reference. Changes, cancellation charges and refund eligibility depend on the terms of your accepted quote and the supplier.",
-  ],
-  [
-    "How do I get help after confirmation?",
-    "Use the contact details on the Support page and include your reference. The team records an owner and next action for your case.",
-  ],
-] as const;
-
-function Questions() {
-  return (
-    <section className="py-20 sm:py-28">
-      <Container
-        wide
-        className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-20"
-      >
-        <div>
-          <Eyebrow>Before you enquire</Eyebrow>
-          <h2 className="mt-3 text-display-sm">Questions, answered</h2>
-          <ul className="mt-8 space-y-3 text-[0.9375rem] font-medium">
-            {[
-              ["Rwanda travel guides", "/guides"],
-              ["How to book a gorilla permit", "/guides/how-to-book-a-gorilla-permit-in-rwanda"],
-              ["Best time to visit Rwanda", "/guides/best-time-to-visit-rwanda"],
-              ["Support & changes", "/support"],
-              ["Cancellation terms", "/legal/cancellation"],
-              ["Privacy notice", "/legal/privacy"],
-            ].map(([label, href]) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="inline-flex items-center gap-2 underline decoration-[var(--line-strong)] underline-offset-4 transition-colors hover:decoration-forest-700"
-                >
-                  {label}
-                  <ArrowUpRight className="size-3.5 text-forest-700" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <FaqList items={questions} />
       </Container>
     </section>
   );

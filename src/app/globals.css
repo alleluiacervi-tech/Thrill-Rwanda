@@ -282,7 +282,7 @@
    without them the palette alone reads flat.
    ============================================================ */
 
-/* Fine film grain. Pointer-events none, fixed, very low opacity. */
+/* Fine film grain. A tiled bitmap, not an SVG turbulence filter, so scrolling does not repaint a noise shader. */
 .grain::after {
   content: "";
   position: fixed;
@@ -290,7 +290,9 @@
   z-index: 60;
   pointer-events: none;
   opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("/media/grain.png");
+  background-repeat: repeat;
+  background-size: 128px 128px;
 }
 
 /* IMIGONGO — the brand's signature texture.
@@ -406,6 +408,20 @@
 .reveal-line > em {
   display: block;
   animation: sw-wipe-up 1s var(--ease-out-expo) both;
+}
+
+/* The global reduced-motion rule shortens every animation to 0.01ms. These
+   entrance animations start invisible, so the headline is shown in its
+   finished state instead of the first frame. */
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise,
+  .anim-fade,
+  .reveal-line > span,
+  .reveal-line > em {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* NOTE ON SCROLL REVEALS
@@ -553,6 +569,18 @@
 }
 [data-drawn] .film-corner [data-pop] {
   animation: film-pop 0.9s var(--ease-spring) var(--d, 0.7s) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-armed] .film-corner [data-draw] {
+    stroke-dashoffset: 0;
+    animation: none !important;
+  }
+  [data-armed] .film-corner [data-pop],
+  [data-drawn] .film-corner [data-pop] {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
 }
 @keyframes film-pop {
   from {
