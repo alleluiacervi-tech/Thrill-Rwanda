@@ -1,4 +1,5 @@
 import { PrismaClient } from "@/generated/prisma/client";
+import { interruptPrerenderWithoutDatabase, isBuildPlaceholderDatabase } from "@/lib/build-database";
 import { adapterFor } from "@/lib/db-adapter";
 
 // A Neon URL gets Neon's serverless driver; any other Postgres URL gets a
@@ -22,11 +23,23 @@ const globalForPrisma = globalThis as unknown as {
 
 function createClient() {
   const adapter = adapterFor(connectionString!);
-  return new PrismaClient({
+  const client = new PrismaClient({
     adapter,
     // Validation/driver exceptions can include bound customer values. Application handlers report safe outcomes.
     log: process.env.NODE_ENV === "development" ? ["warn"] : [],
   });
+  // Only the image build uses the placeholder URL. Refuse the query before
+  // the driver tries 127.0.0.1:1 and fails the deploy. The cast keeps the
+  // public client type; the extension adds no fields.
+  if (!isBuildPlaceholderDatabase(connectionString)) return client;
+  return client.$extends({
+    query: {
+      $allOperations({ args, query }) {
+        interruptPrerenderWithoutDatabase();
+        return query(args);
+      },
+    },
+  }) as unknown as PrismaClient;
 }
 
 // A migration regenerates the client. The global above outlives that, so a

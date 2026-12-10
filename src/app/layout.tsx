@@ -5,6 +5,7 @@ import { SiteProvider } from "@/components/layout/site-context";
 import { verificationToken } from "@/lib/search-visibility";
 import { site } from "@/lib/site";
 import { homeTitle } from "@/lib/titles";
+import { postponeWithoutDatabase } from "@/lib/build-database";
 import { getSite } from "@/lib/settings";
 import { JsonLd } from "@/components/seo/json-ld";
 import { organizationJsonLd } from "@/lib/organization-ld";
@@ -30,6 +31,9 @@ const body = Karla({
 
 // The business name comes from Admin → Settings, so titles follow it.
 export async function generateMetadata(): Promise<Metadata> {
+  // The image build has no database. Bail out before reading it so Next
+  // renders this route on the server instead of failing the deploy.
+  await postponeWithoutDatabase();
   const { name, description } = await getSite();
   // No request headers here. Reading them would opt every page out of the
   // cache. Each page sets its own og:url through pageMetadata or withSharing.
@@ -87,6 +91,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  await postponeWithoutDatabase();
   const info = await getSite();
   return (
     <html
