@@ -1,3 +1,4 @@
+import { logDatabaseFallback } from "@/lib/build-database";
 import { publicationMap } from "@/lib/launch-rules";
 import { cache } from "react";
 import { revalidateTag, unstable_cache } from "next/cache";
@@ -23,7 +24,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
       damageLiabilityText: row?.damageLiabilityText || DEFAULT_DAMAGE_LIABILITY_TEXT,
     };
   } catch (err) {
-    console.error("[settings] read failed, using defaults", err);
+    logDatabaseFallback("[settings] read failed, using defaults", err);
     return {
       depositPercent: DEFAULT_DEPOSIT_PERCENT,
       damageLiabilityText: DEFAULT_DAMAGE_LIABILITY_TEXT,
@@ -47,7 +48,7 @@ const readSite = unstable_cache(
       const [row, publications] = await Promise.all([db.siteSettings.findUnique({ where: { id: 1 } }), db.servicePublication.findMany()]);
       return { ...buildSite(row), publications: publicationMap(publications) };
     } catch (err) {
-      console.error("[settings] business details read failed, using defaults", err);
+      logDatabaseFallback("[settings] business details read failed, using defaults", err);
       return buildSite(null);
     }
   },
