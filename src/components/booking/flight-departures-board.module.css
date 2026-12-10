@@ -7,6 +7,8 @@
 }
 .routesText { min-width: 0; }
 .globe { position: relative; min-width: 0; }
+.globeFrame { width: 100%; aspect-ratio: 1; }
+.globeFrame canvas { width: 100%; height: 100%; }
 .globe::before {
   content: "";
   position: absolute;

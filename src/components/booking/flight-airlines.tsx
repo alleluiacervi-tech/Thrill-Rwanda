@@ -16,7 +16,7 @@ const lanes = [entries.slice(0, half), entries.slice(half)];
 function Logo({ code, name, hidden }: { code: string; name: string; hidden?: boolean }) {
   return (
     <li className={s.logo} aria-hidden={hidden || undefined}>
-      <Image src={`/media/airlines/${code}.svg`} alt={hidden ? "" : name} title={name} width={115} height={32} unoptimized loading="eager" />
+      <Image src={`/media/airlines/${code}.svg`} alt={hidden ? "" : name} title={name} width={115} height={32} unoptimized />
     </li>
   );
 }

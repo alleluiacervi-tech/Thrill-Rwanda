@@ -86,12 +86,12 @@ const isActive = (pathname: string, href: string) =>
 
 export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
   const site = useSite();
+  const pathname = usePathname();
   const primaryNav = allPrimaryNav.filter(n => visiblePath(n.href, site.publications));
-  const lead = headerAction(site.publications);
+  const lead = headerAction(site.publications, pathname);
   const { scrolled, hidden } = useScrollState();
   const [open, setOpen] = React.useState(false);
   const [mega, setMega] = React.useState(false);
-  const pathname = usePathname();
   const { data: session, isPending } = useSession();
 
   const floating = overHero && !scrolled;
@@ -571,7 +571,7 @@ function PhoneMenu({
     };
   }, [open, onClose]);
 
-  const lead = headerAction(site.publications);
+  const lead = headerAction(site.publications, pathname);
   const chips = [
     ...collections.map((c) => ({ href: `/experiences/${c.slug}`, label: c.name, image: c.image })),
     { href: "/tours", label: "Tours & safaris", image: journeyImages.safari },
@@ -751,9 +751,12 @@ function PhoneMenu({
   );
 }
 
-/** The one gold action in the header: the lead product that is on sale (trips, then air tickets). */
-function headerAction(publications: Publications) {
+/** The one gold action in the header: the lead product that is on sale (trips, then air tickets). On the flights page it is the flight form. */
+function headerAction(publications: Publications, pathname: string) {
   const o = offer(publications);
+  if (pathname.startsWith("/flights") && o.flight) {
+    return { href: "/flights#flight-request", label: o.flightShort, service: "FLIGHT" };
+  }
   if (o.trips) return { href: "/experiences", label: o.tripShort, service: "TRIP" };
   if (o.flight) return { href: "/flights", label: o.flightShort, service: "FLIGHT" };
   return { href: "/enquire", label: "Enquire", service: undefined };

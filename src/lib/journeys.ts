@@ -10,7 +10,6 @@
 
 import type { JourneyKey } from "@/lib/journey-requests";
 import type { PublicService } from "@/lib/launch-rules";
-import { photo } from "@/lib/images";
 
 /**
  * The campaign's name, in one place. It is also the name of the national
@@ -33,8 +32,8 @@ export const TEMBERA = {
  */
 export const journeyImages = {
   privateLuxury: "/media/photos/helicopter-safari.jpg",
-  // The one stand-in left: a lodge interior, until there is a photograph of one.
-  lodge: photo("photo-1779216175784-a67b6da108bb"),
+  // Hills and the lake at dusk. There is no owned photograph of a lodge interior.
+  lodge: "/media/photos/lake-kivu-dusk.jpg",
   honeymoon: "/media/photos/lake-kivu-islands.jpeg",
   cityTour: "/media/photos/kigali-city-centre-aerial.png",
   cityCentre: "/media/photos/kigali-convention-centre-day.jpg",
@@ -131,7 +130,7 @@ export const collections: Collection[] = [
         "Every inclusion and exclusion written down",
       ],
       image: journeyImages.lodge,
-      imageAlt: "The open lounge of a thatched safari lodge",
+      imageAlt: "Hills and Lake Kivu at dusk",
       caption: "Lodges chosen for the way you travel",
     },
     pairs: ["flights", "honeymoon", "weddings"],

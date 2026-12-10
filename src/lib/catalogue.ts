@@ -5,6 +5,7 @@ import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
 import { destinations, type Destination } from "@/lib/content";
 import { imageFor } from "@/lib/images";
+import { isStockPhoto } from "@/lib/tour-gate";
 import { lowestRate } from "@/lib/residency";
 import type { ServiceType } from "@/generated/prisma/enums";
 
@@ -119,10 +120,15 @@ const TAG = "catalogue";
 const shared = <T>(key: string, fn: () => Promise<T>) =>
   cache(unstable_cache(fn, ["catalogue", key], { tags: [TAG], revalidate: 300 }));
 
-// Uploaded photos first; the placeholder set only fills a listing that has none.
+// Uploaded photos first. A stored Unsplash URL is a placeholder, so it falls
+// through to our own frame when we have one. A real upload is kept. A listing
+// with neither keeps what was stored, so a card is never left blank.
 function photos(kind: "tour" | "hotel" | "vehicle", slug: string, stored: string[]) {
-  const images = stored.length ? stored : [imageFor(kind, slug)].filter(Boolean) as string[];
-  return { image: images[0], images };
+  const own = stored.filter((src) => !isStockPhoto(src));
+  if (own.length) return { image: own[0], images: own };
+  const fallback = imageFor(kind, slug);
+  if (fallback) return { image: fallback, images: [fallback] };
+  return { image: stored[0], images: stored };
 }
 
 type Tally = { sum: number; count: number };

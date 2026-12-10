@@ -3,6 +3,7 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { useSite } from "@/components/layout/site-context";
+import { cn } from "@/lib/utils";
 
 /**
  * Floating WhatsApp button on public pages.
@@ -71,7 +72,11 @@ export function WhatsAppButton() {
       onFocus={() => setExpanded(true)}
       onBlur={() => setExpanded(false)}
       // Above the footer and clear of the iOS home bar; z-40 stays under the header's menus.
-      className="fixed bottom-5 right-4 z-40 inline-flex h-14 items-center rounded-full bg-[#25D366] px-3 text-white shadow-[0_6px_20px_rgb(0,0,0,0.22)] transition-colors duration-300 ease-out-expo hover:bg-[#1fb855] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:bottom-6 sm:right-6"
+      // On the flight form the swap control sits in this corner, so the button moves left on a phone.
+      className={cn(
+        "fixed bottom-5 z-40 inline-flex h-14 items-center rounded-full bg-[#25D366] px-3 text-white shadow-[0_6px_20px_rgb(0,0,0,0.22)] transition-colors duration-300 ease-out-expo hover:bg-[#1fb855] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:bottom-6 sm:right-6",
+        pathname.startsWith("/flights") ? "left-4 right-auto sm:left-auto" : "right-4",
+      )}
     >
       <WhatsAppIcon className="size-8 shrink-0 fill-current" />
       {/* Width, not display: an animated max-width slides the label out instead of popping it in. */}
