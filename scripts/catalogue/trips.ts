@@ -200,7 +200,7 @@ export const signatureTrips: TripSeed[] = [
     prices: [usd(690), usd(950), usd(1450)],
     singleSupplement: usd(140),
     description:
-      "Africa's oldest rainforest: a dawn chimpanzee trek, the suspended canopy walkway 50 metres above the trees, and waterfalls on the forest trails.",
+      "One of Africa's oldest rainforests: a dawn chimpanzee trek, the suspended canopy walkway 50 metres above the trees, and waterfalls on the forest trails.",
     pickupInfo: "Pickup from your hotel in Kigali.",
     activities: ["Chimpanzee trekking", "Canopy walkway", "Forest trails"],
     images: [P("film-nyungwe-canopy.jpg"), P("nyungwe-canopy-walk.jpeg"), P("nyungwe-colobus.jpg"), P("film-waterfall.jpg")],
@@ -562,7 +562,7 @@ export const temberaEditions: TripSeed[] = [
     prices: [285_000, 360_000, 520_000],
     priceChild: 190_000,
     singleSupplement: 60_000,
-    description: "Three days for the public holidays: the canopy walkway above Africa's oldest rainforest, a waterfall trail and a night by Lake Kivu.",
+    description: "Three days for the public holidays: the canopy walkway above one of Africa's oldest rainforests, a waterfall trail and a night by Lake Kivu.",
     activities: ["Canopy walkway", "Waterfall trail", "Lake Kivu"],
     images: [P("film-nyungwe-canopy.jpg"), P("film-waterfall.jpg"), P("film-kivu-boat.jpg")],
     itinerary: [

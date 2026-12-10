@@ -31,6 +31,8 @@ export type Park = {
   facts: { label: string; value: string }[];
   goodToKnow: string[];
   source: { name: string; url: string; checked: string };
+  /** Other pages of the same source that statements on this page rest on, linked beside it. */
+  moreSources?: { name: string; url: string; checked: string }[];
 };
 
 export const parkPath = (park: Pick<Park, "id">) => `${PARKS_PATH}/${park.id}`;
@@ -62,7 +64,7 @@ export const parks: Park[] = [
     region: "Northern Rwanda · the Virunga volcanoes",
     title: "Where the mountain gorillas live",
     intro: "A chain of extinct and dormant volcanoes on the borders with Uganda and the DR Congo, cloaked in bamboo and montane forest.",
-    body: "This is the park that put Rwanda on the map: families of habituated mountain gorillas live on these slopes, and a morning trek to spend an hour with one is the trip most visitors come for. The same forests hold golden monkeys, and the trails lead to crater lakes and the old research camp of Dian Fossey. Treks start at the park headquarters in Kinigi, near Musanze.",
+    body: "This is the park that put Rwanda on the map: families of habituated mountain gorillas live on these slopes, and a morning trek to spend an hour with one is the trip most visitors come for. The same forests hold golden monkeys, and the trails lead to crater lakes and to the site of the research centre Dian Fossey founded. Treks start at the park headquarters in Kinigi.",
     highlights: ["Gorilla trekking", "Golden monkeys", "Dian Fossey's research site", "Volcano and crater-lake hikes"],
     bestFor: "Gorillas, hiking and cool mountain air.",
     image: "/media/photos/silverback-bamboo.jpg",
@@ -90,13 +92,13 @@ export const parks: Park[] = [
         heading: "The gorilla trek",
         paragraphs: [
           "Each trek follows one habituated gorilla family. Rangers brief you at the park headquarters in Kinigi, then you walk into the forest with a guide and trackers who know where the family slept the night before. The walk can be short or long, depending on where the gorillas have moved.",
-          "Once you reach them you spend an hour close by, watching a family go about its day. Permits are limited and sell out in high season, so we book them as soon as your dates are set.",
+          "Once you reach them you spend an hour close by, watching a family go about its day. Permits are limited each day, so we book them as soon as your dates are set.",
         ],
       },
       {
         heading: "More than gorillas",
         paragraphs: [
-          "Golden monkeys live in the bamboo and are lively company on a shorter trek. Longer hikes climb to Bisoke's crater lake or to the forest camp where Dian Fossey studied the gorillas for nearly two decades.",
+          "Golden monkeys live in the bamboo and are lively company on a shorter trek. Longer hikes climb to Bisoke's crater lake, or to the saddle between Karisimbi and Bisoke where Dian Fossey founded the Karisoke Research Centre in 1967 and where she is buried.",
           "Around the park there is Buhanga Eco-Park's old forest, the Musanze caves, the twin lakes Burera and Ruhondo, and village visits, canoeing and cycling on the lower slopes.",
         ],
       },
@@ -109,10 +111,15 @@ export const parks: Park[] = [
     ],
     goodToKnow: [
       "Wear sturdy clothes and solid walking shoes; bring a light waterproof and gaiters in case of rain.",
-      "Gorilla permits are limited each day: book early, especially for June to September.",
+      "Gorilla permits are limited each day, so book well in advance.",
       "Musanze is the nearest town, with stays from simple guesthouses to lodges by the park.",
     ],
-    source: { name: "Visit Rwanda", url: "https://visitrwanda.com/destinations/volcanoes-national-park/", checked: "2026-12-09" },
+    source: { name: "Visit Rwanda", url: "https://visitrwanda.com/destinations/volcanoes-national-park/", checked: "2026-12-10" },
+    // Where treks start and the daily permit limit; the Karisoke Research Centre and Dian Fossey's grave.
+    moreSources: [
+      { name: "Visit Rwanda on gorilla tracking", url: "https://visitrwanda.com/interests/gorilla-tracking/", checked: "2026-12-10" },
+      { name: "Visit Rwanda on hiking", url: "https://visitrwanda.com/interests/hiking/", checked: "2026-12-10" },
+    ],
   },
   {
     id: "akagera",
@@ -162,14 +169,15 @@ export const parks: Park[] = [
       { label: "Eastern black rhinos reintroduced", value: "18" },
       { label: "Bird species", value: "About 490" },
       { label: "Managed with", value: "African Parks" },
-      { label: "How to explore", value: "By vehicle, with a guide; night drives available" },
+      { label: "How to explore", value: "By vehicle only, with a tour operator or self-drive" },
+      { label: "Night drives", value: "Individual seats in the park's own vehicle" },
     ],
     goodToKnow: [
-      "The park is explored by vehicle only: with us, or self-drive with a park guide.",
-      "Stay inside the park at a lodge or tented camp, or camp at the marked sites.",
+      "The park is explored by vehicle only: with a tour operator such as us, or self-drive. The park recommends taking a guide, booked through the park.",
+      "You can sleep inside the park: at a lodge, at a bush camp in the north at select periods, or camping at set sites.",
       "It is close enough to Kigali for a long day trip; a night inside gives the best game drives.",
     ],
-    source: { name: "Visit Rwanda", url: "https://visitrwanda.com/destinations/akagera-national-park/", checked: "2026-12-09" },
+    source: { name: "Visit Rwanda", url: "https://visitrwanda.com/destinations/akagera-national-park/", checked: "2026-12-10" },
   },
   {
     id: "nyungwe",
