@@ -10,6 +10,7 @@ import { TrustStrip } from "@/components/booking/trust-strip";
 import { TourCard } from "@/components/cards/listing-cards";
 import { listTours } from "@/lib/catalogue";
 import { getFareBoard } from "@/lib/fare-board";
+import { DIRECT_NOTE, fareStopsCell } from "@/lib/fare-stops";
 import { allDestinations, arrivalAirports, nearestRoutes, placeForRouteSlug, routePath } from "@/lib/flight-destinations";
 import { countryName } from "@/lib/flight-geography";
 import { flightsSoldOnline } from "@/lib/flight-shop";
@@ -51,7 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ route: st
   const title = low?.rwf
     ? `Flights Kigali to ${place.city} from ${rwf(low.rwf)}${online ? " · Pay with MoMo" : ""} | ${site.name}`
     : `Flights from Kigali to ${place.city} | ${site.name}`;
-  // The first two sentences of the answer: the fare and who flies nonstop.
+  // The first two sentences of the answer: the fare and who came up with a direct flight.
   const description = assessed && index && assessed.stats.checks
     ? assessed.copy.summary.split(/(?<=\.)\s+/).slice(0, 2).join(" ")
     : `Flights from Kigali (KGL) to ${place.city} (${place.code}), ${countryName(place.country)}. Our Kigali desk compares the airlines for your dates and confirms the fare in francs before you pay.`;
@@ -104,11 +105,14 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
         ...(stats.lowest30?.rwf
           ? ([["Lowest fare, last 30 days", `${rwf(stats.lowest30.rwf)} · ${stats.lowest30.airline} · ${dayLabel(stats.lowest30.checkedAt)}`]] as [string, string][])
           : []),
-        ...(stats.nonstop
-          ? ([["Nonstop", stats.nonstop === "yes" ? "Yes" : stats.nonstop === "no" ? "No, connections only" : `Yes, with ${stats.nonstopAirlines.join(", ")}`]] as [string, string][])
+        ...(stats.direct
+          ? ([[
+              "Direct flights, on one flight number",
+              stats.directAirlines.length ? `Yes, with ${stats.directAirlines.join(", ")}` : "None among the cheapest fares we kept",
+            ]] as [string, string][])
           : []),
-        ...(stats.durationNonstop
-          ? ([["Flight time, nonstop", `About ${durationLabel(stats.durationNonstop.median)}`]] as [string, string][])
+        ...(stats.durationDirect
+          ? ([["Journey time, direct", `About ${durationLabel(stats.durationDirect.median)}, any stop on the way included`]] as [string, string][])
           : stats.durationConnecting
             ? ([["Quickest itinerary seen", durationLabel(stats.durationConnecting.min)]] as [string, string][])
             : []),
@@ -160,6 +164,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
                   </div>
                 ))}
               </dl>
+              {stats?.directCount ? <p className="mt-4 text-xs text-[var(--ink-faint)]">{DIRECT_NOTE}</p> : null}
             </section>
           ) : null}
 
@@ -184,7 +189,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
                           <span className="block font-semibold">{dayLabel(new Date(`${f.date}T12:00:00Z`))}</span>
                           <span className="text-sm text-[var(--ink-faint)]">
                             {f.airline}
-                            {` · ${f.stops === 0 ? "Nonstop" : f.stops < 0 ? "Connecting" : `${f.stops} ${f.stops === 1 ? "stop" : "stops"}`}`}
+                            {` · ${fareStopsCell(f.stops)}`}
                             {f.note ? ` · ${f.note}` : ""}
                           </span>
                         </span>
@@ -257,7 +262,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
                     <tr className="border-b border-[var(--line-strong)]">
                       <th scope="col" className="py-2 pr-2 sm:pr-4 font-semibold">Airline</th>
                       <th scope="col" className="py-2 pr-2 sm:pr-4 text-right font-semibold">Cheapest</th>
-                      <th scope="col" className="py-2 pr-2 sm:pr-4 text-right font-semibold">Nonstop</th>
+                      <th scope="col" className="py-2 pr-2 sm:pr-4 text-right font-semibold">Direct</th>
                       <th scope="col" className="py-2 text-right font-semibold">From</th>
                     </tr>
                   </thead>
@@ -266,7 +271,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
                       <tr key={a.name} className="border-b border-[var(--line)]">
                         <th scope="row" className="py-2 pr-2 sm:pr-4 font-normal">{a.name}</th>
                         <td className="tnum py-2 pr-2 sm:pr-4 text-right">{a.checks}</td>
-                        <td className="tnum py-2 pr-2 sm:pr-4 text-right">{a.nonstop === a.checks ? "Always" : a.nonstop ? `${a.nonstop} of ${a.checks}` : "No"}</td>
+                        <td className="tnum py-2 pr-2 sm:pr-4 text-right">{a.direct === a.checks ? "Always" : a.direct ? `${a.direct} of ${a.checks}` : "No"}</td>
                         <td className="tnum py-2 text-right">{a.lowestRwf !== null ? rwf(a.lowestRwf) : "—"}</td>
                       </tr>
                     ))}

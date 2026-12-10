@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
-export const metadata: Metadata = {
+import { withSharing } from "@/lib/seo";
+export const metadata: Metadata = withSharing({
   title: "Work with the travel desk",
   description:
     "Apply to discuss travel services, supplier requirements and commercial arrangements with Thrill Rwanda.",
   alternates: { canonical: "/partner" },
-};
+});
 export default function Page() {
   return (
     <PageShell>

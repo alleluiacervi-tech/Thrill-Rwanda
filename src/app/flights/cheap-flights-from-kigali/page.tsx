@@ -4,6 +4,7 @@ import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { dealRows, dealsHubGate } from "@/lib/airfare-index";
+import { DIRECT_NOTE, fareStopsCell } from "@/lib/fare-stops";
 import { routePath } from "@/lib/flight-destinations";
 import { countryName } from "@/lib/flight-geography";
 import { requirePublicService } from "@/lib/publication";
@@ -84,7 +85,7 @@ export default async function CheapFlightsPage() {
                     </th>
                     <td className="tnum py-3 pr-4 text-right font-semibold">{rwf(row.lowest)}</td>
                     <td className="py-3 pr-4">{row.airline || "—"}</td>
-                    <td className="py-3 pr-4">{row.stops === 0 ? "Nonstop" : row.stops < 0 ? "Connecting" : `${row.stops} ${row.stops === 1 ? "stop" : "stops"}`}</td>
+                    <td className="py-3 pr-4">{fareStopsCell(row.stops)}</td>
                     <td className="py-3 pr-4">{dayLabel(row.checkedAt)}</td>
                     <td className="tnum py-3 text-right">{row.median !== null ? rwf(row.median) : "—"}</td>
                   </tr>
@@ -96,7 +97,7 @@ export default async function CheapFlightsPage() {
 
         <p className="mt-6 max-w-3xl text-sm text-[var(--ink-faint)]">
           Fares change daily and are confirmed before you pay. These are the lowest we found for one departure date at a time,
-          not every date.{" "}
+          not every date.{rows.some((row) => row.stops === 0) ? ` ${DIRECT_NOTE}` : ""}{" "}
           <Link href="/data/kigali-airfare-index#method" className="underline underline-offset-4">How we collect fares</Link> ·{" "}
           <Link href="/data/kigali-airfare-index" className="underline underline-offset-4">Kigali Airfare Index</Link>
         </p>

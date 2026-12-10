@@ -125,6 +125,12 @@ export default async function ParkPage({ params }: { params: Promise<{ park: str
               Figures from{" "}
               <a href={park.source.url} rel="noopener" className="underline underline-offset-4">{park.source.name}</a>, checked{" "}
               {factDate(park.source.checked)}.
+              {park.moreSources?.map((more) => (
+                <span key={more.url}>
+                  {" "}Also from{" "}
+                  <a href={more.url} rel="noopener" className="underline underline-offset-4">{more.name}</a>, checked {factDate(more.checked)}.
+                </span>
+              ))}
             </p>
           </div>
 

@@ -126,13 +126,15 @@ export default async function AirfareIndexPage() {
               Every day our fare check searches one-way, economy fares for one adult from Kigali International Airport (KGL) to each of
               our {WATCHED.length} destinations. Each route is searched for one departure date a day, rotating between 14, 21, 30, 45 and 63
               days ahead, and the cheapest offer for that date is kept with its airline, number of stops and, where the source gives
-              it, the flight time.
+              it, the journey time from departure to arrival. Stops are counted as the source counts them: a fare with none is a
+              direct flight on one flight number, which can still land on the way, so we do not call any flight nonstop.
             </p>
             <p>
-              Prices are what you would pay through our desk, in Rwandan francs, including our service fee, converted from the
-              airline&apos;s currency at the exchange rate the desk is using now. A fare we cannot state in francs still counts as a
-              check but is left out of every price figure.
-              Fares the desk enters by hand are included as entered.
+              Prices are in Rwandan francs, for one adult, as our fares board and our checkout price the same fare: the cost our
+              ticketing supplier charges us, plus our service fee, rounded up to the next 100 francs. A cost in another currency is
+              converted at the exchange rate the desk is using now, and the fee is the one we charge now, so an older check is
+              shown at today&apos;s fee and rate. A fare we cannot state in francs still counts as a check but is left out of every
+              price figure. Fares the desk enters by hand are included as entered.
             </p>
             <p>
               A month in the table is the month of travel, not the month we checked. &ldquo;Lowest&rdquo; is the cheapest fare found for

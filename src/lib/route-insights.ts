@@ -10,6 +10,7 @@
 import type { Destination } from "@/lib/flight-destinations";
 import { arrivalAirports } from "@/lib/flight-destinations";
 import { countryName } from "@/lib/flight-geography";
+import { fareStopsLabel } from "@/lib/fare-stops";
 import type { RouteObservation } from "@/lib/route-quality";
 
 const DAY = 86_400_000;
@@ -23,7 +24,8 @@ export type PricedObservation = RouteObservation & {
 
 type Span = { min: number; max: number; median: number };
 
-export type AirlineSummary = { name: string; checks: number; nonstop: number; lowestRwf: number | null };
+/** `direct` counts the checks on one flight number (stored stops of 0): see src/lib/fare-stops.ts. */
+export type AirlineSummary = { name: string; checks: number; direct: number; lowestRwf: number | null };
 export type MonthSummary = { month: string; checks: number; lowestRwf: number; medianRwf: number };
 
 export type RouteStats = {
@@ -31,11 +33,16 @@ export type RouteStats = {
   firstChecked: Date | null;
   lastChecked: Date | null;
   airlines: AirlineSummary[];
-  nonstopCount: number;
-  /** yes: every observation nonstop; no: none; mixed; null when nothing is stored. */
-  nonstop: "yes" | "no" | "mixed" | null;
-  nonstopAirlines: string[];
-  durationNonstop: Span | null;
+  /** Checks whose cheapest fare was on one flight number. Not a count of nonstop flights: the sources do not record landings. */
+  directCount: number;
+  /**
+   * Of the cheapest fares we kept. yes: every one direct; no: none; mixed; null when nothing is stored.
+   * "no" says nothing about the route: only the cheapest fare per date is kept.
+   */
+  direct: "yes" | "no" | "mixed" | null;
+  directAirlines: string[];
+  /** Departure to arrival on one flight number, any stop on the way included. */
+  durationDirect: Span | null;
   durationConnecting: Span | null;
   /** The cheapest fare found in the last 30 days, in francs. */
   lowest30: PricedObservation | null;
@@ -78,16 +85,16 @@ export function routeStats(observations: PricedObservation[], now: Date): RouteS
   for (const row of rows) {
     const name = row.airline.trim();
     if (!name) continue;
-    const entry = airlineMap.get(name) ?? { name, checks: 0, nonstop: 0, lowestRwf: null };
+    const entry = airlineMap.get(name) ?? { name, checks: 0, direct: 0, lowestRwf: null };
     entry.checks += 1;
-    if (row.stops === 0) entry.nonstop += 1;
+    if (row.stops === 0) entry.direct += 1;
     if (row.rwf !== null && row.rwf > 0) entry.lowestRwf = entry.lowestRwf === null ? row.rwf : Math.min(entry.lowestRwf, row.rwf);
     airlineMap.set(name, entry);
   }
   const airlines = [...airlineMap.values()].sort((a, b) => b.checks - a.checks || a.name.localeCompare(b.name));
 
-  const nonstopCount = rows.filter((row) => row.stops === 0).length;
-  const nonstop = rows.length === 0 ? null : nonstopCount === rows.length ? "yes" : nonstopCount === 0 ? "no" : "mixed";
+  const directCount = rows.filter((row) => row.stops === 0).length;
+  const direct = rows.length === 0 ? null : directCount === rows.length ? "yes" : directCount === 0 ? "no" : "mixed";
   const minutes = (list: RouteObservation[]) => list.flatMap((row) => (row.durationMinutes && row.durationMinutes > 0 ? [row.durationMinutes] : []));
 
   const months = new Map<string, number[]>();
@@ -116,10 +123,10 @@ export function routeStats(observations: PricedObservation[], now: Date): RouteS
     firstChecked: rows[0]?.checkedAt ?? null,
     lastChecked: rows.at(-1)?.checkedAt ?? null,
     airlines,
-    nonstopCount,
-    nonstop,
-    nonstopAirlines: airlines.filter((a) => a.nonstop > 0).map((a) => a.name),
-    durationNonstop: span(minutes(rows.filter((row) => row.stops === 0))),
+    directCount,
+    direct,
+    directAirlines: airlines.filter((a) => a.direct > 0).map((a) => a.name),
+    durationDirect: span(minutes(rows.filter((row) => row.stops === 0))),
     durationConnecting: span(minutes(rows.filter((row) => row.stops !== 0))),
     lowest30,
     median30: currentMedian,
@@ -146,7 +153,7 @@ export function durationLabel(minutes: number) {
   return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
 }
 
-const stopsLabel = (stops: number) => (stops === 0 ? "nonstop" : stops < 0 ? "with a connection" : stops === 1 ? "1 stop" : `${stops} stops`);
+const stopsLabel = (stops: number) => (stops < 0 ? "with a connection" : fareStopsLabel(stops));
 
 function list(items: string[]) {
   if (items.length <= 1) return items.join("");
@@ -182,13 +189,17 @@ export function routeCopy(place: Destination, stats: RouteStats): RouteCopy {
       `Our daily fare check has looked at flights from Kigali to ${city} ${times(stats.checks)} in the last 60 days, most recently on ${dayLabel(stats.lastChecked)}.`,
     );
   }
-  if (stats.nonstopAirlines.length) {
-    summaryParts.push(`${list(stats.nonstopAirlines)} came up nonstop in our results.`);
+  // A stored 0 stops is one flight number, which can still land on the way: "direct", never "nonstop".
+  if (stats.directAirlines.length) {
+    summaryParts.push(
+      `${list(stats.directAirlines)} came up with ${stats.directAirlines.length === 1 ? "a direct flight" : "direct flights"}, on one flight number.`,
+    );
   } else if (stats.checks) {
-    summaryParts.push(`Every fare we found to ${city} had at least one stop.`);
+    // Only the cheapest fare per date is kept, so this is about those fares, not about the route.
+    summaryParts.push(`The cheapest fare to ${city} on each date we checked had at least one stop.`);
   }
-  if (stats.durationNonstop) {
-    summaryParts.push(`Nonstop, the flight takes about ${durationLabel(stats.durationNonstop.median)}.`);
+  if (stats.durationDirect) {
+    summaryParts.push(`Direct, the journey took about ${durationLabel(stats.durationDirect.median)}, any stop on the way included.`);
   } else if (stats.durationConnecting) {
     summaryParts.push(`The quickest itinerary we saw took ${durationLabel(stats.durationConnecting.min)}.`);
   }
@@ -233,9 +244,9 @@ export function routeCopy(place: Destination, stats: RouteStats): RouteCopy {
   // Airlines.
   if (stats.airlines.length) {
     const names = stats.airlines.map((a) => {
-      const nonstopNote = a.nonstop === a.checks ? ", always nonstop" : a.nonstop > 0 ? `, ${a.nonstop} of them nonstop` : "";
+      const directNote = a.direct === a.checks ? ", always direct" : a.direct > 0 ? `, ${a.direct} of them direct` : "";
       const low = a.lowestRwf !== null ? `, from ${rwf(a.lowestRwf)}` : "";
-      return `${a.name} (${times(a.checks)}${nonstopNote}${low})`;
+      return `${a.name} (${times(a.checks)}${directNote}${low})`;
     });
     const lead = stats.cheapestMost && stats.airlines.length > 1
       ? ` ${stats.cheapestMost.airline} was the cheapest option on ${stats.cheapestMost.times} of ${stats.cheapestMost.of} checks.`
@@ -245,24 +256,31 @@ export function routeCopy(place: Destination, stats: RouteStats): RouteCopy {
     );
   }
 
-  // Stops and time in the air.
+  // Stops and journey time, as far as the stored checks can say.
   const timing: string[] = [];
   if (stats.checks) {
     timing.push(
-      stats.nonstop === "yes"
-        ? `All ${stats.checks} of the cheapest fares we found were nonstop.`
-        : stats.nonstop === "no"
-          ? `None of the ${stats.checks} cheapest fares we found was nonstop, so plan for a connection.`
-          : `${stats.nonstopCount} of the ${stats.checks} cheapest fares were nonstop; the rest connect on the way.`,
+      stats.direct === "yes"
+        ? `All ${stats.checks} of the cheapest fares we found were direct, on one flight number.`
+        : stats.direct === "no"
+          ? `None of the ${stats.checks} cheapest fares we found was direct: each had at least one stop. We keep only the cheapest fare for each date, so this does not show whether an airline flies direct to ${city}.`
+          : `${stats.directCount} of the ${stats.checks} cheapest fares were direct, on one flight number; the rest connect on the way.`,
     );
   }
-  if (stats.durationNonstop && stats.durationNonstop.min !== stats.durationNonstop.max) {
-    timing.push(`Nonstop flights we recorded took ${durationLabel(stats.durationNonstop.min)} to ${durationLabel(stats.durationNonstop.max)}.`);
+  if (stats.directCount) {
+    timing.push(`A direct flight to ${city} keeps one flight number but can still land on the way; our fare data does not record whether it does.`);
+  }
+  if (stats.durationDirect) {
+    timing.push(
+      stats.durationDirect.min === stats.durationDirect.max
+        ? `The direct journeys we recorded took ${durationLabel(stats.durationDirect.min)} from departure to arrival.`
+        : `Direct journeys we recorded took ${durationLabel(stats.durationDirect.min)} to ${durationLabel(stats.durationDirect.max)} from departure to arrival.`,
+    );
   }
   if (stats.durationConnecting) {
     timing.push(
       stats.durationConnecting.min === stats.durationConnecting.max
-        ? `The connecting itinerary we recorded took ${durationLabel(stats.durationConnecting.min)} door to door.`
+        ? `The connecting itinerary we recorded took ${durationLabel(stats.durationConnecting.min)} from departure to arrival.`
         : `Connecting itineraries took ${durationLabel(stats.durationConnecting.min)} to ${durationLabel(stats.durationConnecting.max)}, depending on the layover.`,
     );
   }

@@ -9,13 +9,20 @@ import type { PricedObservation } from "@/lib/route-insights";
 import { assessRoutes, type AssessedRoute, type RouteObservation } from "@/lib/route-quality";
 
 /**
- * A fare in francs as the fares board would show it: the desk's own RWF
- * fares as entered, FX-Port fares at our retail price. Anything else cannot
- * be stated in francs and is left unpriced (it still counts as a check).
+ * A fare in francs as a traveller is charged it, so a route page, the deals
+ * page, the Airfare Index and its CSV show the same figure as the fares board
+ * and the checkout (src/lib/flight-checkout.ts prices with the same function):
+ *
+ * - FX-Port fares are stored at our agency cost, in whatever currency FX-Port
+ *   bills us, francs included. The price is that cost plus our service fee,
+ *   rounded up to the next 100 francs (fxportRetailPrice).
+ * - Fares the desk types in are the desk's selling price, shown as entered.
+ * - Anything else is not a price we sell at and is left unpriced (it still
+ *   counts as a check).
  */
 export function priceInRwf(row: RouteObservation, pricing: FlightPricing | null): number | null {
-  if (row.currency === "RWF") return row.totalMinor > 0 ? row.totalMinor : null;
   if (row.source === "fxport") return fxportRetailPrice(row, 1, pricing)?.totalRwf ?? null;
+  if (row.source === "manual" && row.currency === "RWF") return row.totalMinor > 0 ? row.totalMinor : null;
   return null;
 }
 
