@@ -10,9 +10,9 @@ import { ServiceEnquiryForm } from "@/components/booking/service-enquiry-form";
 import { withSharing } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = withSharing({
-  title: "Plan a trip",
+  title: "Plan a trip to Rwanda",
   description:
-    "Request assistance with trips, stays, transport and group travel. All services are subject to staff and supplier checks.",
+    "Tell our Kigali desk your dates, group and interests. We check with suppliers and reply with a written quote for trips, stays, transport and groups.",
   alternates: { canonical: "/enquire" },
 }, "film");
 export default async function Page({

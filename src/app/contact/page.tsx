@@ -14,8 +14,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
   return withSharing({
-    title: "Contact",
-    description: `Contact ${site.name} about Rwanda travel experiences.`,
+    title: "Contact our Kigali travel desk",
+    description: `Call, WhatsApp or email ${site.name} in Kigali about trips in Rwanda, flights from Kigali, events and group travel.`,
     alternates: { canonical: "/contact" },
   }, "film");
 }

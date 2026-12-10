@@ -10,9 +10,9 @@ import { listActiveZones } from "@/lib/transfers";
 import { withSharing } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = withSharing({
-  title: "Kigali airport transfers",
+  title: "Kigali airport transfers and pickups",
   description:
-    "Request a checked transfer quote for Kigali airport and journeys within Rwanda. Pickup details, vehicle, inclusions and price follow supplier checks.",
+    "Pickups at Kigali International Airport (KGL) and drives across Rwanda. Send your flight or route for a written quote: vehicle, pickup details and price.",
   alternates: { canonical: "/transfers" },
 }, "film");
 export default async function Page() {
