@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { QuickAskCard } from "@/components/booking/quick-ask";
 import { TourCard } from "@/components/cards/listing-cards";
@@ -22,7 +22,6 @@ import { listTours } from "@/lib/catalogue";
 import { collections, journeyImages } from "@/lib/journeys";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
-import { cn } from "@/lib/utils";
 import { withSharing } from "@/lib/seo";
 
 // The request form needs a fresh submission token on every load.
@@ -35,11 +34,10 @@ export const metadata: Metadata = withSharing({
   alternates: { canonical: "/experiences" },
 }, "volcanoes");
 
-/** The bento: each way to travel as a photograph you can walk into. */
+/** Four doors. One photograph, the product name, and the line that says what it is. */
 const ways = [
   ...collections.map((c) => ({
     href: `/experiences/${c.slug}`,
-    eyebrow: c.eyebrow,
     name: c.name,
     blurb: c.blurb,
     image: c.image,
@@ -47,16 +45,12 @@ const ways = [
   })),
   {
     href: "/tours",
-    eyebrow: "Tours & safaris",
-    name: "Gorillas, chimpanzees and the Big Five",
-    blurb: "Approved itineraries across the national parks",
+    name: "Tours & safaris",
+    blurb: "Gorillas, chimpanzees and the Big Five",
     image: journeyImages.safari,
     position: "center 40%",
   },
 ];
-
-// Wide, narrow, narrow, wide: the row weights swap so the grid never reads as a table.
-const spans = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7"];
 
 export default async function ExperiencesPage() {
   await requirePublicService("TRIP");
@@ -93,54 +87,34 @@ export default async function ExperiencesPage() {
             lede="Four ways in. Each one is planned for your dates and confirmed in a written quote."
           />
 
-          <ul className="mt-12 grid gap-4 lg:mt-16 lg:grid-cols-12 lg:gap-5">
-            {ways.map((way, i) => (
-              <li key={way.href} className={spans[i % spans.length]}>
+          <ul className="mt-10 divide-y divide-[var(--line)] sm:mt-12 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 sm:divide-y-0 lg:mt-14 lg:grid-cols-4 lg:gap-x-7">
+            {ways.map((way) => (
+              <li key={way.href} className="py-5 first:pt-0 last:pb-0 sm:py-0">
                 <Link
                   href={way.href}
-                  className="group relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-[var(--radius-panel)] bg-forest-950 p-6 text-white sm:min-h-[26rem] sm:p-8 lg:min-h-[30rem]"
+                  className="group flex items-center gap-4 rounded-[var(--radius-card)] [-webkit-tap-highlight-color:transparent] touch-manipulation sm:block"
                 >
-                  <Image
-                    src={way.image}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 58vw, 100vw"
-                    preload={i === 0}
-                    className="object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-105"
-                    style={way.position ? { objectPosition: way.position } : undefined}
-                  />
-                  <span aria-hidden className="scrim-deep absolute inset-0" />
-                  <span aria-hidden className="scrim-t absolute inset-x-0 top-0 h-28" />
-
-                  <span className="absolute inset-x-0 top-0 flex items-center justify-between p-6 sm:p-8">
-                    <span className="tnum text-xs font-semibold text-white/85">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span
-                      aria-hidden
-                      className="grid size-11 place-items-center rounded-full bg-white/15 ring-1 ring-white/25 backdrop-blur-md transition-colors duration-500 group-hover:bg-sun-500 group-hover:text-forest-950"
-                    >
-                      <ArrowUpRight className="size-[1.125rem]" />
-                    </span>
-                  </span>
-
-                  <span className="relative text-2xs font-semibold uppercase tracking-[0.16em] text-sun-300">
-                    {way.eyebrow}
-                  </span>
-                  <span
-                    className={cn(
-                      "on-media relative mt-2 max-w-xl font-display leading-[1.04]",
-                      i % 4 === 0 || i % 4 === 3 ? "text-[2.25rem] sm:text-5xl" : "text-[2rem] sm:text-4xl",
-                    )}
-                  >
-                    {way.name}
-                  </span>
-                  <span className="relative mt-3 flex items-center gap-2 text-[0.9375rem] text-white/85">
-                    {way.blurb}
-                    <ArrowRight
-                      className="size-4 shrink-0 text-sun-400 transition-transform duration-300 group-hover:translate-x-1"
-                      aria-hidden
+                  <span className="relative block aspect-[4/3] w-[7.5rem] shrink-0 overflow-hidden rounded-[var(--radius-card)] bg-bone-200 ring-1 ring-black/5 sm:aspect-[3/2] sm:w-full">
+                    <Image
+                      src={way.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 120px"
+                      className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]"
+                      style={way.position ? { objectPosition: way.position } : undefined}
                     />
+                  </span>
+                  <span className="min-w-0 flex-1 sm:mt-3.5">
+                    <span className="flex items-start justify-between gap-2 sm:justify-start sm:gap-2.5">
+                      <span className="font-display text-[1.25rem] leading-tight text-[var(--ink)] transition-colors duration-200 group-hover:text-forest-800">
+                        {way.name}
+                      </span>
+                      <ArrowRight
+                        className="mt-1 size-4 shrink-0 text-forest-800 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:translate-x-0.5"
+                        aria-hidden
+                      />
+                    </span>
+                    <span className="mt-1.5 block text-sm leading-snug text-[var(--ink-muted)]">{way.blurb}</span>
                   </span>
                 </Link>
               </li>

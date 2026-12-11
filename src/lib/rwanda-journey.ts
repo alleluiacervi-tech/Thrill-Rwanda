@@ -27,7 +27,7 @@ export type JourneyStop = {
   camera: { lon: number; lat: number; zoom: number; bearing: number };
   image: string;
   imageAlt: string;
-  /** Our own clip, played while the stop is in view. */
+  /** Silent landscape cut from the brand film. Plays in the map after the camera arrives. */
   video?: string;
   link?: { href: string; label: string };
 };
@@ -51,6 +51,20 @@ export const LIVE_MAP = {
 
 export const RELIEF_MAP = { src: "/media/photos/rwanda-relief.webp", width: 1602, height: 1414 } as const;
 
+/**
+ * A thread across the relief, in geographic order: the volcanoes, the lake,
+ * the forest, the capital, then the savannah. It shows that the places share
+ * one small country. It is not a driving itinerary.
+ */
+export const JOURNEY_THREAD = ["volcanoes", "musanze", "kivu", "nyungwe", "nyanza", "kigali", "akagera"] as const;
+
+export function journeyThread(stops: JourneyStop[]) {
+  return JOURNEY_THREAD.flatMap((id) => {
+    const stop = stops.find((s) => s.id === id);
+    return stop ? [stop] : [];
+  });
+}
+
 export const journeyStops: JourneyStop[] = [
   {
     id: "kigali",
@@ -65,6 +79,7 @@ export const journeyStops: JourneyStop[] = [
     camera: { lon: 30.0619, lat: -1.9441, zoom: 11.6, bearing: -20 },
     image: "/media/photos/film-kigali-roundabout.jpg",
     imageAlt: "A roundabout in central Kigali",
+    video: "/media/videos/places/kigali.mp4",
     link: { href: "/experiences/kigali-city-tour", label: "Kigali city tour" },
   },
   {
@@ -80,6 +95,7 @@ export const journeyStops: JourneyStop[] = [
     camera: { lon: 30.72, lat: -1.83, zoom: 10.4, bearing: 25 },
     image: "/media/photos/film-giraffes-akagera.jpg",
     imageAlt: "Giraffes in Akagera National Park",
+    video: "/media/videos/places/akagera-wildlife.mp4",
   },
   {
     id: "volcanoes",
@@ -94,6 +110,7 @@ export const journeyStops: JourneyStop[] = [
     camera: { lon: 29.55, lat: -1.5, zoom: 11.2, bearing: 0 },
     image: "/media/photos/film-gorilla-face.jpg",
     imageAlt: "A mountain gorilla in Volcanoes National Park",
+    video: "/media/videos/places/volcanoes-gorillas.mp4",
     link: { href: "/guides/rwanda-gorilla-permit-price", label: "Gorilla permit prices" },
   },
   {
@@ -110,7 +127,7 @@ export const journeyStops: JourneyStop[] = [
     camera: { lon: 29.72, lat: -1.47, zoom: 11.0, bearing: -30 },
     image: "/media/posters/crater-lake.webp",
     imageAlt: "A crater lake above the clouds in the Virunga volcanoes",
-    video: "/media/videos/crater-lake.m4v",
+    video: "/media/videos/places/musanze-volcanoes.mp4",
   },
   {
     id: "kivu",
@@ -125,7 +142,7 @@ export const journeyStops: JourneyStop[] = [
     camera: { lon: 29.25, lat: -1.8, zoom: 9.9, bearing: -60 },
     image: "/media/posters/lake-kivu-aerial.webp",
     imageAlt: "Lake Kivu from above",
-    video: "/media/videos/lake-kivu-aerial.m4v",
+    video: "/media/videos/places/lake-kivu.mp4",
   },
   {
     id: "nyungwe",
@@ -140,6 +157,7 @@ export const journeyStops: JourneyStop[] = [
     camera: { lon: 29.22, lat: -2.48, zoom: 10.6, bearing: 40 },
     image: "/media/photos/nyungwe-canopy-walk.jpeg",
     imageAlt: "The suspended canopy walkway over Nyungwe forest",
+    video: "/media/videos/places/nyungwe-canopy.mp4",
   },
   {
     id: "nyanza",
@@ -154,5 +172,6 @@ export const journeyStops: JourneyStop[] = [
     camera: { lon: 29.75, lat: -2.35, zoom: 11.6, bearing: 10 },
     image: "/media/photos/kings-palace-nyanza.jpg",
     imageAlt: "The King's Palace in Nyanza",
+    video: "/media/videos/places/nyanza-inyambo.mp4",
   },
 ];

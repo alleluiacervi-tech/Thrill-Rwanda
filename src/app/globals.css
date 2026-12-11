@@ -773,14 +773,59 @@
 @media (prefers-reduced-motion: reduce) {
   .partners-track { animation: none; }
 }
-/* Scroll-journey pins on the satellite map (src/components/journey/satellite-map.tsx). */
-.journey-pin { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+/* Pins and the gold thread on the journey map. */
+.journey-pin {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.journey-pin[data-quiet="true"] { opacity: 0.72; }
 .journey-pin[data-quiet="true"] .journey-pin-label { display: none; }
 .journey-pin-label {
-  display: inline-flex; white-space: nowrap; border-radius: 999px; padding: 0.2rem 0.6rem;
-  font-size: 0.75rem; font-weight: 600; color: #fff; background: rgb(11 26 20 / 0.85);
-  box-shadow: 0 6px 18px -6px rgb(4 14 10 / 0.6); transition: background-color 400ms, color 400ms;
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% + 8px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgb(11 26 20 / 0.88);
+  box-shadow: 0 6px 18px -6px rgb(4 14 10 / 0.6);
+  transition: background-color 200ms, color 200ms;
 }
+.journey-pin[data-below="true"] .journey-pin-label { bottom: auto; top: calc(50% + 8px); }
 .journey-pin[data-on="true"] .journey-pin-label { background: var(--color-sun-400); color: var(--color-forest-950); }
-.journey-pin-dot { margin-top: 4px; width: 9px; height: 9px; border-radius: 999px; background: var(--color-forest-950); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9); }
+.journey-pin-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-forest-950);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.92);
+}
 .journey-pin[data-on="true"] .journey-pin-dot { background: var(--color-sun-400); }
+
+/* The thread draws once, when the map first appears. */
+.journey-thread {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: journey-thread 1.15s var(--ease-out-quint) both;
+}
+@keyframes journey-thread { from { stroke-dashoffset: 1; } }
+.journey-story { animation: journey-story 280ms var(--ease-out-quint); }
+@keyframes journey-story { from { opacity: 0; } }
+/* The film covers the map after the camera has arrived. Opacity only, so it can fade back off. */
+.journey-film { transition: opacity 450ms var(--ease-out-quint); }
+@media (prefers-reduced-motion: reduce) {
+  .journey-thread, .journey-story { animation: none; }
+  .journey-film { transition: none; }
+}

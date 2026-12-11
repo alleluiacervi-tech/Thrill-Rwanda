@@ -15,6 +15,21 @@ Taken on Thrill Rwanda trips. Also the source of the videos and posters in
 | `volcanoes-summit-mist.jpeg` | A ranger above the cloud line, Virunga mountains |
 | `volcanoes-trek.jpeg` | Trekkers walking toward the volcanoes |
 
+Silent landscape cuts of `public/media/film/hero-1080.mp4`, the brand film.
+Video only: the music track is not in these files. They play inside the
+experiences map after the camera arrives at a place. The giraffe frames in
+the master are a dissolve and are not used.
+
+| File | In and out on the master | Shows |
+|---|---|---|
+| `videos/places/volcanoes-gorillas.mp4` | 0.20–1.00 s, then 1.48–2.42 s | A mountain gorilla, then a mother with an infant. The dissolve into giraffes is not used. |
+| `videos/places/akagera-wildlife.mp4` | 6.08–10.55 s, then 18.20–19.75 s | An elephant and hippos, then a safari vehicle and an African fish eagle |
+| `videos/places/musanze-volcanoes.mp4` | 22.55–23.62 s | The Virunga peaks above the fields |
+| `videos/places/nyungwe-canopy.mp4` | 25.20–27.35 s | Rainforest canopy, then the canopy walkway |
+| `videos/places/lake-kivu.mp4` | 31.48–35.35 s | Islands, a boat, the shore road and kayaks on Lake Kivu |
+| `videos/places/kigali.mp4` | 36.40–37.60 s, then 38.15–39.60 s | A Kigali roundabout, then the convention centre at night |
+| `videos/places/nyanza-inyambo.mp4` | 44.15–45.70 s | The King's Palace, then Inyambo cattle |
+
 ## Thrill Events & Business venue photographs
 
 The Kigali Convention Centre card uses Thrill Rwanda's own night photograph.
