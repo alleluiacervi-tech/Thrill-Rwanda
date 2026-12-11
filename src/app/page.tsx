@@ -14,6 +14,7 @@ import { allDestinations, KIGALI, routePath, type Destination as FlightDestinati
 import { countryName } from "@/lib/flight-geography";
 import { platformRating } from "@/lib/reviews";
 import { FilmHero } from "@/components/home/film-hero";
+import { ParksBand } from "@/components/journey/park-cards";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
 import { getSite } from "@/lib/settings";
@@ -48,7 +49,7 @@ export default async function HomePage() {
 
   return (
     <PageShell overHero>
-      {/* The film, the two doors, one row of trips, then where people fly. */}
+      {/* The film, the two doors, one row of trips, where people fly, then the four parks. */}
       <Hero
         title={site.heroTitle}
         subtitle={site.heroSubtitle}
@@ -59,6 +60,13 @@ export default async function HomePage() {
       <Products publications={publications} />
       {trips && <FeaturedTours tours={tours} />}
       {flight && <FlightFares board={fares} publications={publications} />}
+      {trips && (
+        <>
+          {/* The route map is near-black. The Imigongo seam is the joint before the parks. */}
+          {flight ? <div aria-hidden className="imigongo-band" /> : null}
+          <ParksBand tone="home" />
+        </>
+      )}
       <ProductBar publications={publications} />
     </PageShell>
   );
