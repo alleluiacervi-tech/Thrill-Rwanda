@@ -3,7 +3,7 @@
 import * as React from "react";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { LIVE_MAP, RWANDA_VIEW, type JourneyStop } from "@/lib/rwanda-journey";
+import { journeyThread, LIVE_MAP, RWANDA_VIEW, type JourneyStop } from "@/lib/rwanda-journey";
 
 /**
  * Rwanda on a real map: OpenFreeMap's street map (OpenStreetMap data, free,
@@ -39,38 +39,56 @@ export function canUseLiveMap() {
   return liveMapSupport;
 }
 
-function pinElement(stop: JourneyStop) {
-  const el = document.createElement("div");
+function pinElement(stop: JourneyStop, stops: JourneyStop[], onSelect: (step: number) => void) {
+  const el = document.createElement("button");
+  el.type = "button";
   el.className = "journey-pin";
   el.dataset.stop = stop.id;
-  el.innerHTML = `<span class="journey-pin-label"><span class="hidden lg:inline">${stop.place}</span><span class="lg:hidden">${stop.short}</span></span><span class="journey-pin-dot"></span>`;
+  if (stop.labelBelow) el.dataset.below = "true";
+  el.tabIndex = -1;
+  el.setAttribute("aria-label", stop.place);
+  el.innerHTML = `<span class="journey-pin-dot"></span><span class="journey-pin-label">${stop.short}</span>`;
+  el.addEventListener("click", () => onSelect(stops.findIndex((s) => s.id === stop.id) + 1));
   return el;
 }
 
 function fly(m: MapLibreMap, markers: Marker[], stops: JourneyStop[], active: number) {
   const stop = active > 0 ? stops[active - 1] : null;
   if (stop) {
-    m.flyTo({ center: [stop.camera.lon, stop.camera.lat], zoom: stop.camera.zoom, pitch: 58, bearing: stop.camera.bearing, duration: 2600, essential: true });
+    m.flyTo({ center: [stop.camera.lon, stop.camera.lat], zoom: stop.camera.zoom, pitch: 52, bearing: stop.camera.bearing, duration: 1200, essential: true });
   } else {
-    m.flyTo({ center: [RWANDA_VIEW.lon, RWANDA_VIEW.lat], zoom: RWANDA_VIEW.zoom, pitch: 30, bearing: 0, duration: 2200, essential: true });
+    m.flyTo({ center: [RWANDA_VIEW.lon, RWANDA_VIEW.lat], zoom: RWANDA_VIEW.zoom, pitch: 30, bearing: 0, duration: 1000, essential: true });
   }
   for (const marker of markers) {
     const el = marker.getElement();
     const on = !!stop && el.dataset.stop === stop.id;
     el.dataset.on = on ? "true" : "false";
     el.dataset.quiet = stop && !on ? "true" : "false";
+    el.setAttribute("aria-pressed", on ? "true" : "false");
   }
 }
 
-export function LiveMap({ stops, active, onReady }: { stops: JourneyStop[]; active: number; onReady: () => void }) {
+export function LiveMap({
+  stops,
+  active,
+  onReady,
+  onSelect,
+}: {
+  stops: JourneyStop[];
+  active: number;
+  onReady: () => void;
+  onSelect: (step: number) => void;
+}) {
   const box = React.useRef<HTMLDivElement>(null);
   const map = React.useRef<MapLibreMap | null>(null);
   const markers = React.useRef<Marker[]>([]);
   const readyRef = React.useRef(onReady);
   const activeRef = React.useRef(active);
+  const selectRef = React.useRef(onSelect);
   React.useEffect(() => {
     readyRef.current = onReady;
     activeRef.current = active;
+    selectRef.current = onSelect;
   });
 
   React.useEffect(() => {
@@ -121,8 +139,26 @@ export function LiveMap({ stops, active, onReady }: { stops: JourneyStop[]; acti
         m.addSource("border", { type: "geojson", data: origin + LIVE_MAP.border });
         m.addLayer({ id: "outside", type: "fill", source: "mask", paint: { "fill-color": "#f4f1ea", "fill-opacity": 0.55 } }, firstSymbol);
         m.addLayer({ id: "border", type: "line", source: "border", paint: { "line-color": "#e0a800", "line-width": 2, "line-opacity": 0.9 } });
+        const thread = journeyThread(stops);
+        m.addSource("thread", {
+          type: "geojson",
+          data: {
+            type: "Feature",
+            properties: {},
+            geometry: { type: "LineString", coordinates: thread.map((s) => [s.camera.lon, s.camera.lat]) },
+          },
+        });
+        const threadPaint = { "line-cap": "round" as const, "line-join": "round" as const };
+        m.addLayer(
+          { id: "thread-case", type: "line", source: "thread", layout: threadPaint, paint: { "line-color": "#0f3a2c", "line-width": 5, "line-opacity": 0.45 } },
+          firstSymbol,
+        );
+        m.addLayer(
+          { id: "thread", type: "line", source: "thread", layout: threadPaint, paint: { "line-color": "#f8c300", "line-width": 2.5, "line-opacity": 0.95 } },
+          firstSymbol,
+        );
         markers.current = stops.map((stop) =>
-          new maplibre.Marker({ element: pinElement(stop), anchor: stop.labelBelow ? "top" : "bottom" })
+          new maplibre.Marker({ element: pinElement(stop, stops, (step) => selectRef.current(step)), anchor: "center" })
             .setLngLat([stop.camera.lon, stop.camera.lat])
             .addTo(m),
         );
