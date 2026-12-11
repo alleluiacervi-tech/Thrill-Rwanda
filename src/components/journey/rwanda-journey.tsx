@@ -157,31 +157,43 @@ function MapFilm({
   play: boolean;
   onCover: (open: boolean) => void;
 }) {
-  const [src, setSrc] = React.useState<string>();
-  const [cover, setCover] = React.useState(false);
   const ref = React.useRef<HTMLVideoElement>(null);
   const settleRef = React.useRef(settle);
-  settleRef.current = settle;
+  const key = `${placeId}\0${video ?? ""}`;
+  const [src, setSrc] = React.useState<string | undefined>(video);
+  const [revealed, setRevealed] = React.useState<string | null>(null);
+  // Remember the last clip so it can fade off after the place changes. The
+  // cover itself is derived, so a new place starts hidden without an effect.
+  if (video && src !== video) setSrc(video);
+  const clip = video ?? src;
+  const cover = Boolean(video) && revealed === key;
 
   React.useEffect(() => {
-    const wait = settleRef.current;
-    setCover(false);
-    onCover(false);
+    settleRef.current = settle;
+  }, [settle]);
+
+  React.useEffect(() => {
+    const dropped = window.setTimeout(() => onCover(false), 0);
     if (!video) {
       const hide = window.setTimeout(() => setSrc(undefined), 450);
-      return () => window.clearTimeout(hide);
+      return () => {
+        window.clearTimeout(dropped);
+        window.clearTimeout(hide);
+      };
     }
-    setSrc(video);
     const show = window.setTimeout(() => {
-      setCover(true);
+      setRevealed(key);
       onCover(true);
-    }, wait);
-    return () => window.clearTimeout(show);
-  }, [video, placeId, onCover]);
+    }, settleRef.current);
+    return () => {
+      window.clearTimeout(dropped);
+      window.clearTimeout(show);
+    };
+  }, [video, key, onCover]);
 
   React.useEffect(() => {
     const node = ref.current;
-    if (!node || !src) return;
+    if (!node || !clip) return;
     node.muted = true;
     if (!play) {
       node.pause();
@@ -190,15 +202,15 @@ function MapFilm({
     const pending = node.play();
     if (pending) pending.catch(() => undefined);
     return () => node.pause();
-  }, [src, play]);
+  }, [clip, play]);
 
-  if (!src) return null;
+  if (!clip) return null;
   return (
     <div
       aria-hidden
       className={cn("journey-film absolute inset-0 z-30 bg-forest-950", cover ? "opacity-100" : "pointer-events-none opacity-0")}
     >
-      <video ref={ref} key={src} src={src} muted loop playsInline preload="auto" tabIndex={-1} className="h-full w-full object-cover" />
+      <video ref={ref} key={clip} src={clip} muted loop playsInline preload="auto" tabIndex={-1} className="h-full w-full object-cover" />
     </div>
   );
 }
