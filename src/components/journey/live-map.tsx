@@ -52,13 +52,23 @@ function pinElement(stop: JourneyStop, stops: JourneyStop[], onSelect: (step: nu
   return el;
 }
 
-function fly(m: MapLibreMap, markers: Marker[], stops: JourneyStop[], active: number) {
+function paintTrail(m: MapLibreMap, stops: JourneyStop[], traveled: number) {
+  const gold = m.getSource("thread-gold") as { setData: (data: { type: "Feature"; properties: Record<string, never>; geometry: { type: "LineString"; coordinates: number[][] } }) => void } | undefined;
+  if (!gold) return;
+  const pts = stops.slice(0, traveled);
+  const coordinates = pts.length >= 2 ? pts.map((s) => [s.camera.lon, s.camera.lat]) : [[stops[0]?.camera.lon ?? 0, stops[0]?.camera.lat ?? 0], [stops[0]?.camera.lon ?? 0, stops[0]?.camera.lat ?? 0]];
+  gold.setData({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates } });
+  m.setPaintProperty("thread-gold", "line-opacity", pts.length >= 2 ? 0.95 : 0);
+}
+
+function fly(m: MapLibreMap, markers: Marker[], stops: JourneyStop[], active: number, traveled: number) {
   const stop = active > 0 ? stops[active - 1] : null;
   if (stop) {
     m.flyTo({ center: [stop.camera.lon, stop.camera.lat], zoom: stop.camera.zoom, pitch: 52, bearing: stop.camera.bearing, duration: 1200, essential: true });
   } else {
     m.flyTo({ center: [RWANDA_VIEW.lon, RWANDA_VIEW.lat], zoom: RWANDA_VIEW.zoom, pitch: 30, bearing: 0, duration: 1000, essential: true });
   }
+  paintTrail(m, stops, traveled);
   for (const marker of markers) {
     const el = marker.getElement();
     const on = !!stop && el.dataset.stop === stop.id;
@@ -71,11 +81,14 @@ function fly(m: MapLibreMap, markers: Marker[], stops: JourneyStop[], active: nu
 export function LiveMap({
   stops,
   active,
+  traveled,
   onReady,
   onSelect,
 }: {
   stops: JourneyStop[];
   active: number;
+  /** How many places the gold trail has reached, from the start of the thread. */
+  traveled: number;
   onReady: () => void;
   onSelect: (step: number) => void;
 }) {
@@ -84,10 +97,12 @@ export function LiveMap({
   const markers = React.useRef<Marker[]>([]);
   const readyRef = React.useRef(onReady);
   const activeRef = React.useRef(active);
+  const traveledRef = React.useRef(traveled);
   const selectRef = React.useRef(onSelect);
   React.useEffect(() => {
     readyRef.current = onReady;
     activeRef.current = active;
+    traveledRef.current = traveled;
     selectRef.current = onSelect;
   });
 
@@ -149,12 +164,17 @@ export function LiveMap({
           },
         });
         const threadPaint = { "line-cap": "round" as const, "line-join": "round" as const };
+        const originPoint: [number, number] = [thread[0]?.camera.lon ?? RWANDA_VIEW.lon, thread[0]?.camera.lat ?? RWANDA_VIEW.lat];
+        m.addSource("thread-gold", {
+          type: "geojson",
+          data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [originPoint, originPoint] } },
+        });
         m.addLayer(
-          { id: "thread-case", type: "line", source: "thread", layout: threadPaint, paint: { "line-color": "#0f3a2c", "line-width": 5, "line-opacity": 0.45 } },
+          { id: "thread-case", type: "line", source: "thread", layout: threadPaint, paint: { "line-color": "#0f3a2c", "line-width": 5, "line-opacity": 0.28 } },
           firstSymbol,
         );
         m.addLayer(
-          { id: "thread", type: "line", source: "thread", layout: threadPaint, paint: { "line-color": "#f8c300", "line-width": 2.5, "line-opacity": 0.95 } },
+          { id: "thread-gold", type: "line", source: "thread-gold", layout: threadPaint, paint: { "line-color": "#f8c300", "line-width": 2.5, "line-opacity": 0 } },
           firstSymbol,
         );
         markers.current = stops.map((stop) =>
@@ -165,7 +185,7 @@ export function LiveMap({
         m.once("idle", () => {
           if (cancelled) return;
           readyRef.current();
-          fly(m, markers.current, stops, activeRef.current);
+          fly(m, markers.current, stops, activeRef.current, traveledRef.current);
         });
       });
     })();
@@ -178,8 +198,8 @@ export function LiveMap({
   }, [stops]);
 
   React.useEffect(() => {
-    if (map.current && markers.current.length) fly(map.current, markers.current, stops, active);
-  }, [active, stops]);
+    if (map.current && markers.current.length) fly(map.current, markers.current, stops, active, traveled);
+  }, [active, traveled, stops]);
 
   // MapLibre makes its container position: relative, so the container fills a positioned wrapper.
   return (

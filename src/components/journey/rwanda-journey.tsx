@@ -12,14 +12,13 @@ import { canUseLiveMap, LiveMap } from "@/components/journey/live-map";
 const noop = () => () => {};
 
 /**
- * Rwanda as one map. Scrolling it into view holds the country, then the
- * camera flies to the volcanoes and that silent film opens in the same
- * frame. Choosing a place still flies there; "Map" fades the film off.
- * The story keeps the still.
+ * One crossing of Rwanda, scrolled like a story. The map stays beside the
+ * page while the places move with the finger. The gold trail draws behind
+ * the camera, and each place's silent film covers the map once you arrive.
+ * The last story pulls back to the whole country.
  *
- * Camera moves on the relief are CSS transforms on one image. The thread
- * draws once. With reduced motion the map stays put until a place is
- * chosen, the thread is already there, and the film stays off.
+ * A pin still jumps straight to a place. With reduced motion the camera
+ * cuts, the trail is already drawn to the current place, and the film stays off.
  */
 
 const TILT = 12;
@@ -38,18 +37,32 @@ function useReducedMotion() {
 }
 
 function threadPath(stops: JourneyStop[]) {
-  return journeyThread(stops)
-    .map((stop, i) => `${i === 0 ? "M" : "L"} ${stop.x} ${stop.y}`)
-    .join(" ");
+  return stops.map((stop, i) => `${i === 0 ? "M" : "L"} ${stop.x} ${stop.y}`).join(" ");
+}
+
+/** Fraction of the thread's length covered by the first `traveled` places. */
+function threadDrawn(stops: JourneyStop[], traveled: number) {
+  if (traveled <= 1 || stops.length < 2) return 0;
+  const lengths: number[] = [];
+  for (let i = 1; i < stops.length; i++) {
+    lengths.push(Math.hypot(stops[i].x - stops[i - 1].x, stops[i].y - stops[i - 1].y));
+  }
+  const total = lengths.reduce((sum, length) => sum + length, 0);
+  if (!total) return 0;
+  const walked = lengths.slice(0, traveled - 1).reduce((sum, length) => sum + length, 0);
+  return Math.min(1, walked / total);
 }
 
 function Map({
   stops,
   active,
+  drawn,
   onSelect,
 }: {
   stops: JourneyStop[];
   active: number;
+  /** 0 at the first place, 1 when the trail has reached the last. */
+  drawn: number;
   onSelect: (step: number) => void;
 }) {
   const reduced = useReducedMotion();
@@ -82,8 +95,19 @@ function Map({
         />
         {d ? (
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
-            <path d={d} fill="none" stroke="#0f3a2c" strokeWidth="3.25" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" pathLength={1} className="journey-thread" opacity="0.45" />
-            <path d={d} fill="none" stroke="#f8c300" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" pathLength={1} className="journey-thread" />
+            <path d={d} fill="none" stroke="#0f3a2c" strokeWidth="3.25" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity="0.28" />
+            <path
+              d={d}
+              fill="none"
+              stroke="#f8c300"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+              pathLength={1}
+              className="journey-thread-gold"
+              style={{ strokeDashoffset: 1 - drawn }}
+            />
           </svg>
         ) : null}
         {stops.map((s, i) => {
@@ -215,23 +239,16 @@ function MapFilm({
   );
 }
 
-function Story({ stop }: { stop: JourneyStop | null }) {
-  if (!stop) {
-    return (
-      <div className="journey-story">
-        <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">The country</p>
-        <h3 className="mt-3 text-display-sm">Volcanoes in the north, a Great Lake in the west, savannah in the east</h3>
-        <p className="mt-4 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
-          All within a day&apos;s drive of Kigali.
-        </p>
-      </div>
-    );
-  }
+function Story({ stop, index, total }: { stop: JourneyStop; index: number; total: number }) {
   return (
-    <article className="journey-story">
+    <article>
       <p className="flex items-center gap-2 text-2xs font-semibold uppercase tracking-[0.16em] text-forest-700">
-        <span aria-hidden className="h-px w-6 bg-current" />
-        {stop.place} · {stop.region}
+        <span className="tnum shrink-0 whitespace-nowrap">
+          {String(index + 1).padStart(2, "0")}
+          <span className="text-[var(--ink-faint)]"> / {String(total).padStart(2, "0")}</span>
+        </span>
+        <span aria-hidden className="h-px w-6 shrink-0 bg-current" />
+        <span className="min-w-0">{stop.place} · {stop.region}</span>
       </p>
       <h3 className="mt-3 text-display-sm">{stop.title}</h3>
       <div className="relative mt-5 aspect-[16/10] overflow-hidden rounded-[var(--radius-card)] bg-forest-950">
@@ -254,6 +271,58 @@ function Story({ stop }: { stop: JourneyStop | null }) {
   );
 }
 
+function Route({
+  places,
+  traveled,
+  active,
+  reduced,
+  onSelect,
+}: {
+  places: JourneyStop[];
+  traveled: number;
+  active: number;
+  reduced: boolean;
+  onSelect: (step: number) => void;
+}) {
+  return (
+    <ol aria-label="Places along the crossing" className="flex items-center pb-1 pt-3">
+      {places.map((place, i) => {
+        const step = i + 1;
+        const filled = i > 0 && traveled >= step;
+        return (
+          <li key={place.id} className={cn("flex items-center", i > 0 && "min-w-0 flex-1")}>
+            {i > 0 ? (
+              <span className="relative mx-0.5 h-px min-w-2 flex-1 bg-[var(--line-strong)]" aria-hidden>
+                <span
+                  className="absolute inset-0 bg-sun-500"
+                  style={{
+                    clipPath: filled ? "inset(0 0 0 0)" : "inset(0 100% 0 0)",
+                    transition: reduced ? "none" : "clip-path 700ms var(--ease-out-quint)",
+                  }}
+                />
+              </span>
+            ) : null}
+            <button
+              type="button"
+              aria-current={active === step ? "step" : undefined}
+              aria-label={place.place}
+              onClick={() => onSelect(step)}
+              className="grid size-11 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
+            >
+              <span
+                className={cn(
+                  "block size-2.5 rounded-full ring-2 ring-[var(--paper)]",
+                  active === step ? "bg-sun-400" : traveled >= step ? "bg-forest-800" : "bg-[var(--line-strong)]",
+                )}
+              />
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export function RwandaJourney({ stops, cta = true }: { stops: JourneyStop[]; cta?: boolean }) {
   const [active, setActive] = React.useState(0);
   const [ready, setReady] = React.useState(false);
@@ -266,12 +335,21 @@ export function RwandaJourney({ stops, cta = true }: { stops: JourneyStop[]; cta
   const live = capable && near;
   const reduced = useReducedMotion();
   const rootRef = React.useRef<HTMLDivElement>(null);
+  const dockRef = React.useRef<HTMLDivElement>(null);
   const mapFrameRef = React.useRef<HTMLDivElement>(null);
-  const railRef = React.useRef<HTMLDivElement>(null);
-  const led = React.useRef(false);
-  const followed = React.useRef(false);
-  const tabs = React.useRef<(HTMLButtonElement | null)[]>([]);
-  const stop = active > 0 ? stops[active - 1] : null;
+  const steps = React.useRef<(HTMLElement | null)[]>([]);
+  // A pin jump ignores the places the scroll passes on the way.
+  const jump = React.useRef<number | null>(null);
+  const jumpTimer = React.useRef(0);
+  const activeRef = React.useRef(0);
+  const measureRef = React.useRef<() => void>(() => {});
+  const places = React.useMemo(() => journeyThread(stops), [stops]);
+  const total = places.length + (cta ? 2 : 1);
+  const closing = cta && active === places.length + 1;
+  const place = active >= 1 && active <= places.length ? places[active - 1] : null;
+  const traveled = closing ? places.length : place ? active : 0;
+  const drawn = threadDrawn(places, traveled);
+  const mapActive = place ? active : 0;
 
   React.useEffect(() => {
     const el = rootRef.current;
@@ -289,9 +367,6 @@ export function RwandaJourney({ stops, cta = true }: { stops: JourneyStop[]; cta
     return () => io.disconnect();
   }, []);
 
-  // The country is the first frame. Once the map is actually on screen, the
-  // volcanoes film follows. A flick past the section does not start it, and
-  // a click always wins over the scroll.
   React.useEffect(() => {
     const frame = mapFrameRef.current;
     if (!frame || typeof IntersectionObserver === "undefined") {
@@ -299,86 +374,103 @@ export function RwandaJourney({ stops, cta = true }: { stops: JourneyStop[]; cta
       return;
     }
     if (reduced) return;
-    const step = stops.findIndex((stop) => stop.id === "volcanoes") + 1;
-    if (step <= 0) return;
-    let dwell = 0;
     const io = new IntersectionObserver(
       ([entry]) => {
-        const ratio = entry?.intersectionRatio ?? 0;
-        const looking = ratio >= 0.35;
+        const looking = (entry?.intersectionRatio ?? 0) >= 0.35;
         setInView((on) => (on === looking ? on : looking));
-        if (led.current || followed.current) return;
-        window.clearTimeout(dwell);
-        if (ratio < 0.5) return;
-        dwell = window.setTimeout(() => {
-          if (led.current || followed.current) return;
-          followed.current = true;
-          setMapHeld(false);
-          setActive(step);
-        }, 200);
       },
       { threshold: [0, 0.35, 0.5] },
     );
     io.observe(frame);
-    return () => {
-      io.disconnect();
-      window.clearTimeout(dwell);
+    return () => io.disconnect();
+  }, [reduced]);
+
+  // Whichever story is at the reading line is the place. On a phone that
+  // line sits just under the map, because the map covers the top.
+  React.useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      if (jump.current !== null) return;
+      const wide = window.matchMedia("(min-width: 1024px)").matches;
+      const dockBottom = dockRef.current?.getBoundingClientRect().bottom ?? 0;
+      const raw = wide ? window.innerHeight * 0.5 : dockBottom + 16;
+      const line = Math.max(24, Math.min(window.innerHeight - 24, raw));
+      let best = 0;
+      let bestDist = Infinity;
+      steps.current.forEach((el, i) => {
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const dist = rect.top <= line && rect.bottom >= line ? 0 : Math.min(Math.abs(rect.top - line), Math.abs(rect.bottom - line));
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = i;
+        }
+      });
+      if (best === activeRef.current) return;
+      activeRef.current = best;
+      setActive(best);
+      setMapHeld(false);
     };
-  }, [reduced, stops]);
+    measureRef.current = measure;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [stops.length, total]);
 
   React.useEffect(() => {
-    const tab = active > 0 ? tabs.current[active - 1] : null;
-    const rail = railRef.current;
-    if (!tab || !rail) return;
-    const left = tab.offsetLeft - (rail.clientWidth - tab.offsetWidth) / 2;
-    rail.scrollTo({ left, behavior: reduced ? "auto" : "smooth" });
-  }, [active, reduced]);
-
-  function onTabKey(event: React.KeyboardEvent<HTMLButtonElement>, index: number) {
-    let next = index;
-    if (event.key === "ArrowRight") next = (index + 1) % stops.length;
-    else if (event.key === "ArrowLeft") next = (index - 1 + stops.length) % stops.length;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = stops.length - 1;
-    else return;
-    event.preventDefault();
-    select(next + 1);
-    tabs.current[next]?.focus();
-  }
+    const release = () => {
+      jump.current = null;
+    };
+    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("touchmove", release, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchmove", release);
+      window.clearTimeout(jumpTimer.current);
+    };
+  }, []);
 
   function select(step: number) {
-    led.current = true;
+    jump.current = step;
+    activeRef.current = step;
+    window.clearTimeout(jumpTimer.current);
     setMapHeld(false);
     setActive(step);
-    setInView(true);
+    steps.current[step]?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+    jumpTimer.current = window.setTimeout(() => {
+      if (jump.current === step) jump.current = null;
+      measureRef.current();
+    }, reduced ? 80 : 900);
   }
 
-  return (
-    <div ref={rootRef}>
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-10">
-        <div className="order-2 lg:order-1 lg:pt-2">
-          <div role="tabpanel" id="journey-place" aria-labelledby={stop ? `journey-tab-${stop.id}` : undefined}>
-            <Story stop={stop ?? null} />
-          </div>
-          {cta ? (
-            <div className="mt-8 border-t border-[var(--line)] pt-6">
-              <p className="font-display text-2xl leading-tight">Link them in one trip</p>
-              <p className="mt-2 max-w-md text-[var(--ink-muted)]">
-                Gorillas and the savannah, the lake and the forest: our Kigali desk plans the route, the drives and the stays.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <Button href="/tours">See trips</Button>
-                <Button href="/tembera-iwacu" variant="outline">
-                  Tembera i Wacu
-                </Button>
-              </div>
-            </div>
-          ) : null}
-        </div>
+  const spoken = place ? place.place : closing ? "Link them in one trip" : "The whole country";
+  const beat = "scroll-mt-[calc(38svh+9.25rem)] py-8 transition-opacity duration-[280ms] ease-[var(--ease-out-quint)] motion-reduce:transition-none lg:scroll-mt-32 lg:py-12";
 
-        <div className="order-1 lg:order-2">
-          <div ref={mapFrameRef} className="relative h-[min(78vw,26rem)] overflow-hidden rounded-[var(--radius-panel)] bg-[#e9e5d8] shadow-[var(--shadow-float)] ring-1 ring-black/5 sm:h-[30rem] lg:h-[min(72vh,40rem)] [container-type:size]">
-            <Map stops={stops} active={active} onSelect={select} />
+  return (
+    <div ref={rootRef} className="relative lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-12">
+      <p className="sr-only" aria-live="polite">
+        {spoken}
+      </p>
+      <div
+        ref={dockRef}
+        className="sticky top-[4.5rem] z-10 -mx-5 bg-[var(--paper)] px-5 pb-2 pt-2 sm:-mx-8 sm:px-8 lg:top-28 lg:order-2 lg:mx-0 lg:h-[calc(100svh-9rem)] lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-0"
+      >
+        <div className="flex h-[38svh] flex-col lg:h-full">
+          <div
+            ref={mapFrameRef}
+            className="relative min-h-0 flex-1 overflow-hidden rounded-[var(--radius-panel)] bg-[#e9e5d8] shadow-[var(--shadow-float)] ring-1 ring-black/5 [container-type:size]"
+          >
+            <Map stops={places} active={mapActive} drawn={drawn} onSelect={select} />
             {live ? (
               <div
                 className={cn(
@@ -386,17 +478,17 @@ export function RwandaJourney({ stops, cta = true }: { stops: JourneyStop[]; cta
                   ready ? "opacity-100" : "pointer-events-none opacity-0",
                 )}
               >
-                <LiveMap stops={stops} active={active} onReady={() => setReady(true)} onSelect={select} />
+                <LiveMap stops={places} active={mapActive} traveled={traveled} onReady={() => setReady(true)} onSelect={select} />
               </div>
             ) : null}
             <MapFilm
-              video={reduced || mapHeld ? undefined : stop?.video}
-              placeId={stop?.id ?? ""}
+              video={reduced || mapHeld ? undefined : place?.video}
+              placeId={place?.id ?? ""}
               settle={live && ready ? 1400 : 900}
               play={inView}
               onCover={onCover}
             />
-            {active !== 0 ? (
+            {mapActive !== 0 ? (
               <div className="absolute left-3 top-3 z-40 flex gap-2">
                 <button type="button" onClick={() => select(0)} className={mapChip}>
                   Whole country
@@ -409,48 +501,58 @@ export function RwandaJourney({ stops, cta = true }: { stops: JourneyStop[]; cta
               </div>
             ) : null}
           </div>
+          <Route places={places} traveled={traveled} active={mapActive} reduced={reduced} onSelect={select} />
         </div>
       </div>
 
-      <div
-        ref={railRef}
-        role="tablist"
-        aria-label="Places in Rwanda"
-        className="no-bar -mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 py-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0"
-      >
-        {stops.map((s, i) => {
-          const selected = active === i + 1;
-          return (
-            <button
-              key={s.id}
-              ref={(el) => {
-                tabs.current[i] = el;
-              }}
-              id={`journey-tab-${s.id}`}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              aria-controls="journey-place"
-              tabIndex={selected || (active === 0 && i === 0) ? 0 : -1}
-              onClick={() => select(i + 1)}
-              onKeyDown={(event) => onTabKey(event, i)}
-              className="w-[5.75rem] shrink-0 snap-start text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800"
-            >
-              <span
-                className={cn(
-                  "relative block aspect-square overflow-hidden rounded-2xl bg-forest-950 ring-2 ring-offset-2 ring-offset-white",
-                  selected ? "ring-sun-500" : "ring-transparent",
-                )}
-              >
-                <Image src={s.image} alt="" fill sizes="92px" className="object-cover" />
-              </span>
-              <span className={cn("mt-1.5 block text-xs font-semibold leading-tight", selected ? "text-forest-950" : "text-[var(--ink-muted)]")}>
-                {s.short}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <ol className="relative lg:order-1">
+        <li
+          ref={(el) => {
+            steps.current[0] = el;
+          }}
+          data-step={0}
+          className={cn(beat, "lg:flex lg:min-h-[42vh] lg:items-center", active === 0 ? "opacity-100" : "opacity-40")}
+        >
+          <div>
+            <h3 className="text-display-sm">Volcanoes in the north, a Great Lake in the west, savannah in the east</h3>
+            <p className="mt-4 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">All within a day&apos;s drive of Kigali.</p>
+          </div>
+        </li>
+        {places.map((stop, i) => (
+          <li
+            key={stop.id}
+            ref={(el) => {
+              steps.current[i + 1] = el;
+            }}
+            data-step={i + 1}
+            className={cn(beat, active === i + 1 ? "opacity-100" : "opacity-40")}
+          >
+            <Story stop={stop} index={i} total={places.length} />
+          </li>
+        ))}
+        {cta ? (
+          <li
+            ref={(el) => {
+              steps.current[places.length + 1] = el;
+            }}
+            data-step={places.length + 1}
+            className={cn(beat, "lg:flex lg:min-h-[36vh] lg:items-center", closing ? "opacity-100" : "opacity-40")}
+          >
+            <div>
+              <h3 className="text-display-sm">Link them in one trip</h3>
+              <p className="mt-3 max-w-md text-[var(--ink-muted)]">
+                Gorillas and the savannah, the lake and the forest: our Kigali desk plans the route, the drives and the stays.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button href="/tours">See trips</Button>
+                <Button href="/tembera-iwacu" variant="outline">
+                  Tembera i Wacu
+                </Button>
+              </div>
+            </div>
+          </li>
+        ) : null}
+      </ol>
     </div>
   );
 }
