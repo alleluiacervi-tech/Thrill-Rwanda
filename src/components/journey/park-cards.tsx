@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Container, Eyebrow } from "@/components/ui/primitives";
+import { Container, Eyebrow, SectionHead } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { parkPath, parks, PARKS_PATH, type Park } from "@/lib/national-parks";
 import { RELIEF_MAP } from "@/lib/rwanda-journey";
@@ -112,31 +112,60 @@ function ParkCard({ park }: { park: Park }) {
   );
 }
 
-/** The four parks as a band, for /experiences: one click from here to each park's story. */
-export function ParksBand() {
+const PARKS_LEDE =
+  "Gorillas on the volcanoes, the Big Five on the savannah, chimpanzees in an ancient rainforest, and a quiet forest few visitors see. Each has its own story.";
+
+/** The four parks as a band: one click from here to each park's story. */
+export function ParksBand({ tone = "chapter" }: { tone?: "chapter" | "home" }) {
+  const home = tone === "home";
   return (
-    <section className="relative overflow-hidden bg-bone-100 py-20 sm:py-28">
-      <div aria-hidden className="contours absolute inset-0 opacity-[0.05]" />
+    <section className={cn("relative overflow-hidden", home ? "bg-white py-20 sm:py-24" : "bg-bone-100 py-20 sm:py-28")}>
+      {home ? null : <div aria-hidden className="contours absolute inset-0 opacity-[0.05]" />}
       <Container wide className="relative">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <Eyebrow>Four national parks</Eyebrow>
-            <h2 className="mt-4 font-display text-[clamp(2.5rem,1.4rem+4vw,4.75rem)] leading-[0.95] tracking-[-0.025em]">
-              Rwanda&apos;s <em className="text-forest-700">wild places</em>
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-[var(--ink-muted)]">
-              Gorillas on the volcanoes, the Big Five on the savannah, chimpanzees in an ancient rainforest, and a quiet forest
-              few visitors see. Each has its own story.
-            </p>
+        {home ? (
+          <SectionHead
+            eyebrow="Four national parks"
+            title={
+              <>
+                Rwanda&apos;s <em className="text-forest-700">wild places</em>
+              </>
+            }
+            lede={PARKS_LEDE}
+            action={
+              <Button href={PARKS_PATH} variant="outline">
+                All four parks
+                <ArrowRight className="size-4" aria-hidden />
+              </Button>
+            }
+          />
+        ) : (
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <Eyebrow>Four national parks</Eyebrow>
+              <h2 className="mt-4 font-display text-[clamp(2.5rem,1.4rem+4vw,4.75rem)] leading-[0.95] tracking-[-0.025em]">
+                Rwanda&apos;s <em className="text-forest-700">wild places</em>
+              </h2>
+              <p className="mt-5 text-lg leading-relaxed text-[var(--ink-muted)]">{PARKS_LEDE}</p>
+            </div>
+            <Button href={PARKS_PATH} variant="outline">
+              All four parks
+              <ArrowRight className="size-4" aria-hidden />
+            </Button>
           </div>
-          <Button href={PARKS_PATH} variant="outline">
-            All four parks
-            <ArrowRight className="size-4" aria-hidden />
-          </Button>
-        </div>
-        <ul className="mt-14 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+        )}
+        {/* On the homepage, phones swipe the four parks the way they swipe the trips. */}
+        <ul
+          className={cn(
+            home
+              ? "no-bar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 pt-5 sm:-mx-8 sm:px-8 sm:pt-6 lg:mx-0 lg:mt-12 lg:grid lg:grid-cols-4 lg:gap-x-6 lg:gap-y-14 lg:overflow-visible lg:px-0 lg:pb-1 lg:pt-5"
+              : "mt-14 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4",
+          )}
+        >
           {parks.map((park) => (
-            <li key={park.id}>
+            <li
+              key={park.id}
+              className={home ? "w-[78vw] max-w-[22rem] shrink-0 snap-start pr-3 pt-5 sm:w-[44vw] lg:w-auto lg:max-w-none lg:pr-0 lg:pt-4" : undefined}
+            >
               <ParkCard park={park} />
             </li>
           ))}
