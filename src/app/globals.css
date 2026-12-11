@@ -814,18 +814,17 @@
 }
 .journey-pin[data-on="true"] .journey-pin-dot { background: var(--color-sun-400); }
 
-/* The thread draws once, when the map first appears. */
-.journey-thread {
+/* The gold trail grows as the crossing advances. The ghost route stays put. */
+.journey-thread-gold {
   stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: journey-thread 1.15s var(--ease-out-quint) both;
+  transition: stroke-dashoffset 700ms var(--ease-out-quint);
 }
-@keyframes journey-thread { from { stroke-dashoffset: 1; } }
 .journey-story { animation: journey-story 280ms var(--ease-out-quint); }
 @keyframes journey-story { from { opacity: 0; } }
 /* The film covers the map after the camera has arrived. Opacity only, so it can fade back off. */
 .journey-film { transition: opacity 450ms var(--ease-out-quint); }
 @media (prefers-reduced-motion: reduce) {
-  .journey-thread, .journey-story { animation: none; }
+  .journey-thread-gold { transition: none; }
+  .journey-story { animation: none; }
   .journey-film { transition: none; }
 }
