@@ -182,6 +182,33 @@ When the domain points at the VPS and the site works there:
 - Remove the Neon database, and the Vercel project or its domain and crons, so there is
   only one live copy of the site and its data.
 
+## 9. Cloudflare in front of the site (optional)
+
+Cloudflare gives a CDN for images and scripts, DDoS cover and a firewall, free. The server keeps working exactly as before; the only code-side change is in `deploy/host-caddy/thrillrwanda.caddy`, which reads the visitor's address from `CF-Connecting-IP` when, and only when, the connection comes from a Cloudflare address. Without it, rate limits, the activity log and checkout would all see Cloudflare's addresses instead of visitors.
+
+**Order matters: install the new site file first, switch DNS second.**
+
+1. On the server, install the updated site file and reload (validated as the caddy user, and taken out again if Caddy refuses it): `INSTALL_SITE=1 bash /root/thrill-deploy/server/setup-shared-host.sh` (as root, the same way section 1 ran it). Nothing changes for visitors yet.
+2. In Cloudflare, add `thrillrwanda.com` on the Free plan. Let it scan, then compare its record list with Spaceship's, one by one. **MX, SPF, DKIM, DMARC, the Search Console TXT and the CAA records must all be there, unchanged.** Mail and webmail hostnames (`mail`, `webmail`, `autodiscover` and the like) must be **DNS only** (grey cloud), as must anything that is not a website.
+3. `A @` and `A www` → the server's IPv4, **Proxied** (orange). Leave AAAA out unless the server answers on IPv6.
+4. If DNSSEC is on at Spaceship, switch it off there first and re-enable it from Cloudflare afterwards.
+5. At Spaceship, replace the nameservers with the two Cloudflare gives you. Cloudflare emails when the domain is active.
+6. SSL/TLS: mode **Full (strict)** (never Flexible, which causes redirect loops), Always Use HTTPS on, minimum TLS 1.2. Caddy's certificate keeps renewing through the proxy, so ports 80 and 443 stay open. If the domain has CAA records, make sure Cloudflare's own certificate authorities were added beside Let's Encrypt (it does this itself; check SSL/TLS → Edge Certificates).
+7. Speed → Optimization: turn **off** Rocket Loader and Email Address Obfuscation (both break React hydration or mailto links). Leave caching on the defaults: static files are cached, pages are not, and nothing should be set to "Cache everything".
+8. Security → WAF → Custom rules: add a **Skip** rule (skip all remaining custom rules, Bot Fight Mode and rate limiting) for requests whose path starts with `/api/payments/urubutopay/`, `/api/payments/airtel/` or `/api/payments/pesapal/`. Payment providers call these from servers, and bot protection would silently drop confirmations. If the provider publishes fixed IPs, add them to the rule as well.
+9. Leave Bot Fight Mode on for the rest of the site, and watch Security → Events for a week for false positives.
+
+**Check it worked** (after the nameservers are active):
+
+- `curl -sI https://thrillrwanda.com | grep -i cf-ray` returns a header.
+- Send a test enquiry from a phone on mobile data, then open Admin → Activity: the address logged must be yours, not a Cloudflare one (`104.x`, `172.64–71.x`, `2606:4700:`).
+- A forged address is ignored: send a request straight to the server's IP with `-H 'Host: thrillrwanda.com' -H 'CF-Connecting-IP: 1.2.3.4'` (for example a test enquiry) and check that Admin → Activity shows your own address, not `1.2.3.4`.
+- Mail still sends and arrives; a payment test still confirms.
+
+**Rolling back:** set both records to DNS only (grey cloud). The site works as before within minutes, and the extra Caddy block is harmless without Cloudflare.
+
+**Keep in mind:** Cloudflare publishes its address ranges at `cloudflare.com/ips-v4` and `/ips-v6`. They change rarely; compare them with the `@cloudflare` list in the site file a few times a year. Do not submit the domain to the HSTS preload list (see the rollout plan).
+
 ## Trying the production setup locally
 
 ```sh

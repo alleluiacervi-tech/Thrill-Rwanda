@@ -200,7 +200,7 @@ Can start as soon as the server has an IP address, and runs alongside Phase 2.
   - keep `www` → apex;
   - add `reverse_proxy` health and retry settings for Phase 5.
 - [ ] HSTS: Next sends `max-age=63072000; includeSubDomains; preload`. **Do not submit the domain to the preload list until every subdomain (including any mail or webmail host) is HTTPS-only.** Preloading is hard to undo.
-- [x] Client IPs: Caddy replaces any `X-Forwarded-For` sent by the visitor with the real address, which the activity log, checkout and rate limits rely on. If a CDN or proxy (for example Cloudflare) is ever put in front, add `trusted_proxies` at the same time.
+- [x] Client IPs: Caddy replaces any `X-Forwarded-For` sent by the visitor with the real address, which the activity log, checkout and rate limits rely on. If Cloudflare is put in front, the site file already reads `CF-Connecting-IP` for Cloudflare addresses only; follow [VPS_DEPLOYMENT.md §9](VPS_DEPLOYMENT.md) so the file is installed before DNS moves.
 
 **Acceptance:**
 - `dig +short thrillrwanda.com` and `www` return the server's IP.
