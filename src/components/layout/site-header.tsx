@@ -20,7 +20,7 @@ const DESTINATION_PAGE: Record<string, string> = {
   "nyungwe-national-park": "/national-parks/nyungwe",
   "akagera-national-park": "/national-parks/akagera",
 };
-import { TEMBERA, collections, essentials, journeyImages } from "@/lib/journeys";
+import { TEMBERA, collections, journeyImages, visibleEssentials } from "@/lib/journeys";
 import { visiblePath, type Publications } from "@/lib/launch-rules";
 import { primaryNav as allPrimaryNav } from "@/lib/site";
 import { offer } from "@/lib/offer";
@@ -398,7 +398,7 @@ function ExperiencesPanel({
   onNavigate: () => void;
   onEnter: () => void;
 }) {
-  const extras = essentials.filter((e) => publications[e.service] !== "HIDDEN");
+  const extras = visibleEssentials(publications, useSite().listings.stays);
   return (
     // The top padding bridges the gap from the link, so the pointer can travel into the panel.
     <div
@@ -576,7 +576,7 @@ function PhoneMenu({
     ...collections.map((c) => ({ href: `/experiences/${c.slug}`, label: c.name, image: c.image })),
     { href: "/tours", label: "Tours & safaris", image: journeyImages.safari },
   ];
-  const extras = essentials.filter((e) => site.publications[e.service] !== "HIDDEN");
+  const extras = visibleEssentials(site.publications, site.listings.stays);
 
   /* Three fixed parts: a top bar, a list that scrolls on its own (and never
      sideways), and an action bar that is always on screen, however short the

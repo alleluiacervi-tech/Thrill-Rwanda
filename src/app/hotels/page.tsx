@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { listHotels, type CatalogueHotel } from "@/lib/catalogue";
 import { destinationImages } from "@/lib/images";
+import { STAY_REQUEST_HREF } from "@/lib/stays";
 import { canonicalPath, robotsForCount } from "@/lib/search-visibility";
 import { withSharing } from "@/lib/seo";
 
@@ -115,16 +116,43 @@ export default async function HotelsPage({
   const all = applyFilters(catalogue, sp);
   const { page, items: results } = paginateList(sp, all, 12);
 
+  // Nothing listed: no filters or empty results, just how the desk helps and the way to ask.
+  if (catalogue.length === 0) {
+    return (
+      <PageShell overHero>
+        <PageHero
+          eyebrow="Accommodation help"
+          title="Somewhere good to land"
+          lede="Tell us where and when. The desk checks lodges, hotels and rooms with the places themselves and replies in writing."
+          crumbs={[{ label: "Hotels" }]}
+          image={destinationImages["lake-kivu"]}
+        />
+        <Container className="max-w-3xl py-14">
+          <h2 className="text-2xl">What the desk does</h2>
+          <ul className="mt-5 space-y-3 text-[var(--ink-muted)]">
+            <li>Asks the lodge or hotel for room options and prices for your dates.</li>
+            <li>Sends you the choices, what each includes and the conditions, in writing.</li>
+            <li>Nothing is reserved or charged until you accept a quote.</li>
+          </ul>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button href={STAY_REQUEST_HREF} variant="accent" size="lg">
+              Ask about a stay
+            </Button>
+            <Button href="/experiences" variant="outline" size="lg">
+              Or plan a whole trip
+            </Button>
+          </div>
+        </Container>
+      </PageShell>
+    );
+  }
+
   return (
     <PageShell overHero>
       <PageHero
         eyebrow="Hotels & Concierge"
         title="Somewhere good to land"
-        lede={
-          catalogue.length
-            ? "Stays listed for Rwanda. Ask the desk to check room options, inclusions and prices for your dates."
-            : "Ask the desk to check a stay for your dates. Nothing is listed on this page yet."
-        }
+        lede="Stays listed for Rwanda. Ask the desk to check room options, inclusions and prices for your dates."
         crumbs={[{ label: "Hotels" }]}
         image={destinationImages["lake-kivu"]}
       />
@@ -151,17 +179,15 @@ export default async function HotelsPage({
         ) : (
           <div className="mx-auto max-w-md py-20 text-center">
             <p className="font-display text-6xl text-clay-300">—</p>
-            <h2 className="mt-6 text-2xl">{catalogue.length === 0 ? "No stays are listed yet" : "No properties match"}</h2>
+            <h2 className="mt-6 text-2xl">No properties match</h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
-              {catalogue.length === 0
-                ? "Tell us the area and dates and the desk will check what is available."
-                : "No stays are listed for this search. Tell us the area and dates and the desk will check what is available."}
+              No stays are listed for this search. Tell us the area and dates and the desk will check what is available.
             </p>
             <div className="mt-8 flex justify-center gap-3">
               <Button href="/hotels" variant="outline">
                 Clear filters
               </Button>
-              <Button href="/contact" variant="accent">
+              <Button href={STAY_REQUEST_HREF} variant="accent">
                 Ask the desk
               </Button>
             </div>

@@ -13,6 +13,8 @@ import { offer } from "@/lib/offer";
 import { allDestinations, KIGALI, routePath, type Destination as FlightDestination } from "@/lib/flight-destinations";
 import { countryName } from "@/lib/flight-geography";
 import { platformRating } from "@/lib/reviews";
+import { publicListings } from "@/lib/public-listings";
+import { stayLink } from "@/lib/stays";
 import { FilmHero } from "@/components/home/film-hero";
 import { ParksBand } from "@/components/journey/park-cards";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
@@ -36,10 +38,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [site, tours, rating, fares] = await Promise.all([
+  const [site, tours, rating, listings, fares] = await Promise.all([
     getSite(),
     listTours(),
     platformRating(),
+    publicListings(),
     // Recent fares from Kigali for the fares band. Returns an empty board on any failure.
     getFareBoard(),
   ]);
@@ -57,7 +60,7 @@ export default async function HomePage() {
         video={site.heroVideo}
         rating={rating}
       />
-      <Products publications={publications} />
+      <Products publications={publications} hasStays={listings.stays} />
       {trips && <FeaturedTours tours={tours} />}
       {flight && <FlightFares board={fares} publications={publications} />}
       {trips && (
@@ -172,13 +175,13 @@ function Hero({
  */
 const alsoArranged: { label: string; href: string; service: PublicService }[] = [
   { label: TEMBERA.name, href: TEMBERA.href, service: "TRIP" },
-  { label: "Hotels", href: "/hotels", service: "STAY" },
+  { label: "Hotels", href: "/hotels", service: "STAY" }, // an enquiry link while no stays are listed
   { label: "Airport transfers", href: "/transfers", service: "TRANSPORT" },
   { label: "Events & Business", href: "/events-business", service: "EVENT" },
   { label: "Groups & Schools", href: "/groups", service: "GROUP" },
 ];
 
-function Products({ publications }: { publications: Publications }) {
+function Products({ publications, hasStays }: { publications: Publications; hasStays: boolean }) {
   const { flight, trips, flightAction, tripAction } = offer(publications);
   const { tripDirect, flightDirect } = offer(publications);
   const doors = [
@@ -228,7 +231,7 @@ function Products({ publications }: { publications: Publications }) {
     icon: typeof Plane;
     lead: boolean;
   }[];
-  const more = alsoArranged.filter((m) => publications[m.service] !== "HIDDEN");
+  const more = alsoArranged.filter((m) => publications[m.service] !== "HIDDEN").map((m) => stayLink(m, hasStays));
   if (doors.length === 0 && more.length === 0) return null;
 
   return (

@@ -17,9 +17,9 @@ export function offer(publications: Publications) {
     tripDirect,
     flightDirect,
     tripAction: tripDirect ? "Book a trip" : "Plan a trip",
-    flightAction: flightDirect ? "Book a flight" : "Get a flight quote",
+    flightAction: flightDirect ? "Find flights" : "Get a flight quote",
     /** For tight spaces: the header and the phone bar. */
     tripShort: tripDirect ? "Book trip" : "Plan trip",
-    flightShort: flightDirect ? "Book flight" : "Flight quote",
+    flightShort: flightDirect ? "Find flights" : "Flight quote",
   };
 }

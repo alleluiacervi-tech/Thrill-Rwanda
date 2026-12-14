@@ -8,6 +8,8 @@ import { PaymentLogos } from "@/components/ui/payment-logos";
 import { visiblePath } from "@/lib/launch-rules";
 import { footerNav as allFooterNav } from "@/lib/site";
 import { getSite } from "@/lib/settings";
+import { publicListings } from "@/lib/public-listings";
+import { stayLink } from "@/lib/stays";
 
 /**
  * Three bands, top to bottom:
@@ -16,8 +18,17 @@ import { getSite } from "@/lib/settings";
  *  3. Legal line, payment marks and the flag ribbon closing the page.
  */
 export async function SiteFooter() {
-  const site = await getSite();
-  const footerNav = Object.fromEntries(Object.entries(allFooterNav).map(([k,v]) => [k,v.filter(n=>visiblePath(n.href,site.publications))]));
+  const [site, listings] = await Promise.all([getSite(), publicListings()]);
+  // No link leads to an empty page: stays become a request, and Reviews waits for the first published one.
+  const footerNav = Object.fromEntries(
+    Object.entries(allFooterNav).map(([k, v]) => [
+      k,
+      v
+        .filter((n) => visiblePath(n.href, site.publications))
+        .filter((n) => n.href !== "/reviews" || listings.reviews)
+        .map((n) => stayLink(n, listings.stays)),
+    ]),
+  );
   const contacts = [
     site.contact.phone && site.contact.phoneHref
       ? { icon: Phone, label: site.contact.phone, href: site.contact.phoneHref }

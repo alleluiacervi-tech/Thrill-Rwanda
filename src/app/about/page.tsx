@@ -72,6 +72,30 @@ export default async function Page() {
         </section>
 
         <section>
+          <h2 className="text-2xl">Who does what</h2>
+          <p className="mt-4">
+            We plan, quote and look after your request from Kigali. Others deliver the parts they run, and we say who before you pay.
+          </p>
+          <ul className="mt-4 space-y-2">
+            <li>
+              <span className="font-semibold">Trips and tours:</span> a named operator runs each trip. The trip page and your written
+              quote say who.
+            </li>
+            <li>
+              <span className="font-semibold">Air tickets:</span> we price and sell the ticket; the airline flies you.
+            </li>
+            <li>
+              <span className="font-semibold">Stays, car hire and transfers:</span> arranged with the hotels, lodges and drivers, who
+              confirm their part in writing.
+            </li>
+            <li>
+              <span className="font-semibold">Events, weddings and groups:</span> our desk coordinates; venues and suppliers deliver
+              their part.
+            </li>
+          </ul>
+        </section>
+
+        <section>
           <h2 className="text-2xl">How we work</h2>
           <p className="mt-4">
             Share your plans with the desk. We check supplier options and send the scope, price and conditions in writing before you

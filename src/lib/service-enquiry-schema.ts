@@ -103,7 +103,8 @@ export const serviceEnquirySchema = z
       issue("location", "Enter your destination or preferred location");
     if (v.service === "TRANSPORT" && (!v.pickup || !v.dropoff))
       issue("pickup", "Enter both pickup and drop-off locations");
-    if (v.service !== "TRANSPORT" && v.message.length < 10)
+    // A trip or stay with a destination and a party size is enough to start; every other request needs a few words.
+    if (!["TRANSPORT", "TRIP", "STAY"].includes(v.service) && v.message.length < 10)
       issue("message", "Please tell us more (at least 10 characters)");
     if (
       v.transferPlaceId &&
