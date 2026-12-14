@@ -198,6 +198,13 @@ Cloudflare gives a CDN for images and scripts, DDoS cover and a firewall, free. 
 8. Security → WAF → Custom rules: add a **Skip** rule (skip the rest of the custom rules, browser integrity check, security level, user-agent blocking, zone lockdown, WAF and rate limiting) for requests whose path starts with `/api/payments/urubutopay/`, `/api/payments/airtel/` or `/api/payments/pesapal/`. Payment providers call these from servers, and bot protection would silently drop confirmations. If the provider publishes fixed IPs, add them to the rule as well.
 9. Keep **Bot Fight Mode off** (Security → Bots) while the site is on the Free plan: a skip rule cannot exempt it, so it could silently drop the payment callbacks above. Watch Security → Events for a week instead, and add a rule for anything real that gets challenged.
 
+**Speed rules (add these too, they are what makes photos and video fast from Rwanda).** Cloudflare caches scripts, styles and `/media/` files by itself, but not the optimised photos, and the server's photo format depends on who asks first.
+
+- **Caching → Cache Rules**, `Next images`: expression `starts_with(http.request.uri.path, "/_next/image")`, **Eligible for cache**, Edge TTL **Use cache-control header if present, bypass cache if not**. Never match all requests: pages differ per visitor.
+- **Rules → Transform Rules → Modify Request Header**, `Images always WebP`: same expression, **Set static** `Accept` = `image/webp`. Without it the cache keeps one copy per photo in whatever format the first visitor (or a bot) asked for, for a year, and an older browser can get one it cannot show. Purge the cache after adding it (Caching → Configuration → Purge Everything).
+- **Caching → Tiered Cache**: enable Smart Tiered Cache Topology (free).
+- Measured from Kigali afterwards: a photo's first byte 0.45–0.5 s to 0.22–0.3 s; the first megabyte of the hero film 2.3–3.3 s to 0.6–1.4 s. Pages are still built in Frankfurt (first byte 0.5–0.8 s); caching selected public pages is the next lever, but only after checking which pages show per-visitor or live content.
+
 **Check it worked** (after the nameservers are active):
 
 - `curl -sI https://thrillrwanda.com | grep -i cf-ray` returns a header.
