@@ -46,7 +46,7 @@ export async function generateMetadata({
   const shop = await shopAvailability(viewer);
   const online = bookingOnline(shop, query);
   return withSharing({
-    title: "Book flights from Kigali",
+    title: online ? "Book flights from Kigali" : "Flights from Kigali",
     description: online ? liveDescription : quoteDescription,
     alternates: { canonical: canonicalPath("/flights") },
   }, "film");
@@ -65,7 +65,7 @@ function prefillFrom(query: Record<string, string | string[] | undefined>): Flig
 const assurances = [
   { icon: ReceiptText, title: "Fares in writing", body: "Each with how long the price holds" },
   { icon: Plane, title: "Any airline, any route", body: "Compared for your dates and cabin" },
-  { icon: Headset, title: "One desk after you book", body: "Changes, name fixes and refunds" },
+  { icon: Headset, title: "One desk, start to finish", body: "Changes, name fixes and refunds" },
   { icon: ShieldCheck, title: "Nothing charged", body: "Until you accept a fare" },
 ];
 

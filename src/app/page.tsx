@@ -209,7 +209,8 @@ function Products({ publications, hasStays }: { publications: Publications; hasS
       position: "center 55%",
       eyebrow: "Air tickets",
       title: "Your flights,",
-      titleEm: "ticketed in Kigali",
+      // Ticketing is only claimed once flights are bought online; until then the desk quotes.
+      titleEm: flightDirect ? "ticketed in Kigali" : "quoted in Kigali",
       line: flightDirect
         ? "Live fares across airlines. Pay in francs with MoMo, Airtel Money or card."
         : "Our desk compares airlines for your dates and sends fares in writing.",
@@ -394,7 +395,7 @@ function FeaturedTours({ tours }: { tours: CatalogueTour[] }) {
       <Container wide>
         <SectionHead
           eyebrow="Tours & Safaris"
-          title="Trips people book most"
+          title="Trips people choose most"
           lede="Set plans with a guide price. Ask for your dates and we confirm everything in writing."
           action={
             <Button href="/tours" variant="outline">

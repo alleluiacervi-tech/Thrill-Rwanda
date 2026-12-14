@@ -138,6 +138,8 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
   const [contact, setContact] = useState({ name: "", email: "", phone: "", baggage: "", notes: "", consent: false });
   const firstAirport = useRef<HTMLInputElement>(null);
   const searchTop = useRef<HTMLFormElement>(null);
+  // The request form counts as started once, at the first field the visitor touches.
+  const requestStarted = useRef(false);
   const reviewTitle = useRef<HTMLHeadingElement>(null);
   const successTitle = useRef<HTMLHeadingElement>(null);
 
@@ -510,7 +512,8 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
         </div>
       </section>
 
-      <form action={action} onReset={event => event.preventDefault()} className={s.contact}>
+      <form action={action} onReset={event => event.preventDefault()} className={s.contact}
+        onFocus={() => { if (!requestStarted.current) { requestStarted.current = true; track("quote_start", { service: "FLIGHT" }); } }}>
         <input type="hidden" name="submissionKey" value={submissionKey} />
         {Object.entries({ ...route, tripType, returnDate: tripType === "RETURN" ? route.returnDate : "" }).map(([key, value]) => <input key={key} type="hidden" name={key} value={value} />)}
         {flexible && <input type="hidden" name="flexible" value="on" />}

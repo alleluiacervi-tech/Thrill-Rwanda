@@ -51,7 +51,7 @@ function ParkMap({ park, large = false }: { park: Park; large?: boolean }) {
 }
 
 export default async function NationalParksPage() {
-  await requirePublicService("TRIP");
+  const mode = await requirePublicService("TRIP");
   const tours = await listTours();
   const ld = {
     "@context": "https://schema.org",
@@ -127,7 +127,7 @@ export default async function NationalParksPage() {
                 <Link href={parkPath(park)} className="inline-flex items-center gap-1 font-semibold text-forest-800 underline underline-offset-4">
                   Read the full story <ArrowRight className="size-4" aria-hidden />
                 </Link>
-                <TripsLink park={park} count={tripsInPark(park.id, tours).length} />
+                <TripsLink park={park} count={tripsInPark(park.id, tours).length} direct={mode === "DIRECT"} />
               </div>
               <ul className="mt-6 flex flex-wrap gap-2">
                 {park.highlights.map((h) => (
@@ -247,15 +247,15 @@ function ParkCosts() {
   );
 }
 
-/** How many bookable trips go to this park, linking straight to them. */
-function TripsLink({ park, count }: { park: Park; count: number }) {
+/** How many trips go to this park, linking straight to them. */
+function TripsLink({ park, count, direct }: { park: Park; count: number; direct: boolean }) {
   if (!count) return null;
   return (
     <Link
       href={`${parkPath(park)}#trips`}
       className="inline-flex items-center gap-2 rounded-full bg-sun-500 px-4 py-2 text-sm font-semibold text-forest-950 transition-colors hover:bg-sun-300"
     >
-      {count === 1 ? "1 trip to book" : `${count} trips to book`} <ArrowRight className="size-4" aria-hidden />
+      {count === 1 ? "1 trip" : `${count} trips`} to {direct ? "book" : "plan"} <ArrowRight className="size-4" aria-hidden />
     </Link>
   );
 }
