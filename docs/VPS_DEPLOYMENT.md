@@ -195,8 +195,8 @@ Cloudflare gives a CDN for images and scripts, DDoS cover and a firewall, free. 
 5. At Spaceship, replace the nameservers with the two Cloudflare gives you. Cloudflare emails when the domain is active.
 6. SSL/TLS: mode **Full (strict)** (never Flexible, which causes redirect loops), Always Use HTTPS on, minimum TLS 1.2. Caddy's certificate keeps renewing through the proxy, so ports 80 and 443 stay open. If the domain has CAA records, make sure Cloudflare's own certificate authorities were added beside Let's Encrypt (it does this itself; check SSL/TLS → Edge Certificates).
 7. Speed → Optimization: turn **off** Rocket Loader and Email Address Obfuscation (both break React hydration or mailto links). Leave caching on the defaults: static files are cached, pages are not, and nothing should be set to "Cache everything".
-8. Security → WAF → Custom rules: add a **Skip** rule (skip all remaining custom rules, Bot Fight Mode and rate limiting) for requests whose path starts with `/api/payments/urubutopay/`, `/api/payments/airtel/` or `/api/payments/pesapal/`. Payment providers call these from servers, and bot protection would silently drop confirmations. If the provider publishes fixed IPs, add them to the rule as well.
-9. Leave Bot Fight Mode on for the rest of the site, and watch Security → Events for a week for false positives.
+8. Security → WAF → Custom rules: add a **Skip** rule (skip the rest of the custom rules, browser integrity check, security level, user-agent blocking, zone lockdown, WAF and rate limiting) for requests whose path starts with `/api/payments/urubutopay/`, `/api/payments/airtel/` or `/api/payments/pesapal/`. Payment providers call these from servers, and bot protection would silently drop confirmations. If the provider publishes fixed IPs, add them to the rule as well.
+9. Keep **Bot Fight Mode off** (Security → Bots) while the site is on the Free plan: a skip rule cannot exempt it, so it could silently drop the payment callbacks above. Watch Security → Events for a week instead, and add a rule for anything real that gets challenged.
 
 **Check it worked** (after the nameservers are active):
 
