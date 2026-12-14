@@ -12,17 +12,25 @@ export type PublicListings = { stays: boolean; reviews: boolean };
 
 export const NO_LISTINGS: PublicListings = { stays: false, reviews: false };
 
-// Same tag as the catalogue, so publishing a hotel refreshes it at once.
-export const publicListings = cache(
-  unstable_cache(
-    async (): Promise<PublicListings> => {
-      const [stays, reviews] = await Promise.all([
-        listHotels().then((rows) => rows.length).catch(() => 0),
-        platformRating().then((summary) => summary.count).catch(() => 0),
-      ]);
-      return { stays: stays > 0, reviews: reviews > 0 };
-    },
-    ["public-listings"],
-    { tags: ["catalogue"], revalidate: 300 },
-  ),
+// A failed read must never be cached: a brief database outage would otherwise hide the hotels and reviews links for the next
+// five minutes. The cached function throws on failure (so nothing is stored); the caller then falls back for this request only.
+const read = unstable_cache(
+  async (): Promise<PublicListings> => {
+    const [stays, reviews] = await Promise.all([
+      listHotels().then((rows) => rows.length),
+      platformRating().then((summary) => summary.count),
+    ]);
+    return { stays: stays > 0, reviews: reviews > 0 };
+  },
+  ["public-listings"],
+  // Same tag as the catalogue, so publishing a hotel refreshes it at once.
+  { tags: ["catalogue"], revalidate: 300 },
 );
+
+export const publicListings = cache(async (): Promise<PublicListings> => {
+  try {
+    return await read();
+  } catch {
+    return NO_LISTINGS;
+  }
+});
