@@ -11,7 +11,7 @@ import { ResidencySwitch } from "@/components/booking/residency-price";
 import { Button } from "@/components/ui/button";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { listTours } from "@/lib/catalogue";
-import { factDate } from "@/lib/facts";
+import { fact as registryFact, factDate, factValue } from "@/lib/facts";
 import { parkPath, parks, PARKS_PATH, tripsInPark } from "@/lib/national-parks";
 import { requirePublicService } from "@/lib/publication";
 import { withSharing } from "@/lib/seo";
@@ -49,6 +49,13 @@ export default async function ParkPage({ params }: { params: Promise<{ park: str
   const others = parks.filter((p) => p.id !== park.id);
   const trips = tripsInPark(park.id, await listTours());
   const short = park.name.replace(" National Park", "");
+  // Fees come from the facts registry. A fee past its review date is not shown.
+  const now = new Date();
+  const fees = (park.fees ?? []).flatMap((fee) => {
+    const found = registryFact(fee.key, now);
+    return found ? [{ label: fee.label, found }] : [];
+  });
+  const feesChecked = fees.map((fee) => fee.found.verifiedAt).sort().at(-1);
   const url = new URL(parkPath(park), site.url).toString();
 
   return (
@@ -133,6 +140,32 @@ export default async function ParkPage({ params }: { params: Promise<{ park: str
               ))}
             </p>
           </div>
+
+          {fees.length && feesChecked ? (
+            <div className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
+              <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">What it costs</p>
+              <dl className="mt-4 divide-y divide-[var(--line)]">
+                {fees.map(({ label, found }) => (
+                  <div key={found.key} className="py-3">
+                    <dt className="text-sm text-[var(--ink-faint)]">{label}</dt>
+                    <dd className="tnum mt-0.5 font-medium">
+                      {factValue(found)}
+                      {found.validTo ? <span className="font-normal text-[var(--ink-faint)]"> until {factDate(found.validTo)}</span> : null}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 text-xs text-[var(--ink-faint)]">
+                Official fees, per person, checked {factDate(feesChecked)}.
+                {park.feesGuide ? (
+                  <>
+                    {" "}Every rate and its source:{" "}
+                    <Link href={park.feesGuide.href} className="underline underline-offset-4">{park.feesGuide.label}</Link>.
+                  </>
+                ) : null}
+              </p>
+            </div>
+          ) : null}
 
           <div className="rounded-[var(--radius-card)] bg-forest-900 p-6 text-white">
             <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-sun-300">Best for</p>
