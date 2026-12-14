@@ -282,7 +282,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
           ) : null}
 
           <section className="mt-12" aria-labelledby="how-booking-works">
-            <h2 id="how-booking-works" className="text-xl">How booking works</h2>
+            <h2 id="how-booking-works" className="text-xl">{online ? "How booking works" : "How it works"}</h2>
             <ol className="mt-5 grid gap-4 sm:grid-cols-2">
               {steps(online).map(([title, body], i) => (
                 <li key={title} className="rounded-2xl border border-[var(--line)] p-5">

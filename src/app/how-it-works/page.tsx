@@ -5,9 +5,9 @@ import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
 import { withSharing } from "@/lib/seo";
 export const metadata: Metadata = withSharing({
-  title: "How booking with us works",
+  title: "How it works: from request to confirmed trip",
   description:
-    "How booking works with our Kigali travel desk: your request, a written quotation, payment verification, supplier confirmation and support while you travel.",
+    "How it works with our Kigali travel desk: your request, a written quotation, payment verification, supplier confirmation and support while you travel.",
   alternates: { canonical: "/how-it-works" },
 }, "film");
 export default async function Page() {

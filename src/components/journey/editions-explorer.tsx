@@ -127,7 +127,7 @@ function Guarantee({ min, booked }: { min: number; booked: number }) {
   return (
     <p className="-mt-0.5 mb-3 flex items-center gap-1.5 text-xs text-forest-800">
       <ShieldCheck size={13} aria-hidden className="shrink-0" />
-      {sure ? "Guaranteed to run" : `Runs once ${min} book, ${min - booked} more to go`}
+      {sure ? "Guaranteed to run" : `Runs once ${min} places are taken, ${min - booked} more to go`}
     </p>
   );
 }

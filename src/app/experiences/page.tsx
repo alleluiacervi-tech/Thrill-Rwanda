@@ -27,12 +27,16 @@ import { withSharing } from "@/lib/seo";
 // The request form needs a fresh submission token on every load.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = withSharing({
-  title: "Book a trip in Rwanda",
-  description:
-    "Private and luxury tours, honeymoons, Kigali city tours and safaris across Rwanda, planned by one travel desk and confirmed by written quote.",
-  alternates: { canonical: "/experiences" },
-}, "volcanoes");
+export async function generateMetadata(): Promise<Metadata> {
+  const { publications } = await getSite();
+  return withSharing({
+    // "Book" only while trips are bought online; otherwise it is a request.
+    title: publications.TRIP === "DIRECT" ? "Book a trip in Rwanda" : "Plan a trip in Rwanda",
+    description:
+      "Private and luxury tours, honeymoons, Kigali city tours and safaris across Rwanda, planned by one travel desk and confirmed by written quote.",
+    alternates: { canonical: "/experiences" },
+  }, "volcanoes");
+}
 
 /** Four doors. One photograph, the product name, and the line that says what it is. */
 const ways = [

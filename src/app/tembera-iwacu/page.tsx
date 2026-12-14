@@ -54,8 +54,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }, "summit");
 }
 
-const run = [
-  ["Choose an edition", "Pick the dates and the route that suit you, and book your place."],
+const run = (bookable: boolean) => [
+  ["Choose an edition", `Pick the dates and the route that suit you, and ${bookable ? "book" : "ask for"} your place.`],
   ["Meet in Kigali", "Everyone gathers at one point. The guide takes it from there."],
   ["Travel together", "One vehicle, one plan, and time at every stop on the route."],
   ["Eat and stay", "Tables and rooms are already arranged. You only have to arrive."],
@@ -306,7 +306,7 @@ export default async function TemberaPage() {
               aria-hidden
               className="absolute left-6 right-6 top-6 hidden h-px bg-[var(--line-strong)] lg:block"
             />
-            {run.map(([title, body], i) => (
+            {run(bookable).map(([title, body], i) => (
               // Number beside the text on phones, above it once the steps sit on the road.
               <li key={title} className="relative flex gap-5 lg:block">
                 <span className="tnum relative z-10 grid size-12 shrink-0 place-items-center rounded-full border border-[var(--line-strong)] bg-white font-display text-lg">
@@ -434,7 +434,9 @@ export default async function TemberaPage() {
         steps={[
           ["Leave your details", "Your name, how to reach you and how many places you need."],
           ["We write when it opens", "Dates, the route, what is included and the price."],
-          ["Book your place", "Choose your rate and pay to secure your seat."],
+          bookable
+            ? ["Book your place", "Choose your rate and pay to secure your seat."]
+            : ["Confirm your place", "We confirm the price and your seat in writing."],
         ]}
       >
         <TemberaRequestForm submissionKey={randomUUID()} today={todayInRwanda()} context={TEMBERA.name} />

@@ -419,6 +419,13 @@ export default async function TourDetailPage({
                 </div>
               ) : null}
               <div>
+                <dt className="font-semibold">Fitness and accessibility</dt>
+                <dd className="mt-1 text-[var(--ink-muted)]">
+                  Tell us about anyone with limited mobility, young children or health needs when you ask. We check with the operator
+                  what suits the route and say so in writing.
+                </dd>
+              </div>
+              <div>
                 <dt className="font-semibold">Changes and cancellation</dt>
                 <dd className="mt-1 text-[var(--ink-muted)]">
                   {bookable ? "The terms that apply are in your booking confirmation." : "The terms that apply are in your written quote."} The general rules are in our{" "}

@@ -7,7 +7,7 @@ Manus audited the live site from screenshots. Its direction is mostly right, but
 ### Rules that override the audit
 
 - Trips first, air tickets second, everything else smaller. Do not add a third equal homepage door ("Private and group trips"); Groups & Schools stays in the nav and under "also arranged".
-- Labels follow the publication mode (`src/lib/offer.ts`). Live from 15 Dec 2026 (owner decision): once Admin → Launch is set to DIRECT, trips read "Book a trip" and flights read "Find flights". While a service is still enquiry-only it keeps the honest wording ("Plan a trip", "Get a flight quote"). Never show "Book" or "Find flights" on a service that is not taking live bookings.
+- Follow the Manus V3 roadmap (14 Dec 2026): quote-led and honest. Wording follows each service's mode in Admin → Launch (`src/lib/offer.ts`): "Request only" reads "Plan a trip" / "Get a flight quote", and only a service switched to DIRECT reads "Book a trip" / "Find flights". The owner wants the site correct as it is now, with no launch date and no dependence on payment-gateway status; do not tie wording or work to either. Never show "Book", live availability or unconfirmed fares as a promise on a service that is Request only.
 - Keep "A request, not a booking", "Nothing is reserved or charged by sending this", and the privacy consent on every form.
 - No fake hotel inventory, prices, reviews or trust claims. Claims need evidence (licence, team, photos) from the owner.
 - Reviews stay tied to completed bookings. If Google or Tripadvisor reviews are added later, label them with their source and keep them out of the platform score.
@@ -22,7 +22,7 @@ Manus audited the live site from screenshots. Its direction is mostly right, but
 - Search Console was DNS-verified on 24 Nov and typed sitemaps exist; what remains is submitting the sitemap and monitoring. The placeholder verification token is already ignored.
 - Marketplace advice is weak: most trips are arranged through suppliers ("Operated by {provider}"), GetYourGuide excludes resellers and DMCs, and the Viator fee and SafariBookings claims are from one unverified snapshot.
 
-### Work, in order (status at 14 Dec 2026)
+### Work, in order (status at 14 Dec 2026; merged in PR #81 unless noted)
 
 1. **Empty states (P0): done.** `/hotels` is an accommodation-help page while no stays are listed; links to it become `/enquire?service=STAY` (`src/lib/stays.ts`, `src/lib/public-listings.ts`). `/reviews` explains how reviews are collected and its footer link waits for the first published review.
 2. **WhatsApp overlap (P1): done.** Hidden on phones on `/enquire`, `/checkout`, `/pay`, `/flights/book`, and while a form field has focus.
@@ -31,6 +31,8 @@ Manus audited the live site from screenshots. Its direction is mostly right, but
 5. **Who does what (P1): done on /about** in cautious wording (a named operator runs each trip, the airline flies you, suppliers confirm their part). Owner: edit it if Thrill Rwanda runs any service directly.
 6. **Accessibility and speed (P2): done as a first pass.** axe on nine pages found only the WhatsApp button outside a landmark (fixed). Lighthouse mobile, local production build: home performance 55 to 83 after the hero film now starts 1.5 s after page load; accessibility 100. Open: `/experiences` scroll story and `/groups` numerals dim text below contrast by design (needs a human call); some route-map and fare-row `aria-label`s do not repeat their visible text.
 7. **Landing-page gap check: not done.** Compare existing pages with the audit's list (Akagera safari from Kigali, Kigali city tours, and so on) and add only the missing ones.
+8. **Manus V3 (14 Dec 2026), honest wording by mode: done on branch `quote-led-launch`.** With a service Request only, pages no longer say "Book": page titles (`/flights`, `/experiences`, `/how-it-works`), the park trip links, Tembera steps and edition guarantee line, the flights assurances, and the homepage flight door ("quoted in Kigali", not "ticketed in Kigali") follow `offer()`/the mode. `quote_start` is tracked on the flight request form too. Already built and matching V3: lead statuses, staff roles, versioned quotes with supplier cost and fee separate, supplier register and confirmation references, reconciliation, duplicate-submission and per-contact limits, encrypted nightly backups.
+   Judgment calls left to the owner: the fare band and route pages show guide prices ("the desk confirms yours in writing"); V3 says not to show unconfirmed fares. Trip prices are still market-based starting points until checked with suppliers.
 
 ### Owner-only (not code)
 
