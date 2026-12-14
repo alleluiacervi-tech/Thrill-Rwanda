@@ -429,3 +429,11 @@ Can start as soon as the server has an IP address, and runs alongside Phase 2.
   - Caddy: `/etc/caddy/sites/thrillrwanda.caddy` was added. The first reload was refused because `caddy validate` had run as root and created a log file the caddy user could not open. Caddy kept its old configuration and the other sites were unaffected. Fix: the site now logs to the journal, validation runs as the caddy user, and the file is taken out again if a reload fails.
   - Result: a Let's Encrypt certificate was issued. `www` and `http://` redirect to the apex. The site returns 502 until the first deploy. The other sites answered the same before and after.
   - **Next:** commit, merge to `main`, `DEPLOY_ENABLED=true`, then the first deploy.
+- 2026-12-14 — **Cloudflare in front of the site.**
+  - Server: the new `thrillrwanda.caddy` (reads `CF-Connecting-IP` only from Cloudflare addresses) was validated on Caddy 2.11.4, tested against a stand-in upstream, then installed with a graceful reload; ORA, Sawa and Thrill answered 200 before and after. The previous file is saved in `/root` as `thrillrwanda.caddy.bak-<date>`.
+  - DNSSEC was switched off at Spaceship first (the DS record has a 24-hour cache), the nameservers were then moved to Cloudflare, and the zone went active at 16:47 Kigali time. DNSSEC is back on, signed by Cloudflare (key tag 2371), with the DS record added at Spaceship.
+  - Cloudflare certificate was not ready at activation, so for about a minute some visitors got a TLS error; proxying was turned off, then on again once the handshake worked.
+  - **The DNS scan missed records.** Cloudflare's import skipped `spacemail._domainkey` and `send`, and left `rsend` proxied. They were added and corrected by hand; the zone has 12 records, identical to Spaceship's. Always diff the imported zone against the old provider's panel before a nameserver change.
+  - Settings: Full (strict), Always Use HTTPS, TLS 1.2 minimum, Rocket Loader and Email Address Obfuscation off, Bot Fight Mode off, and a skip rule for the payment callbacks.
+  - Checked: `cf-ray` present, `www` and `http` redirect, `/api/cron/*` still 404, and the real visitor address (not a Cloudflare one) reaches the app (internal proxy log and Admin → Activity).
+  - Not tested: a real payment callback.
