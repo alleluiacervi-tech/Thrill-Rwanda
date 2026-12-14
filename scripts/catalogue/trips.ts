@@ -200,7 +200,7 @@ export const signatureTrips: TripSeed[] = [
     prices: [usd(690), usd(950), usd(1450)],
     singleSupplement: usd(140),
     description:
-      "One of Africa's oldest rainforests: a dawn chimpanzee trek, the suspended canopy walkway 50 metres above the trees, and waterfalls on the forest trails.",
+      "One of Africa's oldest rainforests: a dawn chimpanzee trek, the suspended canopy walkway, 70 metres high, and waterfalls on the forest trails.",
     pickupInfo: "Pickup from your hotel in Kigali.",
     activities: ["Chimpanzee trekking", "Canopy walkway", "Forest trails"],
     images: [P("film-nyungwe-canopy.jpg"), P("nyungwe-canopy-walk.jpeg"), P("nyungwe-colobus.jpg"), P("film-waterfall.jpg")],
