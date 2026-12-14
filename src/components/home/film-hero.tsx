@@ -81,6 +81,9 @@ export function FilmHero({
   const videoRef = React.useRef<HTMLVideoElement>(null);
 
   const [onScreen, setOnScreen] = React.useState(false);
+  // The film starts a moment after the page has loaded, so the still, the text and the scripts get the connection and the
+  // processor first. On a phone the film is megabytes; it competes with everything the visitor is waiting for.
+  const [settled, setSettled] = React.useState(false);
   // 1080p only on a fast link. Phones held upright keep the portrait cut,
   // which is the smaller file. Nothing is requested until the hero is in view.
   const file = portrait
@@ -88,11 +91,24 @@ export function FilmHero({
     : budget === "sd" || !hd
       ? rwandaFilm.video.sd
       : rwandaFilm.video.hd;
-  const src = motion && budget !== "off" && onScreen ? file : null;
+  const src = motion && budget !== "off" && onScreen && settled ? file : null;
 
   const [live, setLive] = React.useState(false);
   const [chapter, setChapter] = React.useState(0);
   const [muted, setMuted] = React.useState(true);
+
+  React.useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const later = () => {
+      timer = setTimeout(() => setSettled(true), 1500);
+    };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("load", later);
+    };
+  }, []);
 
   // Arm the corners for their draw-in once the script runs, then draw them at first sight.
   React.useEffect(() => {

@@ -9,7 +9,8 @@
  */
 
 import type { JourneyKey } from "@/lib/journey-requests";
-import type { PublicService } from "@/lib/launch-rules";
+import type { PublicService, Publications } from "@/lib/launch-rules";
+import { stayLink } from "@/lib/stays";
 
 /**
  * The campaign's name, in one place. It is also the name of the national
@@ -248,6 +249,11 @@ export const essentials: { service: PublicService; href: string; label: string; 
   { service: "TRANSPORT", href: "/cars", label: "Car hire", blurb: "Self-drive or with a driver", icon: "car" },
   { service: "TRANSPORT", href: "/transfers", label: "Airport transfers", blurb: "To and from Kigali International", icon: "plane" },
 ];
+
+/** The essentials a visitor can use now: hidden services dropped, empty hotels turned into a request. */
+export function visibleEssentials(publications: Publications, hasStays: boolean) {
+  return essentials.filter((e) => publications[e.service] !== "HIDDEN").map((e) => stayLink(e, hasStays));
+}
 
 /* ------------------------------------------------------------- cross-sell */
 

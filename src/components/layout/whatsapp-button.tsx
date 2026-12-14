@@ -41,10 +41,32 @@ function messageFromTitle(siteName: string) {
     : null;
 }
 
+/** Pages that are a form from top to bottom: on a phone the button would sit over the fields or the submit button. */
+const FORM_PAGES = /^\/(enquire|checkout|pay|flights\/book)(\/|$)/;
+
+const isField = (el: EventTarget | null) =>
+  el instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !!el.closest("form");
+
 export function WhatsAppButton() {
   const site = useSite();
   const pathname = usePathname();
   const [expanded, setExpanded] = React.useState(false);
+  // The page where a form field has focus. Keyed by page so it clears itself on navigation.
+  const [typingOn, setTypingOn] = React.useState<string | null>(null);
+
+  // While someone fills in a form on a phone, the button steps aside so it never covers a field, an error or the submit button.
+  React.useEffect(() => {
+    const onIn = (e: FocusEvent) => isField(e.target) && setTypingOn(window.location.pathname);
+    const onOut = (e: FocusEvent) => {
+      if (!isField(e.relatedTarget)) setTypingOn(null);
+    };
+    document.addEventListener("focusin", onIn);
+    document.addEventListener("focusout", onOut);
+    return () => {
+      document.removeEventListener("focusin", onIn);
+      document.removeEventListener("focusout", onOut);
+    };
+  }, []);
 
   // Dashboards have their own chrome and a support route already.
   if (/^\/(account|provider|admin|sign-in|sign-up|reset-password|forgot-password)/.test(pathname)) {
@@ -55,39 +77,43 @@ export function WhatsAppButton() {
   const href = `${site.contact.whatsapp}?text=${encodeURIComponent(messageFor(pathname, site.name))}`;
 
   return (
-    <a
-      href={href}
-      // Swapped in just before the link opens: document.title isn't readable during the server render.
-      onPointerDown={(e) => {
-        if (pathname.startsWith("/corporate")) return;
-        const better = messageFromTitle(site.name);
-        if (better) e.currentTarget.href = `${site.contact.whatsapp}?text=${encodeURIComponent(better)}`;
-      }}
-      data-placement="floating"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Chat with us on WhatsApp"
-      onMouseEnter={() => setExpanded(true)}
-      onMouseLeave={() => setExpanded(false)}
-      onFocus={() => setExpanded(true)}
-      onBlur={() => setExpanded(false)}
-      // Above the footer and clear of the iOS home bar; z-40 stays under the header's menus.
-      // On the flight form the swap control sits in this corner, so the button moves left on a phone.
-      className={cn(
-        "fixed bottom-5 z-40 inline-flex h-14 items-center rounded-full bg-[#25D366] px-3 text-white shadow-[0_6px_20px_rgb(0,0,0,0.22)] transition-colors duration-300 ease-out-expo hover:bg-[#1fb855] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:bottom-6 sm:right-6",
-        pathname.startsWith("/flights") ? "left-4 right-auto sm:left-auto" : "right-4",
-      )}
-    >
-      <WhatsAppIcon className="size-8 shrink-0 fill-current" />
-      {/* Width, not display: an animated max-width slides the label out instead of popping it in. */}
-      <span
-        className={`overflow-hidden whitespace-nowrap text-[0.9375rem] font-semibold transition-all duration-300 ease-out-expo ${
-          expanded ? "ml-2 max-w-[9rem] pr-2 opacity-100" : "ml-0 max-w-0 pr-0 opacity-0"
-        }`}
+    // A landmark, so the floating button is not content outside every region for screen-reader users.
+    <aside aria-label="WhatsApp">
+      <a
+        href={href}
+        // Swapped in just before the link opens: document.title isn't readable during the server render.
+        onPointerDown={(e) => {
+          if (pathname.startsWith("/corporate")) return;
+          const better = messageFromTitle(site.name);
+          if (better) e.currentTarget.href = `${site.contact.whatsapp}?text=${encodeURIComponent(better)}`;
+        }}
+        data-placement="floating"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with us on WhatsApp"
+        onMouseEnter={() => setExpanded(true)}
+        onMouseLeave={() => setExpanded(false)}
+        onFocus={() => setExpanded(true)}
+        onBlur={() => setExpanded(false)}
+        // Above the footer and clear of the iOS home bar; z-40 stays under the header's menus.
+        // On the flight form the swap control sits in this corner, so the button moves left on a phone.
+        className={cn(
+          "fixed bottom-5 z-40 inline-flex h-14 items-center rounded-full bg-[#25D366] px-3 text-white shadow-[0_6px_20px_rgb(0,0,0,0.22)] transition-colors duration-300 ease-out-expo hover:bg-[#1fb855] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:bottom-6 sm:right-6",
+          pathname.startsWith("/flights") ? "left-4 right-auto sm:left-auto" : "right-4",
+          (FORM_PAGES.test(pathname) || typingOn === pathname) && "max-sm:hidden",
+        )}
       >
-        Chat with us
-      </span>
-    </a>
+        <WhatsAppIcon className="size-8 shrink-0 fill-current" />
+        {/* Width, not display: an animated max-width slides the label out instead of popping it in. */}
+        <span
+          className={`overflow-hidden whitespace-nowrap text-[0.9375rem] font-semibold transition-all duration-300 ease-out-expo ${
+            expanded ? "ml-2 max-w-[9rem] pr-2 opacity-100" : "ml-0 max-w-0 pr-0 opacity-0"
+          }`}
+        >
+          Chat with us
+        </span>
+      </a>
+    </aside>
   );
 }
 

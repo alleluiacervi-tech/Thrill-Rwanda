@@ -11,6 +11,8 @@ export type SocialKey = "facebook" | "instagram" | "tiktok" | "x" | "youtube";
 
 export type SiteInfo = {
   publications: Publications;
+  /** Which lists that can be empty have something to show; set by the root layout. */
+  listings: { stays: boolean; reviews: boolean };
   name: string;
   legalName: string;
   tagline: string;
@@ -134,6 +136,7 @@ export function buildSite(row: SiteSettingsRow | null | undefined): SiteInfo {
 
   return {
     publications: defaultPublications(),
+    listings: { stays: false, reviews: false },
     name: text(r.brandName) ?? SITE_DEFAULTS.name,
     legalName: text(r.legalName) ?? SITE_DEFAULTS.legalName,
     tagline: text(r.tagline) ?? SITE_DEFAULTS.tagline,

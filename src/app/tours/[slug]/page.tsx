@@ -396,6 +396,40 @@ export default async function TourDetailPage({
               Your written quote identifies the operator, applicable conditions and payment schedule. Availability and confirmation follow the checks for your arrangement.
             </p>
           </section>
+
+          {/* The questions people ask before they send a request, answered where they ask them. */}
+          <section className="mt-6 rounded-[var(--radius-card)] border border-[var(--line)] p-7">
+            <h3 className="text-lg">{bookable ? "Before you book" : "Before you ask"}</h3>
+            <dl className="mt-4 space-y-4 text-sm leading-relaxed">
+              <div>
+                <dt className="font-semibold">What happens next</dt>
+                <dd className="mt-1 text-[var(--ink-muted)]">
+                  {bookable
+                    ? "Pick your dates and book online. Your confirmation sets out what you have paid, what is still due and the terms that apply to this trip."
+                    : "Our Kigali desk checks your dates with the operator and replies in writing with the price, what is included and the conditions. Nothing is reserved or charged until you accept."}
+                </dd>
+              </div>
+              {tour.parks.length > 0 ? (
+                <div>
+                  <dt className="font-semibold">Permits and availability</dt>
+                  <dd className="mt-1 text-[var(--ink-muted)]">
+                    Park permits and rooms depend on what is available for your dates. Your quote says which parts are confirmed and
+                    which are still being checked.
+                  </dd>
+                </div>
+              ) : null}
+              <div>
+                <dt className="font-semibold">Changes and cancellation</dt>
+                <dd className="mt-1 text-[var(--ink-muted)]">
+                  {bookable ? "The terms that apply are in your booking confirmation." : "The terms that apply are in your written quote."} The general rules are in our{" "}
+                  <Link href="/legal/cancellation" className="font-medium text-forest-800 underline underline-offset-4">
+                    cancellation policy
+                  </Link>
+                  .
+                </dd>
+              </div>
+            </dl>
+          </section>
         </div>
 
         {/* ---------------------------------------------------- Booking rail */}

@@ -7,6 +7,7 @@ import { site } from "@/lib/site";
 import { homeTitle } from "@/lib/titles";
 import { postponeWithoutDatabase } from "@/lib/build-database";
 import { getSite } from "@/lib/settings";
+import { publicListings } from "@/lib/public-listings";
 import { JsonLd } from "@/components/seo/json-ld";
 import { organizationJsonLd } from "@/lib/organization-ld";
 import "./globals.css";
@@ -92,7 +93,7 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   await postponeWithoutDatabase();
-  const info = await getSite();
+  const info = { ...(await getSite()), listings: await publicListings() };
   return (
     <html
       lang="en-RW"

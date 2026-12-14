@@ -9,6 +9,7 @@
  * The events (search brief §13), each sent with the page the visit began on
  * as `landing_page`, so leads and sales can be traced to the page that won them:
  *  - whatsapp_click, call_click: a visitor opened WhatsApp or dialled the desk (any link, sitewide)
+ *  - quote_start: a visitor began filling in the request form (once per page view)
  *  - quote_submit: a request reached the desk (quick ask, trip, event or flight form)
  *  - flight_search: a flight search was run
  *  - flight_payment_start: a traveller started paying for a ticket
@@ -22,6 +23,7 @@ type Fbq = (...args: unknown[]) => void;
 export type TrackEvent =
   | "whatsapp_click"
   | "call_click"
+  | "quote_start"
   | "quote_submit"
   | "flight_search"
   | "flight_payment_start"
@@ -31,6 +33,7 @@ export type TrackEvent =
 const META: Record<TrackEvent, string> = {
   whatsapp_click: "Contact",
   call_click: "Contact",
+  quote_start: "ViewContent",
   quote_submit: "Lead",
   flight_search: "Search",
   flight_payment_start: "InitiateCheckout",
