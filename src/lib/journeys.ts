@@ -49,6 +49,8 @@ export const journeyImages = {
   transport: "/media/photos/akagera-safari-vehicle.jpg",
   canopy: "/media/photos/nyungwe-canopy-walk-2.jpeg",
   kivu: "/media/photos/lake-kivu-fishermen.jpg",
+  // The photo and film library: our own photograph from the gorilla trail.
+  library: "/media/photos/volcanoes-trek.jpeg",
 } as const;
 
 /* ------------------------------------------------------------- collections */
