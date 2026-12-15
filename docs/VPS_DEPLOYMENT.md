@@ -182,6 +182,40 @@ When the domain points at the VPS and the site works there:
 - Remove the Neon database, and the Vercel project or its domain and crons, so there is
   only one live copy of the site and its data.
 
+## 9. Cloudflare in front of the site (optional)
+
+Cloudflare gives a CDN for images and scripts, DDoS cover and a firewall, free. The server keeps working exactly as before; the only code-side change is in `deploy/host-caddy/thrillrwanda.caddy`, which reads the visitor's address from `CF-Connecting-IP` when, and only when, the connection comes from a Cloudflare address. Without it, rate limits, the activity log and checkout would all see Cloudflare's addresses instead of visitors.
+
+**Order matters: install the new site file first, switch DNS second.**
+
+1. On the server, install the updated site file and reload (validated as the caddy user, and taken out again if Caddy refuses it): `INSTALL_SITE=1 bash /root/thrill-deploy/server/setup-shared-host.sh` (as root, the same way section 1 ran it). Nothing changes for visitors yet.
+2. In Cloudflare, add `thrillrwanda.com` on the Free plan. Let it scan, then compare its record list with Spaceship's, one by one. **MX, SPF, DKIM, DMARC, the Search Console TXT and the CAA records must all be there, unchanged.** Mail and webmail hostnames (`mail`, `webmail`, `autodiscover` and the like) must be **DNS only** (grey cloud), as must anything that is not a website.
+3. `A @` and `A www` → the server's IPv4, **Proxied** (orange). Leave AAAA out unless the server answers on IPv6.
+4. If DNSSEC is on at Spaceship, switch it off there first and re-enable it from Cloudflare afterwards.
+5. At Spaceship, replace the nameservers with the two Cloudflare gives you. Cloudflare emails when the domain is active.
+6. SSL/TLS: mode **Full (strict)** (never Flexible, which causes redirect loops), Always Use HTTPS on, minimum TLS 1.2. Caddy's certificate keeps renewing through the proxy, so ports 80 and 443 stay open. If the domain has CAA records, make sure Cloudflare's own certificate authorities were added beside Let's Encrypt (it does this itself; check SSL/TLS → Edge Certificates).
+7. Speed → Optimization: turn **off** Rocket Loader and Email Address Obfuscation (both break React hydration or mailto links). Leave caching on the defaults: static files are cached, pages are not, and nothing should be set to "Cache everything".
+8. Security → WAF → Custom rules: add a **Skip** rule (skip the rest of the custom rules, browser integrity check, security level, user-agent blocking, zone lockdown, WAF and rate limiting) for requests whose path starts with `/api/payments/urubutopay/`, `/api/payments/airtel/` or `/api/payments/pesapal/`. Payment providers call these from servers, and bot protection would silently drop confirmations. If the provider publishes fixed IPs, add them to the rule as well.
+9. Keep **Bot Fight Mode off** (Security → Bots) while the site is on the Free plan: a skip rule cannot exempt it, so it could silently drop the payment callbacks above. Watch Security → Events for a week instead, and add a rule for anything real that gets challenged.
+
+**Speed rules (add these too, they are what makes photos and video fast from Rwanda).** Cloudflare caches scripts, styles and `/media/` files by itself, but not the optimised photos, and the server's photo format depends on who asks first.
+
+- **Caching → Cache Rules**, `Next images`: expression `starts_with(http.request.uri.path, "/_next/image")`, **Eligible for cache**, Edge TTL **Use cache-control header if present, bypass cache if not**. Never match all requests: pages differ per visitor.
+- **Rules → Transform Rules → Modify Request Header**, `Images always WebP`: same expression, **Set static** `Accept` = `image/webp`. Without it the cache keeps one copy per photo in whatever format the first visitor (or a bot) asked for, for a year, and an older browser can get one it cannot show. Purge the cache after adding it (Caching → Configuration → Purge Everything).
+- **Caching → Tiered Cache**: enable Smart Tiered Cache Topology (free).
+- Measured from Kigali afterwards: a photo's first byte 0.45–0.5 s to 0.22–0.3 s; the first megabyte of the hero film 2.3–3.3 s to 0.6–1.4 s. Pages are still built in Frankfurt (first byte 0.5–0.8 s); caching selected public pages is the next lever, but only after checking which pages show per-visitor or live content.
+
+**Check it worked** (after the nameservers are active):
+
+- `curl -sI https://thrillrwanda.com | grep -i cf-ray` returns a header.
+- Send a test enquiry from a phone on mobile data, then open Admin → Activity: the address logged must be yours, not a Cloudflare one (`104.x`, `172.64–71.x`, `2606:4700:`).
+- A forged address is ignored: send a request straight to the server's IP with `-H 'Host: thrillrwanda.com' -H 'CF-Connecting-IP: 1.2.3.4'` (for example a test enquiry) and check that Admin → Activity shows your own address, not `1.2.3.4`.
+- Mail still sends and arrives; a payment test still confirms.
+
+**Rolling back:** set both records to DNS only (grey cloud). The site works as before within minutes, and the extra Caddy block is harmless without Cloudflare.
+
+**Keep in mind:** Cloudflare publishes its address ranges at `cloudflare.com/ips-v4` and `/ips-v6`. They change rarely; compare them with the `@cloudflare` list in the site file a few times a year. Do not submit the domain to the HSTS preload list (see the rollout plan).
+
 ## Trying the production setup locally
 
 ```sh

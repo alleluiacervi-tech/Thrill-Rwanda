@@ -21,9 +21,26 @@ thrillrwanda.com {
 
 	header -Server
 
+	# Behind Cloudflare the connecting address is a Cloudflare one, so the real
+	# visitor comes from CF-Connecting-IP. That header is believed only when
+	# the connection really comes from Cloudflare (list: cloudflare.com/ips-v4
+	# and /ips-v6, which changes rarely; recheck it a few times a year). A
+	# request that skips Cloudflare and hits the server directly keeps its own
+	# address, and any X-Forwarded-For it sends is replaced as before.
+	@cloudflare remote_ip 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+
 	# Thrill's own proxy container (compose service "proxy"), loopback only.
-	reverse_proxy 127.0.0.1:4100 {
-		lb_try_duration 10s
+	handle @cloudflare {
+		reverse_proxy 127.0.0.1:4100 {
+			lb_try_duration 10s
+			header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:4100 {
+			lb_try_duration 10s
+		}
 	}
 
 	# Access log to Caddy's journal, like the other sites on this server
