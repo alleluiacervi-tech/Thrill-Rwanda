@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
 import { listTours } from "@/lib/catalogue";
 import { collections, journeyImages } from "@/lib/journeys";
+import { LIBRARY_PATH, libraryItems } from "@/lib/library";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
 import { withSharing } from "@/lib/seo";
@@ -37,6 +38,12 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: "/experiences" },
   }, "volcanoes");
 }
+
+/** The library teaser: four photographs, our own trips first. */
+const libraryPreview = [
+  ...libraryItems.filter((i) => i.kind === "photo" && i.source === "own"),
+  ...libraryItems.filter((i) => i.kind === "photo" && i.source !== "own"),
+].slice(0, 4);
 
 /** Four doors. One photograph, the product name, and the line that says what it is. */
 const ways = [
@@ -150,6 +157,47 @@ export default async function ExperiencesPage() {
       </section>
 
       <ParksBand />
+
+      {/* ------------------------------------------------- Photos & films */}
+      <section className="py-20 sm:py-28">
+        <Container wide>
+          <SectionHead
+            eyebrow="Photos & films"
+            title={
+              <>
+                See it <em>before you go</em>
+              </>
+            }
+            lede="The trails, parks, lake and city our trips go to, in photographs and short films."
+            action={
+              <Button href={LIBRARY_PATH} variant="outline">
+                Open the library
+                <ArrowRight className="size-4" aria-hidden />
+              </Button>
+            }
+          />
+          <Link
+            href={LIBRARY_PATH}
+            aria-label="Open the photo and film library"
+            className="group mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-14 lg:grid-cols-4"
+          >
+            {libraryPreview.map((item, i) => (
+              <span
+                key={item.src}
+                className={`relative block aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-bone-200 ring-1 ring-black/5 ${i % 2 ? "lg:translate-y-8" : ""}`}
+              >
+                <Image
+                  src={item.src}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 24vw, 48vw"
+                  className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.03]"
+                />
+              </span>
+            ))}
+          </Link>
+        </Container>
+      </section>
 
       {/* ------------------------------------------------- Approved offers */}
       {tours.length > 0 ? (

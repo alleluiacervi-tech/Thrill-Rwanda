@@ -23,6 +23,7 @@ const DESTINATION_PAGE: Record<string, string> = {
 import { TEMBERA, collections, journeyImages, visibleEssentials } from "@/lib/journeys";
 import { visiblePath, type Publications } from "@/lib/launch-rules";
 import { primaryNav as allPrimaryNav } from "@/lib/site";
+import { LIBRARY_PATH } from "@/lib/library";
 import { offer } from "@/lib/offer";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +37,8 @@ import { cn } from "@/lib/utils";
  *    read and comes back the moment they scroll up, or tab into it.
  *  - On desktop one highlight glides to whichever link is under the pointer,
  *    and "Tours & Experiences" opens a panel: ways to travel, where to go,
- *    the Tembera i Wacu editions and the travel essentials.
+ *    the photo and film library, the Tembera i Wacu editions and the travel
+ *    essentials.
  *  - On phones the menu is a full-screen sheet: each section with a line of
  *    context, popular places, and the two actions people come for.
  */
@@ -79,10 +81,11 @@ function useScrollState() {
 }
 
 
-/** The item that opens the panel, and the section it stays lit for. */
+/** The item that opens the panel, and the sections it stays lit for: everything it leads to. */
 const PANEL_HREF = "/experiences";
+const PANEL_SECTIONS = ["/tours", TEMBERA.href];
 const isActive = (pathname: string, href: string) =>
-  pathname.startsWith(href) || (href === PANEL_HREF && pathname.startsWith("/tours"));
+  pathname.startsWith(href) || (href === PANEL_HREF && PANEL_SECTIONS.some((p) => pathname.startsWith(p)));
 
 export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
   const site = useSite();
@@ -469,6 +472,18 @@ function ExperiencesPanel({
               </li>
             ))}
           </ul>
+          <Link
+            href={LIBRARY_PATH}
+            onClick={onNavigate}
+            className="group mt-2 flex items-center gap-3 rounded-2xl border-t border-[var(--line)] p-2 pt-3 transition-colors hover:bg-white focus-visible:bg-white"
+          >
+            <PanelThumb src={journeyImages.library} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-forest-900">Photos & films</span>
+              <span className="block truncate text-xs text-bone-600">See the places before you go</span>
+            </span>
+            <PanelArrow />
+          </Link>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -572,9 +587,12 @@ function PhoneMenu({
   }, [open, onClose]);
 
   const lead = headerAction(site.publications, pathname);
+  // Tembera i Wacu sits under Tours & Experiences, early in the rail so it is on screen without scrolling.
   const chips = [
-    ...collections.map((c) => ({ href: `/experiences/${c.slug}`, label: c.name, image: c.image })),
     { href: "/tours", label: "Tours & safaris", image: journeyImages.safari },
+    { href: TEMBERA.href, label: TEMBERA.name, image: journeyImages.tembera },
+    ...collections.map((c) => ({ href: `/experiences/${c.slug}`, label: c.name, image: c.image })),
+    { href: LIBRARY_PATH, label: "Photos & films", image: journeyImages.library },
   ];
   const extras = visibleEssentials(site.publications, site.listings.stays);
 
@@ -622,7 +640,7 @@ function PhoneMenu({
           <nav aria-label="Sections">
             <ul>
               {primaryNav.map((item, i) => {
-                const active = pathname.startsWith(item.href) || (item.href === PANEL_HREF && pathname.startsWith("/tours"));
+                const active = isActive(pathname, item.href);
                 return (
                   <li key={item.href} className="border-b border-white/10">
                     <Link

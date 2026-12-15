@@ -51,15 +51,14 @@ export const site = {
 } as const;
 
 /**
- * Primary navigation: the five front doors, in the order we sell: trips
- * (experiences, then the Tembera i Wacu editions), air tickets, then the rest. Hotels, car hire
- * and transfers are reached from the experiences panel and the footer
- * (see `essentials` in src/lib/journeys.ts).
+ * Primary navigation: the front doors, in the order we sell: trips, air
+ * tickets, then the rest. The Tembera i Wacu editions and the photo and film
+ * library sit under Tours & Experiences (its panel and the phone menu), as do
+ * hotels, car hire and transfers (see `essentials` in src/lib/journeys.ts).
  */
 /** `blurb` is the one line under each item in the phone menu. */
 export const primaryNav = [
-  { label: "Tours & Experiences", href: "/experiences", blurb: "Private, luxury, honeymoon and city journeys" },
-  { label: "Tembera i Wacu", href: "/tembera-iwacu", blurb: "All-inclusive editions across the country" },
+  { label: "Tours & Experiences", href: "/experiences", blurb: "Private journeys, safaris and the Tembera i Wacu editions" },
   { label: "Flights", href: "/flights", blurb: "Air tickets, fares checked by our Kigali desk" },
   { label: "Thrill Events & Business", href: "/events-business", blurb: "Retreats, conferences and delegation travel" },
   { label: "Groups & Schools", href: "/groups", blurb: "School trips, teams and associations" },
@@ -69,6 +68,7 @@ export const footerNav = {
   Explore: [
     { label: "Tours & Experiences", href: "/experiences" },
     { label: "Tembera i Wacu", href: "/tembera-iwacu" },
+    { label: "Trip photos & films", href: "/experiences/gallery" },
     { label: "Flights & air tickets", href: "/flights" },
     { label: "Thrill Events & Business", href: "/events-business" },
     { label: "Groups & Schools", href: "/groups" },

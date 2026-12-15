@@ -104,7 +104,7 @@ export default async function TemberaPage() {
         <Container wide className="relative grid items-end gap-12 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-16">
           <div>
           <Breadcrumbs
-            items={[{ label: TEMBERA.name }]}
+            items={[{ label: "Tours & Experiences", href: "/experiences" }, { label: TEMBERA.name }]}
             className="on-media mb-8 text-white/90"
           />
           <Eyebrow className="on-media text-sun-300">

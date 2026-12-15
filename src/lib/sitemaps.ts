@@ -6,6 +6,7 @@ import { FACT_CHANGES } from "@/lib/facts";
 import { allDestinations, routePath } from "@/lib/flight-destinations";
 import { GUIDES, resolveGuide } from "@/lib/guides";
 import { collections, TEMBERA } from "@/lib/journeys";
+import { LIBRARY_PATH, libraryItems } from "@/lib/library";
 import { visiblePath } from "@/lib/launch-rules";
 import { rwandaFilm } from "@/lib/media";
 import { getPublications } from "@/lib/publication";
@@ -60,6 +61,7 @@ async function pages(): Promise<SitemapEntry[]> {
     ...parks.map((park) => ({ path: parkPath(park), priority: 0.7, changeFrequency: "monthly" as const })),
     ...collections.map((c) => ({ path: `/experiences/${c.slug}`, priority: 0.8, changeFrequency: "weekly" as const })),
     { path: TEMBERA.href, priority: 0.9, changeFrequency: "daily" },
+    { path: LIBRARY_PATH, priority: 0.6, changeFrequency: "monthly" },
     { path: "/weddings", priority: 0.8, changeFrequency: "weekly" },
     { path: "/events-business", priority: 0.8, changeFrequency: "weekly" },
     { path: "/groups", priority: 0.8, changeFrequency: "weekly" },
@@ -182,13 +184,21 @@ async function catalogue(): Promise<SitemapEntry[]> {
 }
 
 async function media(): Promise<SitemapEntry[]> {
+  const publications = await getPublications();
   // Our own photographs, on the page that shows them (docs/PHOTO_SOURCES.md).
-  return [
+  const entries: SitemapEntry[] = [
     {
       url: url("/"),
       images: [{ loc: url(rwandaFilm.poster.landscape), title: "Rwanda, filmed on our trips", caption: rwandaFilm.alt }],
     },
+    {
+      url: url(LIBRARY_PATH),
+      images: libraryItems
+        .filter((item) => item.source === "own" && item.kind === "photo")
+        .map((item) => ({ loc: url(item.src), title: item.title, caption: item.alt })),
+    },
   ];
+  return entries.filter((e) => e.url !== url(LIBRARY_PATH) || visiblePath(LIBRARY_PATH, publications));
 }
 
 export async function sitemapEntries(name: SitemapName): Promise<SitemapEntry[]> {

@@ -3,6 +3,14 @@
 Where each photograph in `public/media/photos/` came from, so the right to use
 it can be checked before launch and again whenever a photograph is added.
 
+## The photo and film library
+
+`/experiences/gallery` shows the photographs and films listed in
+`src/lib/library.ts`, each with its credit from this file: "Our trip" only for
+Thrill Rwanda's own, Visit Rwanda and the Rwanda film named as the source.
+Venue, RwandAir and colobus photographs stay out until their reuse is
+confirmed. Add a picture there and here in the same change.
+
 ## Thrill Rwanda's own
 
 Taken on Thrill Rwanda trips. Also the source of the videos and posters in
