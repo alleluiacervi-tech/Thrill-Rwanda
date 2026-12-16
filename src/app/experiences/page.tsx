@@ -20,7 +20,8 @@ import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
 import { listTours } from "@/lib/catalogue";
 import { collections, journeyImages } from "@/lib/journeys";
-import { LIBRARY_PATH, libraryItems } from "@/lib/library";
+import { LIBRARY_PATH, type LibraryItem } from "@/lib/library";
+import { fullLibrary } from "@/lib/library-store";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
 import { withSharing } from "@/lib/seo";
@@ -40,10 +41,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** The library teaser: four photographs, our own trips first. */
-const libraryPreview = [
-  ...libraryItems.filter((i) => i.kind === "photo" && i.source === "own"),
-  ...libraryItems.filter((i) => i.kind === "photo" && i.source !== "own"),
-].slice(0, 4);
+const previewOf = (items: LibraryItem[]) =>
+  [
+    ...items.filter((i) => i.kind === "photo" && i.source === "own"),
+    ...items.filter((i) => i.kind === "photo" && i.source !== "own"),
+  ].slice(0, 4);
 
 /** Four doors. One photograph, the product name, and the line that says what it is. */
 const ways = [
@@ -65,10 +67,11 @@ const ways = [
 
 export default async function ExperiencesPage() {
   await requirePublicService("TRIP");
-  const [{ publications }, tours, nextEdition] = await Promise.all([
+  const [{ publications }, tours, nextEdition, library] = await Promise.all([
     getSite(),
     listTours(),
     listEditions(1).then((list) => list[0]).catch(() => undefined),
+    fullLibrary(),
   ]);
 
   return (
@@ -181,7 +184,7 @@ export default async function ExperiencesPage() {
             aria-label="Open the photo and film library"
             className="group mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-14 lg:grid-cols-4"
           >
-            {libraryPreview.map((item, i) => (
+            {previewOf(library).map((item, i) => (
               <span
                 key={item.src}
                 className={`relative block aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-bone-200 ring-1 ring-black/5 ${i % 2 ? "lg:translate-y-8" : ""}`}

@@ -15,22 +15,18 @@ import {
   PairWith,
   RequestSection,
 } from "@/components/journey/sections";
-import { bookHref } from "@/components/journey/editions";
-import { EditionsExplorer } from "@/components/journey/editions-explorer";
+import { bookHref, requestHref } from "@/components/journey/editions";
+import { TemberaTrips } from "@/components/journey/tembera-trips";
 import { dateParts, formatRun } from "@/lib/departure-rules";
 import { todayInRwanda } from "@/lib/flight-enquiry-schema";
 import { formatMoney } from "@/lib/utils";
 import { temberaIncludes } from "@/components/journey/tembera-band";
-import { listEditions } from "@/lib/departures";
+import { listEditions, listTemberaTrips } from "@/lib/departures";
+import { TEMBERA_WHO } from "@/lib/tembera";
 import { Button } from "@/components/ui/button";
 import { Container, Eyebrow } from "@/components/ui/primitives";
 import { TEMBERA, journeyImages, type Faq } from "@/lib/journeys";
 import { requirePublicService } from "@/lib/publication";
-import {
-  RESIDENCIES,
-  RESIDENCY_HINTS,
-  RESIDENCY_LABELS,
-} from "@/lib/residency";
 import { robotsForCount } from "@/lib/search-visibility";
 import { getSite } from "@/lib/settings";
 import { withSharing } from "@/lib/seo";
@@ -39,7 +35,7 @@ import { withSharing } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 const openDescription =
-  "Join a dated, all-inclusive edition across Rwanda. Transport, meals, stays, a guide and entries in one booking, for Rwandans, residents and visitors.";
+  "Three all-inclusive group trips across Rwanda: 3, 5 and 10 days, one fixed price each. Transport, meals, stays, a guide and entries in one booking, for Rwandans and East African residents.";
 const waitingDescription =
   "Tembera i Wacu editions are not open for booking yet. Leave your details and the desk will write when a date is scheduled.";
 
@@ -55,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const run = (bookable: boolean) => [
-  ["Choose an edition", `Pick the dates and the route that suit you, and ${bookable ? "book" : "ask for"} your place.`],
+  ["Choose a trip and a date", `Three days, five or ten, on the group dates set for each. ${bookable ? "Book" : "Ask for"} your place.`],
   ["Meet in Kigali", "Everyone gathers at one point. The guide takes it from there."],
   ["Travel together", "One vehicle, one plan, and time at every stop on the route."],
   ["Eat and stay", "Tables and rooms are already arranged. You only have to arrive."],
@@ -63,16 +59,16 @@ const run = (bookable: boolean) => [
 ] as const;
 
 const faqs: Faq[] = [
-  ["Who can join?", "Everyone. Editions are open to Rwandans, residents of East Africa and visitors from abroad. Each edition states any age or fitness requirement."],
-  ["Why are there three prices?", "Park and entry fees differ by residency, so the price does too. Choose the rate that matches your ID or passport; the operator checks it on the day."],
-  ["What does all-inclusive cover?", "Transport from Kigali and back, meals, accommodation, a guide and the entries on the plan. Each edition lists exactly what is included and what is not."],
-  ["Can I book for a group or a family?", "Yes. Book as many places as the edition has left, or ask us about a private edition for your school, team or association."],
-  ["What if I need to cancel?", "Your booking confirmation states the terms that apply to that edition. Contact the travel desk with your reference and we will explain your options."],
+  ["Who can join?", `${TEMBERA_WHO}: bring your national ID or residence permit, which the guide checks on the day. Visiting from abroad? Our private tours are planned around your dates and cover visitor park fees.`],
+  ["Is the price fixed?", "Yes. Each of the three trips has one price per person, the same for adults and children, two sharing a room. It covers everything on the plan; anything not included is listed on the trip."],
+  ["What does all-inclusive cover?", "Transport from Kigali and back, meals, accommodation, a guide and the entries on the plan. Each trip lists exactly what is included and what is not."],
+  ["Can I come with my family or a group?", "Yes. Ask for as many places as the date has left, or ask us about a private date for your school, team or association."],
+  ["What if I need to cancel?", "Your confirmation states the terms that apply. Contact the travel desk with your reference and we will explain your options."],
 ];
 
 export default async function TemberaPage() {
   await requirePublicService("TRIP");
-  const [{ publications }, editions] = await Promise.all([getSite(), listEditions()]);
+  const [{ publications }, editions, trips] = await Promise.all([getSite(), listEditions(), listTemberaTrips()]);
   // Booked online only while trips are switched to direct booking in Admin → Launch.
   const bookable = publications.TRIP === "DIRECT";
   const next = editions.find((edition) => edition.departure.seatsLeft > 0) ?? editions[0];
@@ -124,9 +120,9 @@ export default async function TemberaPage() {
             </span>
           </h1>
           <p className="on-media anim-rise mt-6 max-w-xl text-lg leading-relaxed text-white/90 [animation-delay:380ms] sm:text-xl">
-            &ldquo;{TEMBERA.meaning}.&rdquo; Dated journeys across the country
-            with transport, meals, stays and a guide in one booking. You bring
-            yourself; the rest is done.
+            &ldquo;{TEMBERA.meaning}.&rdquo; Three group trips across the country,
+            3, 5 or 10 days, with transport, meals, stays and a guide for one
+            fixed price. You bring yourself; the rest is done.
           </p>
 
           <div className="anim-rise mt-9 flex flex-wrap gap-3 [animation-delay:480ms]">
@@ -138,7 +134,7 @@ export default async function TemberaPage() {
               data-placement="SERVICE_REQUEST"
             >
               <CalendarDays className="size-4" aria-hidden />
-              See the editions
+              See the three trips
             </Button>
             <Button
               href="#request"
@@ -146,12 +142,12 @@ export default async function TemberaPage() {
               size="lg"
               className="border-white/45 text-white hover:border-bone-50 hover:bg-bone-50 hover:text-forest-950"
             >
-              {editions.length > 0 ? "Ask about a private edition" : "Tell me when the next one opens"}
+              {editions.length > 0 ? "Ask about a private date" : "Tell me when the next one opens"}
             </Button>
           </div>
 
           <ul className="anim-rise mt-12 flex flex-wrap gap-2.5 [animation-delay:580ms]">
-            {["For Rwandans", "For East African residents", "For visitors from abroad"].map(
+            {["For Rwandans", "For East African residents", "One fixed price"].map(
               (label) => (
                 <li
                   key={label}
@@ -168,7 +164,7 @@ export default async function TemberaPage() {
           {next ? (
             // The next edition, as a ticket: the campaign is live and this is the next bus.
             <Link
-              href={nextDirect ? bookHref(next) : "#editions"}
+              href={nextDirect ? bookHref(next) : requestHref(next)}
               className="anim-rise group relative block overflow-hidden rounded-[1.5rem] bg-white text-forest-950 shadow-[0_40px_80px_-36px_rgb(0_0_0/0.7)] [animation-delay:640ms]"
             >
               <div className="flex items-center justify-between bg-sun-500 px-5 py-2.5">
@@ -194,16 +190,12 @@ export default async function TemberaPage() {
                 </div>
               </div>
               <div className="relative flex items-center justify-between border-t-2 border-dashed border-bone-300 px-5 py-4">
-                {nextDirect ? (
-                  <span>
-                    <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-bone-600">From, all-inclusive</span>
-                    <span className="tnum font-display text-2xl leading-none">{formatMoney(next.tour.priceFrom, next.tour.currency)}</span>
-                  </span>
-                ) : (
-                  <span className="text-sm font-semibold text-forest-700">Price on your written quote</span>
-                )}
+                <span>
+                  <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-bone-600">Per person, all-inclusive</span>
+                  <span className="tnum font-display text-2xl leading-none">{formatMoney(next.tour.priceMinor, next.tour.currency)}</span>
+                </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-900 px-4 py-2.5 text-sm font-bold text-white transition-colors group-hover:bg-forest-800">
-                  {nextDirect ? "Book" : "See editions"}
+                  {nextDirect ? "Book" : "Request a place"}
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </span>
               </div>
@@ -219,7 +211,7 @@ export default async function TemberaPage() {
           <div className="max-w-2xl">
             <Eyebrow>One booking</Eyebrow>
             <h2 className="mt-3 text-display-sm">
-              Everything you need, <em>already in it</em>
+              Everything you need, <em>one price</em>
             </h2>
             <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
               A Tembera booking is the whole journey. There is no second
@@ -266,8 +258,8 @@ export default async function TemberaPage() {
               </p>
               <ul className="mt-6 space-y-2.5 text-sm text-forest-100">
                 {[
-                  "One price per person",
-                  "Inclusions listed on every edition",
+                  "One fixed price per person",
+                  "Inclusions listed on every trip",
                   "Exclusions stated before you pay",
                 ].map((line) => (
                   <li key={line} className="flex items-start gap-2.5">
@@ -294,7 +286,7 @@ export default async function TemberaPage() {
         <div aria-hidden className="imigongo absolute inset-0 opacity-[0.035]" />
         <Container wide className="relative">
           <div className="max-w-2xl">
-            <Eyebrow>How an edition runs</Eyebrow>
+            <Eyebrow>How a trip runs</Eyebrow>
             <h2 className="mt-3 text-display-sm">
               From your booking <em>to the road home</em>
             </h2>
@@ -324,35 +316,26 @@ export default async function TemberaPage() {
         </Container>
       </section>
 
-      {/* ---------------------------------------------------------- Editions */}
+      {/* ------------------------------------------------------- The trips */}
       <section id="editions" className="scroll-mt-24 py-20 sm:py-28">
         <Container wide>
           <div className="max-w-2xl">
-            <Eyebrow>Editions</Eyebrow>
+            <Eyebrow>The trips</Eyebrow>
             <h2 className="mt-3 text-display-sm">
-              {editions.length > 0 && !bookable ? (
-                <>
-                  Dates you can <em>join</em>
-                </>
-              ) : (
-                <>
-                  Dates you can <em>book now</em>
-                </>
-              )}
+              Three days, five or ten. <em>One price each.</em>
             </h2>
           </div>
 
-          {editions.length > 0 ? (
+          {trips.length > 0 ? (
             <>
               <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
                 {bookable
-                  ? "Choose a date, pick the rate that matches your ID and pay to secure your place."
-                  : "Choose a date and ask for a place. We confirm the price and your seat in writing."}{" "}
-                Every edition is guaranteed once enough people book; if one ever does not run, you get a full
-                refund or a free move to the next date.
+                  ? "Choose a trip and a date, and pay to secure your place."
+                  : "Choose a trip and a date and ask for a place. We confirm your seat in writing; nothing is charged by asking."}{" "}
+                A date is guaranteed once enough people join; if one ever does not run, you get a full refund or a free move to the next date.
               </p>
               <div className="mt-10 lg:mt-14">
-                <EditionsExplorer editions={editions} bookable={bookable} />
+                <TemberaTrips trips={trips} bookable={bookable} />
               </div>
             </>
           ) : (
@@ -362,13 +345,9 @@ export default async function TemberaPage() {
                   <CalendarDays className="size-6" aria-hidden />
                 </span>
                 <div>
-                  <h3 className="text-2xl leading-tight">
-                    The next editions are being scheduled
-                  </h3>
+                  <h3 className="text-2xl leading-tight">The trips are being scheduled</h3>
                   <p className="mt-2 max-w-xl text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">
-                    Dates, routes and prices appear here as soon as an edition
-                    opens for booking. Leave your details and we will tell you
-                    first.
+                    The 3, 5 and 10 day trips, their dates and prices appear here as soon as they open. Leave your details and we will tell you first.
                   </p>
                 </div>
               </div>
@@ -381,42 +360,37 @@ export default async function TemberaPage() {
         </Container>
       </section>
 
-      {/* ----------------------------------------------------------- Rates */}
+      {/* ---------------------------------------------------- Who can join */}
       <section className="on-dark relative overflow-hidden bg-forest-950 py-20 sm:py-28">
         <div aria-hidden className="contours absolute inset-0 opacity-[0.06]" />
-        <Container
-          wide
-          className="relative grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-20"
-        >
+        <Container wide className="relative grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-20">
           <div>
-            <Eyebrow>Open to everyone</Eyebrow>
+            <Eyebrow>Who can join</Eyebrow>
             <h2 className="mt-3 text-display-sm text-white">
-              Three rates, <em className="text-sun-400">one journey</em>
+              Made for <em className="text-sun-400">those who live here</em>
             </h2>
             <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-forest-100/80">
-              Park and entry fees differ by residency, so each edition is
-              priced three ways. Everyone travels together; you simply pay the
-              rate that matches your ID or passport.
+              The fixed price includes citizen and resident park fees, so Tembera i Wacu is for {TEMBERA_WHO}.
             </p>
           </div>
           <ul className="grid gap-4 sm:grid-cols-3">
-            {RESIDENCIES.map((residency, i) => (
-              <li
-                key={residency}
-                className="flex flex-col rounded-[var(--radius-card)] bg-white/[0.06] p-6 ring-1 ring-white/12"
-              >
-                <span
-                  aria-hidden
-                  className="display-italic tnum font-display text-2xl text-sun-400"
-                >
+            {[
+              ["Rwandan citizens", "Bring your national ID; the guide checks it on the day."],
+              ["East African residents", "Living in Rwanda or the region on a residence or work permit: bring your permit."],
+              ["Visiting from abroad?", "Our private tours are planned around your dates and include visitor park fees."],
+            ].map(([title, body], i) => (
+              <li key={title} className="flex flex-col rounded-[var(--radius-card)] bg-white/[0.06] p-6 ring-1 ring-white/12">
+                <span aria-hidden className="display-italic tnum font-display text-2xl text-sun-400">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-5 text-xl leading-tight text-white">
-                  {RESIDENCY_LABELS[residency]}
-                </h3>
-                <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-forest-100/75">
-                  {RESIDENCY_HINTS[residency]}
-                </p>
+                <h3 className="mt-5 text-xl leading-tight text-white">{title}</h3>
+                <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-forest-100/75">{body}</p>
+                {i === 2 ? (
+                  <Link href="/experiences/private-luxury" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-sun-300 hover:text-sun-400">
+                    Private tours
+                    <ArrowRight className="size-4" aria-hidden />
+                  </Link>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -430,12 +404,12 @@ export default async function TemberaPage() {
             Tell us where <em>you want to go</em>
           </>
         }
-        lede="Leave your details and what you would like to see. We will write when an edition opens, or plan a private one for your group."
+        lede="Leave your details and which trip you would like. We will write when its next date opens, or set a private date for your group."
         steps={[
           ["Leave your details", "Your name, how to reach you and how many places you need."],
-          ["We write when it opens", "Dates, the route, what is included and the price."],
+          ["We write when it opens", "The date, the route and what is included."],
           bookable
-            ? ["Book your place", "Choose your rate and pay to secure your seat."]
+            ? ["Book your place", "Pay the fixed price to secure your seat."]
             : ["Confirm your place", "We confirm the price and your seat in writing."],
         ]}
       >

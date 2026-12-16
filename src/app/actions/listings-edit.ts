@@ -1,4 +1,6 @@
 "use server";
+import { TEMBERA_SINGLE_PRICE } from "@/lib/tembera";
+import { temberaRefusal } from "@/lib/tembera-guard";
 
 import { revalidatePath } from "next/cache";
 import { refreshPublicCatalogue } from "@/lib/catalogue";
@@ -11,6 +13,9 @@ import type { Prisma } from "@/generated/prisma/client";
 import {
   hotelSchema,
   imageUrls,
+  currencyOf,
+  stored,
+  storedOrNull,
   roomSchema,
   tourSchema,
   tourFormInput, tourParks,
@@ -135,6 +140,7 @@ export async function updateVehicle(
     pricePerDay: formData.get("pricePerDay"),
     driverPerDay: formData.get("driverPerDay") ?? "",
     insuranceCharge: formData.get("insuranceCharge") ?? "",
+    currency: currencyOf(formData.get("currency")),
   });
   if (!parsed.success) {
     return fail("Please check the highlighted fields.", errorsFrom(parsed.error));
@@ -165,9 +171,10 @@ export async function updateVehicle(
             transmission: v.transmission,
             fuelType: v.fuelType,
             quantity: v.quantity,
-            pricePerDayMinor: v.pricePerDay,
-            driverPerDayMinor: v.driverPerDay,
-            insuranceChargeMinor: v.insuranceCharge,
+            currency: v.currency,
+            pricePerDayMinor: stored(v.pricePerDay, v.currency),
+            driverPerDayMinor: storedOrNull(v.driverPerDay, v.currency),
+            insuranceChargeMinor: storedOrNull(v.insuranceCharge, v.currency),
             features,
             images,
             isPublished: formData.get("isPublished") === "on",
@@ -205,6 +212,9 @@ export async function updateTour(
   if (!owned) return fail(notMine(scope, "tour"));
 
   const t = parsed.data;
+  const collection = tourCollection(formData.get("collection"));
+  const temberaProblem = await temberaRefusal(collection, t.durationDays, owned.id);
+  if (temberaProblem) return fail(temberaProblem, { durationDays: temberaProblem });
   const activities = toList(formData.get("activities"));
   const images = imageUrls(formData.get("images"));
 
@@ -219,10 +229,11 @@ export async function updateTour(
             destination: t.destination,
             description: t.description || null,
             pickupInfo: t.pickupInfo || null,
-          collection: tourCollection(formData.get("collection")),
+          collection,
           // Unticked boxes are absent from the form, so absence means off.
           enquiryOnly: formData.get("enquiryOnly") === "on",
-          fixedDepartures: formData.get("fixedDepartures") === "on",
+          // A Tembera trip always runs on set dates.
+          fixedDepartures: collection === "TEMBERA" || formData.get("fixedDepartures") === "on",
           itinerary: String(formData.get("itinerary") ?? "").trim().slice(0,6000),
           suitability: String(formData.get("suitability") ?? "").trim().slice(0,3000),
           inclusions: toList(formData.get("inclusions")),
@@ -233,6 +244,7 @@ export async function updateTour(
             durationDays: t.durationDays,
             maxParticipants: t.maxParticipants,
             ...tourRecordFields(t),
+            ...(collection === "TEMBERA" ? TEMBERA_SINGLE_PRICE : {}),
             activities,
             images,
           },
@@ -279,6 +291,9 @@ export async function updateHotel(
   const capacities = formData.getAll("roomCapacity");
   const quantities = formData.getAll("roomQuantity");
   const prices = formData.getAll("roomPrice");
+  const features = formData.getAll("roomFeatures");
+  // One currency for every room type of a property.
+  const roomCurrency = currencyOf(formData.get("currency"));
 
   type Row = z.infer<typeof roomSchema> & { id: string | null };
   const rows: Row[] = [];
@@ -291,6 +306,7 @@ export async function updateHotel(
       capacity: capacities[i],
       quantity: quantities[i],
       price: prices[i],
+      description: String(features[i] ?? ""),
     });
     if (!parsedRoom.success) {
       return fail(
@@ -330,7 +346,9 @@ export async function updateHotel(
                 name: r.name,
                 capacity: r.capacity,
                 quantity: r.quantity,
-                pricePerNightMinor: r.price,
+                currency: roomCurrency,
+                pricePerNightMinor: stored(r.price, roomCurrency),
+                description: r.description,
               },
             });
           } else {
@@ -340,7 +358,9 @@ export async function updateHotel(
                 name: r.name,
                 capacity: r.capacity,
                 quantity: r.quantity,
-                pricePerNightMinor: r.price,
+                currency: roomCurrency,
+                pricePerNightMinor: stored(r.price, roomCurrency),
+                description: r.description,
                 isPublished: false,
               },
               select: { id: true },

@@ -1,3 +1,4 @@
+import { comparableCents } from "@/lib/utils";
 import { requirePublicService } from "@/lib/publication";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -85,10 +86,10 @@ function applyFilters(list: CatalogueVehicle[], sp: Record<string, string>) {
 
   switch (sp.sort) {
     case "price-asc":
-      out.sort((a, b) => a.pricePerDay - b.pricePerDay);
+      out.sort((a, b) => comparableCents(a.pricePerDay, a.currency) - comparableCents(b.pricePerDay, b.currency));
       break;
     case "price-desc":
-      out.sort((a, b) => b.pricePerDay - a.pricePerDay);
+      out.sort((a, b) => comparableCents(b.pricePerDay, b.currency) - comparableCents(a.pricePerDay, a.currency));
       break;
     case "rating":
       out.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));

@@ -44,21 +44,23 @@ export default async function AdminLayout({
       ],
     },
     {
-      label: "Catalogue",
+      label: "Website content",
       items: [
         { label: "All listings", href: "/admin/listings", icon: "listings" },
-        { label: "Tours & safaris", href: "/admin/listings?kind=TOUR", icon: "tours" },
-        { label: "Hotels & rooms", href: "/admin/listings?kind=HOTEL", icon: "hotels" },
-        { label: "Vehicles", href: "/admin/listings?kind=VEHICLE", icon: "vehicles" },
-        { label: "Transfer zones", href: "/admin/transfers", icon: "transfers" },
+        { label: "Trips & tours", href: "/admin/listings?kind=TOUR", icon: "tours" },
+        { label: "Tembera editions", href: "/admin/listings?kind=TEMBERA", icon: "tours" },
+        { label: "Stays", href: "/admin/listings?kind=HOTEL", icon: "hotels" },
+        { label: "Cars", href: "/admin/listings?kind=VEHICLE", icon: "vehicles" },
         { label: "Wedding venues", href: "/admin/venues", icon: "listings" },
         { label: "Business venues", href: "/admin/business-venues", icon: "listings" },
+        { label: "Photos & films", href: "/admin/library", icon: "listings" },
       ],
     },
     {
       label: "Providers",
       items: [
         { label: "All providers", href: "/admin/providers", icon: "providers" },
+        { label: "Add a provider", href: "/admin/providers/new", icon: "providers" },
         {
           label: "Awaiting approval",
           href: "/admin/providers?status=PENDING",
@@ -99,6 +101,8 @@ export default async function AdminLayout({
         { label: "Launch controls", href: "/admin/launch", icon: "settings" },
         { label: "Search quality", href: "/admin/search", icon: "overview" },
         { label: "Settings", href: "/admin/settings", icon: "settings" },
+        // Used only when transfers are booked directly; requests do not need it.
+        { label: "Transfer price table", href: "/admin/transfers", icon: "transfers" },
       ],
     },
   ];

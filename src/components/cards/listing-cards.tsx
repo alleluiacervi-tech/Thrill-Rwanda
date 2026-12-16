@@ -147,7 +147,7 @@ export function HotelCard({
         </div>
         <ListingRating rating={hotel.rating} reviews={hotel.reviews} />
       </div>
-      <PriceFrom amount={hotel.priceFrom} unit="per night" />
+      <PriceFrom amount={hotel.priceFrom} unit="per night" currency={hotel.currency} />
     </article>
   );
 }
@@ -180,7 +180,7 @@ export function VehicleCard({
         </div>
         <ListingRating rating={vehicle.rating} reviews={vehicle.reviews} />
       </div>
-      <PriceFrom amount={vehicle.pricePerDay} unit="per day" />
+      <PriceFrom amount={vehicle.pricePerDay} unit="per day" currency={vehicle.currency} />
     </article>
   );
 }

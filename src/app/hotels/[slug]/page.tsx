@@ -181,7 +181,7 @@ export default async function HotelDetailPage({
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="tnum font-display text-2xl font-semibold">
-                        {site.publications.STAY === "DIRECT" ? formatMoney(room.pricePerNight) : "Price on request"}
+                        {site.publications.STAY === "DIRECT" ? formatMoney(room.pricePerNight, hotel.currency) : "Price on request"}
                       </p>
                       <p className="text-2xs text-[var(--ink-faint)]">
                         per night
@@ -212,6 +212,7 @@ export default async function HotelDetailPage({
             unitLabel="per night"
             priceMinor={hotel.priceFrom}
             maxGuests={hotel.maxGuests}
+            currency={hotel.currency}
             mode="ROOM"
             depositPercent={depositPercent}
             rooms={rooms.map((r) => ({ id: r.id, name: r.name, capacity: r.capacity, pricePerNight: r.pricePerNight }))}

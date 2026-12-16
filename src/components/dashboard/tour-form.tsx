@@ -1,5 +1,7 @@
 "use client";
 
+import { TEMBERA_LENGTHS, TEMBERA_WHO } from "@/lib/tembera";
+
 import * as React from "react";
 
 import Link from "next/link";
@@ -58,17 +60,34 @@ export type TourInitial = {
 export function TourForm({
   existing,
   providers,
+  defaultProviderId,
+  defaultCollection,
+  defaultDays,
   basePath = "/provider/listings",
 }: {
   existing?: TourInitial;
   /** Admin only. A provider is never given this, so never submits an owner. */
   providers?: ProviderOption[];
+  /** Preselects the owner when arriving from a provider's page. */
+  defaultProviderId?: string;
+  /** Files a new offer under a collection, e.g. TEMBERA from "New Tembera edition". */
+  defaultCollection?: string;
+  /** For a new Tembera trip: which of the three lengths. */
+  defaultDays?: number;
   /** Where Cancel and the success panel return to. */
   basePath?: string;
 }) {
   const router = useRouter();
+  // A Tembera edition runs on set dates; the success panel then leads to adding them.
+  const fixedDefault = existing ? existing.fixedDepartures : defaultCollection === "TEMBERA";
+  // Tembera i Wacu is three fixed products: one price, 3, 5 or 10 days, set dates.
+  const [collection, setCollection] = React.useState<string>(existing?.collection ?? defaultCollection ?? "");
+  const tembera = collection === "TEMBERA";
   // Dollars are stored in cents, francs as francs.
-  const [currency, setCurrency] = React.useState(existing?.currency === "RWF" ? "RWF" : "USD");
+  // Tembera editions are sold to Rwandans and East Africans, so a new one starts in francs.
+  const [currency, setCurrency] = React.useState(
+    existing ? (existing.currency === "RWF" ? "RWF" : "USD") : defaultCollection === "TEMBERA" ? "RWF" : "USD",
+  );
   const per = existing?.currency === "RWF" ? 1 : 100;
   const shown = (minor: number | null | undefined) => (minor ? minor / per : undefined);
   const [state, action, pending] = useActionState(
@@ -88,6 +107,11 @@ export function TourForm({
         }
         previewHref={`/tours/${state.slug}`}
         onDone={() => router.push(basePath)}
+        next={
+          existing
+            ? undefined
+            : { href: `${basePath}/tours/${state.id}/edit${fixedDefault ? "#departures" : ""}`, label: fixedDefault ? "Next: add dates" : "Open it to finish" }
+        }
       />
     );
   }
@@ -99,12 +123,10 @@ export function TourForm({
       <FormBanner message={state.status === "error" ? state.message : undefined} />
 
       {providers ? (
-        <ProviderSelect providers={providers} error={errors.providerId} />
+        <ProviderSelect providers={providers} defaultValue={defaultProviderId} kind="TOUR" error={errors.providerId} />
       ) : null}
 
-      <p>Offer changes require administrator review before appearing publicly.</p>
-      {([['itinerary','Day-by-day itinerary (one day per line)'],['suitability','Suitability, fitness, age and accessibility requirements'],['inclusions','Inclusions (one per line)'],['exclusions','Exclusions (one per line)']] as const).map(([name,label])=><Labelled key={name} label={label}><textarea name={name} required maxLength={6000} defaultValue={Array.isArray(existing?.[name])?(existing[name] as string[]).join("\n"):(existing?.[name] as string??"")} className={fieldCls}/></Labelled>)}
-      <Labelled label="Tour name" error={errors.name}>
+      <Labelled label="Trip name" error={errors.name}>
         <input
           name="name"
           required
@@ -118,7 +140,7 @@ export function TourForm({
         label="Collection"
         hint="Where this offer appears under Tours & Experiences. Unfiled offers appear only in the full list."
       >
-        <select name="collection" defaultValue={existing?.collection ?? ""} className={fieldCls}>
+        <select name="collection" value={collection} onChange={(e) => setCollection(e.target.value)} className={fieldCls}>
           <option value="">Unfiled</option>
           {TOUR_COLLECTIONS.map((key) => (
             <option key={key} value={key}>
@@ -128,7 +150,7 @@ export function TourForm({
         </select>
       </Labelled>
 
-      <fieldset className="space-y-3 rounded-[var(--radius-inset)] border border-[var(--line)] p-4">
+      <fieldset id="how-sold" className="scroll-mt-24 space-y-3 rounded-[var(--radius-inset)] border border-[var(--line)] p-4">
         <legend className="px-1 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
           How it is sold
         </legend>
@@ -136,7 +158,9 @@ export function TourForm({
           <input
             type="checkbox"
             name="fixedDepartures"
-            defaultChecked={existing?.fixedDepartures}
+            key={tembera ? "tembera" : "other"}
+            defaultChecked={tembera || (existing ? existing.fixedDepartures : false)}
+            disabled={tembera}
             className="mt-0.5 size-4 shrink-0 accent-forest-800"
           />
           <span>
@@ -221,8 +245,12 @@ export function TourForm({
           </datalist>
         </Labelled>
         <Labelled
-          label={`East African citizen (${currency})`}
-          hint="Whole units, per traveller. The rate used if you set no others."
+          label={tembera ? `Price per person (${currency})` : `East African citizen (${currency})`}
+          hint={
+            tembera
+              ? `One price for everyone who can join: ${TEMBERA_WHO}. Covers everything on the plan.`
+              : "Whole units, per traveller. The rate used if you set no others."
+          }
           error={errors.price}
         >
           <input
@@ -238,8 +266,8 @@ export function TourForm({
         </Labelled>
       </div>
 
-      {/* Park fees differ by residency, so most operators quote three rates. */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      {/* Park fees differ by residency, so most operators quote three rates. Tembera has one. */}
+      <div className={cn("grid gap-4 sm:grid-cols-2", tembera && "hidden")}>
         <Labelled
           label={`East African resident (${currency})`}
           hint="On a work or residence permit. Blank charges the citizen rate."
@@ -277,7 +305,7 @@ export function TourForm({
       </div>
 
       {/* Child and single rates, shown to clients as a guide; the quote or checkout confirms. */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={cn("grid gap-4 sm:grid-cols-2", tembera && "hidden")}>
         <Labelled label={`Child under 12 (${currency})`} hint="Blank: children pay the adult rate." error={errors.priceChild}>
           <input name="priceChild" type="number" min={1} step={1} defaultValue={shown(existing?.priceChildMinor)} className={cn(fieldCls, "tnum")} />
         </Labelled>
@@ -314,16 +342,30 @@ export function TourForm({
       </fieldset>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Labelled label="Duration (days)" error={errors.durationDays}>
-          <input
-            name="durationDays"
-            type="number"
-            required
-            defaultValue={existing?.durationDays ?? 3}
-            min={1}
-            max={60}
-            className={cn(fieldCls, "tnum")}
-          />
+        <Labelled
+          label={tembera ? "Which Tembera trip" : "Duration (days)"}
+          hint={tembera ? "Each length is one product; there can be only one of each." : undefined}
+          error={errors.durationDays}
+        >
+          {tembera ? (
+            <select name="durationDays" defaultValue={String(existing?.durationDays ?? defaultDays ?? 3)} className={fieldCls}>
+              {TEMBERA_LENGTHS.map((days) => (
+                <option key={days} value={days}>
+                  {days} days
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              name="durationDays"
+              type="number"
+              required
+              defaultValue={existing?.durationDays ?? 3}
+              min={1}
+              max={60}
+              className={cn(fieldCls, "tnum")}
+            />
+          )}
         </Labelled>
         <Labelled
           label="Maximum group size"
@@ -351,6 +393,35 @@ export function TourForm({
           className={cn(fieldCls, "resize-y leading-relaxed")}
         />
       </Labelled>
+
+      <fieldset className="space-y-4 rounded-[var(--radius-card)] border border-[var(--line)] p-4">
+        <legend className="px-1 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+          The trip in detail (needed for approval)
+        </legend>
+        {(
+          [
+            ["itinerary", "Day by day (one day per line)", "Day 1: Kigali to Musanze, village walk\nDay 2: Gorilla trek, return to Kigali"],
+            ["suitability", "Who it suits: fitness, ages, accessibility", "Moderate fitness. Gorilla treks are for ages 15 and over."],
+            ["inclusions", "Included (one per line)", "Transport from Kigali\nGorilla permit\nTwo nights' lodging"],
+            ["exclusions", "Not included (one per line)", "International flights\nTips\nVisa"],
+          ] as const
+        ).map(([name, label, placeholder]) => (
+          <Labelled key={name} label={label} error={errors[name]}>
+            <textarea
+              name={name}
+              required
+              rows={name === "itinerary" ? 5 : 3}
+              maxLength={6000}
+              placeholder={placeholder}
+              defaultValue={Array.isArray(existing?.[name]) ? (existing[name] as string[]).join("\n") : ((existing?.[name] as string) ?? "")}
+              className={cn(fieldCls, "resize-y leading-relaxed")}
+            />
+          </Labelled>
+        ))}
+        <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
+          Changing a trip after it is approved removes the approval until an administrator approves it again.
+        </p>
+      </fieldset>
 
       <Labelled
         label="Activities"

@@ -7,6 +7,7 @@ import { logActivity } from "@/lib/activity";
 import { requireAdmin } from "@/lib/session";
 import { layouts, meetingVenues, spaceTypes } from "@/lib/meeting-directory";
 import { venueSource } from "@/lib/venue-page";
+import { LOCAL_URL_PREFIX } from "@/lib/storage";
 
 const id = z.string().uuid().or(z.literal(""));
 const optionalLink = z.url({ protocol: /^https$/ }).max(1000).or(z.literal(""));
@@ -22,7 +23,8 @@ const venueSchema = z.object({
   kind: z.enum(["Hotel", "Convention centre"]),
   description: z.string().trim().min(10).max(600),
   source: optionalLink,
-  image: optionalLink,
+  // An uploaded photo (Cloudinary or R2 over HTTPS, or /api/uploads/ in development) or a pasted HTTPS link.
+  image: z.string().trim().max(1000).refine((v) => v === "" || /^https:\/\/\S+$/i.test(v) || v.startsWith(LOCAL_URL_PREFIX), "Use an uploaded photo or an https:// link"),
 });
 const spaceSchema = z.object({
   ...shared,
@@ -38,7 +40,7 @@ export type BusinessVenueState = { status: "idle" | "ok" | "error"; message?: st
 export async function saveBusinessVenue(_state: BusinessVenueState, form: FormData): Promise<BusinessVenueState> {
   const actor = await requireAdmin("/admin/business-venues");
   const parsed = venueSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { status: "error", message: "Check the venue name and description. Use HTTPS for website and photo URLs." };
+  if (!parsed.success) return { status: "error", message: "Check the venue name and description (10 characters or more). The website link must start with https://." };
   const input = parsed.data;
   if (input.id && !input.updatedAt) return { status: "error", message: "Reload this venue before editing." };
   const slug = input.name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

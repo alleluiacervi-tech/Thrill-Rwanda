@@ -10,6 +10,9 @@ import { providerKinds } from "@/lib/session";
 import { searchTerm } from "@/lib/table-query";
 import { Pagination } from "@/components/ui/pagination";
 import { paginate } from "@/lib/pagination";
+import Link from "next/link";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 
@@ -58,15 +61,18 @@ export default async function AdminProvidersPage({
 
   const where = {
     ...(status ? { status: status as "PENDING" } : {}),
-    ...(kind ? { kind: kind as "CAR" } : {}),
+    // `kinds` is what the guards read; older records list only `kind`.
+    ...(kind ? { OR: [{ kinds: { has: kind as "CAR" } }, { kinds: { isEmpty: true }, kind: kind as "CAR" }] } : {}),
     ...(q
       ? {
-          OR: [
+          AND: [{ OR: [
             { businessName: { contains: q, mode: "insensitive" as const } },
             { city: { contains: q, mode: "insensitive" as const } },
             { user: { email: { contains: q, mode: "insensitive" as const } } },
             { user: { fullName: { contains: q, mode: "insensitive" as const } } },
-          ],
+            { contactName: { contains: q, mode: "insensitive" as const } },
+            { contactEmail: { contains: q, mode: "insensitive" as const } },
+          ] }],
         }
       : {}),
   };
@@ -105,7 +111,13 @@ export default async function AdminProvidersPage({
               ? `${status[0]}${status.slice(1).toLowerCase()} providers`
               : "Providers"
         }
-        lede="Approve, reject or suspend. Suspending or rejecting hides all of a provider's listings."
+        lede="The partners who deliver trips, stays and cars. Add one the desk manages, approve applications, and suspend when needed: suspending or rejecting hides all of a provider's listings."
+        action={
+          <Button href="/admin/providers/new" variant="accent" size="sm">
+            <Plus className="size-4" aria-hidden />
+            Add a provider
+          </Button>
+        }
       />
 
       <StatGrid>
@@ -119,7 +131,7 @@ export default async function AdminProvidersPage({
         <TableSearch
           className="sm:w-72"
           pathname="/admin/providers"
-          placeholder="Business, city or owner"
+          placeholder="Business, town or contact"
         />
       </Toolbar>
 
@@ -158,7 +170,7 @@ export default async function AdminProvidersPage({
           body={
             status || kind
               ? "Try another filter."
-              : "Provider applications appear here."
+              : "Add the partners the desk works with, or wait for applications from the website."
           }
         />
       ) : (
@@ -179,21 +191,34 @@ export default async function AdminProvidersPage({
                     <div className="flex items-center gap-3">
                       <Monogram name={p.businessName} />
                       <div className="min-w-0">
-                        <span className="block font-medium">{p.businessName}</span>
+                        <Link href={`/admin/providers/${p.id}`} className="block font-medium hover:underline">
+                          {p.businessName}
+                        </Link>
                         <span className="block text-2xs text-[var(--ink-faint)]">
                           {KIND_LABEL[p.kind]}
                           {p.city ? ` · ${p.city}` : ""}
                         </span>
                         <span className="block text-2xs text-[var(--ink-faint)]">
                           {p.licenceNumber ? `Reg ${p.licenceNumber}` : "No registration on file"}
-                          {p.kraPin ? ` · TIN ${p.kraPin}` : ""}
+                          {p.taxId ? ` · TIN ${p.taxId}` : ""}
                         </span>
                       </div>
                     </div>
                   </Td>
                   <Td>
-                    <span className="block truncate">{p.user.fullName}</span>
-                    <span className="block truncate text-2xs text-[var(--ink-faint)]">{p.user.email}</span>
+                    {p.user ? (
+                      <>
+                        <span className="block truncate">{p.user.fullName}</span>
+                        <span className="block truncate text-2xs text-[var(--ink-faint)]">{p.user.email}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="block truncate">{p.contactName ?? p.phone ?? "No contact yet"}</span>
+                        <span className="block truncate text-2xs text-[var(--ink-faint)]">
+                          Managed by the desk{p.contactEmail ? ` · ${p.contactEmail}` : ""}
+                        </span>
+                      </>
+                    )}
                   </Td>
                   <Td className="tnum text-right">{listings}</Td>
                   <Td className="tnum text-right">{p._count.bookings}</Td>
@@ -207,6 +232,9 @@ export default async function AdminProvidersPage({
                   </Td>
                   <Td>
                     <div className="flex flex-wrap items-start gap-2">
+                      <Button href={`/admin/providers/${p.id}`} variant="quiet" size="sm">
+                        Open
+                      </Button>
                       {p.status !== "VERIFIED" && (
                         <ActionButton action={setProviderStatus} fields={{ providerId: p.id, status: "VERIFIED" }} variant="primary">
                           Approve

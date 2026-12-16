@@ -28,7 +28,7 @@ export default async function AdminTransfersPage() {
     <>
       <DashboardHead
         title="Transfer zones"
-        lede={`Fixed area prices for direct booking. ${live} of ${zones.length} zones active. Night trips (21:00–05:00) add ${NIGHT_PERCENT}%, rounded up to one USD.`}
+        lede={`Fixed area prices, used only when transfers are booked directly (Launch controls). While transfers are "request only", clients send a request and this table is not shown; the airport estimate on the request form comes from Airport pricing. ${live} of ${zones.length} zones active. Night trips (21:00–05:00) add ${NIGHT_PERCENT}%, rounded up to one USD.`}
         action={
           <div className="flex flex-wrap gap-2">
             <Button href="/admin/transfers/pricing" variant="outline">Airport pricing</Button>

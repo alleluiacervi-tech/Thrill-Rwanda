@@ -6,7 +6,8 @@ import { FACT_CHANGES } from "@/lib/facts";
 import { allDestinations, routePath } from "@/lib/flight-destinations";
 import { GUIDES, resolveGuide } from "@/lib/guides";
 import { collections, TEMBERA } from "@/lib/journeys";
-import { LIBRARY_PATH, libraryItems } from "@/lib/library";
+import { LIBRARY_PATH } from "@/lib/library";
+import { fullLibrary } from "@/lib/library-store";
 import { visiblePath } from "@/lib/launch-rules";
 import { rwandaFilm } from "@/lib/media";
 import { getPublications } from "@/lib/publication";
@@ -189,11 +190,11 @@ async function media(): Promise<SitemapEntry[]> {
   const entries: SitemapEntry[] = [
     {
       url: url("/"),
-      images: [{ loc: url(rwandaFilm.poster.landscape), title: "Rwanda, filmed on our trips", caption: rwandaFilm.alt }],
+      images: [{ loc: url(rwandaFilm.poster.landscape), title: "Rwanda in under a minute", caption: rwandaFilm.alt }],
     },
     {
       url: url(LIBRARY_PATH),
-      images: libraryItems
+      images: (await fullLibrary())
         .filter((item) => item.source === "own" && item.kind === "photo")
         .map((item) => ({ loc: url(item.src), title: item.title, caption: item.alt })),
     },

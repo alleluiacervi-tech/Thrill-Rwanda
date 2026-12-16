@@ -51,16 +51,16 @@ const filing: Record<string, string> = {
   "grand-rwanda-7-day": "PRIVATE_LUXURY",
 };
 
-/** Sample Tembera i Wacu editions. Names, routes and prices are invented for local testing. */
+/** Sample Tembera i Wacu trips (3 and 5 days, one price each). Names, routes and prices are invented for local testing. */
 const editions = [
   {
     slug: "tembera-nyungwe-kivu-weekend",
-    name: "Nyungwe & Lake Kivu Weekend",
+    name: "Nyungwe & Lake Kivu, 3 days",
     destination: "Nyungwe National Park",
-    durationDays: 2,
+    durationDays: 3,
     maxParticipants: 24,
-    // USD cents: citizen, resident, visitor.
-    prices: [12000, 16000, 28000],
+    // USD cents. Tembera has one price, so all three are the same.
+    prices: [16000, 16000, 16000],
     description:
       "Sample edition. Two days out of Kigali: the canopy walkway above Nyungwe's rainforest, then an evening on the shore of Lake Kivu.",
     images: ["/media/photos/nyungwe-canopy-walk-2.jpeg", "/media/hero/kivu.webp"],
@@ -76,13 +76,13 @@ const editions = [
   },
   {
     slug: "tembera-akagera-day",
-    name: "Akagera in a Day",
+    name: "Akagera and the East, 5 days",
     destination: "Akagera National Park",
-    durationDays: 1,
+    durationDays: 5,
     maxParticipants: 30,
-    prices: [6500, 9000, 15000],
+    prices: [42000, 42000, 42000],
     description:
-      "Sample edition. An early start from Kigali for a full day's game drive across Akagera's savannah and lakes, back in the city by evening.",
+      "Sample edition. Five days in the east: game drives across Akagera's savannah and lakes, a night by Lake Muhazi, and back to Kigali.",
     images: ["/media/photos/akagera-lioness.jpg"],
     itinerary:
       "Kigali to Akagera and back. A dawn departure, a game drive with a park guide, a packed lunch by the lake and the return to Kigali.",

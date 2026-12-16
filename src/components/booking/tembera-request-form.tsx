@@ -7,14 +7,14 @@ import { submitServiceEnquiry } from "@/app/actions/service-enquiry";
 import { useSite } from "@/components/layout/site-context";
 import { ADD_ONS, journeyForm } from "@/lib/journey-requests";
 import type { FlightEnquiryState } from "@/lib/flight-enquiry-schema";
-import { RESIDENCIES, RESIDENCY_LABELS, type Residency } from "@/lib/residency";
+import { TEMBERA_LENGTHS } from "@/lib/tembera";
 import { cn } from "@/lib/utils";
 import { Stepper } from "./flight-search-controls";
 import s from "./journey-form.module.css";
 
 const kinds = [
-  ["PUBLIC", "The next editions", BellRing],
-  ["PRIVATE", "A private edition for my group", UsersRound],
+  ["PUBLIC", "The next group dates", BellRing],
+  ["PRIVATE", "A private date for my group", UsersRound],
 ] as const;
 const places = ["Akagera", "Nyungwe", "Volcanoes & Musanze", "Lake Kivu", "Kigali", "Anywhere in Rwanda"];
 const channels = [["WHATSAPP", "WhatsApp", MessageCircle], ["EMAIL", "Email", Mail], ["PHONE", "Phone", Phone]] as const;
@@ -32,7 +32,7 @@ function nextMonths(today: string) {
 
 /**
  * "Be first to know": the Tembera request. It asks for places, months and a
- * rate rather than exact dates, because editions set their own dates. The
+ * trip (3, 5 or 10 days) rather than exact dates, because each trip has set dates. The
  * choices are written into the message so the desk reads them as one note.
  */
 export function TemberaRequestForm({ submissionKey, today, context }: { submissionKey: string; today: string; context: string }) {
@@ -43,7 +43,7 @@ export function TemberaRequestForm({ submissionKey, today, context }: { submissi
   const [party, setParty] = useState(1);
   const [where, setWhere] = useState<string[]>([]);
   const [months, setMonths] = useState<string[]>([]);
-  const [rate, setRate] = useState<Residency | "">("");
+  const [trips, setTrips] = useState<string[]>([]);
   const [addOns, setAddOns] = useState<string[]>([]);
   const [contact, setContact] = useState({ name: "", phone: "", email: "", notes: "", replyChannel: "WHATSAPP" });
   const [consent, setConsent] = useState(false);
@@ -61,9 +61,9 @@ export function TemberaRequestForm({ submissionKey, today, context }: { submissi
 
   const location = where.length === 0 || where.includes("Anywhere in Rwanda") ? "Anywhere in Rwanda" : where.join(", ");
   const message = [
-    kind === "PRIVATE" ? `A private edition for a group of ${party}.` : `Tell me when the next editions open, for ${party} ${party === 1 ? "place" : "places"}.`,
+    kind === "PRIVATE" ? `A private date for a group of ${party}.` : `Tell me when the next Tembera dates open, for ${party} ${party === 1 ? "place" : "places"}.`,
     months.length ? `Months: ${months.join(", ")}.` : "",
-    rate ? `Rate: ${RESIDENCY_LABELS[rate]}.` : "",
+    trips.length ? `Trip: ${trips.join(", ")}.` : "",
     contact.notes.trim() ? `Notes: ${contact.notes.trim()}` : "",
   ].filter(Boolean).join("\n");
 
@@ -72,11 +72,11 @@ export function TemberaRequestForm({ submissionKey, today, context }: { submissi
       <div className={s.received}>
         <p className={s.kicker}>You are on the list</p>
         <h2 ref={done} tabIndex={-1}><span lang="rw">Murakoze</span>, <em>see you on the road</em></h2>
-        <p className={s.receivedLede}>{kind === "PRIVATE" ? `A private edition for ${party}` : `${party} ${party === 1 ? "place" : "places"}`} · {location}</p>
+        <p className={s.receivedLede}>{kind === "PRIVATE" ? `A private date for ${party}` : `${party} ${party === 1 ? "place" : "places"}`} · {location}</p>
         <p className={s.receivedBody}>
           {kind === "PRIVATE"
             ? "Our desk will come back with a route, dates and a written price for your group."
-            : "We will write as soon as an edition opens that matches what you asked for, with the dates, the route, what is included and the price."}
+            : "We will write as soon as a date opens for the trip you asked about, with the route and what is included."}
         </p>
         <div className={s.reference}><span>Your reference</span><strong>{state.reference}</strong></div>
       </div>
@@ -143,14 +143,17 @@ export function TemberaRequestForm({ submissionKey, today, context }: { submissi
           </fieldset>
 
           <fieldset className={s.group}>
-            <legend>Your rate <small>optional, it sets the price we quote</small></legend>
+            <legend>Which trip <small>optional, choose any</small></legend>
             <div className={s.chips}>
-              {RESIDENCIES.map((residency) => (
-                <label key={residency}>
-                  <input type="radio" name="rateChoice" checked={rate === residency} onChange={() => setRate(residency)} />
-                  <span>{RESIDENCY_LABELS[residency]}</span>
-                </label>
-              ))}
+              {TEMBERA_LENGTHS.map((days) => {
+                const label = `${days} days`;
+                return (
+                  <label key={days}>
+                    <input type="checkbox" name="tripChoice" checked={trips.includes(label)} onChange={() => setTrips((t) => flip(t, label))} />
+                    <span>{label}</span>
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
 
@@ -216,7 +219,7 @@ export function TemberaRequestForm({ submissionKey, today, context }: { submissi
       <footer className={s.foot}>
         <p className={s.footNote}>Nothing is booked or charged by sending this.</p>
         <button type="submit" className={s.next} disabled={pending}>
-          {pending ? "Sending…" : kind === "PRIVATE" ? "Plan our edition" : "Tell me first"} {pending ? null : <ArrowRight size={17} aria-hidden />}
+          {pending ? "Sending…" : kind === "PRIVATE" ? "Plan our date" : "Tell me first"} {pending ? null : <ArrowRight size={17} aria-hidden />}
         </button>
       </footer>
     </form>

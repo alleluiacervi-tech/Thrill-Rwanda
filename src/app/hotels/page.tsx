@@ -1,3 +1,4 @@
+import { comparableCents } from "@/lib/utils";
 import { requirePublicService } from "@/lib/publication";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -88,10 +89,10 @@ function applyFilters(list: CatalogueHotel[], sp: Record<string, string>) {
 
   switch (sp.sort) {
     case "price-asc":
-      out.sort((a, b) => a.priceFrom - b.priceFrom);
+      out.sort((a, b) => comparableCents(a.priceFrom, a.currency) - comparableCents(b.priceFrom, b.currency));
       break;
     case "price-desc":
-      out.sort((a, b) => b.priceFrom - a.priceFrom);
+      out.sort((a, b) => comparableCents(b.priceFrom, b.currency) - comparableCents(a.priceFrom, a.currency));
       break;
     case "rating":
       out.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));

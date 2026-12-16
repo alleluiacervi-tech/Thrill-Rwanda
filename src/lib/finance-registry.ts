@@ -70,7 +70,14 @@ export async function saveSupplier(actorId: string, raw: SupplierInput) {
     void _id;
     void _version;
     void _verified;
-    const data = { ...values, nextReviewAt };
+    if (values.providerId) {
+      const taken = await tx.supplier.findFirst({
+        where: { providerId: values.providerId, ...(old ? { id: { not: old.id } } : {}) },
+        select: { name: true },
+      });
+      if (taken) throw new FinanceError(`That provider is already linked to ${taken.name}.`);
+    }
+    const data = { ...values, providerId: values.providerId || null, nextReviewAt };
     let id: string;
     if (old) {
       const changed = await tx.supplier.updateMany({

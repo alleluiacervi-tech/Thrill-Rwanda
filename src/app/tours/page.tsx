@@ -1,3 +1,4 @@
+import { comparableCents } from "@/lib/utils";
 import { requirePublicService } from "@/lib/publication";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -99,20 +100,20 @@ function applyFilters(list: CatalogueTour[], sp: Record<string, string>) {
   if (sp.duration === "long") out = out.filter((t) => t.durationDays >= 4);
 
   if (sp.budget === "under-500")
-    out = out.filter((t) => t.priceFrom < 50_000);
+    out = out.filter((t) => comparableCents(t.priceFrom, t.currency) < 50_000);
   if (sp.budget === "500-1500")
     out = out.filter(
-      (t) => t.priceFrom >= 50_000 && t.priceFrom <= 150_000,
+      (t) => comparableCents(t.priceFrom, t.currency) >= 50_000 && comparableCents(t.priceFrom, t.currency) <= 150_000,
     );
   if (sp.budget === "over-1500")
-    out = out.filter((t) => t.priceFrom > 150_000);
+    out = out.filter((t) => comparableCents(t.priceFrom, t.currency) > 150_000);
 
   switch (sp.sort) {
     case "price-asc":
-      out.sort((a, b) => a.priceFrom - b.priceFrom);
+      out.sort((a, b) => comparableCents(a.priceFrom, a.currency) - comparableCents(b.priceFrom, b.currency));
       break;
     case "price-desc":
-      out.sort((a, b) => b.priceFrom - a.priceFrom);
+      out.sort((a, b) => comparableCents(b.priceFrom, b.currency) - comparableCents(a.priceFrom, a.currency));
       break;
     case "rating":
       out.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));

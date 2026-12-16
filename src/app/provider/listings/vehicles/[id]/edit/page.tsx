@@ -23,7 +23,7 @@ export default async function EditVehiclePage({
     select: {
       id: true, make: true, model: true, year: true, category: true,
       seats: true, transmission: true, fuelType: true, quantity: true,
-      pricePerDayMinor: true, driverPerDayMinor: true, insuranceChargeMinor: true,
+      pricePerDayMinor: true, driverPerDayMinor: true, insuranceChargeMinor: true, currency: true,
         features: true, images: true, isPublished: true,
     },
   });

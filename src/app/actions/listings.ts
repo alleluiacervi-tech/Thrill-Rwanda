@@ -9,6 +9,9 @@ import { isTourCollection } from "@/lib/journey-requests";
 import {
   hotelSchema,
   imageUrls,
+  currencyOf,
+  stored,
+  storedOrNull,
   roomSchema,
   toList,
   tourSchema,
@@ -19,6 +22,8 @@ import {
 } from "@/lib/listing-schemas";
 import { ListingOwnerError, resolveListingOwner } from "@/lib/session";
 import { slugify } from "@/lib/utils";
+import { TEMBERA_SINGLE_PRICE } from "@/lib/tembera";
+import { temberaRefusal } from "@/lib/tembera-guard";
 import { logActivityAsCurrentUser } from "@/lib/activity";
 
 /**
@@ -96,6 +101,7 @@ export async function createVehicle(
     pricePerDay: formData.get("pricePerDay"),
     driverPerDay: formData.get("driverPerDay") ?? "",
     insuranceCharge: formData.get("insuranceCharge") ?? "",
+    currency: currencyOf(formData.get("currency")),
   });
 
   if (!parsed.success) {
@@ -125,9 +131,10 @@ export async function createVehicle(
           transmission: v.transmission,
           fuelType: v.fuelType,
           quantity: v.quantity,
-          pricePerDayMinor: v.pricePerDay,
-          driverPerDayMinor: v.driverPerDay,
-          insuranceChargeMinor: v.insuranceCharge,
+          currency: v.currency,
+          pricePerDayMinor: stored(v.pricePerDay, v.currency),
+          driverPerDayMinor: storedOrNull(v.driverPerDay, v.currency),
+          insuranceChargeMinor: storedOrNull(v.insuranceCharge, v.currency),
           features,
           images,
           // Draft unless "Available for rental" was ticked. See rule 2 above.
@@ -189,6 +196,9 @@ export async function createTour(
   }
 
   const t = parsed.data;
+  const collection = tourCollection(formData.get("collection"));
+  const temberaProblem = await temberaRefusal(collection, t.durationDays);
+  if (temberaProblem) return fail(temberaProblem, { durationDays: temberaProblem });
   const activities = toList(formData.get("activities"));
   const images = imageUrls(formData.get("images"));
 
@@ -207,10 +217,11 @@ export async function createTour(
           destination: t.destination,
           description: t.description || null,
           pickupInfo: t.pickupInfo || null,
-          collection: tourCollection(formData.get("collection")),
+          collection,
           // Unticked boxes are absent from the form, so absence means off.
           enquiryOnly: formData.get("enquiryOnly") === "on",
-          fixedDepartures: formData.get("fixedDepartures") === "on",
+          // A Tembera trip always runs on set dates.
+          fixedDepartures: collection === "TEMBERA" || formData.get("fixedDepartures") === "on",
           itinerary: String(formData.get("itinerary") ?? "").trim().slice(0,6000),
           suitability: String(formData.get("suitability") ?? "").trim().slice(0,3000),
           inclusions: toList(formData.get("inclusions")),
@@ -221,6 +232,7 @@ export async function createTour(
           durationDays: t.durationDays,
           maxParticipants: t.maxParticipants,
           ...tourRecordFields(t),
+            ...(collection === "TEMBERA" ? TEMBERA_SINGLE_PRICE : {}),
           activities,
           images,
         },
@@ -294,6 +306,9 @@ export async function createHotel(
   const capacities = formData.getAll("roomCapacity");
   const quantities = formData.getAll("roomQuantity");
   const prices = formData.getAll("roomPrice");
+  const features = formData.getAll("roomFeatures");
+  // One currency for every room type of a property.
+  const roomCurrency = currencyOf(formData.get("currency"));
 
   const rooms: z.infer<typeof roomSchema>[] = [];
   for (let i = 0; i < names.length; i++) {
@@ -305,6 +320,7 @@ export async function createHotel(
       capacity: capacities[i],
       quantity: quantities[i],
       price: prices[i],
+      description: String(features[i] ?? ""),
     });
     if (!parsedRoom.success) {
       const first = parsedRoom.error.issues[0];
@@ -355,7 +371,9 @@ export async function createHotel(
             name: r.name,
             capacity: r.capacity,
             quantity: r.quantity,
-            pricePerNightMinor: r.price,
+            currency: roomCurrency,
+            pricePerNightMinor: stored(r.price, roomCurrency),
+                description: r.description,
             isPublished: false,
           },
           select: { id: true },

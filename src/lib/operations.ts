@@ -1,3 +1,4 @@
+import { LIVE_PROVIDER } from "@/lib/provider-rules";
 import { createHash, randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import {
@@ -222,7 +223,7 @@ export function offerContentHash(tour: unknown) {
     const providerActive =
       tour.provider.status === "VERIFIED" &&
       !!(await tx.provider.findFirst({
-        where: { id: tour.providerId, user: { isActive: true } },
+        where: { id: tour.providerId, ...LIVE_PROVIDER },
         select: { id: true },
       }));
     const missing = offerApprovalGaps(tour, providerActive);

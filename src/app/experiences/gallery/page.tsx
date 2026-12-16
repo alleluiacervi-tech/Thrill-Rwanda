@@ -5,7 +5,8 @@ import { FeaturedFilm, MediaLibrary, type Kind } from "@/components/library/medi
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
-import { featuredFilm, LIBRARY_PATH, libraryItems, libraryPlaces, type LibraryPlace } from "@/lib/library";
+import { featuredFilm, LIBRARY_PATH, libraryPlaces, type LibraryPlace } from "@/lib/library";
+import { fullLibrary } from "@/lib/library-store";
 import { reelJsonLd, reels, rwandaFilm } from "@/lib/media";
 import { offer } from "@/lib/offer";
 import { requirePublicService } from "@/lib/publication";
@@ -26,7 +27,7 @@ type Search = Promise<{ type?: string; place?: string }>;
 
 export default async function GalleryPage({ searchParams }: { searchParams: Search }) {
   await requirePublicService("TRIP");
-  const [{ publications }, query] = await Promise.all([getSite(), searchParams]);
+  const [{ publications }, query, libraryItems] = await Promise.all([getSite(), searchParams, fullLibrary()]);
   const { tripAction, tripDirect } = offer(publications);
   const initialKind: Kind = query.type === "photos" ? "photo" : query.type === "films" ? "film" : "all";
   const initialPlace = libraryPlaces.some((p) => p.id === query.place) ? (query.place as LibraryPlace) : null;

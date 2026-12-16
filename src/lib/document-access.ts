@@ -45,7 +45,7 @@ export async function readPrivateDocument(actorId: string, id: string) {
     if (
       !canViewDocuments(actor, {
         customerId: b.customerId,
-        providerUserId: b.provider.userId,
+        providerUserId: b.provider.userId ?? "",
       }) ||
       (actor.id === b.provider.userId &&
         actor.role !== "ADMIN" &&

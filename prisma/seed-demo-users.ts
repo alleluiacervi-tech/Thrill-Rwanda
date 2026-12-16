@@ -145,7 +145,7 @@ async function create() {
     // deleteMany, not delete: the email filter is a guard, and `delete`
     // only accepts unique fields. This removes the placeholder owner and
     // nothing else — a real account with bookings is never matched.
-    await db.user.deleteMany({
+    if (previousOwner) await db.user.deleteMany({
       where: {
         id: previousOwner,
         email: { endsWith: "@providers.thrillrwanda.test" },

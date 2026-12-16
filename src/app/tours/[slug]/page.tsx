@@ -1,3 +1,4 @@
+import { TEMBERA_WHO } from "@/lib/tembera";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Check, Clock3, MapPin, ShieldCheck, Users, X } from "lucide-react";
@@ -274,6 +275,19 @@ export default async function TourDetailPage({
                   Real footage from a Thrill Rwanda trip, not stock: what you will see on this one.
                 </p>
               </div>
+            </section>
+          ) : null}
+
+          {tembera ? (
+            <section className="mt-16">
+              <Eyebrow>Tembera i Wacu</Eyebrow>
+              <h2 className="mt-5 text-3xl">One fixed price, {formatMoney(tour.priceMinor, tour.currency)} per person</h2>
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)]">
+                Everything on the plan is included. This trip is for {TEMBERA_WHO}: bring your national ID or residence permit,
+                which the guide checks on the day. Visiting from abroad?{" "}
+                <Link href="/experiences/private-luxury" className="font-semibold text-forest-800 hover:underline">Our private tours</Link> are
+                planned around your dates.
+              </p>
             </section>
           ) : null}
 

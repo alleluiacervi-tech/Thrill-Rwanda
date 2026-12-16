@@ -268,7 +268,9 @@ export async function FinancialWorkspace({
               external,
               amount,
             ],
-            "Record the complete agreed supplier payable, including applicable supplier charges. No public supplier claim is created.",
+            supplierOptions.length
+              ? "Record the complete agreed supplier payable, including applicable supplier charges. No public supplier claim is created."
+              : `No approved supplier takes ${currency} yet. Add or approve one in the supplier register (Suppliers in the menu), then reload this page. No public supplier claim is created.`,
           )}
           {!!commitments.length && (
             <>

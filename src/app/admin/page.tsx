@@ -82,6 +82,24 @@ export default async function AdminOverviewPage({
         }
       />
 
+      {/* The everyday content jobs, one click from the start page. */}
+      <nav aria-label="Add to the website" className="mb-6 flex flex-wrap items-center gap-2 text-sm">
+        <span className="mr-1 text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">Add</span>
+        {[
+          { href: "/admin/listings/new/tours", label: "Trip" },
+          { href: "/admin/listings/new/tours?collection=TEMBERA", label: "Tembera edition" },
+          { href: "/admin/listings/new/hotels", label: "Stay" },
+          { href: "/admin/listings/new/vehicles", label: "Car" },
+          { href: "/admin/venues/new", label: "Wedding venue" },
+          { href: "/admin/providers/new", label: "Provider" },
+          { href: "/admin/library", label: "Photo" },
+        ].map((l) => (
+          <Link key={l.href} href={l.href} className="inline-flex h-8 items-center rounded-full border border-[var(--line)] px-3.5 text-xs font-medium hover:border-forest-700 hover:text-forest-800">
+            {l.label}
+          </Link>
+        ))}
+      </nav>
+
       {/* Tier 1: the four numbers. */}
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <li>
