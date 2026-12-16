@@ -238,6 +238,7 @@ export const supplierSchema = z
     version: z.coerce.number().int().min(0).default(0),
     name: z.string().trim().min(2).max(160),
     category: z.enum(SUPPLIER_CATEGORIES),
+    providerId: z.uuid().or(z.literal("")).default(""),
     contact: z.string().trim().min(5).max(500),
     escalation: z.string().trim().min(5).max(500),
     serviceArea: z.string().trim().min(2).max(500),

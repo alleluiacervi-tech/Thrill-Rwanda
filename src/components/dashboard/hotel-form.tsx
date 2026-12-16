@@ -38,6 +38,7 @@ export type HotelInitial = {
     quantity: number;
     pricePerNightMinor: number;
     currency?: string;
+    description?: string | null;
   }[];
 };
 
@@ -56,6 +57,7 @@ type RoomRow = {
   capacity: number;
   quantity: number;
   price: number | "";
+  features: string;
 };
 
 const blankRoom = (key: number): RoomRow => ({
@@ -65,6 +67,7 @@ const blankRoom = (key: number): RoomRow => ({
   capacity: 2,
   quantity: 1,
   price: "",
+  features: "",
 });
 
 export function HotelForm({
@@ -103,6 +106,8 @@ export function HotelForm({
           capacity: r.capacity,
           quantity: r.quantity,
           price: r.pricePerNightMinor / (r.currency === "RWF" ? 1 : 100),
+          // Stored as "Double bed · Lake view", the way the public room card reads it.
+          features: (r.description ?? "").split("·").map((f) => f.trim()).filter(Boolean).join(", "),
         }))
       : [blankRoom(0)],
   );
@@ -295,6 +300,16 @@ export function HotelForm({
                 />
               </Labelled>
             </div>
+
+            <Labelled label="In the room" hint="Comma separated. Shown on the room card, e.g. King bed, Lake view, Private terrace.">
+              <input
+                name="roomFeatures"
+                defaultValue={room.features}
+                maxLength={300}
+                placeholder="King bed, Lake view, Private terrace"
+                className={fieldCls}
+              />
+            </Labelled>
           </div>
         ))}
 

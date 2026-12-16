@@ -88,8 +88,10 @@ export async function POST(request: Request) {
   }
 }
 
-/** Advertises the limits so the client doesn't hardcode a second copy. */
+/** Advertises the limits so the client doesn't hardcode a second copy. Signed-in team and providers only. */
 export async function GET() {
+  const session = await getSession();
+  if (!session?.user) return bad(401, "Sign in to upload images.");
   return NextResponse.json({
     driver: storageDriver(),
     maxBytes: MAX_UPLOAD_BYTES,

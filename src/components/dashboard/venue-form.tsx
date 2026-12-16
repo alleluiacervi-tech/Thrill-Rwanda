@@ -146,7 +146,9 @@ export function VenueForm({ existing }: { existing?: VenueInitial }) {
         />
       </Labelled>
 
-      <ImageUploader defaultValue={existing?.images} />
+      <div id="photos" className="scroll-mt-24">
+        <ImageUploader defaultValue={existing?.images} />
+      </div>
 
       <p className="flex items-start gap-3 rounded-[var(--radius-inset)] border border-[var(--line)] bg-[var(--paper-sunken)] p-4 text-2xs leading-relaxed text-[var(--ink-muted)]">
         <Info className="mt-px size-4 shrink-0 text-clay-700" />

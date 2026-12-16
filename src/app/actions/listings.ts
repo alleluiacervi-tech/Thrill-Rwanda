@@ -299,6 +299,7 @@ export async function createHotel(
   const capacities = formData.getAll("roomCapacity");
   const quantities = formData.getAll("roomQuantity");
   const prices = formData.getAll("roomPrice");
+  const features = formData.getAll("roomFeatures");
   // One currency for every room type of a property.
   const roomCurrency = currencyOf(formData.get("currency"));
 
@@ -312,6 +313,7 @@ export async function createHotel(
       capacity: capacities[i],
       quantity: quantities[i],
       price: prices[i],
+      description: String(features[i] ?? ""),
     });
     if (!parsedRoom.success) {
       const first = parsedRoom.error.issues[0];
@@ -364,6 +366,7 @@ export async function createHotel(
             quantity: r.quantity,
             currency: roomCurrency,
             pricePerNightMinor: stored(r.price, roomCurrency),
+                description: r.description,
             isPublished: false,
           },
           select: { id: true },

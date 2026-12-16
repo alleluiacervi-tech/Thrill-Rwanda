@@ -17,9 +17,12 @@ type Pending = { key: string; name: string };
 export function ImageUploader({
   name = "images",
   defaultValue = [],
+  max = MAX_IMAGES,
 }: {
   name?: string;
   defaultValue?: string[];
+  /** Most photos this field takes; 1 for a single picture. */
+  max?: number;
 }) {
   const [urls, setUrls] = React.useState<string[]>(defaultValue);
   const [pending, setPending] = React.useState<Pending[]>([]);
@@ -29,7 +32,7 @@ export function ImageUploader({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const seq = React.useRef(0);
 
-  const room = MAX_IMAGES - urls.length - pending.length;
+  const room = max - urls.length - pending.length;
 
   React.useEffect(() => {
     const controller = new AbortController();
@@ -48,7 +51,7 @@ export function ImageUploader({
 
     const batch = files.slice(0, Math.max(0, room));
     if (files.length > batch.length) {
-      setError(`You can attach up to ${MAX_IMAGES} images.`);
+      setError(`You can attach up to ${max} images.`);
     }
 
     await Promise.all(
@@ -97,7 +100,7 @@ export function ImageUploader({
     }
     setError(null);
     setUrls((u) =>
-      u.includes(value) || u.length >= MAX_IMAGES ? u : [...u, value],
+      u.includes(value) || u.length >= max ? u : [...u, value],
     );
     return true;
   }
@@ -146,15 +149,14 @@ export function ImageUploader({
           .
         </p>
         <p className="mt-1 text-2xs text-[var(--ink-faint)]">
-          JPEG, PNG, WebP or AVIF · up to 6 MB each · {MAX_IMAGES} maximum. The
-          first photo is the cover.
+          JPEG, PNG, WebP or AVIF · up to 6 MB each · {max === 1 ? "one photo" : `${max} maximum. The first photo is the cover.`}
         </p>
 
         <input
           ref={inputRef}
           type="file"
           accept={ACCEPT}
-          multiple
+          multiple={max > 1}
           hidden
           onChange={(e) => {
             void upload(Array.from(e.target.files ?? []));

@@ -156,7 +156,7 @@ export default async function AdminEditListingPage({
         orderBy: [{ name: "asc" }, { id: "asc" }],
         select: {
           id: true, name: true, capacity: true, quantity: true, currency: true,
-          pricePerNightMinor: true, isPublished: true,
+          pricePerNightMinor: true, isPublished: true, description: true,
         },
       },
     },

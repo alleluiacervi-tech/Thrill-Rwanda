@@ -19,12 +19,13 @@ import { PARKS_PATH } from "@/lib/national-parks";
 
 export const LIBRARY_PATH = "/experiences/gallery";
 
-export type LibrarySource = "own" | "visit-rwanda" | "film";
+export type LibrarySource = "own" | "visit-rwanda" | "film" | "credited";
 
 export const sourceLabel: Record<LibrarySource, string> = {
   own: "Taken on a Thrill Rwanda trip",
   "visit-rwanda": "Photograph: Visit Rwanda",
   film: "From the Rwanda film, footage by Visit Rwanda",
+  credited: "Photograph used with permission",
 };
 
 /** The places a visitor can filter by, each with the page that sells trips there. */
@@ -49,6 +50,8 @@ type Base = {
   /** Shown under the title, e.g. the park's full name. */
   where: string;
   source: LibrarySource;
+  /** Whose photograph, for a "credited" one added from the dashboard. */
+  credit?: string;
   width: number;
   height: number;
 };
@@ -156,7 +159,13 @@ export const libraryItems: LibraryItem[] = [
 ];
 
 /** The credit line for one item: "filmed" for a film, "taken" for a photograph. */
-export const creditFor = (item: { kind: "photo" | "film"; source: LibrarySource }) =>
-  item.kind === "film" && item.source === "own" ? "Filmed on a Thrill Rwanda trip" : sourceLabel[item.source];
+export const creditFor = (item: { kind: "photo" | "film"; source: LibrarySource; credit?: string }) =>
+  item.kind === "film" && item.source === "own"
+    ? "Filmed on a Thrill Rwanda trip"
+    : item.source === "credited" && item.credit
+      ? `Photograph: ${item.credit}`
+      : sourceLabel[item.source];
+
+export const isLibraryPlace = (value: unknown): value is LibraryPlace => libraryPlaces.some((p) => p.id === value);
 
 export const placeFor = (id: LibraryPlace | undefined) => libraryPlaces.find((p) => p.id === id);

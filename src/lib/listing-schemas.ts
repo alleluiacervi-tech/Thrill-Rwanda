@@ -187,6 +187,12 @@ export const roomSchema = z.object({
   capacity: z.coerce.number().int().min(1, "Sleeps at least one").max(30),
   quantity: z.coerce.number().int().min(1, "At least one room").max(500),
   price: wholeAmount,
+  // Typed comma separated; stored "King bed · Lake view", the way the public room card splits it.
+  description: z
+    .string()
+    .max(300)
+    .default("")
+    .transform((v) => v.split(/[,\n·]/).map((f) => f.trim()).filter(Boolean).join(" · ") || null),
 });
 
 

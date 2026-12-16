@@ -112,8 +112,18 @@ export function vehicleVisibility(
   return result([serviceCheck(publications.TRANSPORT, "Car hire and transfers"), providerCheck(provider), publishedCheck(vehicle.isPublished, "car")]);
 }
 
-export function venueVisibility(venue: { isPublished: boolean }, publications: Publications): Visibility {
-  return result([serviceCheck(publications.EVENT, "Events and weddings"), publishedCheck(venue.isPublished, "venue")]);
+export function venueVisibility(
+  venue: { isPublished: boolean; images: string[]; description: string },
+  publications: Publications,
+): Visibility {
+  const photos = venue.images.length > 0;
+  const described = venue.description.trim().length >= 20;
+  return result([
+    serviceCheck(publications.EVENT, "Weddings and events"),
+    { label: photos ? "Has photos" : "Add at least one photo", ok: photos, fix: photos ? undefined : { kind: "anchor", href: "#photos", label: "Add photos below" } },
+    { label: described ? "Has a description" : "Write a description (20 characters or more)", ok: described },
+    { ...publishedCheck(venue.isPublished, "venue"), fix: venue.isPublished || !photos || !described ? undefined : { kind: "publish" } },
+  ]);
 }
 
 /** The provider fields the checks read, from a Prisma row that selected `status`, `userId` and `user.isActive`. */

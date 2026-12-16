@@ -1,5 +1,6 @@
 "use client";
 
+import { ImageUploader } from "@/components/dashboard/image-uploader";
 import { useActionState } from "react";
 import { saveBusinessVenue, saveBusinessVenueSpace, type BusinessVenueState } from "@/app/actions/business-venue-catalogue";
 import { layouts, spaceTypes } from "@/lib/meeting-directory";
@@ -48,9 +49,10 @@ export function BusinessVenueForm(props:
             <label className={label}>Official venue website (optional)
               <input className={fieldCls} name="source" type="url" maxLength={1000} defaultValue={venue?.source ?? ""} />
             </label>
-            <label className={label}>Approved photo URL (optional)
-              <input className={fieldCls} name="image" type="url" maxLength={1000} defaultValue={venue?.image ?? ""} />
-            </label>
+            <div className={label}>
+              Photo (optional; use one you have permission for)
+              <ImageUploader name="image" max={1} defaultValue={venue?.image ? [venue.image] : []} />
+            </div>
           </>
         ) : (
           <>
