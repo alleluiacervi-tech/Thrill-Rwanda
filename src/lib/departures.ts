@@ -10,6 +10,8 @@ import {
 import { getPublications } from "@/lib/publication";
 import { imageFor } from "@/lib/images";
 import { lowestRate } from "@/lib/residency";
+import { LIVE_PROVIDER } from "@/lib/provider-rules";
+import { TEMBERA_LENGTHS } from "@/lib/tembera";
 
 /**
  * Dated departures: reading them for the public pages and the booking panel.
@@ -113,7 +115,12 @@ export type Edition = {
  * under the Tembera collection that run on fixed departures. Empty while
  * trips are hidden or no edition has been scheduled.
  */
-export async function listEditions(limit = 12): Promise<Edition[]> {
+/**
+ * The live Tembera i Wacu products: approved, published tours filed under
+ * the campaign, on set dates, one per length (3, 5 or 10 days; the oldest
+ * wins if two share a length), with their upcoming departures.
+ */
+async function liveTemberaTours() {
   if ((await getPublications()).TRIP === "HIDDEN") return [];
   const tours = await db.tour.findMany({
     where: {
@@ -121,8 +128,8 @@ export async function listEditions(limit = 12): Promise<Edition[]> {
       fixedDepartures: true,
       isPublished: true,
       offerApproval: { not: null },
-      provider: { status: "VERIFIED" },
-      departures: { some: { startsOn: { gte: today() } } },
+      durationDays: { in: [...TEMBERA_LENGTHS] },
+      provider: LIVE_PROVIDER,
     },
     include: {
       departures: {
@@ -131,39 +138,71 @@ export async function listEditions(limit = 12): Promise<Edition[]> {
         select: { id: true, startsOn: true, note: true },
       },
     },
+    orderBy: { createdAt: "asc" },
   });
-  if (tours.length === 0) return [];
+  const seen = new Set<number>();
+  return tours.filter((t) => (seen.has(t.durationDays) ? false : (seen.add(t.durationDays), true)));
+}
 
+type LiveTour = Awaited<ReturnType<typeof liveTemberaTours>>[number];
+
+function editionTour(tour: LiveTour): Edition["tour"] {
+  return {
+    slug: tour.slug,
+    name: tour.name,
+    destination: tour.destination,
+    durationDays: tour.durationDays,
+    summary: tour.description ?? "",
+    image: tour.images[0] ?? imageFor("tour", tour.slug),
+    priceMinor: tour.priceMinor,
+    priceResidentMinor: tour.priceResidentMinor,
+    priceNonResidentMinor: tour.priceNonResidentMinor,
+    priceFrom: lowestRate(tour),
+    currency: tour.currency,
+    minToRun: tour.minToRun,
+    inclusions: tour.inclusions,
+    enquiryOnly: tour.enquiryOnly,
+  };
+}
+
+async function inventoryForTours(tours: LiveTour[]) {
   const starts = tours.flatMap((t) => t.departures.map((d) => d.startsOn.getTime()));
+  if (!starts.length) return new Map<string, Map<string, DayInventory>>();
   const longest = Math.max(...tours.map((t) => t.durationDays));
-  const inventory = await inventoryFor(
+  return inventoryFor(
     tours.map((t) => t.id),
     new Date(Math.min(...starts)),
     addDays(new Date(Math.max(...starts)), longest),
   );
+}
 
+/** Every upcoming Tembera departure, soonest first. Empty while trips are hidden or nothing is scheduled. */
+export async function listEditions(limit = 12): Promise<Edition[]> {
+  const tours = (await liveTemberaTours()).filter((t) => t.departures.length > 0);
+  if (tours.length === 0) return [];
+  const inventory = await inventoryForTours(tours);
   return tours
     .flatMap((tour) =>
       tour.departures.map((row) => ({
         departure: toDeparture(row, tour, inventory.get(tour.id)),
-        tour: {
-          slug: tour.slug,
-          name: tour.name,
-          destination: tour.destination,
-          durationDays: tour.durationDays,
-          summary: tour.description ?? "",
-          image: tour.images[0] ?? imageFor("tour", tour.slug),
-          priceMinor: tour.priceMinor,
-          priceResidentMinor: tour.priceResidentMinor,
-          priceNonResidentMinor: tour.priceNonResidentMinor,
-          priceFrom: lowestRate(tour),
-          currency: tour.currency,
-          minToRun: tour.minToRun,
-          inclusions: tour.inclusions,
-          enquiryOnly: tour.enquiryOnly,
-        },
+        tour: editionTour(tour),
       })),
     )
     .sort((a, b) => a.departure.startsOn.localeCompare(b.departure.startsOn))
     .slice(0, limit);
+}
+
+export type TemberaTrip = Edition["tour"] & { itinerary: string; departures: Departure[] };
+
+/** The three Tembera products, shortest first, each with its upcoming dates (possibly none yet). */
+export async function listTemberaTrips(): Promise<TemberaTrip[]> {
+  const tours = await liveTemberaTours();
+  const inventory = await inventoryForTours(tours);
+  return tours
+    .map((tour) => ({
+      ...editionTour(tour),
+      itinerary: tour.itinerary,
+      departures: tour.departures.map((row) => toDeparture(row, tour, inventory.get(tour.id))),
+    }))
+    .sort((a, b) => a.durationDays - b.durationDays);
 }

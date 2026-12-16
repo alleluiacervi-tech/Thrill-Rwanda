@@ -22,6 +22,8 @@ import {
 } from "@/lib/listing-schemas";
 import { ListingOwnerError, resolveListingOwner } from "@/lib/session";
 import { slugify } from "@/lib/utils";
+import { TEMBERA_SINGLE_PRICE } from "@/lib/tembera";
+import { temberaRefusal } from "@/lib/tembera-guard";
 import { logActivityAsCurrentUser } from "@/lib/activity";
 
 /**
@@ -194,6 +196,9 @@ export async function createTour(
   }
 
   const t = parsed.data;
+  const collection = tourCollection(formData.get("collection"));
+  const temberaProblem = await temberaRefusal(collection, t.durationDays);
+  if (temberaProblem) return fail(temberaProblem, { durationDays: temberaProblem });
   const activities = toList(formData.get("activities"));
   const images = imageUrls(formData.get("images"));
 
@@ -212,10 +217,11 @@ export async function createTour(
           destination: t.destination,
           description: t.description || null,
           pickupInfo: t.pickupInfo || null,
-          collection: tourCollection(formData.get("collection")),
+          collection,
           // Unticked boxes are absent from the form, so absence means off.
           enquiryOnly: formData.get("enquiryOnly") === "on",
-          fixedDepartures: formData.get("fixedDepartures") === "on",
+          // A Tembera trip always runs on set dates.
+          fixedDepartures: collection === "TEMBERA" || formData.get("fixedDepartures") === "on",
           itinerary: String(formData.get("itinerary") ?? "").trim().slice(0,6000),
           suitability: String(formData.get("suitability") ?? "").trim().slice(0,3000),
           inclusions: toList(formData.get("inclusions")),
@@ -226,6 +232,7 @@ export async function createTour(
           durationDays: t.durationDays,
           maxParticipants: t.maxParticipants,
           ...tourRecordFields(t),
+            ...(collection === "TEMBERA" ? TEMBERA_SINGLE_PRICE : {}),
           activities,
           images,
         },

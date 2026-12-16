@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { adapterFor } from "../src/lib/db-adapter";
 import { signatureTrips, temberaEditions, type TripSeed } from "./catalogue/trips";
+import { TEMBERA_SINGLE_PRICE } from "../src/lib/tembera";
 
 /**
  * Loads Thrill Rwanda's signature trips and Tembera i Wacu editions
@@ -100,6 +101,8 @@ async function load(trip: TripSeed, providerId: string) {
     priceNonResidentMinor,
     priceChildMinor: trip.priceChild ?? null,
     singleSupplementMinor: trip.singleSupplement ?? null,
+    // Tembera i Wacu has one price: no residency, child or single-room rates.
+    ...(trip.collection === "TEMBERA" ? TEMBERA_SINGLE_PRICE : {}),
     depositPercent: trip.depositPercent ?? null,
     instalments: trip.instalments ?? 0,
     minToRun: trip.minToRun ?? null,

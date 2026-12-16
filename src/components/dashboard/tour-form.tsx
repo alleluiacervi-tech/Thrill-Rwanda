@@ -1,5 +1,7 @@
 "use client";
 
+import { TEMBERA_LENGTHS, TEMBERA_WHO } from "@/lib/tembera";
+
 import * as React from "react";
 
 import Link from "next/link";
@@ -60,6 +62,7 @@ export function TourForm({
   providers,
   defaultProviderId,
   defaultCollection,
+  defaultDays,
   basePath = "/provider/listings",
 }: {
   existing?: TourInitial;
@@ -69,12 +72,17 @@ export function TourForm({
   defaultProviderId?: string;
   /** Files a new offer under a collection, e.g. TEMBERA from "New Tembera edition". */
   defaultCollection?: string;
+  /** For a new Tembera trip: which of the three lengths. */
+  defaultDays?: number;
   /** Where Cancel and the success panel return to. */
   basePath?: string;
 }) {
   const router = useRouter();
   // A Tembera edition runs on set dates; the success panel then leads to adding them.
   const fixedDefault = existing ? existing.fixedDepartures : defaultCollection === "TEMBERA";
+  // Tembera i Wacu is three fixed products: one price, 3, 5 or 10 days, set dates.
+  const [collection, setCollection] = React.useState<string>(existing?.collection ?? defaultCollection ?? "");
+  const tembera = collection === "TEMBERA";
   // Dollars are stored in cents, francs as francs.
   // Tembera editions are sold to Rwandans and East Africans, so a new one starts in francs.
   const [currency, setCurrency] = React.useState(
@@ -132,7 +140,7 @@ export function TourForm({
         label="Collection"
         hint="Where this offer appears under Tours & Experiences. Unfiled offers appear only in the full list."
       >
-        <select name="collection" defaultValue={existing?.collection ?? defaultCollection ?? ""} className={fieldCls}>
+        <select name="collection" value={collection} onChange={(e) => setCollection(e.target.value)} className={fieldCls}>
           <option value="">Unfiled</option>
           {TOUR_COLLECTIONS.map((key) => (
             <option key={key} value={key}>
@@ -150,7 +158,9 @@ export function TourForm({
           <input
             type="checkbox"
             name="fixedDepartures"
-            defaultChecked={existing ? existing.fixedDepartures : defaultCollection === "TEMBERA"}
+            key={tembera ? "tembera" : "other"}
+            defaultChecked={tembera || (existing ? existing.fixedDepartures : false)}
+            disabled={tembera}
             className="mt-0.5 size-4 shrink-0 accent-forest-800"
           />
           <span>
@@ -235,8 +245,12 @@ export function TourForm({
           </datalist>
         </Labelled>
         <Labelled
-          label={`East African citizen (${currency})`}
-          hint="Whole units, per traveller. The rate used if you set no others."
+          label={tembera ? `Price per person (${currency})` : `East African citizen (${currency})`}
+          hint={
+            tembera
+              ? `One price for everyone who can join: ${TEMBERA_WHO}. Covers everything on the plan.`
+              : "Whole units, per traveller. The rate used if you set no others."
+          }
           error={errors.price}
         >
           <input
@@ -252,8 +266,8 @@ export function TourForm({
         </Labelled>
       </div>
 
-      {/* Park fees differ by residency, so most operators quote three rates. */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      {/* Park fees differ by residency, so most operators quote three rates. Tembera has one. */}
+      <div className={cn("grid gap-4 sm:grid-cols-2", tembera && "hidden")}>
         <Labelled
           label={`East African resident (${currency})`}
           hint="On a work or residence permit. Blank charges the citizen rate."
@@ -291,7 +305,7 @@ export function TourForm({
       </div>
 
       {/* Child and single rates, shown to clients as a guide; the quote or checkout confirms. */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={cn("grid gap-4 sm:grid-cols-2", tembera && "hidden")}>
         <Labelled label={`Child under 12 (${currency})`} hint="Blank: children pay the adult rate." error={errors.priceChild}>
           <input name="priceChild" type="number" min={1} step={1} defaultValue={shown(existing?.priceChildMinor)} className={cn(fieldCls, "tnum")} />
         </Labelled>
@@ -328,16 +342,30 @@ export function TourForm({
       </fieldset>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Labelled label="Duration (days)" error={errors.durationDays}>
-          <input
-            name="durationDays"
-            type="number"
-            required
-            defaultValue={existing?.durationDays ?? 3}
-            min={1}
-            max={60}
-            className={cn(fieldCls, "tnum")}
-          />
+        <Labelled
+          label={tembera ? "Which Tembera trip" : "Duration (days)"}
+          hint={tembera ? "Each length is one product; there can be only one of each." : undefined}
+          error={errors.durationDays}
+        >
+          {tembera ? (
+            <select name="durationDays" defaultValue={String(existing?.durationDays ?? defaultDays ?? 3)} className={fieldCls}>
+              {TEMBERA_LENGTHS.map((days) => (
+                <option key={days} value={days}>
+                  {days} days
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              name="durationDays"
+              type="number"
+              required
+              defaultValue={existing?.durationDays ?? 3}
+              min={1}
+              max={60}
+              className={cn(fieldCls, "tnum")}
+            />
+          )}
         </Labelled>
         <Labelled
           label="Maximum group size"

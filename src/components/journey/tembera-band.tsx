@@ -46,9 +46,9 @@ export function TemberaBand({ children }: { children?: React.ReactNode }) {
             <em className="block text-sun-400">i Wacu</em>
           </h2>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-forest-100/85">
-            &ldquo;{TEMBERA.meaning}.&rdquo; Join a dated edition and see the
-            country the way it is meant to be seen: together, with everything
-            already taken care of.
+            &ldquo;{TEMBERA.meaning}.&rdquo; Three group trips, 3, 5 or 10
+            days, each at one fixed price. See the country together, with
+            everything already taken care of.
           </p>
 
           <ul className="mt-9 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
@@ -77,7 +77,7 @@ export function TemberaBand({ children }: { children?: React.ReactNode }) {
               data-service="TRIP"
               data-placement="HOME_SERVICES"
             >
-              See the editions
+              See the three trips
               <ArrowRight className="size-4" aria-hidden />
             </Button>
           </div>

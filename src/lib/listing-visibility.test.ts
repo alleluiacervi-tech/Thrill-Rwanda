@@ -4,7 +4,7 @@ import { hotelVisibility, tourVisibility, vehicleVisibility } from "@/lib/listin
 
 const on = defaultPublications();
 const managed = { id: "p", status: "VERIFIED", userId: null, userActive: null };
-const tour = { isPublished: true, offerApproval: "ok", collection: null, fixedDepartures: false, upcomingDepartures: 0 };
+const tour = { isPublished: true, offerApproval: "ok", collection: null, fixedDepartures: false, durationDays: 3, upcomingDepartures: 0 };
 
 describe("listing visibility", () => {
   it("treats a provider the desk manages as live", () => {
@@ -30,6 +30,12 @@ describe("listing visibility", () => {
       "No upcoming date",
     ]);
     expect(tourVisibility({ ...tour, collection: "TEMBERA", fixedDepartures: true, upcomingDepartures: 2 }, managed, on).live).toBe(true);
+  });
+
+  it("keeps Tembera to the 3, 5 and 10 day trips", () => {
+    const v = tourVisibility({ ...tour, collection: "TEMBERA", fixedDepartures: true, upcomingDepartures: 1, durationDays: 2 }, managed, on);
+    expect(v.live).toBe(false);
+    expect(v.checks.find((c) => !c.ok)?.label).toMatch(/3, 5 or 10 days/);
   });
 
   it("needs a published room for a hotel", () => {

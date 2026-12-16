@@ -46,7 +46,7 @@ What each kind needs:
 | Approved (on its own page) | yes | yes | | | |
 | Provider verified | yes | yes | yes | yes | |
 | Service switched on in Launch controls | Trips | Trips | Stays | Car hire | Weddings |
-| Fixed dates on, and an upcoming date | | yes | | | |
+| 3, 5 or 10 days, set dates, an upcoming date | | yes | | | |
 | A room type published | | | yes | | |
 | Photos and a description | for Google | for Google | | | yes |
 
@@ -69,16 +69,28 @@ What each kind needs:
 
 Any later edit removes the approval: approve again after changes.
 
-## Post a Tembera i Wacu edition
+## Tembera i Wacu: the three trips
 
-1. Website content → **Tembera editions**, or Add → **Tembera edition**.
-   The form is already filed under Tembera i Wacu, priced in francs, with
-   "runs on set dates" ticked.
-2. Fill it in as for a trip, then **Save** → **Next: add dates**.
-3. Add each departure date (and an optional note such as "Umuganura
-   weekend").
-4. **Approve** it on the same page. It shows on the Tembera i Wacu page
-   once it has an upcoming date.
+Tembera i Wacu is exactly three products: a **3-day**, a **5-day** and a
+**10-day** trip. Each has **one fixed price per person** (the same for
+adults and children, two sharing a room) and runs on **set group dates**.
+It is for Rwandan citizens and East African residents, who show their ID
+or residence permit on the day; visitors from abroad are pointed to the
+private tours.
+
+1. Website content → **Tembera editions**. The top row shows the three
+   slots. Open a trip that exists, or **Add the N-day trip** for a missing one.
+2. The form is filed under Tembera i Wacu, priced in francs, on set dates,
+   with a single **Price per person**. There is only one of each length:
+   saving a second 3-day trip is refused.
+3. **Save** → **Next: add dates**, add each departure date (and an
+   optional note such as "Easter").
+4. **Approve** it on the same page. It shows on the Tembera i Wacu page with
+   its price and upcoming dates.
+
+To change a price, edit the trip and approve it again. Anything filed under
+Tembera that is not 3, 5 or 10 days stays off the website: change its
+length or delete it.
 
 ## Add a stay
 

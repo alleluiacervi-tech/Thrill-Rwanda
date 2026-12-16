@@ -8,10 +8,10 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminNewTourPage({ searchParams }: { searchParams: Promise<{ provider?: string; collection?: string }> }) {
+export default async function AdminNewTourPage({ searchParams }: { searchParams: Promise<{ provider?: string; collection?: string; days?: string }> }) {
   await requireAdmin("/admin/listings");
   const providers = await verifiedProviders("TOUR");
-  const { provider, collection } = await searchParams;
+  const { provider, collection, days } = await searchParams;
   const tembera = collection === "TEMBERA";
 
   return (
@@ -19,9 +19,9 @@ export default async function AdminNewTourPage({ searchParams }: { searchParams:
       <DashboardHead
         back={backToListings}
         title={tembera ? "Add a Tembera i Wacu edition" : "Add a trip"}
-        lede={tembera ? "A dated group trip under the Tembera i Wacu campaign. Fill in the trip, save it, then add its dates and approve it. It shows on the Tembera page once it has an upcoming date." : "Choose the partner who operates the trip, or add a new one here. It saves as a draft; then add dates if it runs on fixed departures, and approve it to put it on the site."}
+        lede={tembera ? "Tembera i Wacu is three trips: 3, 5 and 10 days, one fixed price each, on set group dates. Fill in the trip, save it, then add its dates and approve it." : "Choose the partner who operates the trip, or add a new one here. It saves as a draft; then add dates if it runs on fixed departures, and approve it to put it on the site."}
       />
-      <TourForm providers={providers} defaultProviderId={provider} defaultCollection={tembera ? "TEMBERA" : undefined} basePath="/admin/listings" />
+      <TourForm providers={providers} defaultProviderId={provider} defaultCollection={tembera ? "TEMBERA" : undefined} defaultDays={days ? Number(days) : undefined} basePath="/admin/listings" />
     </>
   );
 }

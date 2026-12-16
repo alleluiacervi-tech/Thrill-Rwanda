@@ -1,4 +1,5 @@
 import type { Publications } from "@/lib/launch-rules";
+import { isTemberaLength, lengthRule } from "@/lib/tembera";
 
 /**
  * Whether a listing is on the public site, and if not, every reason why.
@@ -53,6 +54,7 @@ export function tourVisibility(
     offerApproval: string | null;
     collection: string | null;
     fixedDepartures: boolean;
+    durationDays: number;
     /** Departures from today on. */
     upcomingDepartures: number;
   },
@@ -70,18 +72,27 @@ export function tourVisibility(
     // Approval publishes the offer; it can still be unpublished afterwards.
     { ...publishedCheck(tour.isPublished, "trip"), fix: tour.isPublished || !tour.offerApproval ? undefined : { kind: "publish" } },
   ];
+  // For Tembera the length rule comes first: no other fix helps until it is right.
+  const tembera: Check[] = [];
   if (tour.collection === "TEMBERA") {
-    checks.push({
+    const length = isTemberaLength(tour.durationDays);
+    tembera.push({
+      label: length ? `One of the three Tembera trips (${tour.durationDays} days)` : `${lengthRule} This one is ${tour.durationDays}.`,
+      ok: length,
+      fix: length ? undefined : { kind: "anchor", href: "#how-sold", label: "Change the length below" },
+    });
+    tembera.push({
       label: tour.fixedDepartures ? "Runs on fixed dates" : "A Tembera edition must run on fixed dates",
       ok: tour.fixedDepartures,
       fix: tour.fixedDepartures ? undefined : { kind: "anchor", href: "#how-sold", label: "Switch on fixed dates" },
     });
-    checks.push({
+    tembera.push({
       label: tour.upcomingDepartures ? `${tour.upcomingDepartures} upcoming date${tour.upcomingDepartures === 1 ? "" : "s"}` : "No upcoming date",
       ok: tour.upcomingDepartures > 0,
       fix: tour.upcomingDepartures ? undefined : { kind: "anchor", href: "#departures", label: "Add a date" },
     });
   }
+  checks.splice(2, 0, ...tembera);
   return result(checks);
 }
 

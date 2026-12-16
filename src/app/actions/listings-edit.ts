@@ -1,4 +1,6 @@
 "use server";
+import { TEMBERA_SINGLE_PRICE } from "@/lib/tembera";
+import { temberaRefusal } from "@/lib/tembera-guard";
 
 import { revalidatePath } from "next/cache";
 import { refreshPublicCatalogue } from "@/lib/catalogue";
@@ -210,6 +212,9 @@ export async function updateTour(
   if (!owned) return fail(notMine(scope, "tour"));
 
   const t = parsed.data;
+  const collection = tourCollection(formData.get("collection"));
+  const temberaProblem = await temberaRefusal(collection, t.durationDays, owned.id);
+  if (temberaProblem) return fail(temberaProblem, { durationDays: temberaProblem });
   const activities = toList(formData.get("activities"));
   const images = imageUrls(formData.get("images"));
 
@@ -224,10 +229,11 @@ export async function updateTour(
             destination: t.destination,
             description: t.description || null,
             pickupInfo: t.pickupInfo || null,
-          collection: tourCollection(formData.get("collection")),
+          collection,
           // Unticked boxes are absent from the form, so absence means off.
           enquiryOnly: formData.get("enquiryOnly") === "on",
-          fixedDepartures: formData.get("fixedDepartures") === "on",
+          // A Tembera trip always runs on set dates.
+          fixedDepartures: collection === "TEMBERA" || formData.get("fixedDepartures") === "on",
           itinerary: String(formData.get("itinerary") ?? "").trim().slice(0,6000),
           suitability: String(formData.get("suitability") ?? "").trim().slice(0,3000),
           inclusions: toList(formData.get("inclusions")),
@@ -238,6 +244,7 @@ export async function updateTour(
             durationDays: t.durationDays,
             maxParticipants: t.maxParticipants,
             ...tourRecordFields(t),
+            ...(collection === "TEMBERA" ? TEMBERA_SINGLE_PRICE : {}),
             activities,
             images,
           },

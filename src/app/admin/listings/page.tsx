@@ -20,6 +20,7 @@ import { JOURNEY_LABELS, isTourCollection } from "@/lib/journey-requests";
 import { hotelVisibility, providerState, tourVisibility, vehicleVisibility, type Visibility } from "@/lib/listing-visibility";
 import { getPublications } from "@/lib/publication";
 import { toUtcDay } from "@/lib/booking";
+import { TEMBERA_LENGTHS } from "@/lib/tembera";
 
 type Row = {
   kind: "TOUR" | "HOTEL" | "VEHICLE";
@@ -144,7 +145,7 @@ export default async function AdminListingsPage({
 
   const TITLE: Record<string, string> = {
     "": "All listings",
-    TOUR: temberaView ? "Tembera i Wacu editions" : "Trips & tours",
+    TOUR: temberaView ? "Tembera i Wacu" : "Trips & tours",
     HOTEL: "Stays",
     VEHICLE: "Cars",
   };
@@ -153,7 +154,11 @@ export default async function AdminListingsPage({
     <>
       <DashboardHead
         title={TITLE[kind]}
-        lede="Everything clients can see or book. Each row says whether it is live on the website; open one to see what is missing."
+        lede={
+          temberaView
+            ? "Tembera i Wacu is three trips: 3, 5 and 10 days, one fixed price each, on set group dates. Anything else filed here stays off the website."
+            : "Everything clients can see or book. Each row says whether it is live on the website; open one to see what is missing."
+        }
         action={
           <div className="flex flex-wrap gap-2">
             <Button href="/admin/listings/new/tours" variant="quiet">
@@ -190,6 +195,37 @@ export default async function AdminListingsPage({
           placeholder="Listing, provider or destination"
         />
       </Toolbar>
+
+      {temberaView ? (
+        // The campaign is three products; each length is one slot.
+        <section aria-label="The three Tembera trips" className="mb-6 grid gap-3 sm:grid-cols-3">
+          {TEMBERA_LENGTHS.map((days) => {
+            const tour = tours.find((t) => t.collection === "TEMBERA" && t.durationDays === days);
+            const row = tour ? all.find((r) => r.id === tour.id) : undefined;
+            return (
+              <div key={days} className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-4">
+                <p className="font-display text-2xl leading-none">{days} days</p>
+                {tour && row ? (
+                  <>
+                    <Link href={`/admin/listings/tours/${tour.id}/edit`} className="mt-2 block truncate text-sm font-medium hover:underline">
+                      {tour.name.replace(/^Tembera i Wacu:\s*/, "")}
+                    </Link>
+                    <p className="tnum mt-1 text-xs text-[var(--ink-muted)]">
+                      {formatMoney(tour.priceMinor, tour.currency)} per person · {tour._count.departures} upcoming {tour._count.departures === 1 ? "date" : "dates"}
+                    </p>
+                    <div className="mt-3"><LivePill visibility={row.visibility} /></div>
+                  </>
+                ) : (
+                  <Button href={`/admin/listings/new/tours?collection=TEMBERA&days=${days}`} variant="quiet" size="sm" className="mt-3">
+                    <Plus className="size-4" />
+                    Add the {days}-day trip
+                  </Button>
+                )}
+              </div>
+            );
+          })}
+        </section>
+      ) : null}
 
       <FilterChips
         basePath="/admin/listings"
