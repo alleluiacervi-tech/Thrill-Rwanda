@@ -4,7 +4,7 @@ import { backToListings, verifiedProviders } from "@/app/admin/listings/new/shar
 import { requireAdmin } from "@/lib/session";
 
 export const metadata = {
-  title: "Add a property",
+  title: "Add a stay",
   robots: { index: false, follow: false },
 };
 
@@ -16,7 +16,7 @@ export default async function AdminNewHotelPage({ searchParams }: { searchParams
     <>
       <DashboardHead
         back={backToListings}
-        title="Add a property"
+        title="Add a stay"
         lede="Choose the partner who runs the property, or add a new one here. It saves as a draft with its room types; publish the property and at least one room to show it."
       />
       <HotelForm providers={providers} defaultProviderId={(await searchParams).provider} basePath="/admin/listings" />

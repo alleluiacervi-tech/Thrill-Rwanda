@@ -11,6 +11,11 @@ Thrill Rwanda's own, Visit Rwanda and the Rwanda film named as the source.
 Venue, RwandAir and colobus photographs stay out until their reuse is
 confirmed. Add a picture there and here in the same change.
 
+Photos added from Admin → Photos & films are stored with their own source
+("our trip", or someone else's with a named credit) in the `library_photos`
+table and need no entry here; the person adding one confirms they have the
+right to use it.
+
 ## Thrill Rwanda's own
 
 Taken on Thrill Rwanda trips. Also the source of the videos and posters in

@@ -4,7 +4,7 @@ import { backToListings, verifiedProviders } from "@/app/admin/listings/new/shar
 import { requireAdmin } from "@/lib/session";
 
 export const metadata = {
-  title: "Add a vehicle",
+  title: "Add a car",
   robots: { index: false, follow: false },
 };
 
@@ -16,7 +16,7 @@ export default async function AdminNewVehiclePage({ searchParams }: { searchPara
     <>
       <DashboardHead
         back={backToListings}
-        title="Add a vehicle"
+        title="Add a car"
         lede="Choose the partner who owns the car, or add a new one here. It saves as a draft; publish it when the details and photos are right."
       />
       <VehicleForm providers={providers} defaultProviderId={(await searchParams).provider} basePath="/admin/listings" />
