@@ -76,7 +76,10 @@ export function TourForm({
   // A Tembera edition runs on set dates; the success panel then leads to adding them.
   const fixedDefault = existing ? existing.fixedDepartures : defaultCollection === "TEMBERA";
   // Dollars are stored in cents, francs as francs.
-  const [currency, setCurrency] = React.useState(existing?.currency === "RWF" ? "RWF" : "USD");
+  // Tembera editions are sold to Rwandans and East Africans, so a new one starts in francs.
+  const [currency, setCurrency] = React.useState(
+    existing ? (existing.currency === "RWF" ? "RWF" : "USD") : defaultCollection === "TEMBERA" ? "RWF" : "USD",
+  );
   const per = existing?.currency === "RWF" ? 1 : 100;
   const shown = (minor: number | null | undefined) => (minor ? minor / per : undefined);
   const [state, action, pending] = useActionState(
