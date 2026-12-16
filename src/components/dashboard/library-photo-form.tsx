@@ -37,22 +37,27 @@ async function measure(file: File) {
  * Adds or edits one photograph in the public Photos & films library. The
  * file uploads as soon as it is chosen; the details are saved with the form.
  */
-export function LibraryPhotoForm({ existing, onSaved }: { existing?: LibraryPhotoInitial; onSaved?: () => void }) {
-  const [state, action, pending] = React.useActionState(useFlashAction(saveLibraryPhoto), { status: "idle" } as LibraryState);
+export function LibraryPhotoForm({ existing }: { existing?: LibraryPhotoInitial }) {
   const [photo, setPhoto] = React.useState(existing ? { src: existing.src, width: existing.width, height: existing.height } : null);
   const [uploading, setUploading] = React.useState(false);
   const [uploadError, setUploadError] = React.useState<string | null>(null);
   const [source, setSource] = React.useState(existing?.source === "credited" ? "credited" : "own");
   const formRef = React.useRef<HTMLFormElement>(null);
 
-  React.useEffect(() => {
-    if (state.status === "ok" && !existing) {
-      formRef.current?.reset();
-      setPhoto(null);
-      setSource("own");
-      onSaved?.();
-    }
-  }, [state, existing, onSaved]);
+  // After adding a photo, clear the form for the next one.
+  const save = React.useCallback(
+    async (prev: LibraryState, form: FormData) => {
+      const result = await saveLibraryPhoto(prev, form);
+      if (result.status === "ok" && !existing) {
+        formRef.current?.reset();
+        setPhoto(null);
+        setSource("own");
+      }
+      return result;
+    },
+    [existing],
+  );
+  const [state, action, pending] = React.useActionState(useFlashAction(save), { status: "idle" } as LibraryState);
 
   async function upload(file: File | undefined) {
     if (!file) return;
