@@ -69,7 +69,7 @@ export async function setProviderStatus(
     });
 
     // Approval is what actually grants the PROVIDER role — sign-up can't.
-    if (status === "VERIFIED") {
+    if (status === "VERIFIED" && provider.userId) {
       await tx.user.update({
         where: { id: provider.userId },
         data: { role: "PROVIDER" },

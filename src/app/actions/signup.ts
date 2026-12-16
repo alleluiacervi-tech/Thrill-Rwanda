@@ -175,7 +175,7 @@ export async function submitSignUp(
           address: biz.address || null,
           about: biz.description || null,
           licenceNumber: biz.registrationNumber || null,
-          kraPin: biz.taxId || null,
+          taxId: biz.taxId || null,
           // PENDING, always. The role stays CUSTOMER until an admin approves.
           status: "PENDING",
         },

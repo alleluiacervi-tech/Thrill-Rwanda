@@ -4,22 +4,24 @@ import { backToListings, verifiedProviders } from "@/app/admin/listings/new/shar
 import { requireAdmin } from "@/lib/session";
 
 export const metadata = {
-  title: "Add a tour",
+  title: "Add a trip",
   robots: { index: false, follow: false },
 };
 
-export default async function AdminNewTourPage() {
+export default async function AdminNewTourPage({ searchParams }: { searchParams: Promise<{ provider?: string; collection?: string }> }) {
   await requireAdmin("/admin/listings");
   const providers = await verifiedProviders("TOUR");
+  const { provider, collection } = await searchParams;
+  const tembera = collection === "TEMBERA";
 
   return (
     <>
       <DashboardHead
         back={backToListings}
-        title="Add a tour"
-        lede="Posted on a provider's behalf. It saves as a draft under their account, with a 365-day calendar sized to the group limit."
+        title={tembera ? "Add a Tembera i Wacu edition" : "Add a trip"}
+        lede={tembera ? "A dated group trip under the Tembera i Wacu campaign. Fill in the trip, save it, then add its dates and approve it. It shows on the Tembera page once it has an upcoming date." : "Choose the partner who operates the trip, or add a new one here. It saves as a draft; then add dates if it runs on fixed departures, and approve it to put it on the site."}
       />
-      <TourForm providers={providers} basePath="/admin/listings" />
+      <TourForm providers={providers} defaultProviderId={provider} defaultCollection={tembera ? "TEMBERA" : undefined} basePath="/admin/listings" />
     </>
   );
 }

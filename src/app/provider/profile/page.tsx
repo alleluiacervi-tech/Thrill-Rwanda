@@ -11,7 +11,7 @@ export default async function ProviderProfilePage() {
     where: { id: providerId },
     select: {
       businessName: true, phone: true, about: true,
-      kraPin: true, licenceNumber: true, status: true, verifiedAt: true,
+      taxId: true, licenceNumber: true, status: true, verifiedAt: true,
     },
   });
 

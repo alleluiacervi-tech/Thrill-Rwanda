@@ -11,6 +11,9 @@ import type { Prisma } from "@/generated/prisma/client";
 import {
   hotelSchema,
   imageUrls,
+  currencyOf,
+  stored,
+  storedOrNull,
   roomSchema,
   tourSchema,
   tourFormInput, tourParks,
@@ -135,6 +138,7 @@ export async function updateVehicle(
     pricePerDay: formData.get("pricePerDay"),
     driverPerDay: formData.get("driverPerDay") ?? "",
     insuranceCharge: formData.get("insuranceCharge") ?? "",
+    currency: currencyOf(formData.get("currency")),
   });
   if (!parsed.success) {
     return fail("Please check the highlighted fields.", errorsFrom(parsed.error));
@@ -165,9 +169,10 @@ export async function updateVehicle(
             transmission: v.transmission,
             fuelType: v.fuelType,
             quantity: v.quantity,
-            pricePerDayMinor: v.pricePerDay,
-            driverPerDayMinor: v.driverPerDay,
-            insuranceChargeMinor: v.insuranceCharge,
+            currency: v.currency,
+            pricePerDayMinor: stored(v.pricePerDay, v.currency),
+            driverPerDayMinor: storedOrNull(v.driverPerDay, v.currency),
+            insuranceChargeMinor: storedOrNull(v.insuranceCharge, v.currency),
             features,
             images,
             isPublished: formData.get("isPublished") === "on",
@@ -279,6 +284,8 @@ export async function updateHotel(
   const capacities = formData.getAll("roomCapacity");
   const quantities = formData.getAll("roomQuantity");
   const prices = formData.getAll("roomPrice");
+  // One currency for every room type of a property.
+  const roomCurrency = currencyOf(formData.get("currency"));
 
   type Row = z.infer<typeof roomSchema> & { id: string | null };
   const rows: Row[] = [];
@@ -330,7 +337,8 @@ export async function updateHotel(
                 name: r.name,
                 capacity: r.capacity,
                 quantity: r.quantity,
-                pricePerNightMinor: r.price,
+                currency: roomCurrency,
+                pricePerNightMinor: stored(r.price, roomCurrency),
               },
             });
           } else {
@@ -340,7 +348,8 @@ export async function updateHotel(
                 name: r.name,
                 capacity: r.capacity,
                 quantity: r.quantity,
-                pricePerNightMinor: r.price,
+                currency: roomCurrency,
+                pricePerNightMinor: stored(r.price, roomCurrency),
                 isPublished: false,
               },
               select: { id: true },

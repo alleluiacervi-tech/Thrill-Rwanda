@@ -15,19 +15,19 @@ export type ListingState =
   | { status: "success"; id: string; slug: string };
 
 /**
- * Prices are entered in whole shillings and stored as minor units. Doing the
+ * Prices are entered in whole units (dollars or francs) and stored as minor units. Doing the
  * ×100 here — once, server-side — keeps the boundary in one place rather
  * than trusting a client to send cents.
  */
-export const shillings = z.coerce
+export const wholeAmount = z.coerce
   .number({ message: "Enter a price" })
   .positive("Price must be more than zero")
   .max(10_000_000, "That price looks wrong")
   .transform((v) => Math.round(v * 100));
 
 /** Same, but an empty field means "not set" rather than an error. */
-export const optionalShillings = z
-  .union([z.literal(""), shillings])
+export const optionalAmount = z
+  .union([z.literal(""), wholeAmount])
   .optional()
   .transform((v) => (v === "" || v === undefined ? null : v));
 
@@ -85,10 +85,11 @@ export const vehicleSchema = z.object({
     .int()
     .min(1, "At least one vehicle")
     .max(200, "That's a lot of vehicles — contact us instead"),
-  pricePerDay: shillings,
+  pricePerDay: wholeAmount,
   // Blank means self-drive only; blank insurance means no stated liability.
-  driverPerDay: optionalShillings,
-  insuranceCharge: optionalShillings,
+  driverPerDay: optionalAmount,
+  insuranceCharge: optionalAmount,
+  currency: z.enum(["USD", "RWF"]).default("USD"),
 });
 
 export const tourSchema = z.object({
@@ -104,16 +105,16 @@ export const tourSchema = z.object({
     .int()
     .min(1, "At least one seat")
     .max(200, "That's a big group — contact us instead"),
-  price: shillings,
+  price: wholeAmount,
   // Blank means that tier pays the citizen rate.
-  priceResident: optionalShillings,
-  priceNonResident: optionalShillings,
+  priceResident: optionalAmount,
+  priceNonResident: optionalAmount,
   description: z.string().trim().max(4000).optional().or(z.literal("")),
   pickupInfo: z.string().trim().max(500).optional().or(z.literal("")),
   // The trip menu (all optional, so older forms keep working).
   currency: z.enum(["USD", "RWF"]).default("USD"),
-  priceChild: optionalShillings,
-  singleSupplement: optionalShillings,
+  priceChild: optionalAmount,
+  singleSupplement: optionalAmount,
   series: z.string().trim().toLowerCase().regex(/^[a-z0-9-]*$/, "Use lowercase letters, digits and dashes").max(60).default(""),
   tier: z.string().trim().max(30).default(""),
   minToRun: z.union([z.literal(""), z.coerce.number().int().min(1).max(200)]).default(""),
@@ -185,9 +186,19 @@ export const roomSchema = z.object({
   name: z.string().trim().min(2, "Room name is required").max(120),
   capacity: z.coerce.number().int().min(1, "Sleeps at least one").max(30),
   quantity: z.coerce.number().int().min(1, "At least one room").max(500),
-  price: shillings,
+  price: wholeAmount,
 });
 
+
+/**
+ * A price parsed by `wholeAmount` (always times 100) as it is stored:
+ * dollars in cents, francs as francs, since RWF has no minor unit.
+ */
+export const stored = (minor: number, currency: string) => (currency === "RWF" ? Math.round(minor / 100) : minor);
+export const storedOrNull = (minor: number | null, currency: string) => (minor === null ? null : stored(minor, currency));
+
+export const CURRENCIES = ["USD", "RWF"] as const;
+export const currencyOf = (raw: FormDataEntryValue | null) => (raw === "RWF" ? "RWF" : "USD");
 
 export function imageUrls(raw: FormDataEntryValue | null): string[] {
   return String(raw ?? "")

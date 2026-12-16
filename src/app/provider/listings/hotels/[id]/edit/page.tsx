@@ -29,7 +29,7 @@ export default async function EditHotelPage({
         orderBy: [{ name: "asc" }, { id: "asc" }],
         select: {
           id: true, name: true, capacity: true, quantity: true,
-          pricePerNightMinor: true,
+          pricePerNightMinor: true, currency: true,
         },
       },
     },

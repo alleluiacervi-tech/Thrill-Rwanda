@@ -6,55 +6,55 @@ import { DEFAULT_DEPOSIT_PERCENT, depositMinor, effectiveInstalments, instalment
  * cover the edges: rounding, the 100% case, and part-paid bookings.
  */
 
-const KSH = (shillings: number) => shillings * 100;
+const USD = (dollars: number) => dollars * 100;
 
 describe("depositMinor", () => {
   it("takes the percentage of the total", () => {
-    expect(depositMinor(KSH(84_000), 30)).toBe(KSH(25_200));
+    expect(depositMinor(USD(84_000), 30)).toBe(USD(25_200));
   });
 
   it("rounds up to a whole shilling, never leaving stray cents", () => {
-    // 30% of 1,001 is 300.30 shillings.
-    const deposit = depositMinor(KSH(1_001), 30);
-    expect(deposit).toBe(KSH(301));
+    // 30% of 1,001 is 300.30 dollars.
+    const deposit = depositMinor(USD(1_001), 30);
+    expect(deposit).toBe(USD(301));
     expect(deposit % 100).toBe(0);
   });
 
   it("charges the full total at 100%", () => {
-    expect(depositMinor(KSH(84_000), 100)).toBe(KSH(84_000));
+    expect(depositMinor(USD(84_000), 100)).toBe(USD(84_000));
   });
 
   it("never exceeds the total, however the rounding falls", () => {
-    expect(depositMinor(KSH(10), 99)).toBeLessThanOrEqual(KSH(10));
+    expect(depositMinor(USD(10), 99)).toBeLessThanOrEqual(USD(10));
   });
 
   it("asks for at least one shilling", () => {
-    expect(depositMinor(KSH(5), 1)).toBeGreaterThanOrEqual(100);
+    expect(depositMinor(USD(5), 1)).toBeGreaterThanOrEqual(100);
   });
 });
 
 describe("nextCharge", () => {
   it("asks for the deposit first", () => {
-    expect(nextCharge(KSH(84_000), 0, 30)).toEqual({ amountMinor: KSH(25_200), kind: "deposit" });
+    expect(nextCharge(USD(84_000), 0, 30)).toEqual({ amountMinor: USD(25_200), kind: "deposit" });
   });
 
   it("asks for the balance once a deposit is paid", () => {
-    expect(nextCharge(KSH(84_000), KSH(25_200), 30)).toEqual({
-      amountMinor: KSH(58_800),
+    expect(nextCharge(USD(84_000), USD(25_200), 30)).toEqual({
+      amountMinor: USD(58_800),
       kind: "balance",
     });
   });
 
   it("calls it a full payment when the deposit is the whole total", () => {
-    expect(nextCharge(KSH(84_000), 0, 100)).toEqual({ amountMinor: KSH(84_000), kind: "full" });
+    expect(nextCharge(USD(84_000), 0, 100)).toEqual({ amountMinor: USD(84_000), kind: "full" });
   });
 
   it("asks for nothing once the total is covered", () => {
-    expect(nextCharge(KSH(84_000), KSH(84_000), 30).amountMinor).toBe(0);
+    expect(nextCharge(USD(84_000), USD(84_000), 30).amountMinor).toBe(0);
   });
 
   it("never asks for a negative amount after an overpayment", () => {
-    expect(nextCharge(KSH(84_000), KSH(90_000), 30).amountMinor).toBe(0);
+    expect(nextCharge(USD(84_000), USD(90_000), 30).amountMinor).toBe(0);
   });
 });
 

@@ -3,13 +3,13 @@ export const DEFAULT_DEPOSIT_PERCENT = 30;
 
 export function depositMinor(totalMinor: number, percent: number) {
   if (percent >= 100) return totalMinor;
-  const wholeShillings = Math.ceil((totalMinor * percent) / 100 / 100) * 100;
-  return Math.min(totalMinor, Math.max(100, wholeShillings));
+  const wholeUnits = Math.ceil((totalMinor * percent) / 100 / 100) * 100;
+  return Math.min(totalMinor, Math.max(100, wholeUnits));
 }
 
 export type NextCharge = { amountMinor: number; kind: "full" | "deposit" | "balance" | "instalment" };
 
-/** The deposit for a total: whole francs for RWF, whole dollars (shillings) otherwise. */
+/** The deposit for a total: whole francs for RWF, whole dollars otherwise. */
 export function depositFor(totalMinor: number, percent: number, currency = "USD") {
   return currency === "RWF" ? Math.min(totalMinor, Math.ceil((totalMinor * percent) / 100)) : depositMinor(totalMinor, percent);
 }

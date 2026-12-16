@@ -135,7 +135,7 @@ export default async function VehicleDetailPage({
               ))}
               {vehicle.driverPerDay ? (
                 <li className="rounded-[var(--radius-inset)] border border-[var(--line)] px-4 py-3 text-sm text-[var(--ink-muted)]">
-                  Driver available at {formatMoney(vehicle.driverPerDay)} per day
+                  Driver available at {formatMoney(vehicle.driverPerDay, vehicle.currency)} per day
                 </li>
               ) : (
                 <li className="rounded-[var(--radius-inset)] border border-[var(--line)] px-4 py-3 text-sm text-[var(--ink-muted)]">
@@ -148,7 +148,7 @@ export default async function VehicleDetailPage({
               <p className="mt-4 rounded-[var(--radius-inset)] border border-clay-300 bg-clay-100 p-4 text-2xs leading-relaxed text-clay-900">
                 {damageLiabilityStatement(
                   damageLiabilityText,
-                  formatMoney(vehicle.insuranceCharge),
+                  formatMoney(vehicle.insuranceCharge, vehicle.currency),
                 )}{" "}
                 You accept this when you book.
               </p>
@@ -191,6 +191,7 @@ export default async function VehicleDetailPage({
             unitLabel="per day"
             priceMinor={vehicle.pricePerDay}
             maxGuests={vehicle.seats}
+            currency={vehicle.currency}
             mode="VEHICLE"
             depositPercent={depositPercent}
             driverPerDay={vehicle.driverPerDay}
@@ -199,7 +200,7 @@ export default async function VehicleDetailPage({
               vehicle.insuranceCharge
                 ? damageLiabilityStatement(
                     damageLiabilityText,
-                    formatMoney(vehicle.insuranceCharge),
+                    formatMoney(vehicle.insuranceCharge, vehicle.currency),
                   )
                 : undefined
             }

@@ -94,3 +94,13 @@ export function slugify(input: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+/**
+ * A price in US cents, for sorting and budget filters across listings priced
+ * in different currencies. The rate is a rough guide and is never shown to
+ * anyone; prices on screen are always in the listing's own currency.
+ */
+const RWF_PER_USD_FOR_ORDERING = 1450;
+export function comparableCents(amountMinor: number, currency: string) {
+  return currency === "RWF" ? Math.round((amountMinor / RWF_PER_USD_FOR_ORDERING) * 100) : amountMinor;
+}

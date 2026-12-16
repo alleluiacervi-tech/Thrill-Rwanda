@@ -189,7 +189,13 @@ model Verification {
 
 model Provider {
   id            String         @id @default(uuid()) @db.Uuid
-  userId        String         @unique @map("user_id") @db.Uuid
+  /// The provider's own login. Null for a provider the Thrill Rwanda desk
+  /// manages on their behalf: they never sign in, and staff keep their
+  /// listings, calendar and contact details.
+  userId        String?        @unique @map("user_id") @db.Uuid
+  /// Who the desk deals with at a managed provider. Shown to staff only.
+  contactName   String?        @map("contact_name")
+  contactEmail  String?        @map("contact_email")
   businessName  String         @map("business_name")
   slug          String         @unique
 
@@ -200,15 +206,17 @@ model Provider {
   phone         String?
   city          String?
   address       String?
-  /// KRA PIN / tourism licence / insurance refs
-  kraPin        String?        @map("kra_pin")
+  /// RRA TIN (Rwanda Revenue Authority). The column keeps its old name.
+  taxId         String?        @map("kra_pin")
   licenceNumber String?        @map("licence_number")
   documents     Json?
   status        ProviderStatus @default(PENDING)
   verifiedAt    DateTime?      @map("verified_at") @db.Timestamptz
   createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user     User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The same business in the supplier register (contracts, costs, confirmations).
+  supplier Supplier?
   tours    Tour[]
   hotels   Hotel[]
   vehicles Vehicle[]
@@ -1252,6 +1260,9 @@ model ReceiptAllocation {
 model Supplier {
   reviews SupplierReview[]
   id String @id @default(uuid()) @db.Uuid
+  /// The provider whose listings this supplier delivers, when it has any.
+  providerId String? @unique @map("provider_id") @db.Uuid
+  provider Provider? @relation(fields: [providerId], references: [id], onDelete: SetNull)
   name String
   category String
   contact String
@@ -1732,4 +1743,31 @@ model FareInsight {
   data      Json
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
   @@map("fare_insights")
+}
+
+/// A photograph in the public Photos & films library (/experiences/gallery),
+/// added from Admin → Photos & films. Shown after the library's built-in
+/// pictures (src/lib/library.ts) once published.
+model LibraryPhoto {
+  id          String   @id @default(uuid()) @db.Uuid
+  src         String
+  width       Int
+  height      Int
+  title       String
+  alt         String
+  /// One of libraryPlaces in src/lib/library.ts.
+  place       String
+  /// Shown under the title, e.g. "Akagera National Park".
+  location    String
+  /// "own" (taken on a Thrill Rwanda trip) or "credited" (someone else's, with permission).
+  source      String   @default("own")
+  /// Required when source is "credited": whose photograph it is.
+  credit      String?
+  isPublished Boolean  @default(false) @map("is_published")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([isPublished, sortOrder])
+  @@map("library_photos")
 }

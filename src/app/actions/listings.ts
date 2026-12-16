@@ -9,6 +9,9 @@ import { isTourCollection } from "@/lib/journey-requests";
 import {
   hotelSchema,
   imageUrls,
+  currencyOf,
+  stored,
+  storedOrNull,
   roomSchema,
   toList,
   tourSchema,
@@ -96,6 +99,7 @@ export async function createVehicle(
     pricePerDay: formData.get("pricePerDay"),
     driverPerDay: formData.get("driverPerDay") ?? "",
     insuranceCharge: formData.get("insuranceCharge") ?? "",
+    currency: currencyOf(formData.get("currency")),
   });
 
   if (!parsed.success) {
@@ -125,9 +129,10 @@ export async function createVehicle(
           transmission: v.transmission,
           fuelType: v.fuelType,
           quantity: v.quantity,
-          pricePerDayMinor: v.pricePerDay,
-          driverPerDayMinor: v.driverPerDay,
-          insuranceChargeMinor: v.insuranceCharge,
+          currency: v.currency,
+          pricePerDayMinor: stored(v.pricePerDay, v.currency),
+          driverPerDayMinor: storedOrNull(v.driverPerDay, v.currency),
+          insuranceChargeMinor: storedOrNull(v.insuranceCharge, v.currency),
           features,
           images,
           // Draft unless "Available for rental" was ticked. See rule 2 above.
@@ -294,6 +299,8 @@ export async function createHotel(
   const capacities = formData.getAll("roomCapacity");
   const quantities = formData.getAll("roomQuantity");
   const prices = formData.getAll("roomPrice");
+  // One currency for every room type of a property.
+  const roomCurrency = currencyOf(formData.get("currency"));
 
   const rooms: z.infer<typeof roomSchema>[] = [];
   for (let i = 0; i < names.length; i++) {
@@ -355,7 +362,8 @@ export async function createHotel(
             name: r.name,
             capacity: r.capacity,
             quantity: r.quantity,
-            pricePerNightMinor: r.price,
+            currency: roomCurrency,
+            pricePerNightMinor: stored(r.price, roomCurrency),
             isPublished: false,
           },
           select: { id: true },

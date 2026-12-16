@@ -1,5 +1,6 @@
 "use server";
 
+import { LIVE_PROVIDER } from "@/lib/provider-rules";
 import {publicPreviewAllowed} from "@/lib/soft-launch";
 import { directBookingEnabled } from "@/lib/publication";
 import { revalidatePath } from "next/cache";
@@ -65,7 +66,7 @@ async function resolveResource(
 ): Promise<string | null> {
   if (serviceType === "TOUR") {
     const t = await db.tour.findFirst({
-      where: { slug, isPublished: true, offerApproval: { not: null }, provider: { status: "VERIFIED", user: { isActive: true } } },
+      where: { slug, isPublished: true, offerApproval: { not: null }, provider: LIVE_PROVIDER },
       select: { id: true },
     });
     return t?.id ?? null;

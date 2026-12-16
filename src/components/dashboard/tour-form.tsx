@@ -58,15 +58,23 @@ export type TourInitial = {
 export function TourForm({
   existing,
   providers,
+  defaultProviderId,
+  defaultCollection,
   basePath = "/provider/listings",
 }: {
   existing?: TourInitial;
   /** Admin only. A provider is never given this, so never submits an owner. */
   providers?: ProviderOption[];
+  /** Preselects the owner when arriving from a provider's page. */
+  defaultProviderId?: string;
+  /** Files a new offer under a collection, e.g. TEMBERA from "New Tembera edition". */
+  defaultCollection?: string;
   /** Where Cancel and the success panel return to. */
   basePath?: string;
 }) {
   const router = useRouter();
+  // A Tembera edition runs on set dates; the success panel then leads to adding them.
+  const fixedDefault = existing ? existing.fixedDepartures : defaultCollection === "TEMBERA";
   // Dollars are stored in cents, francs as francs.
   const [currency, setCurrency] = React.useState(existing?.currency === "RWF" ? "RWF" : "USD");
   const per = existing?.currency === "RWF" ? 1 : 100;
@@ -88,6 +96,11 @@ export function TourForm({
         }
         previewHref={`/tours/${state.slug}`}
         onDone={() => router.push(basePath)}
+        next={
+          existing
+            ? undefined
+            : { href: `${basePath}/tours/${state.id}/edit${fixedDefault ? "#departures" : ""}`, label: fixedDefault ? "Next: add dates" : "Open it to finish" }
+        }
       />
     );
   }
@@ -99,12 +112,10 @@ export function TourForm({
       <FormBanner message={state.status === "error" ? state.message : undefined} />
 
       {providers ? (
-        <ProviderSelect providers={providers} error={errors.providerId} />
+        <ProviderSelect providers={providers} defaultValue={defaultProviderId} kind="TOUR" error={errors.providerId} />
       ) : null}
 
-      <p>Offer changes require administrator review before appearing publicly.</p>
-      {([['itinerary','Day-by-day itinerary (one day per line)'],['suitability','Suitability, fitness, age and accessibility requirements'],['inclusions','Inclusions (one per line)'],['exclusions','Exclusions (one per line)']] as const).map(([name,label])=><Labelled key={name} label={label}><textarea name={name} required maxLength={6000} defaultValue={Array.isArray(existing?.[name])?(existing[name] as string[]).join("\n"):(existing?.[name] as string??"")} className={fieldCls}/></Labelled>)}
-      <Labelled label="Tour name" error={errors.name}>
+      <Labelled label="Trip name" error={errors.name}>
         <input
           name="name"
           required
@@ -118,7 +129,7 @@ export function TourForm({
         label="Collection"
         hint="Where this offer appears under Tours & Experiences. Unfiled offers appear only in the full list."
       >
-        <select name="collection" defaultValue={existing?.collection ?? ""} className={fieldCls}>
+        <select name="collection" defaultValue={existing?.collection ?? defaultCollection ?? ""} className={fieldCls}>
           <option value="">Unfiled</option>
           {TOUR_COLLECTIONS.map((key) => (
             <option key={key} value={key}>
@@ -128,7 +139,7 @@ export function TourForm({
         </select>
       </Labelled>
 
-      <fieldset className="space-y-3 rounded-[var(--radius-inset)] border border-[var(--line)] p-4">
+      <fieldset id="how-sold" className="scroll-mt-24 space-y-3 rounded-[var(--radius-inset)] border border-[var(--line)] p-4">
         <legend className="px-1 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
           How it is sold
         </legend>
@@ -136,7 +147,7 @@ export function TourForm({
           <input
             type="checkbox"
             name="fixedDepartures"
-            defaultChecked={existing?.fixedDepartures}
+            defaultChecked={existing ? existing.fixedDepartures : defaultCollection === "TEMBERA"}
             className="mt-0.5 size-4 shrink-0 accent-forest-800"
           />
           <span>
@@ -351,6 +362,35 @@ export function TourForm({
           className={cn(fieldCls, "resize-y leading-relaxed")}
         />
       </Labelled>
+
+      <fieldset className="space-y-4 rounded-[var(--radius-card)] border border-[var(--line)] p-4">
+        <legend className="px-1 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+          The trip in detail (needed for approval)
+        </legend>
+        {(
+          [
+            ["itinerary", "Day by day (one day per line)", "Day 1: Kigali to Musanze, village walk\nDay 2: Gorilla trek, return to Kigali"],
+            ["suitability", "Who it suits: fitness, ages, accessibility", "Moderate fitness. Gorilla treks are for ages 15 and over."],
+            ["inclusions", "Included (one per line)", "Transport from Kigali\nGorilla permit\nTwo nights' lodging"],
+            ["exclusions", "Not included (one per line)", "International flights\nTips\nVisa"],
+          ] as const
+        ).map(([name, label, placeholder]) => (
+          <Labelled key={name} label={label} error={errors[name]}>
+            <textarea
+              name={name}
+              required
+              rows={name === "itinerary" ? 5 : 3}
+              maxLength={6000}
+              placeholder={placeholder}
+              defaultValue={Array.isArray(existing?.[name]) ? (existing[name] as string[]).join("\n") : ((existing?.[name] as string) ?? "")}
+              className={cn(fieldCls, "resize-y leading-relaxed")}
+            />
+          </Labelled>
+        ))}
+        <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
+          Changing a trip after it is approved removes the approval until an administrator approves it again.
+        </p>
+      </fieldset>
 
       <Labelled
         label="Activities"

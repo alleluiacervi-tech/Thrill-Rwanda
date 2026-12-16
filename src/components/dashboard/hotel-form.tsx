@@ -37,6 +37,7 @@ export type HotelInitial = {
     capacity: number;
     quantity: number;
     pricePerNightMinor: number;
+    currency?: string;
   }[];
 };
 
@@ -69,11 +70,14 @@ const blankRoom = (key: number): RoomRow => ({
 export function HotelForm({
   existing,
   providers,
+  defaultProviderId,
   basePath = "/provider/listings",
 }: {
   existing?: HotelInitial;
   /** Admin only. A provider is never given this, so never submits an owner. */
   providers?: ProviderOption[];
+  /** Preselects the owner when arriving from a provider's page. */
+  defaultProviderId?: string;
   /** Where Cancel and the success panel return to. */
   basePath?: string;
 }) {
@@ -83,6 +87,9 @@ export function HotelForm({
     initial,
   );
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
+  // One currency for the whole property. Dollars are stored in cents, francs as francs.
+  const startCurrency = existing?.rooms[0]?.currency === "RWF" ? "RWF" : "USD";
+  const [currency, setCurrency] = React.useState<string>(startCurrency);
 
   /* Room rows are tracked by a stable key, not an index. Removing a middle
      row by index makes React reuse the wrong DOM node and the typed values
@@ -95,7 +102,7 @@ export function HotelForm({
           name: r.name,
           capacity: r.capacity,
           quantity: r.quantity,
-          price: r.pricePerNightMinor / 100,
+          price: r.pricePerNightMinor / (r.currency === "RWF" ? 1 : 100),
         }))
       : [blankRoom(0)],
   );
@@ -112,6 +119,7 @@ export function HotelForm({
         }
         previewHref={`/hotels/${state.slug}`}
         onDone={() => router.push(basePath)}
+        next={existing ? undefined : { href: `${basePath}/hotels/${state.id}/edit`, label: "Open it to publish rooms" }}
       />
     );
   }
@@ -123,7 +131,7 @@ export function HotelForm({
       <FormBanner message={state.status === "error" ? state.message : undefined} />
 
       {providers ? (
-        <ProviderSelect providers={providers} error={errors.providerId} />
+        <ProviderSelect providers={providers} defaultValue={defaultProviderId} kind="HOTEL" error={errors.providerId} />
       ) : null}
 
       <Labelled label="Property name" error={errors.name}>
@@ -197,6 +205,14 @@ export function HotelForm({
           price and how many of that room you have.
         </p>
 
+
+      <Labelled label="Prices in" hint="Francs are whole francs; dollars are whole dollars. Applies to every room type.">
+        <select name="currency" value={currency} onChange={(e) => setCurrency(e.target.value === "RWF" ? "RWF" : "USD")} className={fieldCls}>
+          <option value="USD">US dollars (USD)</option>
+          <option value="RWF">Rwandan francs (RWF)</option>
+        </select>
+      </Labelled>
+
         {errors.rooms ? (
           <p role="alert" className="text-2xs font-medium text-red-700">
             {errors.rooms}
@@ -266,7 +282,7 @@ export function HotelForm({
                   className={cn(fieldCls, "tnum")}
                 />
               </Labelled>
-              <Labelled label="Per night (USD)">
+              <Labelled label={`Per night (${currency})`}>
                 <input
                   name="roomPrice"
                   type="number"
@@ -274,7 +290,7 @@ export function HotelForm({
                   min={1}
                   step={1}
                   defaultValue={room.price}
-                  placeholder="32000"
+                  placeholder={currency === "RWF" ? "120000" : "120"}
                   className={cn(fieldCls, "tnum")}
                 />
               </Labelled>

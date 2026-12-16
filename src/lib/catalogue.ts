@@ -1,3 +1,4 @@
+import { LIVE_PROVIDER } from "@/lib/provider-rules";
 import { getPublications } from "@/lib/publication";
 import { isTourCollection, type TourCollection } from "@/lib/journey-requests";
 import { cache } from "react";
@@ -77,6 +78,8 @@ export type CatalogueHotel = {
   location: string;
   stars: number | null;
   priceFrom: number;
+  /** Of every room's price: a property is priced in one currency. */
+  currency: string;
   maxGuests: number;
   amenities: string[];
   summary: string;
@@ -100,6 +103,7 @@ export type CatalogueVehicle = {
   transmission: string;
   fuel: string;
   pricePerDay: number;
+  currency: string;
   /** Extra per day for a driver; null means self-drive only. */
   driverPerDay: number | null;
   /** What the customer agrees to be liable for if the vehicle is damaged. */
@@ -113,7 +117,6 @@ export type CatalogueVehicle = {
   images: string[];
 };
 
-const LIVE_PROVIDER = { status: "VERIFIED" } as const;
 
 const TAG = "catalogue";
 // Shared across requests: the filterable list pages render per visit and would otherwise query the DB every time.
@@ -243,6 +246,7 @@ function mapHotel(h: HotelRow, tallies: Map<string, Tally>): CatalogueHotel {
     location: h.location,
     stars: h.stars,
     priceFrom: h.rooms[0]?.pricePerNightMinor ?? 0,
+    currency: h.rooms[0]?.currency ?? "USD",
     maxGuests: Math.max(1, ...h.rooms.map((r) => r.capacity)),
     amenities: h.amenities,
     summary: h.description ?? "",
@@ -298,6 +302,7 @@ function mapVehicle(v: VehicleRow, tallies: Map<string, Tally>): CatalogueVehicl
     transmission: v.transmission,
     fuel: v.fuelType,
     pricePerDay: v.pricePerDayMinor,
+    currency: v.currency,
     driverPerDay: v.driverPerDayMinor,
     insuranceCharge: v.insuranceChargeMinor,
     features: v.features,
