@@ -28,7 +28,7 @@ const staffRoutes = ["/staff/enquiries", "/staff/reports", "/staff/reports/expor
 function checkLocalDatabase() {
   const url = new URL(process.env.DATABASE_URL ?? "");
   if (!["localhost", "127.0.0.1"].includes(url.hostname) ||
-    url.port !== "54329" || url.pathname !== "/thrill_rwanda" ||
+    url.port !== "54329" || !/^\/thrill_rwanda(_[a-z0-9]+)?$/.test(url.pathname) ||
     url.searchParams.has("host") || process.env.NODE_ENV === "production") {
     throw new Error("Use the project-local PostgreSQL database and local web server.");
   }
