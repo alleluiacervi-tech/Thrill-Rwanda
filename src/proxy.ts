@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
+import { EDGE_CACHE_HEADER, edgeCacheable } from "@/lib/edge-cache";
 
 /**
  * Two jobs:
@@ -53,7 +54,20 @@ export default async function proxy(request: NextRequest) {
     }
   }
 
-  return NextResponse.next({ request: { headers } });
+  const response = NextResponse.next({ request: { headers } });
+  // Public pages for signed-out visitors may be kept at Cloudflare's edge (src/lib/edge-cache.ts).
+  if (
+    edgeCacheable({
+      method: request.method,
+      pathname,
+      signedIn: !!getSessionCookie(request),
+      privatePreview: process.env.SOFT_LAUNCH_PRIVATE === "true",
+      rsc: request.headers.has("rsc") || request.nextUrl.searchParams.has("_rsc"),
+    })
+  ) {
+    response.headers.set("Cloudflare-CDN-Cache-Control", EDGE_CACHE_HEADER);
+  }
+  return response;
 }
 
 export const config = {

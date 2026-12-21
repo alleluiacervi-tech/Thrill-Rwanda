@@ -63,7 +63,7 @@ export function JourneyHero({
       title={
         <span lang={lang}>
           {title}{" "}
-          <em className="text-sun-400">{titleEm}</em>
+          <em className="text-sun-100">{titleEm}</em>
         </span>
       }
       lede={lede}

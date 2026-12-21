@@ -121,20 +121,25 @@ export type SearchSyncResult =
       removed: number;
       indexNow: "sent" | "no-key" | "nothing";
       google: "sent" | "partial" | "not-configured" | "failed" | "nothing";
+      edge: "sent" | "not-configured" | "failed" | "nothing";
     };
 
 let running: Promise<SearchSyncResult> | null = null;
 
 /** One sync at a time per server; a second call while one runs waits for it. */
-export function runSearchSync(now = new Date()): Promise<SearchSyncResult> {
+/**
+ * `catalogue`: called after a catalogue change, so the pages that list trips
+ * are dropped from the edge cache even when no sitemap entry changed.
+ */
+export function runSearchSync(now = new Date(), trigger: "catalogue" | "schedule" = "schedule"): Promise<SearchSyncResult> {
   if (running) return running;
-  running = sync(now).finally(() => {
+  running = sync(now, trigger).finally(() => {
     running = null;
   });
   return running;
 }
 
-async function sync(now: Date): Promise<SearchSyncResult> {
+async function sync(now: Date, trigger: "catalogue" | "schedule"): Promise<SearchSyncResult> {
   if (process.env.SOFT_LAUNCH_PRIVATE === "true") return { ran: false, reason: "private" };
   const [{ allSitemapEntries, SITEMAPS }, { listTours }, { site }] = await Promise.all([
     import("@/lib/sitemaps"),
@@ -196,9 +201,18 @@ async function sync(now: Date): Promise<SearchSyncResult> {
           : "failed";
   }
 
+  // Cached copies at Cloudflare of what changed, and of the pages that list trips.
+  const { purgeEdge } = await import("@/lib/cloudflare-purge");
+  const stalePaths = [
+    ...touched.map((u) => new URL(u).pathname),
+    ...(trigger === "catalogue" ? ["/", "/tours", "/experiences", "/tembera-iwacu", "/national-parks"] : []),
+  ];
+  const edge = stalePaths.length ? await purgeEdge(stalePaths) : "nothing";
+
   return {
     ran: true,
     seeded,
+    edge,
     added: diff.added.length,
     changed: diff.changed.length,
     removed: diff.removed.length,

@@ -54,7 +54,7 @@ export default async function HomePage() {
   const trips = publications.TRIP !== "HIDDEN";
 
   return (
-    <PageShell overHero>
+    <PageShell overHero welcome="full">
       {/* The film, the two doors, one row of trips, where people fly, then the four parks. */}
       <Hero
         title={site.heroTitle}
@@ -113,7 +113,7 @@ function Hero({
             <span className="pb-[0.14em] [animation-delay:200ms]">{title}</span>
           </span>{" "}
           <span className="reveal-line">
-            <em className="pb-[0.1em] text-[0.56em] leading-[1.05] text-sun-400 [animation-delay:320ms]">
+            <em className="pb-[0.1em] text-[0.56em] leading-[1.05] text-sun-100 [animation-delay:320ms]">
               {subtitle}
             </em>
           </span>
@@ -269,7 +269,7 @@ function Products({ publications, live, hasStays }: { publications: Publications
                   {d.eyebrow}
                 </span>
                 <span className="on-media relative mt-3 font-display text-[2rem] leading-[1.04] sm:text-[2.6rem]">
-                  {d.title} <em className="text-sun-400">{d.titleEm}</em>
+                  {d.title} <em className="text-sun-100">{d.titleEm}</em>
                 </span>
                 <span className="relative mt-3 max-w-md text-[1.0625rem] leading-relaxed text-white/88">
                   {d.line}

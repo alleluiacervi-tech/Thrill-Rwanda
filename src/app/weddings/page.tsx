@@ -102,7 +102,7 @@ export default async function WeddingsPage({
           <Breadcrumbs items={[{ label: "Weddings & Events" }]} className="on-media mb-7 text-white/90" />
           <Eyebrow className="on-media text-sun-300">Weddings & events</Eyebrow>
           <h1 className="on-media mt-3 max-w-[14ch] text-display text-white">
-            Your wedding, <em className="text-sun-400">held in the hills.</em>
+            Your wedding, <em className="text-sun-100">held in the hills.</em>
           </h1>
           <p className="on-media mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
             Tell us the date and the day you imagine. We reserve the venue, bring your guests to it and look after them, through to the honeymoon.
@@ -171,7 +171,7 @@ export default async function WeddingsPage({
             <div className="max-w-2xl">
               <Eyebrow>Venues</Eyebrow>
               <h2 className="mt-3 text-display-sm text-white">
-                Places we can <em className="text-sun-400">reserve for you</em>
+                Places we can <em className="text-sun-100">reserve for you</em>
               </h2>
               <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-forest-100/80">
                 Choose one to ask about. We check your date with the venue and

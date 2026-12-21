@@ -145,7 +145,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
           {online ? (
             <>
               <h1 className="on-media mt-3 max-w-[15ch] text-display text-white">
-                Book your flight, <em className="text-sun-400">with a desk behind it.</em>
+                Book your flight, <em className="text-sun-100">with a desk behind it.</em>
               </h1>
               <p className="on-media mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
                 Search live fares, pay in francs and get your e-ticket by email. Our Kigali desk stays with your booking until you land.
@@ -154,7 +154,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
           ) : (
             <>
               <h1 className="on-media mt-3 max-w-[15ch] text-display text-white">
-                Every fare, <em className="text-sun-400">checked by a person.</em>
+                Every fare, <em className="text-sun-100">checked by a person.</em>
               </h1>
               <p className="on-media mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
                 Tell us where you are flying. Our desk in Kigali compares airlines for your dates and sends you the fares in writing.
@@ -196,7 +196,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
             <div className="mb-8 max-w-xl">
               <Eyebrow>{priced ? "Fares from Kigali" : "Departures from Kigali"}</Eyebrow>
               <h2 className="mt-3 text-display-sm text-white">
-                {priced ? <>What it costs <em className="text-sun-400">to fly from here</em></> : <>Where people <em className="text-sun-400">fly from here</em></>}
+                {priced ? <>What it costs <em className="text-sun-100">to fly from here</em></> : <>Where people <em className="text-sun-100">fly from here</em></>}
               </h2>
               <p className="mt-5 text-[1.0625rem] leading-relaxed text-forest-100/80">
                 {priced && online
@@ -281,7 +281,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
         keys={["transport", "stays", "cityTour"]}
         publications={publications}
         eyebrow="When you land"
-        title={<>Arrive to <em className="text-sun-400">everything ready</em></>}
+        title={<>Arrive to <em className="text-sun-100">everything ready</em></>}
         lede={
           online
             ? "Add an airport pickup, a room or a day in Kigali. Ask the desk, or use the links, and they can sit with the same booking."

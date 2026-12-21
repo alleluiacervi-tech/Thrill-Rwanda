@@ -42,7 +42,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Sear
         eyebrow="Photos & films"
         title={
           <>
-            See it before <em className="text-sun-400">you go.</em>
+            See it before <em className="text-sun-100">you go.</em>
           </>
         }
         lede="The forests, parks, lake and city our trips go to. Pictures marked “Our trip” were taken on Thrill Rwanda trips; the rest are credited to their source."

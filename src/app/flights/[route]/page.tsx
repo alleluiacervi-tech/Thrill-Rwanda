@@ -135,7 +135,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
           <Breadcrumbs items={[{ label: "Flights", href: "/flights" }, { label: `Kigali to ${place.city}` }]} className="mb-6 text-white/80" />
           <Eyebrow className="text-sun-300">Air tickets · Kigali travel desk</Eyebrow>
           <h1 className="mt-3 max-w-[22ch] text-display text-white">
-            Flights from Kigali to <em className="text-sun-400">{place.city}</em>
+            Flights from Kigali to <em className="text-sun-100">{place.city}</em>
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/85">
             {copy && stats?.checks

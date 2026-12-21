@@ -64,44 +64,47 @@ export const primaryNav = [
   { label: "Groups & Schools", href: "/groups", blurb: "School trips, teams and associations" },
 ] as const;
 
+/** Four short columns: trips first, then flights and events, then help, then the company. */
 export const footerNav = {
-  Explore: [
+  Trips: [
     { label: "Tours & Experiences", href: "/experiences" },
-    { label: "Tembera i Wacu", href: "/tembera-iwacu" },
-    { label: "Trip photos & films", href: "/experiences/gallery" },
-    { label: "Flights & air tickets", href: "/flights" },
-    { label: "Thrill Events & Business", href: "/events-business" },
-    { label: "Groups & Schools", href: "/groups" },
     { label: "All tours & safaris", href: "/tours" },
+    { label: "Tembera i Wacu", href: "/tembera-iwacu" },
     { label: "Rwanda's national parks", href: "/national-parks" },
-    { label: "Hotels & stays", href: "/hotels" },
-    { label: "Car hire", href: "/cars" },
-    { label: "Airport transfers", href: "/transfers" },
-    { label: "Corporate travel", href: "/corporate" },
-    { label: "Kigali venues & capacities", href: "/venues" },
-    { label: "Cheap flights from Kigali", href: "/flights/cheap-flights-from-kigali" },
+    { label: "Trip photos & films", href: "/experiences/gallery" },
     { label: "Rwanda travel guides", href: "/guides" },
   ],
-  Company: [
+  "Flights & events": [
+    { label: "Flights & air tickets", href: "/flights" },
+    { label: "Cheap flights from Kigali", href: "/flights/cheap-flights-from-kigali" },
+    { label: "Thrill Events & Business", href: "/events-business" },
+    { label: "Kigali venues & capacities", href: "/venues" },
+    { label: "Groups & Schools", href: "/groups" },
+    { label: "Corporate travel", href: "/corporate" },
+  ],
+  "Plan & help": [
     { label: "How it works", href: "/how-it-works" },
     { label: "Travel support", href: "/support" },
+    { label: "Hotels & stays", href: "/hotels" },
+    { label: "Airport transfers", href: "/transfers" },
+    { label: "Car hire", href: "/cars" },
+  ],
+  Company: [
     { label: "About Us", href: "/about" },
     { label: "Contact", href: "/contact" },
-    { label: "Become a Provider", href: "/partner" },
     { label: "Reviews", href: "/reviews" },
-  ],
-  Account: [
-    { label: "Sign In", href: "/sign-in" },
-    { label: "Create Account", href: "/sign-up" },
+    { label: "Become a Provider", href: "/partner" },
     { label: "My Bookings", href: "/account/bookings" },
-    { label: "Provider Portal", href: "/provider" },
-  ],
-  Legal: [
-    { label: "Terms of Service", href: "/legal/terms" },
-    { label: "Privacy Policy", href: "/legal/privacy" },
-    { label: "Cancellation Policy", href: "/legal/cancellation" },
+    { label: "Sign In", href: "/sign-in" },
   ],
 } as const;
+
+/** In the footer's last line, beside the copyright. */
+export const legalNav = [
+  { label: "Terms of Service", href: "/legal/terms" },
+  { label: "Privacy Policy", href: "/legal/privacy" },
+  { label: "Cancellation Policy", href: "/legal/cancellation" },
+] as const;
 
 /**
  * Businesses we work with. Logos are their own, recut as single-colour

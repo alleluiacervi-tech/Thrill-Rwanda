@@ -94,7 +94,7 @@ export async function AuthShell({
         <Container className="relative flex h-full flex-col justify-end pb-16">
           {/* What the service actually does. No invented testimonial, trip counts or unverified claims (brief §2). */}
           <p className="max-w-md font-display text-4xl leading-[1.1] text-white">
-            Flights, tours, weddings and group travel, <em className="text-sun-300">planned with one team</em> in
+            Flights, tours, weddings and group travel, <em className="text-sun-100">planned with one team</em> in
             Kigali.
           </p>
 
