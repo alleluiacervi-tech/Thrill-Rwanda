@@ -28,6 +28,8 @@ export const VPS_JOBS: ScheduledJob[] = [
   { name: "release-holds", path: "/api/cron/release-holds", dailyAt: "05:00" },
   // Fares for the public board; uses the source chosen in Admin → Fares; does nothing while it is Off.
   { name: "fare-watch", path: "/api/cron/fare-watch", dailyAt: "06:15" },
+  // Fare-drop emails to confirmed alerts, after the morning fare check (src/lib/fare-alerts.ts).
+  { name: "fare-alerts", path: "/api/cron/fare-alerts", dailyAt: "07:00" },
   // Review requests a few days after each completed trip (Admin → Settings → Trust and reviews).
   { name: "review-requests", path: "/api/cron/review-requests", dailyAt: "10:00" },
   // Unanswered quotes back on the owner's list on days 2, 5 and 10 (src/lib/quote-follow-ups.ts).

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requestProgress } from "@/lib/request-progress";
 import { requireUser } from "@/lib/session";
 import { db } from "@/lib/db";
 import { paginate } from "@/lib/pagination";
@@ -37,7 +38,7 @@ export default async function Page({
                 {e.reference}
               </Link>
               <p>
-                {e.service} · {e.status.replaceAll("_", " ")} ·{" "}
+                {e.service} · {requestProgress(e.status).label} ·{" "}
                 {e.createdAt.toLocaleDateString("en-GB")}
               </p>
             </li>

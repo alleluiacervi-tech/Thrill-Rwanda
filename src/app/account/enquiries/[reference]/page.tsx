@@ -13,6 +13,8 @@ import { PlaneTakeoff } from "lucide-react";
 import { AirlineLogo } from "@/components/booking/flight-marks";
 import { AirportFlag } from "@/components/booking/airport-flag";
 import { label } from "@/lib/enquiry-workflow";
+import { requestProgress } from "@/lib/request-progress";
+import { RequestProgressTracker } from "@/components/dashboard/request-progress";
 export default async function Page({
   params,
   searchParams,
@@ -37,7 +39,7 @@ export default async function Page({
     <>
       <DashboardHead
         title={e.service === "FLIGHT" ? "Your flight request" : e.eventMilestones ? "Thrill Events & Business" : "Your travel request"}
-        lede={`${e.reference} · ${e.status.replaceAll("_", " ")}`}
+        lede={`${e.reference} · ${requestProgress(e.status).label}`}
       />
       {e.service === "FLIGHT" && (
         <p className="mb-4">
@@ -46,6 +48,7 @@ export default async function Page({
           </Link>
         </p>
       )}
+      <RequestProgressTracker status={e.status} />
       <p>
         Requests, acceptance, verified funds and supplier confirmation are
         separate steps. Contact the desk if any details need correction.

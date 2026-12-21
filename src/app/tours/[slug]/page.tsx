@@ -8,6 +8,7 @@ import { PageShell, Breadcrumbs } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { BookingPanel } from "@/components/booking/booking-panel";
 import { TourPriceBar } from "@/components/booking/tour-price-bar";
+import { SaveShareTrip } from "@/components/booking/save-share-trip";
 import { TourCard } from "@/components/cards/listing-cards";
 import {
   Badge,
@@ -200,6 +201,7 @@ export default async function TourDetailPage({
                 Max {tour.maxParticipants}
               </span>
             </div>
+            <SaveShareTrip slug={tour.slug} name={tour.name} className="mt-5" />
           </div>
         </Container>
       </section>

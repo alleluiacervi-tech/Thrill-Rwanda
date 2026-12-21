@@ -1788,3 +1788,26 @@ model SearchUrl {
   @@index([removedAt])
   @@map("search_urls")
 }
+
+/// A visitor asked to hear when fares from Kigali to one destination drop
+/// (src/lib/fare-alerts.ts). Double opt-in: nothing is sent until the link in
+/// the first email is confirmed, and every email carries a one-click stop.
+model FareAlert {
+  id             String    @id @default(uuid()) @db.Uuid
+  email          String
+  /// IATA code of the destination (src/lib/flight-destinations.ts).
+  destination    String
+  /// Secret in the confirm and stop links.
+  token          String    @unique
+  confirmedAt    DateTime? @map("confirmed_at") @db.Timestamptz
+  stoppedAt      DateTime? @map("stopped_at") @db.Timestamptz
+  /// The fare last sent (or the baseline at confirmation), in its own currency's minor units.
+  lastFareMinor  Int?      @map("last_fare_minor")
+  lastCurrency   String?   @map("last_currency")
+  lastSentAt     DateTime? @map("last_sent_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([email, destination])
+  @@index([confirmedAt, stoppedAt])
+  @@map("fare_alerts")
+}

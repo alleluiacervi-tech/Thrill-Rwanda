@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { cn } from "@/lib/utils";
+import { FareAlertForm } from "@/components/booking/fare-alert-form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Car, Plane } from "lucide-react";
@@ -82,6 +84,14 @@ const steps = (online: boolean) =>
         ["Fly", "Your ticket by email; the Kigali desk handles changes after."],
       ];
 
+/** A departure date inside that month the search accepts: the 15th, or a week from today in the current month. */
+function departFor(month: string) {
+  const today = new Date();
+  const mid = `${month}-15`;
+  if (mid > today.toISOString().slice(0, 10)) return mid;
+  return new Date(today.getTime() + 7 * 86_400_000).toISOString().slice(0, 10);
+}
+
 export default async function RoutePage({ params }: { params: Promise<{ route: string }> }) {
   await requirePublicService("FLIGHT");
   const loaded = await load((await params).route);
@@ -97,6 +107,11 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
   const near = nearestRoutes(place, 4);
   const others = allDestinations.filter((d) => d.code !== place.code && !near.some((n) => n.code === d.code));
   const stats = assessed?.stats;
+  // The cheapest month still ahead (this month included), from the daily fare check.
+  const thisMonth = new Date().toISOString().slice(0, 7);
+  const cheapestMonth = stats?.byMonth
+    .filter((m) => m.month >= thisMonth && m.checks > 0)
+    .reduce<(typeof stats.byMonth)[number] | null>((best, m) => (!best || m.lowestRwf < best.lowestRwf ? m : best), null);
   const copy = assessed?.copy;
   const airport = arrivalAirports[place.code];
 
@@ -227,6 +242,16 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
           {stats && stats.byMonth.length ? (
             <section className="mt-12" aria-labelledby="by-month">
               <h2 id="by-month" className="text-xl">Fares by month of travel</h2>
+              {cheapestMonth ? (
+                <p className="mt-3 rounded-[var(--radius-inset)] border border-forest-200 bg-forest-100/60 px-4 py-3 text-sm leading-relaxed text-forest-950">
+                  <b>{monthLabel(cheapestMonth.month)}</b> has had the lowest fare we found for the months ahead:{" "}
+                  <b className="tnum">{rwf(cheapestMonth.lowestRwf)}</b> one way.{" "}
+                  <Link href={`/flights?from=KGL&to=${place.code}&depart=${departFor(cheapestMonth.month)}#flight-request`} className="font-semibold underline underline-offset-4">
+                    Search {monthLabel(cheapestMonth.month).split(" ")[0]}
+                  </Link>
+                  <span className="block text-xs text-forest-900/80">A past fare from our daily check, not a promise: today&apos;s price shows when you search.</span>
+                </p>
+              ) : null}
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <caption className="sr-only">Lowest and median one-way fare from Kigali to {place.city}, by month of departure</caption>
@@ -240,7 +265,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
                   </thead>
                   <tbody>
                     {stats.byMonth.map((m) => (
-                      <tr key={m.month} className="border-b border-[var(--line)]">
+                      <tr key={m.month} className={cn("border-b border-[var(--line)]", m.month === cheapestMonth?.month && "bg-forest-100/50 font-semibold")}>
                         <th scope="row" className="py-2 pr-2 sm:pr-4 font-normal">{monthLabel(m.month)}</th>
                         <td className="tnum py-2 pr-2 sm:pr-4 text-right">{rwf(m.lowestRwf)}</td>
                         <td className="tnum py-2 pr-2 sm:pr-4 text-right">{rwf(m.medianRwf)}</td>
@@ -252,6 +277,10 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
               </div>
             </section>
           ) : null}
+
+          <div className="mt-12">
+            <FareAlertForm destination={place.code} city={place.city} />
+          </div>
 
           {stats && stats.airlines.length ? (
             <section className="mt-12" aria-labelledby="airlines">

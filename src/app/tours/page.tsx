@@ -8,6 +8,7 @@ import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { FilterBar } from "@/components/search/filter-bar";
 import { TourCard } from "@/components/cards/listing-cards";
 import { groupTourVersions } from "@/lib/tour-versions";
+import { SavedTripsStrip } from "@/components/booking/saved-trips-strip";
 import { ResidencySwitch } from "@/components/booking/residency-price";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
@@ -176,6 +177,7 @@ export default async function ToursPage({
         {results.length > 0 ? (
           <>
             <h2 className="sr-only">Results</h2>
+            <SavedTripsStrip trips={catalogue.map((t) => ({ slug: t.slug, name: t.name, image: t.image ?? null, days: t.durationDays }))} />
             <div className="mb-6 flex justify-end">
               <ResidencySwitch />
             </div>
