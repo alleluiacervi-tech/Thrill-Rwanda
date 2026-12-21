@@ -4,7 +4,7 @@ import { ArrowRight, Clock3, Mail, MapPin, MessageCircle, Phone } from "lucide-r
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
-import { PaymentLogos } from "@/components/ui/payment-logos";
+import { AcceptedPayments } from "@/components/ui/accepted-payments";
 import { CurrencyPicker } from "@/components/currency/currency-picker";
 import { RATES_CREDIT } from "@/lib/currency/rates";
 
@@ -163,17 +163,10 @@ export async function SiteFooter({ welcome = "compact" }: { welcome?: "full" | "
         </div>
 
         {/* The methods the checkout really runs (src/lib/urubuto-pay.ts). */}
-        <div className="grid gap-5 border-t border-white/10 py-8 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-10">
-          <div className="max-w-md">
-            <h3 className="font-display text-lg text-white">Ways to pay</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-forest-200">
-              MTN MoMo, Airtel Money, or a Visa or Mastercard debit or credit card, all through UrubutoPay.{" "}
-              <Link href="/how-it-works" className="link-draw text-forest-100 underline-offset-4 hover:text-white">
-                How paying works
-              </Link>
-            </p>
-          </div>
-          <PaymentLogos marks={["urubuto", "mtn", "airtel", "visa", "mastercard"]} className="gap-2.5 [&>span]:h-10 [&>span]:px-3 [&>span]:border-white/0" />
+        <div className="border-t border-white/10 py-6">
+          <h3 className="font-sans text-sm font-medium text-white">We accept</h3>
+          <AcceptedPayments className="mt-3" />
+          <p className="mt-3 text-sm text-forest-300">Payments by UrubutoPay, Bank of Kigali Group</p>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-white/10 py-7 pb-24 text-xs text-forest-300 sm:flex-row sm:items-center sm:justify-between sm:pb-8">
