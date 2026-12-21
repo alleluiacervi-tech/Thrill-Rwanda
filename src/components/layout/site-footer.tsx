@@ -147,15 +147,10 @@ export async function SiteFooter() {
         </div>
 
         {/* The methods the checkout really runs (src/lib/urubuto-pay.ts). */}
-        <div className="border-t border-white/10 py-8">
-          <h3 className="font-sans text-xl font-semibold text-white">We accept</h3>
-          <AcceptedPayments className="mt-4" />
-          <p className="mt-4 text-base leading-relaxed text-forest-200">
-            Payments by UrubutoPay, from BK TecHouse (Bank of Kigali Group).{" "}
-            <Link href="/how-it-works" className="link-draw text-forest-100 underline-offset-4 hover:text-white">
-              How paying works
-            </Link>
-          </p>
+        <div className="border-t border-white/10 py-6">
+          <h3 className="font-sans text-sm font-medium text-white">We accept</h3>
+          <AcceptedPayments className="mt-3" />
+          <p className="mt-3 text-sm text-forest-300">Payments by UrubutoPay, Bank of Kigali Group</p>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-white/10 py-7 pb-24 text-xs text-forest-300 sm:flex-row sm:items-center sm:justify-between sm:pb-8">
