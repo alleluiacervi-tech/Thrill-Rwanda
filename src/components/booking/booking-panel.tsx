@@ -1,6 +1,7 @@
 "use client";
 
 import { serviceFor } from "@/lib/launch-rules";
+import { Money } from "@/components/currency/local-price";
 import * as React from "react";
 import Link from "next/link";
 import { useActionState } from "react";
@@ -133,7 +134,7 @@ function QuotePanel({
               {rates ? (
                 <ResidencyPrice rates={rates} currency={currency} fallback={residencyFallback} className="font-display text-3xl text-[var(--ink)]" />
               ) : (
-                <span className="tnum font-display text-3xl text-[var(--ink)]">{formatMoney(priceMinor, currency)}</span>
+                <Money minor={priceMinor} currency={currency ?? "USD"} original="below" className="tnum font-display text-3xl text-[var(--ink)]" />
               )}{" "}
               <span className="text-sm text-[var(--ink-muted)]">{unitLabel}</span>
             </p>

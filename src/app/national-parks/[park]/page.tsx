@@ -34,7 +34,8 @@ export async function generateMetadata({ params }: { params: Promise<{ park: str
   if (!park) return {};
   return withSharing(
     {
-      title: `${park.name}: ${park.title.charAt(0).toLowerCase()}${park.title.slice(1)}`,
+      // Lower-case the first letter of the tagline, except a proper noun ("Rwanda's savannah").
+      title: `${park.name}: ${/^(Rwanda|Africa|Kigali|Lake)\b/.test(park.title) ? park.title : park.title.charAt(0).toLowerCase() + park.title.slice(1)}`,
       description: `${park.intro} ${park.bestFor}`,
       alternates: { canonical: parkPath(park) },
     },

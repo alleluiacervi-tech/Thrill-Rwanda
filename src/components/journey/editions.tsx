@@ -1,3 +1,4 @@
+import { Money } from "@/components/currency/local-price";
 import Link from "next/link";
 import { ArrowRight, Clock3, MapPin, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import {
   allRates,
   hasTieredPricing,
 } from "@/lib/residency";
-import { cn, formatMoney } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 /**
  * Tembera i Wacu editions: one card per bookable date.
@@ -132,7 +133,7 @@ export function EditionCard({
                     {hasTieredPricing(tour) ? RESIDENCY_LABELS[residency] : "Per person"}
                   </dt>
                   <dd className="tnum mt-1 font-display text-xl leading-none">
-                    {formatMoney(perPersonMinor, tour.currency)}
+                    <Money minor={perPersonMinor} currency={tour.currency} original="below" />
                   </dd>
                 </div>
               ))}

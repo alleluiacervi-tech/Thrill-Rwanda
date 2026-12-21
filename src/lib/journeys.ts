@@ -337,7 +337,7 @@ export const pairs: Record<
     title: "Somewhere to stay",
     body: "Lodges, lakeside rooms and city suites, requested for your dates.",
     image: journeyImages.lodge,
-    cta: "Browse stays",
+    cta: "Ask for a stay",
   },
   transport: {
     service: "TRANSPORT",

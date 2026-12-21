@@ -4,6 +4,8 @@ import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { AcceptedPayments } from "@/components/ui/accepted-payments";
+import { CurrencyPicker } from "@/components/currency/currency-picker";
+import { RATES_CREDIT } from "@/lib/currency/rates";
 
 import { visiblePath } from "@/lib/launch-rules";
 import { footerNav as allFooterNav, legalNav } from "@/lib/site";
@@ -166,6 +168,7 @@ export async function SiteFooter() {
               ))}
             </nav>
           </div>
+          <CurrencyPicker credit={RATES_CREDIT} className="text-forest-200" />
         </div>
       </Container>
       <div aria-hidden className="flag-ribbon" />

@@ -2,12 +2,14 @@ import { InteractionCounter } from "@/components/layout/interaction-counter";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Karla } from "next/font/google";
 import { SiteProvider } from "@/components/layout/site-context";
+import { CurrencyProvider } from "@/components/currency/currency-context";
 import { verificationToken } from "@/lib/search-visibility";
 import { site } from "@/lib/site";
 import { homeTitle } from "@/lib/titles";
 import { postponeWithoutDatabase } from "@/lib/build-database";
 import { getSite } from "@/lib/settings";
 import { publicListings } from "@/lib/public-listings";
+import { flightsSoldOnline } from "@/lib/flight-shop";
 import { JsonLd } from "@/components/seo/json-ld";
 import { organizationJsonLd } from "@/lib/organization-ld";
 import "./globals.css";
@@ -93,7 +95,8 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   await postponeWithoutDatabase();
-  const info = { ...(await getSite()), listings: await publicListings() };
+  const [siteInfo, listings, flightsOnline] = await Promise.all([getSite(), publicListings(), flightsSoldOnline()]);
+  const info = { ...siteInfo, listings, flightsOnline };
   return (
     <html
       lang="en-RW"
@@ -113,7 +116,7 @@ export default async function RootLayout({
         <SiteProvider value={info}>
           <JsonLd data={organizationJsonLd(info)} />
           <InteractionCounter />
-          {children}
+          <CurrencyProvider>{children}</CurrencyProvider>
         </SiteProvider>
       </body>
     </html>

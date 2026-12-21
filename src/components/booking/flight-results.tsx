@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LocalPrice } from "@/components/currency/local-price";
 import Link from "next/link";
 import { Briefcase, ChevronRight, Luggage, SlidersHorizontal, X } from "lucide-react";
 import type { FareCard } from "@/lib/flight-provider";
@@ -127,7 +128,7 @@ function ResultCard({ list, returning, places, badge, onOpen }: {
         <BagIcons fare={fare} />
         <p className={s.price}>
           {list.length > 1 ? <small>from</small> : null}
-          <b>{row.price}</b>
+          <b><LocalPrice amount={row.amount} currency={row.currency} label={row.price} original="below" /></b>
           <small>{list.length > 1 ? `${list.length} fare types` : fare.fareBrand || "Total price"}</small>
         </p>
         {/* Without script the link still goes to the fare; with it, the trip panel opens first. */}

@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { publications } = await getSite();
   return withSharing({
     // "Book" only while trips are bought online; otherwise it is a request.
-    title: publications.TRIP === "DIRECT" ? "Book a trip in Rwanda" : "Plan a trip in Rwanda",
+    title: publications.TRIP === "DIRECT" ? "Rwanda tours and experiences: book a trip" : "Rwanda tours and experiences: private trips, safaris, honeymoons",
     description:
       "Private and luxury tours, honeymoons, Kigali city tours and safaris across Rwanda, planned by one travel desk and confirmed by written quote.",
     alternates: { canonical: "/experiences" },

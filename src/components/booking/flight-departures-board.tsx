@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LocalPrice } from "@/components/currency/local-price";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
@@ -171,7 +172,7 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
                 {fallback.map(({ place, fare }) => (
                   <li key={place.code}>
                     <Row place={place} meta={placeMeta(place)} action={view === "cheap" ? "Get fare" : "Plan route"}
-                      price={fare?.price} onChoose={() => choose(place, fare?.date)} {...hover} />
+                      price={fare?.price} amount={fare?.amount} onChoose={() => choose(place, fare?.date)} {...hover} />
                   </li>
                 ))}
               </ul>
@@ -181,7 +182,7 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
                   <li key={place.code}>
                     <Row place={place} onChoose={() => choose(place, fare?.date)} {...hover}
                       meta={rank === 1 ? "Most requested this month" : `Number ${rank} this month`}
-                      price={fare?.price} />
+                      price={fare?.price} amount={fare?.amount} />
                   </li>
                 ))}
               </ul>
@@ -190,7 +191,7 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
                 {fareRows.map((fare) => (
                   <li key={fare.place.code} className={fare.bookUrl ? s.bookable : undefined}>
                     <Row place={fare.place} onChoose={() => choose(fare.place, fare.date)} {...hover}
-                      meta={fareMeta(fare)} note={fare.note} price={fare.price} />
+                      meta={fareMeta(fare)} note={fare.note} price={fare.price} amount={fare.amount} />
                     {/* The row asks our desk; this books on Aviasales instead, in a new tab. */}
                     {fare.bookUrl ? (
                       <a className={s.book} href={fare.bookUrl} target="_blank" rel="sponsored noopener noreferrer"
@@ -253,12 +254,14 @@ function fareMeta(fare: BoardFare) {
 }
 
 /** One line of the board: flag, city and what we know, then the price or the way in. */
-function Row({ place, meta, note, price, action = "Plan route", onChoose, onFocus }: {
+function Row({ place, meta, note, price, amount, action = "Plan route", onChoose, onFocus }: {
   place: Destination;
   /** "One way" and the airline are dropped on phones, where the line has no room (the footnote says one way). */
   meta: string | { date: string; stops: string; airline: string };
   note?: string;
   price?: string;
+  /** The price as a number, shown in the visitor's currency when it differs. */
+  amount?: { value: number; currency: string };
   /** The words on the button when there is no price. */
   action?: string;
   onChoose: () => void;
@@ -289,7 +292,9 @@ function Row({ place, meta, note, price, action = "Plan route", onChoose, onFocu
       {price ? (
         <span className={s.price}>
           <span className={s.from}>from</span>
-          <span className={s.amount}>{price}</span>
+          <span className={s.amount}>
+            {amount ? <LocalPrice amount={amount.value} currency={amount.currency} label={price} original="below" originalClassName={s.original} /> : price}
+          </span>
           <ChevronRight className={s.chev} aria-hidden />
         </span>
       ) : (

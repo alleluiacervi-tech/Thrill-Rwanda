@@ -20,6 +20,8 @@ export const VPS_JOBS: ScheduledJob[] = [
   { name: "online-ticketing", path: "/api/cron/online-ticketing", everyMinutes: 2 },
   // The dollar to franc rate for online flight prices, while Admin → Flight fares follows the market.
   { name: "fx-rate", path: "/api/cron/fx-rate", everyMinutes: 60 },
+  // New, changed and removed pages announced to search engines (src/lib/search-sync.ts).
+  { name: "search-sync", path: "/api/cron/search-sync", everyMinutes: 15 },
   { name: "backup", command: "backup", dailyAt: "02:30" },
   { name: "document-maintenance", path: "/api/cron/maintenance", dailyAt: "04:00" },
   // Same moment as the Vercel cron (03:00 UTC).

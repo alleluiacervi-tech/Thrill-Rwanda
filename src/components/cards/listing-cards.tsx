@@ -6,16 +6,25 @@ import type { CatalogueHotel, CatalogueTour, CatalogueVehicle } from "@/lib/cata
 import type { Destination } from "@/lib/content";
 import { destinationFocus, destinationImages } from "@/lib/images";
 import { ResidencyPrice } from "@/components/booking/residency-price";
-import { cn, formatMoney } from "@/lib/utils";
+import { LocalPrice } from "@/components/currency/local-price";
+import { toMajor } from "@/lib/currency/display";
+import { cn, DEFAULT_CURRENCY, formatMoney } from "@/lib/utils";
 
 /* --------------------------------------------------------------- Price tag */
 
 /** A guide "from" price, one line. The written quote or checkout confirms the final figure. */
-function PriceFrom({ amount, unit, currency }: { amount: number; unit: string; currency?: string }) {
+function PriceFrom({ amount, unit, currency = DEFAULT_CURRENCY }: { amount: number; unit: string; currency?: string }) {
   if (!amount) return <p className="mt-1.5 text-sm text-[var(--ink-muted)]">Price on request</p>;
   return (
     <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
-      From <span className="tnum font-semibold text-[var(--ink)]">{formatMoney(amount, currency)}</span> {unit}
+      From{" "}
+      <LocalPrice
+        amount={toMajor(amount, currency)}
+        currency={currency}
+        label={formatMoney(amount, currency)}
+        className="tnum font-semibold text-[var(--ink)]"
+      />{" "}
+      {unit}
     </p>
   );
 }

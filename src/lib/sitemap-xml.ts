@@ -22,6 +22,11 @@ export type SitemapEntry = {
   priority?: number;
   images?: SitemapImage[];
   videos?: SitemapVideo[];
+  /**
+   * What the page shows, for change tracking only (src/lib/search-sync.ts);
+   * never written to the XML. Without it the entry itself is compared.
+   */
+  content?: unknown;
 };
 
 const escape = (value: string) =>

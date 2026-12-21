@@ -20,6 +20,7 @@ import { ParksBand } from "@/components/journey/park-cards";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
 import { getSite } from "@/lib/settings";
+import { flightsSoldOnline } from "@/lib/flight-shop";
 import { withSharing } from "@/lib/seo";
 import { homeTitle } from "@/lib/titles";
 import { cn } from "@/lib/utils";
@@ -38,15 +39,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [site, tours, rating, listings, fares] = await Promise.all([
+  const [site, tours, rating, listings, fares, flightsOnline] = await Promise.all([
     getSite(),
     listTours(),
     platformRating(),
     publicListings(),
     // Recent fares from Kigali for the fares band. Returns an empty board on any failure.
     getFareBoard(),
+    flightsSoldOnline(),
   ]);
   const { publications } = site;
+  const live = { flightsOnline };
   const flight = publications.FLIGHT !== "HIDDEN";
   const trips = publications.TRIP !== "HIDDEN";
 
@@ -57,12 +60,13 @@ export default async function HomePage() {
         title={site.heroTitle}
         subtitle={site.heroSubtitle}
         publications={publications}
+        live={live}
         video={site.heroVideo}
         rating={rating}
       />
-      <Products publications={publications} hasStays={listings.stays} />
+      <Products publications={publications} live={live} hasStays={listings.stays} />
       {trips && <FeaturedTours tours={tours} />}
-      {flight && <FlightFares board={fares} publications={publications} />}
+      {flight && <FlightFares board={fares} publications={publications} live={live} />}
       {trips && (
         <>
           {/* The route map is near-black. The Imigongo seam is the joint before the parks. */}
@@ -70,7 +74,7 @@ export default async function HomePage() {
           <ParksBand tone="home" />
         </>
       )}
-      <ProductBar publications={publications} />
+      <ProductBar publications={publications} live={live} />
     </PageShell>
   );
 }
@@ -88,24 +92,26 @@ function Hero({
   title,
   subtitle,
   publications,
+  live,
   video,
   rating,
 }: {
   title: string;
   subtitle: string;
   publications: Publications;
+  live: Live;
   /** Admin → Settings: play the silent loop, or show the still only. */
   video: boolean;
   rating: { value: number | null; count: number };
 }) {
-  const { flight, trips, flightAction, tripAction } = offer(publications);
+  const { flight, trips, flightAction, tripAction } = offer(publications, live);
   return (
     <FilmHero video={video} next="services" className="-mt-[4.5rem] lg:-mt-24">
       <div className="flex max-w-4xl flex-col items-center text-center">
         <h1 className="on-media text-display-lg text-white">
           <span className="reveal-line">
             <span className="pb-[0.14em] [animation-delay:200ms]">{title}</span>
-          </span>
+          </span>{" "}
           <span className="reveal-line">
             <em className="pb-[0.1em] text-[0.56em] leading-[1.05] text-sun-400 [animation-delay:320ms]">
               {subtitle}
@@ -181,9 +187,10 @@ const alsoArranged: { label: string; href: string; service: PublicService }[] = 
   { label: "Groups & Schools", href: "/groups", service: "GROUP" },
 ];
 
-function Products({ publications, hasStays }: { publications: Publications; hasStays: boolean }) {
-  const { flight, trips, flightAction, tripAction } = offer(publications);
-  const { tripDirect, flightDirect } = offer(publications);
+type Live = { flightsOnline: boolean };
+
+function Products({ publications, live, hasStays }: { publications: Publications; live: Live; hasStays: boolean }) {
+  const { flight, trips, flightAction, tripAction, tripDirect, flightDirect } = offer(publications, live);
   const doors = [
     trips && {
       key: "trip",
@@ -330,8 +337,8 @@ function fromKigali(place: FlightDestination) {
   return { km, bearing };
 }
 
-function FlightFares({ board, publications }: { board: FareBoard; publications: Publications }) {
-  const { flightAction } = offer(publications);
+function FlightFares({ board, publications, live }: { board: FareBoard; publications: Publications; live: Live }) {
+  const { flightAction } = offer(publications, live);
   const fares = [...board.cheap, ...board.deals];
   const routes: MapRoute[] = FEATURED_ROUTES.flatMap((code) => {
     const place = allDestinations.find((d) => d.code === code);
@@ -420,8 +427,8 @@ function FeaturedTours({ tours }: { tours: CatalogueTour[] }) {
 }
 
 /** Phones: the two products, trips first, stay a thumb away once the hero has scrolled off. */
-function ProductBar({ publications }: { publications: Publications }) {
-  const { flight, trips, flightShort, tripShort } = offer(publications);
+function ProductBar({ publications, live }: { publications: Publications; live: Live }) {
+  const { flight, trips, flightShort, tripShort } = offer(publications, live);
   if (!flight && !trips) return null;
   return <ProductBarClient trip={trips ? tripShort : null} flight={flight ? flightShort : null} />;
 }

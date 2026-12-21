@@ -1,3 +1,4 @@
+import { Money } from "@/components/currency/local-price";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -19,7 +20,6 @@ import { bookHref, requestHref } from "@/components/journey/editions";
 import { TemberaTrips } from "@/components/journey/tembera-trips";
 import { dateParts, formatRun } from "@/lib/departure-rules";
 import { todayInRwanda } from "@/lib/flight-enquiry-schema";
-import { formatMoney } from "@/lib/utils";
 import { temberaIncludes } from "@/components/journey/tembera-band";
 import { listEditions, listTemberaTrips } from "@/lib/departures";
 import { TEMBERA_WHO } from "@/lib/tembera";
@@ -112,7 +112,7 @@ export default async function TemberaPage() {
           >
             <span className="reveal-line">
               <span className="pb-[0.08em]">Tembera</span>
-            </span>
+            </span>{" "}
             <span className="reveal-line">
               <em className="pb-[0.12em] text-sun-400 [animation-delay:140ms]">
                 i Wacu
@@ -192,7 +192,7 @@ export default async function TemberaPage() {
               <div className="relative flex items-center justify-between border-t-2 border-dashed border-bone-300 px-5 py-4">
                 <span>
                   <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-bone-600">Per person, all-inclusive</span>
-                  <span className="tnum font-display text-2xl leading-none">{formatMoney(next.tour.priceMinor, next.tour.currency)}</span>
+                  <Money minor={next.tour.priceMinor} currency={next.tour.currency} original="below" className="tnum font-display text-2xl leading-none" />
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-900 px-4 py-2.5 text-sm font-bold text-white transition-colors group-hover:bg-forest-800">
                   {nextDirect ? "Book" : "Request a place"}

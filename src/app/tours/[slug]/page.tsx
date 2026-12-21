@@ -1,3 +1,4 @@
+import { Money } from "@/components/currency/local-price";
 import { TEMBERA_WHO } from "@/lib/tembera";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -26,7 +27,7 @@ import { getSiteSettings } from "@/lib/settings";
 import Link from "next/link";
 import { ResidencyPrice } from "@/components/booking/residency-price";
 import { TrustStrip } from "@/components/booking/trust-strip";
-import { cn, formatMoney } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 import { getSite } from "@/lib/settings";
 import { pageMetadata } from "@/lib/seo";
@@ -60,7 +61,7 @@ export async function generateMetadata({
   const gate = tourGate(tour, site.trust.licence);
   const nights = tour.durationDays > 1 ? `${tour.durationDays} days` : "1 day";
   return pageMetadata({
-    title: `${tour.name} from Kigali · ${nights} | ${site.name}`,
+    title: `${/\bfrom Kigali\b/i.test(tour.name) ? tour.name : `${tour.name} from Kigali`} · ${nights} | ${site.name}`,
     absolute: true,
     description: tour.summary,
     path: `/tours/${tour.slug}`,
@@ -281,7 +282,7 @@ export default async function TourDetailPage({
           {tembera ? (
             <section className="mt-16">
               <Eyebrow>Tembera i Wacu</Eyebrow>
-              <h2 className="mt-5 text-3xl">One fixed price, {formatMoney(tour.priceMinor, tour.currency)} per person</h2>
+              <h2 className="mt-5 text-3xl">One fixed price, <Money minor={tour.priceMinor} currency={tour.currency} /> per person</h2>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)]">
                 Everything on the plan is included. This trip is for {TEMBERA_WHO}: bring your national ID or residence permit,
                 which the guide checks on the day. Visiting from abroad?{" "}
@@ -313,7 +314,7 @@ export default async function TourDetailPage({
                       {RESIDENCY_LABELS[residency]}
                     </dt>
                     <dd className="tnum mt-2 font-display text-2xl font-semibold">
-                      {formatMoney(perPersonMinor, tour.currency)}
+                      <Money minor={perPersonMinor} currency={tour.currency} original="below" />
                     </dd>
                     <dd className="mt-1.5 text-2xs leading-relaxed text-[var(--ink-muted)]">
                       {RESIDENCY_HINTS[residency]}
@@ -324,12 +325,12 @@ export default async function TourDetailPage({
               {tour.priceChildMinor || tour.singleSupplementMinor || tour.instalments > 1 ? (
                 <ul className="mt-5 space-y-1.5 text-sm text-[var(--ink-muted)]">
                   {tour.priceChildMinor ? (
-                    <li>Children under 12: {formatMoney(tour.priceChildMinor, tour.currency)} each.</li>
+                    <li>Children under 12: <Money minor={tour.priceChildMinor} currency={tour.currency} /> each.</li>
                   ) : null}
                   {tour.singleSupplementMinor ? (
                     <li>
                       Prices are per person sharing a room. A room alone adds{" "}
-                      {formatMoney(tour.singleSupplementMinor, tour.currency)}.
+                      <Money minor={tour.singleSupplementMinor} currency={tour.currency} />.
                     </li>
                   ) : null}
                   {tour.instalments > 1 ? (

@@ -91,7 +91,7 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
   const site = useSite();
   const pathname = usePathname();
   const primaryNav = allPrimaryNav.filter(n => visiblePath(n.href, site.publications));
-  const lead = headerAction(site.publications, pathname);
+  const lead = headerAction(site.publications, pathname, site.flightsOnline);
   const { scrolled, hidden } = useScrollState();
   const [open, setOpen] = React.useState(false);
   const [mega, setMega] = React.useState(false);
@@ -586,7 +586,7 @@ function PhoneMenu({
     };
   }, [open, onClose]);
 
-  const lead = headerAction(site.publications, pathname);
+  const lead = headerAction(site.publications, pathname, site.flightsOnline);
   // Tembera i Wacu sits under Tours & Experiences, early in the rail so it is on screen without scrolling.
   const chips = [
     { href: "/tours", label: "Tours & safaris", image: journeyImages.safari },
@@ -770,8 +770,8 @@ function PhoneMenu({
 }
 
 /** The one gold action in the header: the lead product that is on sale (trips, then air tickets). On the flights page it is the flight form. */
-function headerAction(publications: Publications, pathname: string) {
-  const o = offer(publications);
+function headerAction(publications: Publications, pathname: string, flightsOnline: boolean) {
+  const o = offer(publications, { flightsOnline });
   if (pathname.startsWith("/flights") && o.flight) {
     return { href: "/flights#flight-request", label: o.flightShort, service: "FLIGHT" };
   }
