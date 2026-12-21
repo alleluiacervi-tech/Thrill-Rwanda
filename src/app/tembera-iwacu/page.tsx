@@ -114,7 +114,7 @@ export default async function TemberaPage() {
               <span className="pb-[0.08em]">Tembera</span>
             </span>{" "}
             <span className="reveal-line">
-              <em className="pb-[0.12em] text-sun-400 [animation-delay:140ms]">
+              <em className="pb-[0.12em] text-sun-100 [animation-delay:140ms]">
                 i Wacu
               </em>
             </span>
@@ -254,7 +254,7 @@ export default async function TemberaPage() {
                 Admit one
               </p>
               <p lang="rw" className="mt-3 font-display text-3xl leading-[1.02]">
-                Tembera <em className="text-sun-400">i Wacu</em>
+                Tembera <em className="text-sun-100">i Wacu</em>
               </p>
               <ul className="mt-6 space-y-2.5 text-sm text-forest-100">
                 {[
@@ -367,7 +367,7 @@ export default async function TemberaPage() {
           <div>
             <Eyebrow>Who can join</Eyebrow>
             <h2 className="mt-3 text-display-sm text-white">
-              Made for <em className="text-sun-400">those who live here</em>
+              Made for <em className="text-sun-100">those who live here</em>
             </h2>
             <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-forest-100/80">
               The fixed price includes citizen and resident park fees, so Tembera i Wacu is for {TEMBERA_WHO}.

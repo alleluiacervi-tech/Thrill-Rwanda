@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { ArrowRight, Clock3, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,8 @@ import { stayLink } from "@/lib/stays";
  *  2. An Imigongo seam, then the directory: brand and contacts, four link columns.
  *  3. Legal line, payment marks and the flag ribbon closing the page.
  */
-export async function SiteFooter() {
+/** `welcome`: the full closing band on the homepage; a slim one everywhere else, so pages do not all end the same way. */
+export async function SiteFooter({ welcome = "compact" }: { welcome?: "full" | "compact" } = {}) {
   const [site, listings] = await Promise.all([getSite(), publicListings()]);
   // No link leads to an empty page: stays become a request, and Reviews waits for the first published one.
   const footerNav = Object.fromEntries(
@@ -49,14 +51,26 @@ export async function SiteFooter() {
           A light band, so it never merges with a dark closing section above. */}
       <div className="relative border-t border-bone-300 bg-bone-100 text-bone-900">
         <div aria-hidden className="imigongo absolute inset-0 opacity-[0.05]" />
-        <Container wide className="relative grid gap-8 py-16 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
+        <Container
+          wide
+          className={cn(
+            "relative grid lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16",
+            welcome === "full" ? "gap-8 py-16 sm:py-20" : "gap-6 py-10 sm:py-12",
+          )}
+        >
           <div>
             <p className="display-italic font-display text-2xl text-lake-700 sm:text-3xl" lang="rw">
               Murakaza neza.
             </p>
-            <p className="mt-3 max-w-3xl font-display text-[clamp(2rem,1.3rem+2.8vw,3.5rem)] leading-[1.05] tracking-[-0.02em] text-forest-950">
-              The Land of a Thousand Hills, planned by people who call it home.
-            </p>
+            {welcome === "full" ? (
+              <p className="mt-3 max-w-3xl font-display text-[clamp(2rem,1.3rem+2.8vw,3.5rem)] leading-[1.05] tracking-[-0.02em] text-forest-950">
+                The Land of a Thousand Hills, planned by people who call it home.
+              </p>
+            ) : (
+              <p className="mt-2 max-w-2xl font-display text-2xl leading-tight text-forest-950 sm:text-[1.75rem]">
+                Questions about this page? Our Kigali desk answers.
+              </p>
+            )}
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
             <Button href="/enquire" variant="accent" size="lg">

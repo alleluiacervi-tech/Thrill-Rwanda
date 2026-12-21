@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * The homepage hero: the Rwanda film, full-bleed, framed by Imigongo
- * corner brackets.
+ * no ornament over the film (the audit dropped the corner brackets).
  *
  * The still is in the server HTML and is the largest paint. The film fades
  * in over it once it plays, in HD on a fast wide or dense screen, 720p on a
@@ -207,17 +207,6 @@ export function FilmHero({
         }}
       />
 
-      {/* --------------------------------------------------------- Corners */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-4 bottom-4 top-[5.25rem] sm:inset-x-6 sm:bottom-6 lg:inset-x-9 lg:bottom-9 lg:top-[7.5rem]"
-      >
-        <Corner className="left-0 top-0" />
-        <Corner className="right-0 top-0 -scale-x-100" delay={0.12} />
-        <Corner className="bottom-0 left-0 -scale-y-100" delay={0.24} />
-        <Corner className="bottom-0 right-0 scale-[-1]" delay={0.36} />
-      </div>
-
       {/* ------------------------------------------------------------ Type */}
       <div className="relative flex flex-1 items-center justify-center px-8 pb-32 pt-[clamp(8rem,17vh,11rem)] sm:px-16 sm:pb-36">
         {children}
@@ -267,55 +256,5 @@ export function FilmHero({
         <span />
       </div>
     </section>
-  );
-}
-
-/* ================================================================ Pieces */
-
-/** A zigzag between two heights, from x0 to x1: the Imigongo sawtooth. */
-function zig(x0: number, x1: number, step: number, yHigh: number, yLow: number, vertical = false) {
-  const pts: string[] = [];
-  for (let x = x0, i = 0; x <= x1; x += step, i++) {
-    const y = i % 2 ? yHigh : yLow;
-    pts.push(vertical ? `${y} ${x}` : `${x} ${y}`);
-  }
-  return `M${pts.join(" L")}`;
-}
-
-const TOP_ZIG = zig(26, 86, 5, 2.6, 7.4);
-const SIDE_ZIG = zig(26, 86, 5, 2.6, 7.4, true);
-
-/**
- * One corner bracket, drawn for the top left and mirrored for the others:
- * a double rule with a gold sawtooth run between, a nested-diamond medallion
- * where the arms meet, and a gold lozenge capping each arm. The strokes draw
- * themselves in; the medallion heart and the caps pop in after them.
- */
-function Corner({ className, delay = 0 }: { className?: string; delay?: number }) {
-  const d = (s: number) => ({ "--d": `${delay + s}s` }) as React.CSSProperties;
-  return (
-    <svg
-      viewBox="0 0 100 100"
-      className={cn(
-        "film-corner absolute size-[clamp(3.5rem,8vw,7rem)] overflow-visible drop-shadow-[0_2px_10px_rgb(0_0_0/0.35)]",
-        className,
-      )}
-      fill="none"
-      strokeLinecap="square"
-    >
-      {/* Outer and inner rules */}
-      <path data-draw pathLength={1} style={d(0)} d="M1 99V1h98" stroke="white" strokeWidth="1.6" />
-      <path data-draw pathLength={1} style={d(0.15)} d="M9 92V9h83" stroke="white" strokeOpacity="0.55" strokeWidth="1" />
-      {/* Sawtooth runs between the rules */}
-      <path data-draw pathLength={1} style={d(0.35)} d={TOP_ZIG} className="stroke-sun-400" strokeWidth="1.2" strokeLinejoin="miter" />
-      <path data-draw pathLength={1} style={d(0.35)} d={SIDE_ZIG} className="stroke-sun-400" strokeWidth="1.2" strokeLinejoin="miter" />
-      {/* Medallion at the crook: nested diamonds, gold heart */}
-      <path data-draw pathLength={1} style={d(0.25)} d="M18 8.5 27.5 18 18 27.5 8.5 18Z" stroke="white" strokeWidth="1.2" />
-      <path data-draw pathLength={1} style={d(0.45)} d="M18 12.5 23.5 18 18 23.5 12.5 18Z" stroke="white" strokeOpacity="0.7" strokeWidth="1" />
-      <path data-pop style={d(0.9)} d="M18 15.4 20.6 18 18 20.6 15.4 18Z" className="fill-sun-400" />
-      {/* Lozenges capping the arms */}
-      <path data-pop style={d(1.05)} d="M95 1.5 98.5 5 95 8.5 91.5 5Z" className="fill-sun-400" />
-      <path data-pop style={d(1.05)} d="M5 91.5 8.5 95 5 98.5 1.5 95Z" className="fill-sun-400" />
-    </svg>
   );
 }

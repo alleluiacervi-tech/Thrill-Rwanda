@@ -6,7 +6,6 @@ import { PageShell } from "@/components/layout/page-shell";
 import { QuickAskCard } from "@/components/booking/quick-ask";
 import { TourCard } from "@/components/cards/listing-cards";
 import { RwandaJourney } from "@/components/journey/rwanda-journey";
-import { ParksBand } from "@/components/journey/park-cards";
 import { journeyStops } from "@/lib/rwanda-journey";
 import {
   JourneyHero,
@@ -20,8 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
 import { listTours } from "@/lib/catalogue";
 import { collections, journeyImages } from "@/lib/journeys";
-import { LIBRARY_PATH, type LibraryItem } from "@/lib/library";
-import { fullLibrary } from "@/lib/library-store";
+import { groupTourVersions } from "@/lib/tour-versions";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
 import { withSharing } from "@/lib/seo";
@@ -39,13 +37,6 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: "/experiences" },
   }, "volcanoes");
 }
-
-/** The library teaser: four photographs, our own trips first. */
-const previewOf = (items: LibraryItem[]) =>
-  [
-    ...items.filter((i) => i.kind === "photo" && i.source === "own"),
-    ...items.filter((i) => i.kind === "photo" && i.source !== "own"),
-  ].slice(0, 4);
 
 /** Four doors. One photograph, the product name, and the line that says what it is. */
 const ways = [
@@ -67,12 +58,13 @@ const ways = [
 
 export default async function ExperiencesPage() {
   await requirePublicService("TRIP");
-  const [{ publications }, tours, nextEdition, library] = await Promise.all([
+  const [{ publications }, catalogue, nextEdition] = await Promise.all([
     getSite(),
     listTours(),
     listEditions(1).then((list) => list[0]).catch(() => undefined),
-    fullLibrary(),
   ]);
+  // One card per trip: Comfort and Premium share it (src/lib/tour-versions.ts).
+  const tours = groupTourVersions(catalogue);
 
   return (
     <PageShell overHero>
@@ -137,71 +129,6 @@ export default async function ExperiencesPage() {
         </Container>
       </section>
 
-      <TemberaBand>{nextEdition ? <NextEdition edition={nextEdition} /> : null}</TemberaBand>
-
-      {/* ----------------------------------------------------- Destinations */}
-      <section className="py-20 sm:py-28">
-        <Container wide>
-          <SectionHead
-            eyebrow="Where to go"
-            title="Rwanda's parks and places"
-            lede="Small enough to cross in a day, varied enough to fill a fortnight."
-            action={
-              <Button href="/tours" variant="outline">
-                All tours & safaris
-                <ArrowRight className="size-4" aria-hidden />
-              </Button>
-            }
-          />
-          <div className="mt-6 lg:mt-10">
-            <RwandaJourney stops={journeyStops} />
-          </div>
-        </Container>
-      </section>
-
-      <ParksBand />
-
-      {/* ------------------------------------------------- Photos & films */}
-      <section className="py-20 sm:py-28">
-        <Container wide>
-          <SectionHead
-            eyebrow="Photos & films"
-            title={
-              <>
-                See it <em>before you go</em>
-              </>
-            }
-            lede="The trails, parks, lake and city our trips go to, in photographs and short films."
-            action={
-              <Button href={LIBRARY_PATH} variant="outline">
-                Open the library
-                <ArrowRight className="size-4" aria-hidden />
-              </Button>
-            }
-          />
-          <Link
-            href={LIBRARY_PATH}
-            aria-label="Open the photo and film library"
-            className="group mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-14 lg:grid-cols-4"
-          >
-            {previewOf(library).map((item, i) => (
-              <span
-                key={item.src}
-                className={`relative block aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-bone-200 ring-1 ring-black/5 ${i % 2 ? "lg:translate-y-8" : ""}`}
-              >
-                <Image
-                  src={item.src}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 24vw, 48vw"
-                  className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.03]"
-                />
-              </span>
-            ))}
-          </Link>
-        </Container>
-      </section>
-
       {/* ------------------------------------------------- Approved offers */}
       {tours.length > 0 ? (
         <section className="relative overflow-hidden bg-bone-100 py-20 sm:py-28">
@@ -224,12 +151,34 @@ export default async function ExperiencesPage() {
             />
             <div className="no-bar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-14 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
               {tours.slice(0, 3).map((tour) => (
-                <TourCard key={tour.slug} tour={tour} className="w-[84vw] max-w-[22rem] shrink-0 snap-center sm:w-[44vw] lg:w-auto lg:max-w-none" />
+                <TourCard key={tour.slug} tour={tour} versions={tour.versions} className="w-[84vw] max-w-[22rem] shrink-0 snap-center sm:w-[44vw] lg:w-auto lg:max-w-none" />
               ))}
             </div>
           </Container>
         </section>
       ) : null}
+
+      <TemberaBand>{nextEdition ? <NextEdition edition={nextEdition} /> : null}</TemberaBand>
+
+      {/* ----------------------------------------------------- Destinations */}
+      <section className="py-20 sm:py-28">
+        <Container wide>
+          <SectionHead
+            eyebrow="Where to go"
+            title="Rwanda's parks and places"
+            lede="Small enough to cross in a day, varied enough to fill a fortnight."
+            action={
+              <Button href="/tours" variant="outline">
+                All tours & safaris
+                <ArrowRight className="size-4" aria-hidden />
+              </Button>
+            }
+          />
+          <div className="mt-6 lg:mt-10">
+            <RwandaJourney stops={journeyStops} />
+          </div>
+        </Container>
+      </section>
 
       <RequestSection
         title={

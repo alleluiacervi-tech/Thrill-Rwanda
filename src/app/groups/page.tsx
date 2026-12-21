@@ -192,7 +192,7 @@ export default async function GroupsPage() {
             <div className="lg:sticky lg:top-28 lg:self-start">
               <Eyebrow>School trips</Eyebrow>
               <h2 className="mt-3 text-display-sm text-white">
-                The lesson, <em className="text-sun-400">moved outdoors</em>
+                The lesson, <em className="text-sun-100">moved outdoors</em>
               </h2>
               <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-forest-100/80">
                 Rwanda puts a rainforest, a savannah, a chain of volcanoes and

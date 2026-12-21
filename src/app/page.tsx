@@ -17,6 +17,7 @@ import { publicListings } from "@/lib/public-listings";
 import { stayLink } from "@/lib/stays";
 import { FilmHero } from "@/components/home/film-hero";
 import { ParksBand } from "@/components/journey/park-cards";
+import { ProofBand } from "@/components/home/proof-band";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
 import { getSite } from "@/lib/settings";
@@ -54,7 +55,7 @@ export default async function HomePage() {
   const trips = publications.TRIP !== "HIDDEN";
 
   return (
-    <PageShell overHero>
+    <PageShell overHero welcome="full">
       {/* The film, the two doors, one row of trips, where people fly, then the four parks. */}
       <Hero
         title={site.heroTitle}
@@ -65,6 +66,7 @@ export default async function HomePage() {
         rating={rating}
       />
       <Products publications={publications} live={live} hasStays={listings.stays} />
+      <ProofBand site={site} />
       {trips && <FeaturedTours tours={tours} />}
       {flight && <FlightFares board={fares} publications={publications} live={live} />}
       {trips && (
@@ -113,7 +115,7 @@ function Hero({
             <span className="pb-[0.14em] [animation-delay:200ms]">{title}</span>
           </span>{" "}
           <span className="reveal-line">
-            <em className="pb-[0.1em] text-[0.56em] leading-[1.05] text-sun-400 [animation-delay:320ms]">
+            <em className="pb-[0.1em] text-[0.56em] leading-[1.05] text-sun-100 [animation-delay:320ms]">
               {subtitle}
             </em>
           </span>
@@ -196,7 +198,8 @@ function Products({ publications, live, hasStays }: { publications: Publications
       key: "trip",
       service: "TRIP",
       href: "/experiences",
-      image: journeyImages.safari,
+      // Not the gorilla again: the hero is already the gorilla film.
+      image: journeyImages.kivu,
       position: "center 35%",
       eyebrow: "Trips & safaris",
       title: "Rwanda,",
@@ -269,7 +272,7 @@ function Products({ publications, live, hasStays }: { publications: Publications
                   {d.eyebrow}
                 </span>
                 <span className="on-media relative mt-3 font-display text-[2rem] leading-[1.04] sm:text-[2.6rem]">
-                  {d.title} <em className="text-sun-400">{d.titleEm}</em>
+                  {d.title} <em className="text-sun-100">{d.titleEm}</em>
                 </span>
                 <span className="relative mt-3 max-w-md text-[1.0625rem] leading-relaxed text-white/88">
                   {d.line}

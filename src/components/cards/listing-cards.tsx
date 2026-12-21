@@ -78,15 +78,30 @@ function TilePhoto({
   );
 }
 
+function TourFrom({ tour }: { tour: CatalogueTour }) {
+  return (
+    <ResidencyPrice
+      rates={tour}
+      currency={tour.currency}
+      fallback={tour.collection === "TEMBERA" ? "CITIZEN" : undefined}
+      className="font-semibold text-[var(--ink)]"
+    />
+  );
+}
+
 export function TourCard({
   tour,
+  versions = [],
   className,
   priority,
 }: {
   tour: CatalogueTour;
+  /** The same trip in other styles (src/lib/tour-versions.ts), this one included, cheapest first. */
+  versions?: CatalogueTour[];
   className?: string;
   priority?: boolean;
 }) {
+  const styled = versions.length > 1;
   return (
     <article className={cn("group relative", className)}>
       <TilePhoto seed={tour.slug} src={tour.image} alt={`${tour.name} in ${tour.destination}`} priority={priority}>
@@ -94,7 +109,11 @@ export function TourCard({
           <span className={tilePill}>
             {tour.durationDays} {tour.durationDays === 1 ? "day" : "days"}
           </span>
-          {tour.tier === "Premium" ? (
+          {styled ? (
+            <span className="rounded-full bg-forest-950/80 px-2.5 py-1 text-2xs font-semibold text-sun-300 backdrop-blur">
+              {versions.length} styles
+            </span>
+          ) : tour.tier === "Premium" ? (
             <span className="rounded-full bg-forest-950/80 px-2.5 py-1 text-2xs font-semibold text-sun-300 backdrop-blur">
               Premium
             </span>
@@ -113,16 +132,21 @@ export function TourCard({
         <ListingRating rating={tour.rating} reviews={tour.reviews} />
       </div>
       {/* The visitor's own residency rate: overseas visitors are never shown the citizen price. */}
-      <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
-        From{" "}
-        <ResidencyPrice
-          rates={tour}
-          currency={tour.currency}
-          fallback={tour.collection === "TEMBERA" ? "CITIZEN" : undefined}
-          className="font-semibold text-[var(--ink)]"
-        />{" "}
-        per person
-      </p>
+      {styled ? (
+        <ul className="relative z-10 mt-1.5 space-y-0.5 text-sm text-[var(--ink-muted)]">
+          {versions.map((v) => (
+            <li key={v.slug}>
+              <Link href={`/tours/${v.slug}`} className="hover:underline">
+                {v.tier ?? `${v.durationDays} days`} from <TourFrom tour={v} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
+          From <TourFrom tour={tour} /> per person
+        </p>
+      )}
     </article>
   );
 }

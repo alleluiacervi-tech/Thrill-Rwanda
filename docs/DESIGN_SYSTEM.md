@@ -9,7 +9,9 @@ The palette comes from the logo, which uses Rwanda's flag colours.
 | Role | Token | Hex | Use |
 |---|---|---|---|
 | Ground | `forest-800` / `900` / `950` | `#1c5c45` `#154a38` `#0f3a2c` | Dark sections, primary buttons, active tabs |
-| Action | `sun-500` (hover `sun-300`) | `#f8c300` | The money button on each view, badges, italic accent lines on dark, map pins |
+| Action | `sun-500` (hover `sun-300`) | `#f8c300` | The money button on each view, badges, map pins. Gold means "act" |
+| Accent | `sun-100` (`--accent-soft`) | `#fff3c4` | The italic accent phrase in a heading on dark ground or over a photo |
+| Night | `--night` | `#0b221a` | Cinematic bands: films, the flight globe |
 | Wayfinding | `lake-600` / `700` | `#086dbb` `#07599a` | Section labels on light ground, links, focus rings, numerals |
 | Earth | `clay-*` | `#8b4513` … | The airport-transfers band (Rwanda's red soil); sparingly |
 | Paper | `bone-*` | `#f7f3ec` … | Tinted section grounds, borders, muted text |
@@ -22,7 +24,7 @@ Contrast rules:
 
 ## Type
 
-- **Display:** Fraunces, `SOFT 30`, `opsz 60`, weight 400, tracking −0.02em. The roman is straight. `<em>` inside a heading switches to the soft, wonky italic, and that italic is the brand's voice: one accent phrase per heading, at most.
+- **Display:** Fraunces, `SOFT 30`, `opsz 60`, weight 400, tracking −0.02em. The roman is straight. `<em>` inside a heading switches to the soft, wonky italic, and that italic is the brand's voice: one accent phrase per heading, at most, and ideally one per page. On dark ground it is `text-sun-100`, never the action gold.
 - **Body and UI:** Karla, 16/1.6.
 - **Section label (`Eyebrow`):** a 24px gold rule followed by bold capitals tracked at 0.2em, echoing the "— RWANDA —" line in the logo.
 - **Scale:** `text-display-lg` is the homepage hero only. `text-display` is for page banners and detail titles. `text-display-sm` is for section headings.
@@ -30,6 +32,12 @@ Contrast rules:
 ## Photography
 
 Text over photos uses the neutral `.scrim-b` and `.scrim-t` overlays plus `.on-media`, never a green wash.
+
+## Restraint
+
+- No ornament over a photograph or film (the homepage corner brackets were removed, Dec 2026). Let the picture carry it.
+- The footer's closing band is full on the homepage only (`PageShell welcome="full"`); other pages get the slim version.
+- Prices show in the visitor's currency as a guide (`LocalPrice`, `Money` in `src/components/currency/`); never on checkout or payment.
 
 ## Signature elements
 

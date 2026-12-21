@@ -115,7 +115,12 @@
   --ink-faint: #7a6c57;
   --line: var(--color-bone-300);
   --line-strong: var(--color-bone-400);
+  /* Gold means "act": the one primary button per view, the selected state. */
   --accent: var(--color-sun-500);
+  /* The italic accent phrase in a heading on dark ground: pale gold, so it never reads as a button. */
+  --accent-soft: var(--color-sun-100);
+  /* Cinematic bands (films, the flight globe), darker than forest-950. */
+  --night: #0b221a;
   /* Section labels: sky blue on light ground, sun gold on dark sections. */
   --label: var(--color-lake-700);
   --focus: var(--color-lake-600);
@@ -544,44 +549,6 @@
   animation: sw-drift 7s ease-in-out infinite alternate;
 }
 
-/* THE FILM HERO (components/home/film-hero.tsx)
-   Imigongo corner brackets draw themselves in when the band first comes
-   into view. They are decorative and drawn by default: only once the script
-   has armed the band ([data-armed]) are the strokes hidden, and the first
-   sighting ([data-drawn]) draws them, so no-JS and reduced-motion visitors
-   see them whole. */
-.film-corner [data-draw] {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-.film-corner [data-pop] {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-[data-armed] .film-corner [data-draw] {
-  stroke-dashoffset: 1;
-}
-[data-armed] .film-corner [data-pop] {
-  opacity: 0;
-}
-[data-drawn] .film-corner [data-draw] {
-  animation: sw-draw 1.8s var(--ease-out-expo) var(--d, 0s) both;
-}
-[data-drawn] .film-corner [data-pop] {
-  animation: film-pop 0.9s var(--ease-spring) var(--d, 0.7s) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-armed] .film-corner [data-draw] {
-    stroke-dashoffset: 0;
-    animation: none !important;
-  }
-  [data-armed] .film-corner [data-pop],
-  [data-drawn] .film-corner [data-pop] {
-    opacity: 1;
-    transform: none;
-    animation: none !important;
-  }
-}
 @keyframes film-pop {
   from {
     opacity: 0;

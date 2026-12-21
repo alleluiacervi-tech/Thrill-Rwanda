@@ -7,6 +7,8 @@ import { paginateList } from "@/lib/pagination";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { FilterBar } from "@/components/search/filter-bar";
 import { TourCard } from "@/components/cards/listing-cards";
+import { groupTourVersions } from "@/lib/tour-versions";
+import { SavedTripsStrip } from "@/components/booking/saved-trips-strip";
 import { ResidencySwitch } from "@/components/booking/residency-price";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
@@ -138,7 +140,8 @@ export default async function ToursPage({
   ) as Record<string, string>;
 
   const catalogue = await listTours();
-  const all = applyFilters(catalogue, sp);
+  // Comfort and Premium of one trip share a card (src/lib/tour-versions.ts).
+  const all = groupTourVersions(applyFilters(catalogue, sp));
   const { page, items: results } = paginateList(sp, all, 12);
 
   return (
@@ -174,12 +177,13 @@ export default async function ToursPage({
         {results.length > 0 ? (
           <>
             <h2 className="sr-only">Results</h2>
+            <SavedTripsStrip trips={catalogue.map((t) => ({ slug: t.slug, name: t.name, image: t.image ?? null, days: t.durationDays }))} />
             <div className="mb-6 flex justify-end">
               <ResidencySwitch />
             </div>
             <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {results.map((tour, i) => (
-                <TourCard key={tour.slug} tour={tour} priority={i < 3} />
+                <TourCard key={tour.slug} tour={tour} versions={tour.versions} priority={i < 3} />
               ))}
             </div>
           </>

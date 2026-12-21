@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { company } from "@/lib/site";
 import { Armchair, ArrowRight, CalendarDays, Check, Headset, Luggage, Plane, Plug, ShieldCheck, Smartphone, Ticket, UsersRound, Wifi } from "lucide-react";
 import { bagFacts } from "@/lib/flight-baggage";
 import { PaymentLogos } from "@/components/ui/payment-logos";
@@ -189,7 +190,7 @@ export function StaffPreview({ missing }: { missing: string[] }) {
 }
 
 /** Why this booking is safe, beside the payment: each line is what the checkout really does. */
-export function BookingAssurance({ phone, phoneHref, whatsapp }: { phone: string; phoneHref: string; whatsapp: string }) {
+export function BookingAssurance({ phone, phoneHref, whatsapp, legalName }: { phone: string; phoneHref: string; whatsapp: string; legalName?: string }) {
   const items = [
     { icon: ShieldCheck, title: "Price checked with the airline", body: "We confirm the fare again before you pay. If it has changed, you see the new total first." },
     { icon: Smartphone, title: "Pay in francs", body: "MTN MoMo, Airtel Money or a Visa or Mastercard card, through UrubutoPay." },
@@ -206,6 +207,7 @@ export function BookingAssurance({ phone, phoneHref, whatsapp }: { phone: string
       <div className={s.assureFoot}>
         <p className={s.assureHelp}>
           Questions before you pay? Call <a href={phoneHref}>{phone}</a> or <a href={whatsapp} target="_blank" rel="noopener noreferrer">message us on WhatsApp</a>.
+          {legalName ? <> You are paying {legalName}, Kigali, Rwanda (RDB company code {company.companyCode}).</> : null}
         </p>
         <PaymentLogos marks={["urubuto", "mtn", "airtel", "visa", "mastercard"]} className="gap-2 [&>span]:h-9 [&>span]:px-2.5 [&>span]:border-white/0" />
       </div>
