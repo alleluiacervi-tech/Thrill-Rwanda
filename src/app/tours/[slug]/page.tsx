@@ -7,6 +7,7 @@ import { ListingGallery } from "@/components/ui/listing-gallery";
 import { PageShell, Breadcrumbs } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { BookingPanel } from "@/components/booking/booking-panel";
+import { TourPriceBar } from "@/components/booking/tour-price-bar";
 import { TourCard } from "@/components/cards/listing-cards";
 import {
   Badge,
@@ -479,6 +480,16 @@ export default async function TourDetailPage({
           />
           <TrustStrip className="mt-5 px-1" />
         </aside>
+        <TourPriceBar
+          rates={{
+            priceMinor: tour.priceMinor,
+            priceResidentMinor: tour.priceResidentMinor,
+            priceNonResidentMinor: tour.priceNonResidentMinor,
+          }}
+          currency={tour.currency}
+          fallback={tembera ? "CITIZEN" : undefined}
+          action={bookable ? "Book" : "Get my price"}
+        />
       </Container>
 
       {/* --------------------------------------------------------- Related */}

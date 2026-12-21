@@ -102,7 +102,7 @@ export default async function PayInvoicePage({ params }: { params: Promise<{ tok
           </div>
 
           <div style={{ marginTop: "2rem" }}>
-            <BookingAssurance phone={site.contact.phone} phoneHref={site.contact.phoneHref} whatsapp={site.contact.whatsapp} />
+            <BookingAssurance phone={site.contact.phone} phoneHref={site.contact.phoneHref} whatsapp={site.contact.whatsapp} legalName={site.legalName} />
           </div>
         </Container>
       </section>

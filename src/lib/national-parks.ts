@@ -280,7 +280,7 @@ export const parks: Park[] = [
     highlights: ["Chimpanzees", "Golden, blue and L'Hoest's monkeys", "Birdwatching", "Community-led walks"],
     bestFor: "Quiet forest walks off the usual route.",
     gallery: [],
-    stub: "Chimpanzees · birds · community walks",
+    stub: "Quiet forest · chimpanzees · birds",
     pins: [
       { x: 27.3, y: 42.3 },
       { x: 35.1, y: 54.1 },

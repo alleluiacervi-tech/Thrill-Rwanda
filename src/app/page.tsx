@@ -17,6 +17,7 @@ import { publicListings } from "@/lib/public-listings";
 import { stayLink } from "@/lib/stays";
 import { FilmHero } from "@/components/home/film-hero";
 import { ParksBand } from "@/components/journey/park-cards";
+import { ProofBand } from "@/components/home/proof-band";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
 import { getSite } from "@/lib/settings";
@@ -65,6 +66,7 @@ export default async function HomePage() {
         rating={rating}
       />
       <Products publications={publications} live={live} hasStays={listings.stays} />
+      <ProofBand site={site} />
       {trips && <FeaturedTours tours={tours} />}
       {flight && <FlightFares board={fares} publications={publications} live={live} />}
       {trips && (
@@ -196,7 +198,8 @@ function Products({ publications, live, hasStays }: { publications: Publications
       key: "trip",
       service: "TRIP",
       href: "/experiences",
-      image: journeyImages.safari,
+      // Not the gorilla again: the hero is already the gorilla film.
+      image: journeyImages.kivu,
       position: "center 35%",
       eyebrow: "Trips & safaris",
       title: "Rwanda,",
