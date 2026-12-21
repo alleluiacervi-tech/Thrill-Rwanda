@@ -6,7 +6,7 @@ import { Container } from "@/components/ui/primitives";
 import { PaymentLogos } from "@/components/ui/payment-logos";
 
 import { visiblePath } from "@/lib/launch-rules";
-import { footerNav as allFooterNav } from "@/lib/site";
+import { footerNav as allFooterNav, legalNav } from "@/lib/site";
 import { getSite } from "@/lib/settings";
 import { publicListings } from "@/lib/public-listings";
 import { stayLink } from "@/lib/stays";
@@ -161,9 +161,18 @@ export async function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-4 border-t border-white/10 py-7 pb-24 text-xs text-forest-300 sm:flex-row sm:items-center sm:justify-between sm:pb-8">
-          <p>
-            © {new Date().getFullYear()} {site.legalName}. Made in Kigali.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <p>
+              © {new Date().getFullYear()} {site.legalName}. Made in Kigali.
+            </p>
+            <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1">
+              {legalNav.map((link) => (
+                <Link key={link.href} href={link.href} className="hover:text-white">
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
       </Container>
       <div aria-hidden className="flag-ribbon" />
