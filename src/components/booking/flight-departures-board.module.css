@@ -81,7 +81,7 @@
 .flag img { width: 100%; height: 100%; object-fit: cover; }
 .row:hover .flag { box-shadow: 0 0 0 2px var(--color-sun-400), 0 6px 14px -6px rgb(0 0 0 / 0.6); }
 .place { display: grid; min-width: 0; gap: 0.2rem; }
-.city { overflow: hidden; font-family: var(--font-display); font-size: 1.35rem; text-overflow: ellipsis; white-space: nowrap; }
+.city { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.15; overflow-wrap: break-word; hyphens: auto; }
 .country { display: block; overflow: hidden; font-size: 0.82rem; color: rgb(255 255 255 / 0.72); text-overflow: ellipsis; white-space: nowrap; }
 .note { font-size: 0.82rem; font-weight: 700; color: var(--color-sun-300); }
 
@@ -219,3 +219,6 @@
   .short { display: inline; }
   .long, .wide { display: none; }
 }
+
+/* The fare in its own currency, under the visitor's (src/components/currency/local-price.tsx). */
+.original { font-family: var(--font-sans); font-size: 0.72rem; color: rgb(255 255 255 / 0.72); opacity: 1; text-align: right; }

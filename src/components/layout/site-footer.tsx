@@ -4,6 +4,8 @@ import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { PaymentLogos } from "@/components/ui/payment-logos";
+import { CurrencyPicker } from "@/components/currency/currency-picker";
+import { RATES_CREDIT } from "@/lib/currency/rates";
 
 import { visiblePath } from "@/lib/launch-rules";
 import { footerNav as allFooterNav } from "@/lib/site";
@@ -164,6 +166,7 @@ export async function SiteFooter() {
           <p>
             © {new Date().getFullYear()} {site.legalName}. Made in Kigali.
           </p>
+          <CurrencyPicker credit={RATES_CREDIT} className="text-forest-200" />
         </div>
       </Container>
       <div aria-hidden className="flag-ribbon" />

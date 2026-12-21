@@ -14,6 +14,13 @@ import { dayLabel } from "@/lib/route-insights";
 import { getSite } from "@/lib/settings";
 import { tourGate } from "@/lib/tour-gate";
 import { venueGate, venuePath } from "@/lib/venue-page";
+import { db } from "@/lib/db";
+import { searchConsoleCredentials } from "@/lib/google-search-console";
+import { indexNowKey } from "@/lib/indexnow";
+import { SearchSyncButton } from "@/components/dashboard/search-sync-button";
+
+const when = (d: Date | null | undefined) =>
+  d ? d.toLocaleString("en-GB", { timeZone: "Africa/Kigali", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
 
 /**
  * The quality-gate report (search brief §6.4): every generated page, whether
@@ -28,12 +35,19 @@ type Row = { kind: string; path: string; label: string; index: boolean; reasons:
 export default async function Page() {
   await requireAdmin();
   const now = new Date();
-  const [engine, catalogue, tours, site] = await Promise.all([
+  const [engine, catalogue, tours, site, syncBeat, recent, tracked] = await Promise.all([
     getRouteEngine(),
     publicBusinessVenueCatalogue().catch(() => null),
     listTours().catch(() => []),
     getSite(),
+    db.workerHeartbeat.findUnique({ where: { name: "search-sync" } }).catch(() => null),
+    db.searchUrl
+      .findMany({ where: { changedAt: { not: null } }, orderBy: { changedAt: "desc" }, take: 12 })
+      .catch(() => []),
+    db.searchUrl.count({ where: { removedAt: null } }).catch(() => 0),
   ]);
+  const googleConnected = !!searchConsoleCredentials();
+  const indexNowReady = !!indexNowKey();
 
   const rows: Row[] = [];
   if (engine.reachable) {
@@ -86,6 +100,55 @@ export default async function Page() {
         <StatTile label="Fare data" value={engine.reachable ? "Read" : "Unreadable"} tone={engine.reachable ? "good" : "alert"} />
         <StatTile label="Facts due for review" value={due.length} note={`of ${FACTS.length}`} tone={due.some((f) => f.critical) ? "alert" : "default"} />
       </StatGrid>
+
+      <Panel
+        title="Search engine sync"
+        description="New, changed and removed pages are announced on their own: right after any catalogue change and every 15 minutes. Google re-reads the sitemaps; Bing and other IndexNow engines get the exact pages."
+        className="mb-6"
+      >
+        <StatGrid>
+          <StatTile label="Pages tracked" value={tracked} note="listed in the sitemaps" />
+          <StatTile label="Last sync" value={when(syncBeat?.succeededAt)} tone={syncBeat?.errorCode ? "alert" : "default"} />
+          <StatTile
+            label="Google"
+            value={googleConnected ? "Connected" : "Not connected"}
+            note={googleConnected ? "Search Console API" : "Set GOOGLE_SEARCH_CONSOLE_* (docs/SEARCH_ENGINE.md)"}
+            tone={googleConnected ? "good" : "alert"}
+          />
+          <StatTile label="Bing / IndexNow" value={indexNowReady ? "Ready" : "No key"} tone={indexNowReady ? "good" : "alert"} />
+        </StatGrid>
+        {recent.length ? (
+          <TableShell>
+            <thead>
+              <tr>
+                <Th>Page</Th>
+                <Th>What changed</Th>
+                <Th>When</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {recent.map((row) => {
+                const path = new URL(row.url).pathname;
+                const kind = row.removedAt ? "Removed" : row.changedAt && row.changedAt.getTime() === row.firstSeenAt.getTime() ? "New" : "Updated";
+                return (
+                  <Tr key={row.url}>
+                    <Td>
+                      <Link href={path} className="font-medium text-lake-700 hover:underline">{path}</Link>
+                    </Td>
+                    <Td>
+                      <StatusPill tone={kind === "Removed" ? "warn" : "good"}>{kind}</StatusPill>
+                    </Td>
+                    <Td>{when(row.changedAt)}</Td>
+                  </Tr>
+                );
+              })}
+            </tbody>
+          </TableShell>
+        ) : null}
+        <div className="mt-4">
+          <SearchSyncButton />
+        </div>
+      </Panel>
 
       <Panel title="Gate failures" description="Fix the data each line names; the page becomes indexable on its own." className="mb-6" flush>
         <TableShell>

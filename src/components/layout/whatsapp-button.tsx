@@ -68,6 +68,34 @@ export function WhatsAppButton() {
     };
   }, []);
 
+  // On a phone, the button also steps aside while a form passes under its corner
+  // (the flight search, a trip's price form), so it never covers a field.
+  const [overForm, setOverForm] = React.useState(false);
+  React.useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      if (window.innerWidth >= 640) return setOverForm(false);
+      const zoneTop = window.innerHeight - 96;
+      const hit = Array.from(document.querySelectorAll("main form")).some((form) => {
+        const r = form.getBoundingClientRect();
+        return r.bottom > zoneTop && r.top < window.innerHeight && r.width > 0;
+      });
+      setOverForm(hit);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [pathname]);
+
   // Dashboards have their own chrome and a support route already.
   if (/^\/(account|provider|admin|sign-in|sign-up|reset-password|forgot-password)/.test(pathname)) {
     return null;
@@ -100,7 +128,7 @@ export function WhatsAppButton() {
         className={cn(
           "fixed bottom-5 z-40 inline-flex h-14 items-center rounded-full bg-[#25D366] px-3 text-white shadow-[0_6px_20px_rgb(0,0,0,0.22)] transition-colors duration-300 ease-out-expo hover:bg-[#1fb855] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:bottom-6 sm:right-6",
           pathname.startsWith("/flights") ? "left-4 right-auto sm:left-auto" : "right-4",
-          (FORM_PAGES.test(pathname) || typingOn === pathname) && "max-sm:hidden",
+          (FORM_PAGES.test(pathname) || typingOn === pathname || overForm) && "max-sm:hidden",
         )}
       >
         <WhatsAppIcon className="size-8 shrink-0 fill-current" />

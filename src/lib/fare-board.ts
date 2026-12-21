@@ -8,6 +8,7 @@ import { allDestinations, KIGALI, type Destination } from "@/lib/flight-destinat
 import type { FareSource } from "@/lib/fare-sources";
 import { getFareSource, POPULAR_KEY } from "@/lib/fare-watch";
 import { bestDeals, cheapestFares, formatFare, HISTORY_DAYS, manualFares, trendingDestinations, type FareRow } from "@/lib/fare-board-rules";
+import { minorFactor } from "@/lib/duffel/mapping";
 
 /** One row on the board, ready to render: no Dates, so it crosses to the client as is. */
 export type BoardFare = {
@@ -15,6 +16,8 @@ export type BoardFare = {
   /** "2026-12-22" */
   date: string;
   price: string;
+  /** The same price as a number in major units, so a visitor abroad also sees it in their currency. */
+  amount: { value: number; currency: string };
   airline: string;
   stops: number;
   /** "18% below this route's 30-day average", for deals only. */
@@ -39,8 +42,13 @@ const EMPTY: FareBoard = { cheap: [], deals: [], trending: [], popular: [], chec
 const POPULAR_MAX_AGE_DAYS = 7;
 const byCode = new Map(allDestinations.map((place) => [place.code, place]));
 
-type Price = (row: FareRow) => string;
-const plainPrice: Price = (row) => formatFare(row.totalMinor, row.currency);
+type Priced = { label: string; amount: { value: number; currency: string } };
+type Price = (row: FareRow) => Priced;
+const priced = (totalMinor: number, currency: string): Priced => ({
+  label: formatFare(totalMinor, currency),
+  amount: { value: Math.ceil(totalMinor / minorFactor(currency)), currency },
+});
+const plainPrice: Price = (row) => priced(row.totalMinor, row.currency);
 
 /**
  * FX-Port fares are stored at our agency cost. The board shows what a traveller
@@ -51,9 +59,9 @@ function fxportPrice(pricing: FlightPricing | null): Price {
   return (row) => {
     if (row.source === "manual") return plainPrice(row);
     const retail = fxportRetailPrice(row, 1, pricing);
-    if (retail) return formatFare(retail.totalRwf, "RWF");
+    if (retail) return priced(retail.totalRwf, "RWF");
     const fee = fxportCommission(row.currency, row.totalMinor, factorFor(row.currency));
-    return formatFare(row.totalMinor + (fee ?? 0), row.currency);
+    return priced(row.totalMinor + (fee ?? 0), row.currency);
   };
 }
 
@@ -75,7 +83,10 @@ function toBoard(row: FareRow, price: Price, note?: string, bookUrl?: string | n
     ...(bookUrl ? { bookUrl } : {}),
     place,
     date: row.departureDate.toISOString().slice(0, 10),
-    price: price(row),
+    ...(() => {
+      const { label, amount } = price(row);
+      return { price: label, amount };
+    })(),
     airline: row.airline,
     stops: row.stops,
     note,

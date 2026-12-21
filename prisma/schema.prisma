@@ -1771,3 +1771,20 @@ model LibraryPhoto {
   @@index([isPublished, sortOrder])
   @@map("library_photos")
 }
+
+/// Every URL the public sitemaps have listed, with a fingerprint of what the
+/// page says (src/lib/search-sync.ts). A sync compares today's sitemaps with
+/// this table: a new, changed or removed page is announced to search engines,
+/// and `changedAt` becomes that page's sitemap lastmod.
+model SearchUrl {
+  url         String    @id
+  fingerprint String
+  /// Null when the page was already listed before tracking began.
+  changedAt   DateTime? @map("changed_at") @db.Timestamptz
+  firstSeenAt DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz
+  /// Set when the page left the sitemaps (unpublished, deleted or below its quality gate).
+  removedAt   DateTime? @map("removed_at") @db.Timestamptz
+
+  @@index([removedAt])
+  @@map("search_urls")
+}

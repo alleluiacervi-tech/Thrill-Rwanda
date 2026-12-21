@@ -3,6 +3,8 @@
 import * as React from "react";
 import { isResidency, rateFor, RESIDENCIES, type Residency, type TourRates } from "@/lib/residency";
 import { cn, formatMoney } from "@/lib/utils";
+import { LocalPrice } from "@/components/currency/local-price";
+import { toMajor } from "@/lib/currency/display";
 
 /**
  * The visitor's residency, chosen once and remembered in this browser, so
@@ -75,7 +77,8 @@ export function ResidencyPrice({
   className?: string;
 }) {
   const residency = useResidency(fallback);
-  return <span className={cn("tnum", className)}>{formatMoney(rateFor(rates, residency), currency)}</span>;
+  const minor = rateFor(rates, residency);
+  return <LocalPrice amount={toMajor(minor, currency)} currency={currency} label={formatMoney(minor, currency)} className={cn("tnum", className)} />;
 }
 
 /** "Prices for: International visitor ▾", wherever prices are shown. */

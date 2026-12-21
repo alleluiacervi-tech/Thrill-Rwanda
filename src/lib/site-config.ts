@@ -13,6 +13,8 @@ export type SiteInfo = {
   publications: Publications;
   /** Which lists that can be empty have something to show; set by the root layout. */
   listings: { stays: boolean; reviews: boolean };
+  /** The live flight shop is open to the public, so flights read "Find flights"; set by the root layout. */
+  flightsOnline: boolean;
   name: string;
   legalName: string;
   tagline: string;
@@ -137,6 +139,7 @@ export function buildSite(row: SiteSettingsRow | null | undefined): SiteInfo {
   return {
     publications: defaultPublications(),
     listings: { stays: false, reviews: false },
+    flightsOnline: false,
     name: text(r.brandName) ?? SITE_DEFAULTS.name,
     legalName: text(r.legalName) ?? SITE_DEFAULTS.legalName,
     tagline: text(r.tagline) ?? SITE_DEFAULTS.tagline,

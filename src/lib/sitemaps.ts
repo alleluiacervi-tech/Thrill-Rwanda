@@ -168,19 +168,24 @@ async function catalogue(): Promise<SitemapEntry[]> {
   ]);
   const entries: SitemapEntry[] = [];
   const indexedTours = tours.filter((tour) => tourGate(tour, info.trust.licence).index);
-  if (tours.length) entries.push({ url: url("/tours"), changeFrequency: "daily", priority: 0.9 });
+  if (tours.length) {
+    // The list page changes whenever a trip is added, removed, renamed or repriced.
+    const listed = tours.map((t) => [t.slug, t.name, t.priceMinor, t.currency, t.image]);
+    entries.push({ url: url("/tours"), changeFrequency: "daily", priority: 0.9, content: listed });
+  }
   for (const tour of indexedTours) {
     entries.push({
       url: url(`/tours/${tour.slug}`),
       changeFrequency: "weekly",
       priority: 0.8,
       images: tour.images.slice(0, 6).map((src) => ({ loc: url(src), title: tour.name })),
+      content: tour,
     });
   }
   if (hotels.length) entries.push({ url: url("/hotels"), changeFrequency: "daily", priority: 0.8 });
-  for (const hotel of hotels) entries.push({ url: url(`/hotels/${hotel.slug}`), changeFrequency: "weekly", priority: 0.7 });
+  for (const hotel of hotels) entries.push({ url: url(`/hotels/${hotel.slug}`), changeFrequency: "weekly", priority: 0.7, content: hotel });
   if (vehicles.length) entries.push({ url: url("/cars"), changeFrequency: "daily", priority: 0.8 });
-  for (const vehicle of vehicles) entries.push({ url: url(`/cars/${vehicle.slug}`), changeFrequency: "weekly", priority: 0.6 });
+  for (const vehicle of vehicles) entries.push({ url: url(`/cars/${vehicle.slug}`), changeFrequency: "weekly", priority: 0.6, content: vehicle });
   return entries;
 }
 
@@ -202,7 +207,19 @@ async function media(): Promise<SitemapEntry[]> {
   return entries.filter((e) => e.url !== url(LIBRARY_PATH) || visiblePath(LIBRARY_PATH, publications));
 }
 
+/** One sitemap's entries, each dated by its own data or, failing that, by the last change search sync saw. */
 export async function sitemapEntries(name: SitemapName): Promise<SitemapEntry[]> {
+  const entries = await builtEntries(name);
+  const { withTrackedDates } = await import("@/lib/search-sync");
+  return withTrackedDates(entries);
+}
+
+/** Every URL in every sitemap, as built from the data (no tracked dates). */
+export async function allSitemapEntries(): Promise<SitemapEntry[]> {
+  return (await Promise.all(SITEMAPS.map((name) => builtEntries(name)))).flat();
+}
+
+async function builtEntries(name: SitemapName): Promise<SitemapEntry[]> {
   if (process.env.SOFT_LAUNCH_PRIVATE === "true") return [];
   switch (name) {
     case "pages":

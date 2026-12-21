@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Money } from "@/components/currency/local-price";
 import { useMemo, useState } from "react";
 import { chooseResidency, useResidency } from "@/components/booking/residency-price";
 import { ArrowRight, Clock3, MapPin, ShieldCheck, Users } from "lucide-react";
@@ -8,7 +9,7 @@ import { Media } from "@/components/ui/media";
 import { dateParts, formatRun } from "@/lib/departure-rules";
 import type { Edition } from "@/lib/departures";
 import { RESIDENCIES, RESIDENCY_LABELS, hasTieredPricing, rateFor } from "@/lib/residency";
-import { cn, formatMoney } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { bookHref, requestHref } from "./editions";
 import s from "./editions-explorer.module.css";
 
@@ -99,7 +100,7 @@ export function EditionsExplorer({ editions, bookable }: { editions: Edition[]; 
                   <div className={s.foot}>
                     <p className={s.price}>
                       <small>{ownRate ? RESIDENCY_LABELS[rate] : "Per person"}{direct ? "" : " · guide price"}</small>
-                      <b>{formatMoney(rateFor(tour, ownRate ? rate : "CITIZEN"), tour.currency)}</b>
+                      <b><Money minor={rateFor(tour, ownRate ? rate : "CITIZEN")} currency={tour.currency} /></b>
                       <span>per person, everything included</span>
                     </p>
                     <Link href={direct && !full ? bookHref(edition) : requestHref(edition)}

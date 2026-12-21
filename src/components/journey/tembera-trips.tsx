@@ -1,9 +1,10 @@
+import { Money } from "@/components/currency/local-price";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, MapPin, Users } from "lucide-react";
 import { Media } from "@/components/ui/media";
 import { formatRun } from "@/lib/departure-rules";
 import type { Departure, TemberaTrip } from "@/lib/departures";
-import { cn, formatMoney } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 /**
  * Tembera i Wacu as three products: 3, 5 and 10 days. Each card has one
@@ -56,7 +57,7 @@ export function TemberaTrips({ trips, bookable }: { trips: TemberaTrip[]; bookab
 
                 <p className="mt-5 border-y border-dashed border-[var(--line-strong)] py-4">
                   <span className="block text-2xs font-semibold uppercase tracking-[0.14em] text-bone-600">Fixed price, all-inclusive</span>
-                  <span className="tnum mt-1 block font-display text-3xl leading-none">{formatMoney(trip.priceMinor, trip.currency)}</span>
+                  <Money minor={trip.priceMinor} currency={trip.currency} original="below" className="tnum mt-1 font-display text-3xl leading-none" />
                   <span className="mt-1 block text-sm text-[var(--ink-muted)]">per person, everything on the plan included</span>
                 </p>
 

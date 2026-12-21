@@ -3,6 +3,7 @@ import { getPublications } from "@/lib/publication";
 import { isTourCollection, type TourCollection } from "@/lib/journey-requests";
 import { cache } from "react";
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
+import { scheduleSearchSync } from "@/lib/search-sync";
 import { db } from "@/lib/db";
 import { destinations, type Destination } from "@/lib/content";
 import { imageFor } from "@/lib/images";
@@ -353,4 +354,6 @@ export async function destinationsWithCounts(): Promise<Destination[]> {
 export function refreshPublicCatalogue() {
   revalidateTag(TAG, { expire: 0 });
   revalidatePath("/", "layout");
+  // Tell search engines about new, changed and removed pages (src/lib/search-sync.ts).
+  scheduleSearchSync();
 }

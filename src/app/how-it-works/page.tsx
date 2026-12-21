@@ -1,4 +1,6 @@
 import { getPublications } from "@/lib/publication";
+import { flightsSoldOnline } from "@/lib/flight-shop";
+import { offer } from "@/lib/offer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
@@ -11,7 +13,8 @@ export const metadata: Metadata = withSharing({
   alternates: { canonical: "/how-it-works" },
 }, "film");
 export default async function Page() {
-  const flights = (await getPublications()).FLIGHT !== "HIDDEN";
+  const [publications, flightsOnline] = await Promise.all([getPublications(), flightsSoldOnline()]);
+  const { flight: flights, flightAction } = offer(publications, { flightsOnline });
   return (
     <PageShell>
       <PageHero
@@ -55,7 +58,7 @@ export default async function Page() {
         ))}
         <p>
           <Link href={flights ? "/flights" : "/enquire"} className="underline">
-            {flights ? "Request a flight quote" : "Plan your journey"}
+            {flights ? flightAction : "Plan your journey"}
           </Link>{" "}
           ·{" "}
           <Link href="/support" className="underline">
