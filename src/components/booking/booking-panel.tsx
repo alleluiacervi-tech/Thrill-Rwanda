@@ -134,7 +134,7 @@ function QuotePanel({
               {rates ? (
                 <ResidencyPrice rates={rates} currency={currency} fallback={residencyFallback} className="font-display text-3xl text-[var(--ink)]" />
               ) : (
-                <Money minor={priceMinor} currency={currency ?? "USD"} original="below" className="tnum font-display text-3xl text-[var(--ink)]" />
+                <Money minor={priceMinor} currency={currency ?? "USD"} className="tnum font-display text-3xl text-[var(--ink)]" />
               )}{" "}
               <span className="text-sm text-[var(--ink-muted)]">{unitLabel}</span>
             </p>
@@ -254,6 +254,8 @@ function DirectBookingPanel({
   className?: string;
 }) {
   const money = (amountMinor: number) => formatMoney(amountMinor, currency);
+  // On screen, in the visitor's currency; `money` stays for text sent to the desk.
+  const price = (amountMinor: number) => <Money minor={amountMinor} currency={currency} />;
   const { data: session, isPending: sessionPending } = useSession();
   const guest = !sessionPending && !session;
   const site = useSite();
@@ -392,7 +394,7 @@ function DirectBookingPanel({
       <div className="border-b border-[var(--line)] px-6 py-5">
         <p className="flex items-baseline gap-2">
           <span className="tnum font-display text-3xl font-semibold">
-            {money(unitPrice)}
+            {price(unitPrice)}
           </span>
           <span className="text-sm text-[var(--ink-faint)]">{unitLabel}</span>
         </p>
@@ -422,7 +424,7 @@ function DirectBookingPanel({
             >
               {rooms.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.name} · sleeps {r.capacity} · {money(r.pricePerNight)}
+                  {r.name} · sleeps {r.capacity} · {price(r.pricePerNight)}
                 </option>
               ))}
             </select>
@@ -569,7 +571,7 @@ function DirectBookingPanel({
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="text-sm font-medium">{RESIDENCY_LABELS[option]}</span>
-                      <span className="tnum text-sm">{money(rateFor(rates, option))}</span>
+                      <span className="tnum text-sm">{price(rateFor(rates, option))}</span>
                     </span>
                     <span className="mt-0.5 block text-xs leading-relaxed text-[var(--ink-muted)]">
                       {RESIDENCY_HINTS[option]}
@@ -627,7 +629,7 @@ function DirectBookingPanel({
         <dl className="space-y-2 border-t border-[var(--line)] pt-4 text-sm">
           <div className="flex justify-between">
             <dt className="text-[var(--ink-muted)]">
-              {money(unitPrice)} × {units}{" "}
+              {price(unitPrice)} × {units}{" "}
               {mode === "TOUR"
                 ? units === 1
                   ? "guest"
@@ -640,30 +642,30 @@ function DirectBookingPanel({
                     ? "night"
                     : "nights"}
             </dt>
-            <dd className="tnum">{money(unitPrice * units)}</dd>
+            <dd className="tnum">{price(unitPrice * units)}</dd>
           </div>
           {driverTotal > 0 ? (
             <div className="flex justify-between">
               <dt className="text-[var(--ink-muted)]">
-                Driver {money(driverPerDay ?? 0)} × {days} {days === 1 ? "day" : "days"}
+                Driver {price(driverPerDay ?? 0)} × {days} {days === 1 ? "day" : "days"}
               </dt>
-              <dd className="tnum">{money(driverTotal)}</dd>
+              <dd className="tnum">{price(driverTotal)}</dd>
             </div>
           ) : null}
           <div className="flex justify-between font-semibold">
             <dt>Total</dt>
-            <dd className="tnum">{money(subtotal)}</dd>
+            <dd className="tnum">{price(subtotal)}</dd>
           </div>
           {/* At 100% the total is the whole payment, so only a real deposit gets its own lines. */}
           {depositPercent >= 100 ? null : (
             <>
               <div className="flex justify-between text-[var(--ink-faint)]">
                 <dt>Deposit to confirm ({depositPercent}%)</dt>
-                <dd className="tnum">{money(deposit)}</dd>
+                <dd className="tnum">{price(deposit)}</dd>
               </div>
               <div className="flex justify-between text-[var(--ink-faint)]">
                 <dt>{instalments > 1 ? `Balance, in up to ${instalments} parts` : "Balance, paid later"}</dt>
-                <dd className="tnum">{money(subtotal - deposit)}</dd>
+                <dd className="tnum">{price(subtotal - deposit)}</dd>
               </div>
             </>
           )}

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { CurrencyNote } from "@/components/currency/currency-note";
+import { LocalPrice } from "@/components/currency/local-price";
 import Link from "next/link";
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
@@ -62,6 +64,7 @@ export default async function CheapFlightsPage() {
         ) : null}
         {rows.length ? (
           <div className="mt-4 overflow-x-auto">
+            <CurrencyNote charge="RWF" className="mb-3 text-[var(--ink-muted)]" />
             <table className="w-full min-w-[40rem] text-left text-sm">
               <caption className="sr-only">Lowest one-way fare from Kigali per destination, last 30 days</caption>
               <thead>
@@ -83,11 +86,11 @@ export default async function CheapFlightsPage() {
                       </Link>
                       <span className="block text-xs text-[var(--ink-faint)]">{countryName(row.route.place.country)} · {row.route.place.code}</span>
                     </th>
-                    <td className="tnum py-3 pr-4 text-right font-semibold">{rwf(row.lowest)}</td>
+                    <td className="tnum py-3 pr-4 text-right font-semibold"><LocalPrice amount={row.lowest} currency="RWF" label={rwf(row.lowest)} /></td>
                     <td className="py-3 pr-4">{row.airline || "—"}</td>
                     <td className="py-3 pr-4">{fareStopsCell(row.stops)}</td>
                     <td className="py-3 pr-4">{dayLabel(row.checkedAt)}</td>
-                    <td className="tnum py-3 text-right">{row.median !== null ? rwf(row.median) : "—"}</td>
+                    <td className="tnum py-3 text-right">{row.median !== null ? <LocalPrice amount={row.median} currency="RWF" label={rwf(row.median)} /> : "—"}</td>
                   </tr>
                 ))}
               </tbody>

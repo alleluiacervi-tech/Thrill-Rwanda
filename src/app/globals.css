@@ -795,3 +795,9 @@
   .journey-story { animation: none; }
   .journey-film { transition: none; }
 }
+
+/* A price waiting for the visitor's currency (components/currency/local-price.tsx):
+   held invisible, so it keeps its space and appears once, already converted. */
+.price-pending {
+  visibility: hidden;
+}

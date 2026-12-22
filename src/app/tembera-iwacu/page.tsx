@@ -192,7 +192,7 @@ export default async function TemberaPage() {
               <div className="relative flex items-center justify-between border-t-2 border-dashed border-bone-300 px-5 py-4">
                 <span>
                   <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-bone-600">Per person, all-inclusive</span>
-                  <Money minor={next.tour.priceMinor} currency={next.tour.currency} original="below" className="tnum font-display text-2xl leading-none" />
+                  <Money minor={next.tour.priceMinor} currency={next.tour.currency} className="tnum font-display text-2xl leading-none" />
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-900 px-4 py-2.5 text-sm font-bold text-white transition-colors group-hover:bg-forest-800">
                   {nextDirect ? "Book" : "Request a place"}

@@ -9,6 +9,7 @@ import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { useSession } from "@/lib/auth-client";
+import { HeaderCurrency } from "@/components/currency/currency-picker";
 import { homeForRole } from "@/lib/session-routes";
 import { useSite } from "@/components/layout/site-context";
 import { destinations } from "@/lib/content";
@@ -283,6 +284,9 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
               <div className="flex items-center gap-1.5 sm:gap-2">
                 {/* `isPending` keeps the button from flickering between the
                     signed-out and signed-in label on first paint. */}
+                <HeaderCurrency
+                  className={cn("hidden md:inline-flex", floating ? "text-white/85" : "text-bone-700")}
+                />
                 <Link
                   href={accountHref}
                   className={cn(
@@ -761,8 +765,13 @@ function PhoneMenu({
                   WhatsApp
                 </a>
               ) : null}
+              <HeaderCurrency className="min-h-11 text-forest-200" />
             </div>
-          ) : null}
+          ) : (
+            <div className="mt-3 flex justify-center">
+              <HeaderCurrency className="min-h-11 text-forest-200" />
+            </div>
+          )}
         </Container>
       </div>
     </div>

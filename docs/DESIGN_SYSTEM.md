@@ -37,7 +37,7 @@ Text over photos uses the neutral `.scrim-b` and `.scrim-t` overlays plus `.on-m
 
 - No ornament over a photograph or film (the homepage corner brackets were removed, Dec 2026). Let the picture carry it.
 - The footer's closing band is full on the homepage only (`PageShell welcome="full"`); other pages get the slim version.
-- Prices show in the visitor's currency as a guide (`LocalPrice`, `Money` in `src/components/currency/`); never on checkout or payment.
+- Prices show in the visitor's own currency, one figure (`LocalPrice`, `Money` in `src/components/currency/`), detected from the IP country, then the browser language, then US$; the header switch overrides it. A `CurrencyNote` beside the prices says what checkout charges. Checkout and payment show the exact charged amount first, with "(about US$…)" after it.
 
 ## Signature elements
 

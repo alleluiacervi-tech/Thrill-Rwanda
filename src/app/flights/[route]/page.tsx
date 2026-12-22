@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { CurrencyNote } from "@/components/currency/currency-note";
+import { LocalPrice } from "@/components/currency/local-price";
 import { cn } from "@/lib/utils";
 import { FareAlertForm } from "@/components/booking/fare-alert-form";
 import Link from "next/link";
@@ -242,10 +244,11 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
           {stats && stats.byMonth.length ? (
             <section className="mt-12" aria-labelledby="by-month">
               <h2 id="by-month" className="text-xl">Fares by month of travel</h2>
+              <CurrencyNote charge="RWF" className="mt-1 text-[var(--ink-muted)]" />
               {cheapestMonth ? (
                 <p className="mt-3 rounded-[var(--radius-inset)] border border-forest-200 bg-forest-100/60 px-4 py-3 text-sm leading-relaxed text-forest-950">
                   <b>{monthLabel(cheapestMonth.month)}</b> has had the lowest fare we found for the months ahead:{" "}
-                  <b className="tnum">{rwf(cheapestMonth.lowestRwf)}</b> one way.{" "}
+                  <b className="tnum"><LocalPrice amount={cheapestMonth.lowestRwf} currency="RWF" label={rwf(cheapestMonth.lowestRwf)} /></b> one way.{" "}
                   <Link href={`/flights?from=KGL&to=${place.code}&depart=${departFor(cheapestMonth.month)}#flight-request`} className="font-semibold underline underline-offset-4">
                     Search {monthLabel(cheapestMonth.month).split(" ")[0]}
                   </Link>
@@ -267,8 +270,8 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
                     {stats.byMonth.map((m) => (
                       <tr key={m.month} className={cn("border-b border-[var(--line)]", m.month === cheapestMonth?.month && "bg-forest-100/50 font-semibold")}>
                         <th scope="row" className="py-2 pr-2 sm:pr-4 font-normal">{monthLabel(m.month)}</th>
-                        <td className="tnum py-2 pr-2 sm:pr-4 text-right">{rwf(m.lowestRwf)}</td>
-                        <td className="tnum py-2 pr-2 sm:pr-4 text-right">{rwf(m.medianRwf)}</td>
+                        <td className="tnum py-2 pr-2 sm:pr-4 text-right"><LocalPrice amount={m.lowestRwf} currency="RWF" label={rwf(m.lowestRwf)} /></td>
+                        <td className="tnum py-2 pr-2 sm:pr-4 text-right"><LocalPrice amount={m.medianRwf} currency="RWF" label={rwf(m.medianRwf)} /></td>
                         <td className="tnum py-2 text-right">{m.checks}</td>
                       </tr>
                     ))}
@@ -301,7 +304,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
                         <th scope="row" className="py-2 pr-2 sm:pr-4 font-normal">{a.name}</th>
                         <td className="tnum py-2 pr-2 sm:pr-4 text-right">{a.checks}</td>
                         <td className="tnum py-2 pr-2 sm:pr-4 text-right">{a.direct === a.checks ? "Always" : a.direct ? `${a.direct} of ${a.checks}` : "No"}</td>
-                        <td className="tnum py-2 text-right">{a.lowestRwf !== null ? rwf(a.lowestRwf) : "—"}</td>
+                        <td className="tnum py-2 text-right">{a.lowestRwf !== null ? <LocalPrice amount={a.lowestRwf} currency="RWF" label={rwf(a.lowestRwf)} /> : "—"}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -57,7 +57,7 @@ export function TemberaTrips({ trips, bookable }: { trips: TemberaTrip[]; bookab
 
                 <p className="mt-5 border-y border-dashed border-[var(--line-strong)] py-4">
                   <span className="block text-2xs font-semibold uppercase tracking-[0.14em] text-bone-600">Fixed price, all-inclusive</span>
-                  <Money minor={trip.priceMinor} currency={trip.currency} original="below" className="tnum mt-1 font-display text-3xl leading-none" />
+                  <Money minor={trip.priceMinor} currency={trip.currency} className="tnum mt-1 font-display text-3xl leading-none" />
                   <span className="mt-1 block text-sm text-[var(--ink-muted)]">per person, everything on the plan included</span>
                 </p>
 
