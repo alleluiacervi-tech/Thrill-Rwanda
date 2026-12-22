@@ -51,15 +51,11 @@ export function convert(amount: number, from: string, to: string, rates: Rates):
 }
 
 /**
- * Rounds a converted guide figure so it does not look more exact than it is:
- * whole units under 1,000, then three significant figures (€2,236 → €2,240,
- * KES 319,437 → KES 319,000).
+ * Rounds a converted figure to whole units. Not to fewer digits: a total and
+ * the per-person prices it is made of must still add up on screen.
  */
 export function roundGuide(value: number): number {
-  const abs = Math.abs(value);
-  if (abs < 1000) return Math.round(value);
-  const step = 10 ** (Math.floor(Math.log10(abs)) - 2);
-  return Math.round(value / step) * step;
+  return Math.round(value);
 }
 
 /** "€2,240", "US$2,450", "KES 319,000", "RWF 246,300": an unambiguous sign where there is one, else the code. */

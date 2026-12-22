@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CurrencyNote } from "@/components/currency/currency-note";
+import { useDisplayCurrency } from "@/components/currency/currency-context";
+import { convert, formatAmount, roundGuide } from "@/lib/currency/display";
 import { LocalPrice } from "@/components/currency/local-price";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -112,14 +115,21 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
         : view === "trending"
           ? fares.trending.map((t) => t.place.code)
           : fareRows.map((fare) => fare.place.code);
+  const display = useDisplayCurrency();
   const prices = useMemo(() => {
     const list = searched
       ? fares.popular.flatMap((p) => (p.fare ? [p.fare] : []))
       : view === "trending"
         ? fares.trending.flatMap((t) => (t.fare ? [t.fare] : []))
         : fareRows;
-    return list.length ? Object.fromEntries(list.map((fare) => [fare.place.code, fare.price])) : undefined;
-  }, [view, fares, fareRows, searched]);
+    // The globe's labels in the visitor's currency too, like the rows beside it.
+    const label = (fare: BoardFare) => {
+      if (!display.currency || !display.rates || display.currency === fare.amount.currency) return fare.price;
+      const value = convert(fare.amount.value, fare.amount.currency, display.currency, display.rates);
+      return value === null ? fare.price : formatAmount(roundGuide(value), display.currency);
+    };
+    return list.length ? Object.fromEntries(list.map((fare) => [fare.place.code, label(fare)])) : undefined;
+  }, [view, fares, fareRows, searched, display.currency, display.rates]);
 
   const hover = { onFocus: setFocus };
 
@@ -228,6 +238,7 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
                           ? `One-way economy fare for one adult, checked by our Kigali desk${fares.checkedOn ? ` on ${dateText(fares.checkedOn)}` : ""}. Seats at this price can sell out; the desk confirms yours in writing.`
                           : `Lowest one-way economy fare for one adult, found by our daily check${fares.checkedOn ? ` on ${dateText(fares.checkedOn)}` : ""}. Fares change by the hour; the desk confirms yours in writing.`}
           </p>
+          {fareRows[0] ? <CurrencyNote charge={fareRows[0].amount.currency} className={s.disclose} /> : null}
           {fareRows.some((fare) => fare.stops === 0) ? <p className={s.disclose}>{DIRECT_NOTE}</p> : null}
           {fareRows.some((fare) => fare.bookUrl) ? (
             <p className={s.disclose}>
@@ -293,7 +304,7 @@ function Row({ place, meta, note, price, amount, action = "Plan route", onChoose
         <span className={s.price}>
           <span className={s.from}>from</span>
           <span className={s.amount}>
-            {amount ? <LocalPrice amount={amount.value} currency={amount.currency} label={price} original="below" originalClassName={s.original} /> : price}
+            {amount ? <LocalPrice amount={amount.value} currency={amount.currency} label={price} /> : price}
           </span>
           <ChevronRight className={s.chev} aria-hidden />
         </span>

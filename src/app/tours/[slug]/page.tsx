@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { BookingPanel } from "@/components/booking/booking-panel";
 import { TourPriceBar } from "@/components/booking/tour-price-bar";
 import { SaveShareTrip } from "@/components/booking/save-share-trip";
+import { CurrencyNote } from "@/components/currency/currency-note";
 import { TourCard } from "@/components/cards/listing-cards";
 import {
   Badge,
@@ -317,7 +318,7 @@ export default async function TourDetailPage({
                       {RESIDENCY_LABELS[residency]}
                     </dt>
                     <dd className="tnum mt-2 font-display text-2xl font-semibold">
-                      <Money minor={perPersonMinor} currency={tour.currency} original="below" />
+                      <Money minor={perPersonMinor} currency={tour.currency} />
                     </dd>
                     <dd className="mt-1.5 text-2xs leading-relaxed text-[var(--ink-muted)]">
                       {RESIDENCY_HINTS[residency]}
@@ -325,6 +326,7 @@ export default async function TourDetailPage({
                   </div>
                 ))}
               </dl>
+              <CurrencyNote charge={tour.currency} className="mt-3 text-[var(--ink-muted)]" />
               {tour.priceChildMinor || tour.singleSupplementMinor || tour.instalments > 1 ? (
                 <ul className="mt-5 space-y-1.5 text-sm text-[var(--ink-muted)]">
                   {tour.priceChildMinor ? (

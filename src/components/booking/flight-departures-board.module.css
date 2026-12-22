@@ -220,5 +220,3 @@
   .long, .wide { display: none; }
 }
 
-/* The fare in its own currency, under the visitor's (src/components/currency/local-price.tsx). */
-.original { font-family: var(--font-sans); font-size: 0.72rem; color: rgb(255 255 255 / 0.72); opacity: 1; text-align: right; }

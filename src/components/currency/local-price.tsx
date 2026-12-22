@@ -1,59 +1,57 @@
 "use client";
 
-import { useLocalPrice } from "@/components/currency/currency-context";
+import { useDisplayCurrency, useLocalPrice } from "@/components/currency/currency-context";
 import { formatAmount, toMajor } from "@/lib/currency/display";
 import { cn, formatMoney } from "@/lib/utils";
 
 /**
- * A price, shown in the visitor's own currency when that differs from the one
- * it is stored and charged in: "≈ €2,240" first, the real price after it.
- * Before the visitor's currency is known, and for visitors who use the price's
- * own currency, it is the stored price alone, as the server rendered it.
+ * A price in the visitor's own currency: one figure, "US$166" for a visitor
+ * in the USA, "RWF 246,300" in Rwanda. The note on the page (CurrencyNote)
+ * says these are converted at today's rate and what checkout charges.
  *
- * `amount` is in major units (dollars, francs). `original` sets where the
- * real price goes: beside it, on the next line, or only in the tooltip (tight
- * rows, such as the fares board).
+ * Until the visitor's currency is settled the figure is held invisible, so it
+ * appears once instead of changing under the reader (at most ~1 s; without
+ * JavaScript the stored price shows, see the noscript rule in the layout).
+ *
+ * `mode="about"` is for checkout and payment: the exact charged amount
+ * first, then "(about US$166)" for a visitor who uses another currency.
  */
 export function LocalPrice({
   amount,
   currency,
   label,
-  original = "inline",
+  mode = "local",
   className,
-  originalClassName,
 }: {
+  /** Major units: dollars, francs. */
   amount: number;
   currency: string;
   /** The stored price as already formatted on the server; formatted here when left out. */
   label?: string;
-  original?: "inline" | "below" | "title";
+  mode?: "local" | "about";
   className?: string;
-  originalClassName?: string;
 }) {
+  const { ready } = useDisplayCurrency();
   const stored = label ?? formatAmount(amount, currency);
   const local = useLocalPrice(amount, currency);
-  if (!local) return <span className={className}>{stored}</span>;
-  const note = `${stored}, charged in ${currency}. ${local.slice(2)} is a guide at today's rate.`;
-  if (original === "title") {
+
+  if (mode === "about") {
     return (
-      <span className={className} title={note}>
-        {local}
-        <span className="sr-only"> ({stored})</span>
+      <span className={className}>
+        {stored}
+        {local ? <span className="font-normal opacity-80"> (about {local})</span> : null}
       </span>
     );
   }
   return (
-    <span className={cn(original === "below" ? "inline-flex flex-col" : "inline", className)} title={note}>
-      <span>{local}</span>
-      <span
-        className={cn(
-          "text-[0.78em] font-normal opacity-75",
-          original === "inline" ? "ml-1.5" : "mt-0.5 leading-tight",
-          originalClassName,
-        )}
-      >
-        {stored}
-      </span>
+    <span
+      className={cn(className, !ready && "price-pending")}
+      // The exact price stays one hover away for anyone who wants it.
+      title={local ? `${stored}, converted at today's rate` : undefined}
+      // React would otherwise warn: the server renders the stored price, the browser may not.
+      suppressHydrationWarning
+    >
+      {local ?? stored}
     </span>
   );
 }

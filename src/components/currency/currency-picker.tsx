@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useDisplayCurrency } from "@/components/currency/currency-context";
 import { DISPLAY_CURRENCIES, isDisplayCurrency } from "@/lib/currency/display";
 import { cn } from "@/lib/utils";
@@ -45,5 +46,36 @@ export function CurrencyPicker({ className, credit }: { className?: string; cred
         ) : null}
       </span>
     </div>
+  );
+}
+
+/** The header's compact switch: shows the code ("GBP ▾"); the list underneath names each currency. */
+export function HeaderCurrency({ className }: { className?: string }) {
+  const { currency, choose, ready } = useDisplayCurrency();
+  return (
+    <label
+      className={cn(
+        "relative inline-flex h-9 items-center gap-1 rounded-full px-3 text-[0.8125rem] font-semibold transition-opacity has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-current",
+        !ready && "opacity-0",
+        className,
+      )}
+    >
+      <span aria-hidden>{currency ?? "USD"}</span>
+      <ChevronDown aria-hidden className="size-3.5 opacity-70" />
+      {/* The real control, invisible over the label: the phone's own picker opens on tap. */}
+      <select
+        aria-label="Show prices in"
+        value={currency ?? ""}
+        onChange={(e) => isDisplayCurrency(e.target.value) && choose(e.target.value)}
+        className="absolute inset-0 cursor-pointer opacity-0"
+      >
+        {currency ? null : <option value="">USD</option>}
+        {DISPLAY_CURRENCIES.map((code) => (
+          <option key={code} value={code}>
+            {names ? `${code} · ${names.of(code)}` : code}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

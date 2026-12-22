@@ -23,9 +23,9 @@ describe("display currency", () => {
     expect(convert(5, "RWF", "RWF", {})).toBe(5);
   });
 
-  it("rounds guide figures to three significant figures above 1,000", () => {
-    expect(roundGuide(2293.2)).toBe(2290);
-    expect(roundGuide(319437)).toBe(319000);
+  it("rounds converted figures to whole units, so totals still add up", () => {
+    expect(roundGuide(2293.2)).toBe(2293);
+    expect(roundGuide(319437.6)).toBe(319438);
     expect(roundGuide(166.42)).toBe(166);
   });
 

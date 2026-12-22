@@ -4,6 +4,8 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CreditCard, LockKeyhole, Smartphone } from "lucide-react";
 import { company } from "@/lib/site";
+import { LocalPrice } from "@/components/currency/local-price";
+import { toMajor } from "@/lib/currency/display";
 import { submitCollection } from "@/app/actions/collections";
 import { useSite } from "@/components/layout/site-context";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -121,6 +123,11 @@ export function CollectionCheckout({ data, token, bookingReference }: {
             <Button type="submit" variant="accent" className="w-full" disabled={pending}>
               {pending ? "Opening payment…" : `Pay ${money(data.amountMinor)}`}
             </Button>
+            <p className="text-sm text-[var(--ink-muted)]">
+              You pay exactly{" "}
+              <LocalPrice amount={toMajor(data.amountMinor, data.currency)} currency={data.currency} label={money(data.amountMinor)} mode="about" />
+              . If your card is in another currency, your bank converts it.
+            </p>
             <p className="flex gap-2 text-sm text-[var(--ink-muted)]"><LockKeyhole className="size-4 shrink-0" aria-hidden /> Card details stay on UrubutoPay’s hosted checkout. Mobile money authorization takes place on your phone.</p>
           </form>
         ) : null}
