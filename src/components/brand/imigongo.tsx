@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 /**
  * Imigongo: the relief art of Nyakarambi, in eastern Rwanda. Panels are
  * shaped by hand into raised ridges, then painted in black, white and red
- * earth: zigzags, nested lozenges, spirals. This is its small, flat form; the wall
- * in relief is imigongo-wall.tsx. Never a texture over photographs.
+ * earth: zigzags, nested lozenges, spirals. This is its small, flat form; the panel
+ * in relief is imigongo-relief.tsx. Never a texture over photographs.
  */
 
 export const IMIGONGO = {

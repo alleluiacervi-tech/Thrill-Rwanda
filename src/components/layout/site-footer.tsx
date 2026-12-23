@@ -20,8 +20,7 @@ import { stayLink } from "@/lib/stays";
  *  2. An Imigongo seam, then the directory: brand and contacts, four link columns.
  *  3. Legal line, payment marks and the flag ribbon closing the page.
  */
-/** `welcome`: a slim closing band on every page; none on the homepage, which closes on its Imigongo wall. */
-export async function SiteFooter({ welcome = "compact" }: { welcome?: "none" | "compact" } = {}) {
+export async function SiteFooter() {
   const [site, listings] = await Promise.all([getSite(), publicListings()]);
   // No link leads to an empty page: stays become a request, and Reviews waits for the first published one.
   const footerNav = Object.fromEntries(
@@ -30,6 +29,7 @@ export async function SiteFooter({ welcome = "compact" }: { welcome?: "none" | "
       v
         .filter((n) => visiblePath(n.href, site.publications))
         .filter((n) => n.href !== "/reviews" || listings.reviews)
+        .filter((n) => n.href !== "/art-gallery" || listings.art)
         .map((n) => stayLink(n, listings.stays)),
     ]),
   );
@@ -49,40 +49,36 @@ export async function SiteFooter({ welcome = "compact" }: { welcome?: "none" | "
     <footer className="on-dark relative overflow-hidden bg-forest-950 text-bone-100">
       {/* ------------------------------------------------------- Welcome
           A light band, so it never merges with a dark closing section above. */}
-      {welcome === "none" ? null : (
-        <>
-          <div className="relative border-t border-bone-300 bg-white text-bone-900">
-            <Container wide className="relative grid gap-6 py-10 sm:py-12 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
-              <div>
-                <p className="display-italic font-display text-2xl text-lake-700 sm:text-3xl" lang="rw">
-                  Murakaza neza.
-                </p>
-                <p className="mt-2 max-w-2xl font-display text-2xl leading-tight text-forest-950 sm:text-[1.75rem]">
-                  Questions about this page? Our Kigali desk answers.
-                </p>
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-                <Button href="/enquire" variant="accent" size="lg">
-                  Plan a trip
-                  <ArrowRight className="size-4" />
-                </Button>
-                {site.contact.whatsapp ? (
-                  <Button
-                    href={site.contact.whatsapp}
-                    variant="outline"
-                    size="lg"
-                    className="border-forest-800/30 text-forest-900 hover:border-forest-800 hover:bg-forest-800 hover:text-white"
-                  >
-                    <MessageCircle className="size-4" />
-                    WhatsApp us
-                  </Button>
-                ) : null}
-              </div>
-            </Container>
+      <div className="relative border-t border-bone-300 bg-white text-bone-900">
+        <Container wide className="relative grid gap-6 py-10 sm:py-12 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
+          <div>
+            <p className="display-italic font-display text-2xl text-lake-700 sm:text-3xl" lang="rw">
+              Murakaza neza.
+            </p>
+            <p className="mt-2 max-w-2xl font-display text-2xl leading-tight text-forest-950 sm:text-[1.75rem]">
+              Questions? Our Kigali desk answers.
+            </p>
           </div>
-          <ImigongoSeam />
-        </>
-      )}
+          <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
+            <Button href="/enquire" variant="accent" size="lg">
+              Plan a trip
+              <ArrowRight className="size-4" />
+            </Button>
+            {site.contact.whatsapp ? (
+              <Button
+                href={site.contact.whatsapp}
+                variant="outline"
+                size="lg"
+                className="border-forest-800/30 text-forest-900 hover:border-forest-800 hover:bg-forest-800 hover:text-white"
+              >
+                <MessageCircle className="size-4" />
+                WhatsApp us
+              </Button>
+            ) : null}
+          </div>
+        </Container>
+      </div>
+      <ImigongoSeam />
 
       {/* ----------------------------------------------------- Directory */}
       <Container wide className="relative">

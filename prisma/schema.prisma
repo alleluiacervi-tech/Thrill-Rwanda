@@ -1811,3 +1811,36 @@ model FareAlert {
   @@index([confirmedAt, stoppedAt])
   @@map("fare_alerts")
 }
+
+/// One piece in the Thrill Art Gallery (/art-gallery), added from Admin → Art
+/// Gallery. Bought by asking the desk; nothing is sold or reserved online.
+model ArtPiece {
+  id          String   @id @default(uuid()) @db.Uuid
+  slug        String   @unique
+  title       String
+  /// One of ART_KINDS in src/lib/art.ts.
+  kind        String
+  /// The artist or cooperative, as they want to be named.
+  maker       String?
+  /// Where it was made, e.g. "Nyakarambi, Kirehe".
+  origin      String?
+  story       String
+  materials   String?
+  /// As the desk measured it, e.g. "40 × 60 cm".
+  size        String?
+  /// Rwandan francs. Null shows "Price on request".
+  priceRwf    Int?     @map("price_rwf")
+  /// AVAILABLE, TO_ORDER or SOLD.
+  status      String   @default("AVAILABLE")
+  /// The first is the cover.
+  images      String[]
+  /// What the cover shows, for people who cannot see it.
+  alt         String
+  isPublished Boolean  @default(false) @map("is_published")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([isPublished, sortOrder])
+  @@map("art_pieces")
+}

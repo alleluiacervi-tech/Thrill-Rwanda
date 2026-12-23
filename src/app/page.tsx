@@ -20,7 +20,10 @@ import { ProofBand } from "@/components/home/proof-band";
 import { HomeSearch } from "@/components/home/home-search";
 import { LitStatement } from "@/components/home/lit-statement";
 import { RwandaOpening, type OpeningPlace } from "@/components/home/rwanda-opening";
-import { ImigongoWall } from "@/components/brand/imigongo-wall";
+import { ImigongoRelief } from "@/components/brand/imigongo-relief";
+import { ArtTile } from "@/components/art/art-tile";
+import { ART_NAME, ART_PATH, type ArtPieceView } from "@/lib/art";
+import { listArt } from "@/lib/art-store";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
 import { getSite } from "@/lib/settings";
@@ -43,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [site, tours, rating, listings, fares, flightsOnline] = await Promise.all([
+  const [site, tours, rating, listings, fares, flightsOnline, art] = await Promise.all([
     getSite(),
     listTours(),
     platformRating(),
@@ -51,6 +54,7 @@ export default async function HomePage() {
     // Recent fares from Kigali for the fares band. Returns an empty board on any failure.
     getFareBoard(),
     flightsSoldOnline(),
+    listArt().catch((): ArtPieceView[] => []),
   ]);
   const { publications } = site;
   const live = { flightsOnline };
@@ -58,8 +62,8 @@ export default async function HomePage() {
   const trips = publications.TRIP !== "HIDDEN";
 
   return (
-    <PageShell overHero welcome="none">
-      {/* The film, the two doors, the facts, a statement, RWANDA opening onto four places, trips, where people fly, and the Imigongo the brand is drawn from. */}
+    <PageShell overHero>
+      {/* The film, the two doors, the facts, a statement, RWANDA opening onto four places, trips, where people fly, and Rwandan art. */}
       <Hero
         title={site.heroTitle}
         subtitle={site.heroSubtitle}
@@ -78,7 +82,7 @@ export default async function HomePage() {
       )}
       {trips && <FeaturedTours tours={tours} />}
       {flight && <FlightFares board={fares} publications={publications} live={live} />}
-      <ImigongoStory whatsapp={site.contact.whatsapp} />
+      <ArtStory pieces={art} />
       <ProductBar publications={publications} live={live} />
     </PageShell>
   );
@@ -475,43 +479,44 @@ function Statement() {
   );
 }
 
-/* ================================================================ Imigongo */
+/* ===================================================================== Art */
 
 /**
- * Where the page comes to rest: a wall of Imigongo in relief, the full width
- * of the screen, with one white label set into its corner that says what it
- * is and what to do next. It takes the place of the footer's closing band.
+ * Rwandan art, shown the way a gallery shows it: a little of it, on clear
+ * space. Once pieces are posted (Admin → Art Gallery) three of them hang here
+ * and lead to the Thrill Art Gallery; until then one Imigongo panel does.
  */
-function ImigongoStory({ whatsapp }: { whatsapp: string }) {
+function ArtStory({ pieces }: { pieces: ArtPieceView[] }) {
+  const shown = pieces.filter((p) => p.status !== "SOLD").slice(0, 3);
+  const open = shown.length > 0;
   return (
-    <section aria-labelledby="imigongo-title" className="relative bg-white">
-      <ImigongoWall className="h-[62svh] min-h-[24rem] lg:h-[100svh] lg:min-h-[44rem]">
-        <Image
-          src="/media/photos/imigongo-wall.jpg"
-          alt="An Imigongo wall: nested lozenges and zigzags in raised ridges, painted black, white and red"
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
-      </ImigongoWall>
-      <div className="bg-white px-6 py-14 sm:px-14 lg:absolute lg:bottom-0 lg:right-0 lg:w-[36rem] lg:px-14 lg:pb-14 lg:pt-16">
-        <h2 id="imigongo-title" className="font-display text-[clamp(2.5rem,1.8rem+2vw,3.75rem)] font-light leading-[0.98] tracking-[-0.03em]">
-          Imigongo, the art of Nyakarambi
-        </h2>
-        <p className="mt-6 text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
-          In eastern Rwanda, artists shape cow dung and ash into ridges by hand, then paint them with black, white and red earth. Every pattern on this site comes from theirs.
-        </p>
-        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-          <Button href="/enquire" variant="accent" size="lg">
-            Plan a trip
+    <section aria-labelledby="art-title" className="bg-white py-20 sm:py-28">
+      <Container wide className={cn("grid gap-12 lg:items-center lg:gap-20", open ? "lg:grid-cols-[4fr_7fr]" : "lg:grid-cols-2")}>
+        <div>
+          <h2 id="art-title" className="font-display text-[clamp(2.25rem,1.6rem+2.2vw,3.5rem)] font-light leading-[1] tracking-[-0.03em]">
+            {open ? ART_NAME : "Imigongo, the art of Nyakarambi"}
+          </h2>
+          <p className="mt-6 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
+            {open
+              ? "Imigongo, imitako, baskets and more: Rwandan work to take home or have at home before you ever visit."
+              : "In eastern Rwanda, artists shape cow dung and ash into ridges by hand, then paint them with black, white and red earth."}
+          </p>
+          <Button href={open ? ART_PATH : "/experiences"} variant="outline" className="mt-8">
+            {open ? "Visit the gallery" : "See every way to travel"}
           </Button>
-          {whatsapp ? (
-            <Button href={whatsapp} variant="outline" size="lg">
-              WhatsApp us
-            </Button>
-          ) : null}
         </div>
-      </div>
+        {open ? (
+          <ul className={cn("grid gap-4 sm:gap-6", shown.length > 1 ? "grid-cols-2 sm:grid-cols-3" : "max-w-xs")}>
+            {shown.map((piece, i) => (
+              <li key={piece.slug} className={cn(i === 2 && "max-sm:hidden")}>
+                <ArtTile piece={piece} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ImigongoRelief className="w-full max-w-[19rem] sm:max-w-[25rem] lg:justify-self-center" />
+        )}
+      </Container>
     </section>
   );
 }

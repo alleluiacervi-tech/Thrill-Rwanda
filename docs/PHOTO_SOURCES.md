@@ -117,8 +117,8 @@ Thrill Rwanda's trips, so never caption them "our trip" or "filmed on our trips"
 
 ## Drawn by the site
 
-`imigongo-wall.jpg` is a still of the site's own Imigongo relief
-(`src/components/brand/imigongo-wall.tsx`), not a photograph of an artist's
+`imigongo-panel.jpg` is a still of the site's own Imigongo relief
+(`src/components/brand/imigongo-relief.tsx`), not a photograph of an artist's
 work. It shows where the live version cannot run. Take it again if the pattern changes.
 
 ## Still stand-ins

@@ -91,7 +91,7 @@ const isActive = (pathname: string, href: string) =>
 export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
   const site = useSite();
   const pathname = usePathname();
-  const primaryNav = allPrimaryNav.filter(n => visiblePath(n.href, site.publications));
+  const primaryNav = allPrimaryNav.filter(n => visiblePath(n.href, site.publications) && (n.href !== "/art-gallery" || site.listings.art));
   const lead = headerAction(site.publications, pathname, site.flightsOnline);
   const { scrolled, hidden } = useScrollState();
   const [open, setOpen] = React.useState(false);
@@ -560,7 +560,7 @@ function PhoneMenu({
   phone?: string | null;
 }) {
   const site = useSite();
-  const primaryNav = allPrimaryNav.filter(n => visiblePath(n.href, site.publications));
+  const primaryNav = allPrimaryNav.filter(n => visiblePath(n.href, site.publications) && (n.href !== "/art-gallery" || site.listings.art));
   const sheetRef = React.useRef<HTMLDivElement>(null);
 
   // A real dialog: focus moves in, Escape closes, focus returns to the menu button.

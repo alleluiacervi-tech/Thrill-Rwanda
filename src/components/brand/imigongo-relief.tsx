@@ -1,17 +1,18 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 /**
- * An Imigongo wall in relief. The art is ridges before it is colour, so the
- * panel is computed as a surface: a height for every point of the pattern,
- * painted in the three earths, lit low from one side. The light crosses the
- * wall as the page is scrolled and follows the pointer when there is one.
+ * One Imigongo panel in relief, hung like the piece of art it is: modest, on
+ * clear space, never a background or a full-width band. The art is ridges
+ * before it is colour, so the panel is computed as a surface, painted in the
+ * three earths and lit low from one side. The light crosses it as the page is
+ * scrolled and follows the pointer when there is one.
  *
- * It draws only when the light moves. The still underneath (`children`) is
- * the same wall photographed once: it is what shows without WebGL, without
- * JavaScript, and with reduced motion.
+ * It draws only when the light moves. The still underneath is what shows
+ * without WebGL, without JavaScript, and with reduced motion.
  */
 
 const VERTEX = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
@@ -124,7 +125,7 @@ function build(gl: WebGLRenderingContext) {
   };
 }
 
-export function ImigongoWall({ children, className }: { children: React.ReactNode; className?: string }) {
+export function ImigongoRelief({ className }: { className?: string }) {
   const boxRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
@@ -164,8 +165,7 @@ export function ImigongoWall({ children, className }: { children: React.ReactNod
       canvas.height = Math.round(box.clientHeight * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(at.size, canvas.width, canvas.height);
-      // Lozenges the size of a hand: about two across a phone, five across a desk.
-      gl.uniform1f(at.unit, Math.max(190, Math.min(330, box.clientWidth / 4.6)) * dpr);
+      gl.uniform1f(at.unit, canvas.width / 3);
       ask();
     };
     const move = (e: PointerEvent) => {
@@ -207,8 +207,14 @@ export function ImigongoWall({ children, className }: { children: React.ReactNod
   }, []);
 
   return (
-    <div ref={boxRef} className={cn("relative overflow-hidden bg-[#1d1915]", className)}>
-      {children}
+    <div ref={boxRef} className={cn("relative aspect-square overflow-hidden bg-[#1d1915] shadow-[0_2px_4px_rgb(29_25_21/0.25),0_28px_48px_-20px_rgb(29_25_21/0.45)]", className)}>
+      <Image
+        src="/media/photos/imigongo-panel.jpg"
+        alt="An Imigongo panel: nested lozenges and zigzags in raised ridges, painted black, white and red"
+        fill
+        sizes="(min-width: 1024px) 26rem, 80vw"
+        className="object-cover"
+      />
       <canvas ref={canvasRef} aria-hidden className="invisible absolute inset-0 size-full" />
     </div>
   );

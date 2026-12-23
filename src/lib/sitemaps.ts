@@ -1,4 +1,6 @@
 import "server-only";
+import { ART_PATH, artPath } from "@/lib/art";
+import { listArt } from "@/lib/art-store";
 import { listHotels, listTours, listVehicles } from "@/lib/catalogue";
 import { publicBusinessVenueCatalogue } from "@/lib/business-venue-catalogue";
 import { listEditions } from "@/lib/departures";
@@ -161,7 +163,8 @@ async function guides(): Promise<SitemapEntry[]> {
 
 async function catalogue(): Promise<SitemapEntry[]> {
   const [publications, info] = await Promise.all([getPublications(), getSite()]);
-  const [tours, hotels, vehicles] = await Promise.all([
+  const [art, tours, hotels, vehicles] = await Promise.all([
+    listArt().catch(() => []),
     visiblePath("/tours", publications) ? listTours().catch(() => []) : Promise.resolve([]),
     visiblePath("/hotels", publications) ? listHotels().catch(() => []) : Promise.resolve([]),
     visiblePath("/cars", publications) ? listVehicles().catch(() => []) : Promise.resolve([]),
@@ -180,6 +183,16 @@ async function catalogue(): Promise<SitemapEntry[]> {
       priority: 0.8,
       images: tour.images.slice(0, 6).map((src) => ({ loc: url(src), title: tour.name })),
       content: tour,
+    });
+  }
+  if (art.length) entries.push({ url: url(ART_PATH), changeFrequency: "weekly", priority: 0.7, content: art.map((p) => [p.slug, p.title, p.priceRwf, p.status, p.images[0]]) });
+  for (const piece of art) {
+    entries.push({
+      url: url(artPath(piece.slug)),
+      changeFrequency: "weekly",
+      priority: 0.6,
+      images: piece.images.map((src) => ({ loc: url(src), title: piece.title })),
+      content: piece,
     });
   }
   if (hotels.length) entries.push({ url: url("/hotels"), changeFrequency: "daily", priority: 0.8 });
