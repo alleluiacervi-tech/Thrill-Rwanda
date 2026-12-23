@@ -63,7 +63,7 @@ export async function SiteFooter({ welcome = "compact" }: { welcome?: "full" | "
               Murakaza neza.
             </p>
             {welcome === "full" ? (
-              <p className="mt-3 max-w-3xl font-display text-[clamp(2rem,1.3rem+2.8vw,3.5rem)] leading-[1.05] tracking-[-0.02em] text-forest-950">
+              <p className="mt-3 max-w-3xl font-display text-[clamp(2.125rem,1.3rem+3vw,4rem)] font-light leading-[1.02] tracking-[-0.02em] text-forest-950">
                 The Land of a Thousand Hills, planned by people who call it home.
               </p>
             ) : (

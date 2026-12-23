@@ -18,7 +18,8 @@ import { stayLink } from "@/lib/stays";
 import { FilmHero } from "@/components/home/film-hero";
 import { ProofBand } from "@/components/home/proof-band";
 import { HomeSearch } from "@/components/home/home-search";
-import { FlushTiles } from "@/components/journey/flush-tiles";
+import { LitStatement } from "@/components/home/lit-statement";
+import { RwandaOpening, type OpeningPlace } from "@/components/home/rwanda-opening";
 import { ImigongoPanel } from "@/components/brand/imigongo";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
@@ -58,7 +59,7 @@ export default async function HomePage() {
 
   return (
     <PageShell overHero welcome="full">
-      {/* The film, the two doors, the facts, where we take you, trips, where people fly, and the Imigongo the brand is drawn from. */}
+      {/* The film, the two doors, the facts, a statement, RWANDA opening onto four places, trips, where people fly, and the Imigongo the brand is drawn from. */}
       <Hero
         title={site.heroTitle}
         subtitle={site.heroSubtitle}
@@ -69,7 +70,12 @@ export default async function HomePage() {
       />
       <Products publications={publications} live={live} hasStays={listings.stays} />
       <ProofBand site={site} />
-      {trips && <Places />}
+      {trips && (
+        <>
+          <Statement />
+          <RwandaOpening places={PLACES} intro={{ image: "/media/photos/rwanda-sunrise.jpg", position: "62% center" }} />
+        </>
+      )}
       {trips && <FeaturedTours tours={tours} />}
       {flight && <FlightFares board={fares} publications={publications} live={live} />}
       <ImigongoStory />
@@ -382,7 +388,7 @@ function FeaturedTours({ tours }: { tours: CatalogueTour[] }) {
           </div>
         </div>
         {/* Swipe rail on phones, so four trips don't cost four screens of scrolling. */}
-        <div className="no-bar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-12 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
+        <div className="no-bar -mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:mt-12 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
           {picks.map((tour, i) => (
             <TourCard
               key={tour.slug}
@@ -407,32 +413,51 @@ function ProductBar({ publications, live }: { publications: Publications; live: 
 
 /* ================================================================== Places */
 
-/**
- * Where we take you: four places, flush side by side as Visit Rwanda lays its
- * highlights out. What you go for above, the place below it, the photograph
- * under both. Each opens the place's own page.
- */
-const PLACES = [
-  { what: "Mountain gorillas", name: "Volcanoes", href: "/national-parks/volcanoes", image: "/media/photos/film-sabyinyo-tea.jpg", position: "center 40%" },
-  { what: "Chimpanzees and the canopy walk", name: "Nyungwe", href: "/national-parks/nyungwe", image: "/media/photos/film-nyungwe-canopy.jpg", position: "center 50%" },
-  { what: "The Big Five on the savannah", name: "Akagera", href: "/national-parks/akagera", image: "/media/photos/film-giraffes-akagera.jpg", position: "60% 50%" },
-  { what: "Lakeshore towns and islands", name: "Lake Kivu", href: "/guides/lake-kivu-rwanda", image: "/media/photos/film-kivu-boat.jpg", position: "center 40%" },
-] as const;
+/** The four answers to "Where do you want to go?" (RwandaOpening). Each opens the place's own page. */
+const PLACES: OpeningPlace[] = [
+  {
+    name: "Volcanoes",
+    what: "Mountain gorillas",
+    line: "An hour with a gorilla family in the bamboo of the Virungas.",
+    href: "/national-parks/volcanoes",
+    image: "/media/photos/gorilla-bamboo.jpg",
+    position: "60% 25%",
+  },
+  {
+    name: "Nyungwe",
+    what: "Chimpanzees and the canopy walk",
+    line: "Ancient rainforest, with a walkway strung between the treetops.",
+    href: "/national-parks/nyungwe",
+    image: "/media/photos/nyungwe-road.jpg",
+    position: "center 60%",
+  },
+  {
+    name: "Akagera",
+    what: "The Big Five on the savannah",
+    line: "Game drives through grassland and lakes on the Tanzanian border.",
+    href: "/national-parks/akagera",
+    image: "/media/photos/akagera-giraffe.jpg",
+    position: "68% center",
+  },
+  {
+    name: "Lake Kivu",
+    what: "Lakeshore towns and islands",
+    line: "Slow days beside one of Africa's Great Lakes.",
+    href: "/guides/lake-kivu-rwanda",
+    image: "/media/photos/lake-kivu-islands.jpeg",
+    position: "70% center",
+  },
+];
 
-function Places() {
+/** What we believe, in one breath, before the page opens. */
+function Statement() {
   return (
-    <section aria-labelledby="places-title" className="bg-white pt-20 sm:pt-28">
+    <section aria-label="Why Rwanda, and why with us" className="bg-white pb-16 pt-20 sm:pb-24 sm:pt-32">
       <Container wide>
-        <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
-          <h2 id="places-title" className="font-display text-[clamp(2.5rem,1.6rem+3vw,4.25rem)] font-light leading-[0.98] tracking-[-0.03em]">
-            Where we take you
-          </h2>
-          <p className="max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)] lg:justify-self-end">
-            Volcanoes in the north, rainforest in the south-west, savannah in the east and a great lake in the west. Rwanda is small enough to see more than one.
-          </p>
-        </div>
+        <LitStatement className="max-w-[22ch] font-display text-[clamp(2.125rem,1.2rem+4vw,5rem)] font-light leading-[1.04] tracking-[-0.03em] sm:max-w-[24ch]">
+          Rwanda is small enough to cross in a day and too good to rush. We live here, so we plan it the way we would for our own family.
+        </LitStatement>
       </Container>
-      <FlushTiles className="mt-12 lg:mt-16" tiles={PLACES.map((p) => ({ label: p.what, title: p.name, href: p.href, image: p.image, position: p.position }))} />
     </section>
   );
 }
@@ -447,7 +472,7 @@ function Places() {
 function ImigongoStory() {
   return (
     <section aria-labelledby="imigongo-title" className="grid bg-white lg:grid-cols-[1.1fr_1fr]">
-      <div className="relative h-[22rem] sm:h-[30rem] lg:h-auto lg:min-h-[44rem]">
+      <div className="photo-open relative h-[22rem] overflow-hidden sm:h-[30rem] lg:h-auto lg:min-h-[44rem]">
         <ImigongoPanel className="absolute inset-0" />
       </div>
       <div className="flex flex-col justify-center px-6 py-16 sm:px-14 sm:py-20 lg:px-20">

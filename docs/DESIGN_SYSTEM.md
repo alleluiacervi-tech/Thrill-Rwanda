@@ -33,6 +33,15 @@ Contrast rules:
 
 Text over photos uses the neutral `.scrim-b` and `.scrim-t` overlays plus `.on-media`, never a green wash.
 
+## Motion on scroll
+
+Studied from wildernessdestinations.com (a photograph opening slowly through the brand's mark, place names as the menu) and abercrombiekent.com (one statement, questions as headings), and made from our own material.
+
+- **The set piece:** RWANDA opens into a photograph and becomes the four places (`src/components/home/rwanda-opening.tsx`). Homepage only, once.
+- **The statement:** lights up word by word (`lit-statement.tsx`); unlit words stay readable.
+- **`.photo-open`:** a photograph opens to its full frame as it is scrolled up. Photographs only, never text or listings, and never from invisible.
+- Everything is complete without JavaScript and with reduced motion. The hero film stays.
+
 ## Restraint
 
 - No ornament over a photograph or film (the homepage corner brackets were removed, Dec 2026). Let the picture carry it.

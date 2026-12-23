@@ -131,6 +131,10 @@ export function TourCard({
         </div>
         <ListingRating rating={tour.rating} reviews={tour.reviews} />
       </div>
+      {/* What the days hold, before what they cost. */}
+      {tour.activities.length ? (
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--ink)]">{tour.activities.slice(0, 3).join(", ")}</p>
+      ) : null}
       {/* The visitor's own residency rate: overseas visitors are never shown the citizen price. */}
       {styled ? (
         <ul className="relative z-10 mt-1.5 space-y-0.5 text-sm text-[var(--ink-muted)]">

@@ -71,7 +71,7 @@ export function TemberaBand({ children }: { children?: React.ReactNode }) {
         </div>
 
       {/* One photograph, flush to the edge: the Intore dancers of Nyanza. */}
-      <div className="relative min-h-[22rem] sm:min-h-[30rem]">
+      <div className="photo-open relative min-h-[22rem] overflow-hidden sm:min-h-[30rem]">
         <Image src={journeyImages.tembera} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
       </div>
     </section>
