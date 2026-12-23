@@ -40,12 +40,13 @@ Studied from wildernessdestinations.com (a photograph opening slowly through the
 - **The set piece:** RWANDA opens into a photograph and becomes the four places (`src/components/home/rwanda-opening.tsx`). Homepage only, once.
 - **The statement:** lights up word by word (`lit-statement.tsx`); unlit words stay readable.
 - **`.photo-open`:** a photograph opens to its full frame as it is scrolled up. Photographs only, never text or listings, and never from invisible.
+- **The Imigongo wall** (`src/components/brand/imigongo-wall.tsx`): relief computed as a surface and lit low from one side; the light crosses it with the scroll and follows the pointer. It closes the homepage and opens the Art Gallery.
 - Everything is complete without JavaScript and with reduced motion. The hero film stays.
 
 ## Restraint
 
 - No ornament over a photograph or film (the homepage corner brackets were removed, Dec 2026). Let the picture carry it.
-- The footer's closing band is full on the homepage only (`PageShell welcome="full"`); other pages get the slim version.
+- The footer's closing band is slim everywhere; the homepage has none (`PageShell welcome="none"`), because it closes on the Imigongo wall.
 - Prices show in the visitor's own currency, one figure (`LocalPrice`, `Money` in `src/components/currency/`), detected from the IP country, then the browser language, then US$; the header switch overrides it. A `CurrencyNote` beside the prices says what checkout charges. Checkout and payment show the exact charged amount first, with "(about US$…)" after it.
 
 ## Signature elements

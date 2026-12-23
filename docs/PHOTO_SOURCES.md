@@ -115,6 +115,12 @@ Thrill Rwanda's trips, so never caption them "our trip" or "filmed on our trips"
 | `nyungwe-road.jpg` | The road through Nyungwe forest | [@tfaustin](https://unsplash.com/photos/cryqKSeLX74) |
 | `akagera-giraffe.jpg` | A giraffe in tall grass, Akagera | [@christian2205](https://unsplash.com/photos/yyndnnjmS-c) |
 
+## Drawn by the site
+
+`imigongo-wall.jpg` is a still of the site's own Imigongo relief
+(`src/components/brand/imigongo-wall.tsx`), not a photograph of an artist's
+work. It shows where the live version cannot run. Take it again if the pattern changes.
+
 ## Still stand-ins
 
 Built with `photo()` in `src/lib/images.ts` from Unsplash. They are free to

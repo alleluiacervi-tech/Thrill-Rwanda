@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Clock, Mountain, Users } from "lucide-react";
 import { Media } from "@/components/ui/media";
@@ -86,6 +87,54 @@ function TourFrom({ tour }: { tour: CatalogueTour }) {
       fallback={tour.collection === "TEMBERA" ? "CITIZEN" : undefined}
       className="font-semibold text-[var(--ink)]"
     />
+  );
+}
+
+const daysOf = (tour: CatalogueTour) => `${tour.durationDays} ${tour.durationDays === 1 ? "day" : "days"}`;
+
+/** The trip a list leads with: its photograph at full size, its name large. */
+export function TourLead({ tour, className }: { tour: CatalogueTour; className?: string }) {
+  return (
+    <article className={cn("group relative flex flex-col", className)}>
+      <div className="photo-open relative min-h-[26rem] flex-1 overflow-hidden bg-bone-200">
+        {tour.image ? <Image src={tour.image} alt={`${tour.name} in ${tour.destination}`} fill sizes="(min-width: 1024px) 56vw, 100vw" className="object-cover" /> : null}
+      </div>
+      <h3 className="mt-6 font-display text-[clamp(2rem,1.4rem+1.6vw,3rem)] font-light leading-[1] tracking-[-0.025em]">
+        <Link href={`/tours/${tour.slug}`} className="underline-offset-[0.16em] after:absolute after:inset-0 group-hover:underline focus-visible:outline-none focus-visible:underline">
+          {tour.name}
+        </Link>
+      </h3>
+      <p className="mt-3 max-w-xl text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
+        {daysOf(tour)}. {tour.activities.slice(0, 4).join(", ")}.
+      </p>
+      <p className="mt-2 text-[1.0625rem] text-[var(--ink-muted)]">
+        From <TourFrom tour={tour} /> per person
+      </p>
+    </article>
+  );
+}
+
+/** A trip as one line of a list: photograph on the left, what it holds and costs on the right. */
+export function TourRow({ tour }: { tour: CatalogueTour }) {
+  return (
+    <article className="group relative grid flex-1 grid-cols-[minmax(0,11fr)_minmax(0,13fr)] gap-6 border-t border-[var(--line)] py-6 first:border-t-0 first:pt-0 last:pb-0">
+      <div className="relative min-h-[11rem] overflow-hidden bg-bone-200">
+        {tour.image ? <Image src={tour.image} alt={`${tour.name} in ${tour.destination}`} fill sizes="20vw" className="object-cover" /> : null}
+      </div>
+      <div className="self-center">
+        <h3 className="font-display text-[1.625rem] font-light leading-[1.08] tracking-[-0.015em]">
+          <Link href={`/tours/${tour.slug}`} className="underline-offset-[0.16em] after:absolute after:inset-0 group-hover:underline focus-visible:outline-none focus-visible:underline">
+            {tour.name}
+          </Link>
+        </h3>
+        <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)]">
+          {daysOf(tour)}. {tour.activities.slice(0, 2).join(", ")}.
+        </p>
+        <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
+          From <TourFrom tour={tour} /> per person
+        </p>
+      </div>
+    </article>
   );
 }
 

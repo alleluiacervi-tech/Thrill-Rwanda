@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { BadgeCheck, Building2, FileText, MessageCircle, Smartphone } from "lucide-react";
 import { Container } from "@/components/ui/primitives";
 import type { SiteInfo } from "@/lib/site-config";
 import { company } from "@/lib/site";
@@ -15,12 +14,12 @@ export function ProofBand({ site }: { site: Pick<SiteInfo, "legalName" | "trust"
   const year = company.registeredOn.slice(0, 4);
   const facts = [
     site.trust.licence
-      ? { icon: BadgeCheck, title: "Licensed tour operator", body: `RDB licence ${site.trust.licence}` }
-      : { icon: Building2, title: `Registered in Kigali since ${year}`, body: `${site.legalName} · RDB company code ${company.companyCode}` },
-    { icon: FileText, title: "A written plan before you pay", body: "Prices, dates and conditions in writing. Asking costs nothing." },
-    { icon: Smartphone, title: "Mobile money or card", body: "MTN MoMo, Airtel Money, Visa or Mastercard, through UrubutoPay." },
+      ? { title: "Licensed tour operator", body: `RDB licence ${site.trust.licence}` }
+      : { title: `Registered in Kigali since ${year}`, body: `${site.legalName} · RDB company code ${company.companyCode}` },
+    { title: "A written plan before you pay", body: "Prices, dates and conditions in writing. Asking costs nothing." },
+    { title: "Mobile money or card", body: "MTN MoMo, Airtel Money, Visa or Mastercard, through UrubutoPay." },
     site.contact.whatsappNumber
-      ? { icon: MessageCircle, title: "A person on WhatsApp", body: site.contact.whatsappNumber }
+      ? { title: "A person on WhatsApp", body: site.contact.whatsappNumber }
       : null,
   ].filter((f): f is NonNullable<typeof f> => f !== null);
 
@@ -31,15 +30,10 @@ export function ProofBand({ site }: { site: Pick<SiteInfo, "legalName" | "trust"
           Why book with {site.legalName}
         </h2>
         <ul className="grid grid-cols-2 gap-x-5 gap-y-7 sm:gap-x-8 lg:grid-cols-4">
-          {facts.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="flex flex-col gap-3 sm:flex-row sm:gap-3.5">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-forest-100 text-forest-800 ring-1 ring-forest-200">
-                <Icon className="size-[1.125rem]" aria-hidden />
-              </span>
-              <span>
-                <span className="block text-[0.9375rem] font-semibold leading-snug text-[var(--ink)] sm:text-base">{title}</span>
-                <span className="mt-0.5 block text-sm leading-relaxed text-[var(--ink-muted)]">{body}</span>
-              </span>
+          {facts.map(({ title, body }) => (
+            <li key={title} className="border-t border-[var(--ink)] pt-4">
+              <span className="block font-display text-[1.375rem] leading-[1.12] tracking-[-0.01em] text-[var(--ink)] sm:text-2xl">{title}</span>
+              <span className="mt-2 block text-sm leading-relaxed text-[var(--ink-muted)]">{body}</span>
             </li>
           ))}
         </ul>

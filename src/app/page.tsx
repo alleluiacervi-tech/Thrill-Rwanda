@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Compass, Plane } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
-import { TourCard } from "@/components/cards/listing-cards";
+import { TourCard, TourLead, TourRow } from "@/components/cards/listing-cards";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { listTours, type CatalogueTour } from "@/lib/catalogue";
@@ -20,7 +20,7 @@ import { ProofBand } from "@/components/home/proof-band";
 import { HomeSearch } from "@/components/home/home-search";
 import { LitStatement } from "@/components/home/lit-statement";
 import { RwandaOpening, type OpeningPlace } from "@/components/home/rwanda-opening";
-import { ImigongoPanel } from "@/components/brand/imigongo";
+import { ImigongoWall } from "@/components/brand/imigongo-wall";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
 import { getSite } from "@/lib/settings";
@@ -58,7 +58,7 @@ export default async function HomePage() {
   const trips = publications.TRIP !== "HIDDEN";
 
   return (
-    <PageShell overHero welcome="full">
+    <PageShell overHero welcome="none">
       {/* The film, the two doors, the facts, a statement, RWANDA opening onto four places, trips, where people fly, and the Imigongo the brand is drawn from. */}
       <Hero
         title={site.heroTitle}
@@ -78,7 +78,7 @@ export default async function HomePage() {
       )}
       {trips && <FeaturedTours tours={tours} />}
       {flight && <FlightFares board={fares} publications={publications} live={live} />}
-      <ImigongoStory />
+      <ImigongoStory whatsapp={site.contact.whatsapp} />
       <ProductBar publications={publications} live={live} />
     </PageShell>
   );
@@ -371,12 +371,14 @@ function FeaturedTours({ tours }: { tours: CatalogueTour[] }) {
     })
     .slice(0, 4);
   if (picks.length === 0) return null;
+  // The trip that crosses the most of the country leads; the others sit beside it.
+  const lead = [...picks].sort((a, b) => b.parks.length - a.parks.length || b.durationDays - a.durationDays)[0];
   return (
     <section className="pb-24 pt-20 sm:pb-28 sm:pt-28">
       <Container wide>
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
           <h2 className="font-display text-[clamp(2.5rem,1.6rem+3vw,4.25rem)] font-light leading-[0.98] tracking-[-0.03em]">
-            Trips people choose most
+            Trips to start from
           </h2>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between lg:justify-end lg:gap-8">
             <p className="max-w-sm text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
@@ -387,14 +389,25 @@ function FeaturedTours({ tours }: { tours: CatalogueTour[] }) {
             </Button>
           </div>
         </div>
+        {/* Wide screens: one trip large, three beside it. */}
+        <div className="mt-16 hidden gap-16 lg:grid lg:grid-cols-[13fr_11fr]">
+          <TourLead tour={lead} />
+          <div className="flex flex-col">
+            {picks
+              .filter((tour) => tour !== lead)
+              .map((tour) => (
+                <TourRow key={tour.slug} tour={tour} />
+              ))}
+          </div>
+        </div>
         {/* Swipe rail on phones, so four trips don't cost four screens of scrolling. */}
-        <div className="no-bar -mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:mt-12 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
+        <div className="no-bar -mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:hidden">
           {picks.map((tour, i) => (
             <TourCard
               key={tour.slug}
               tour={tour}
               priority={i === 0}
-              className="w-[72vw] max-w-[19rem] shrink-0 snap-start sm:w-[40vw] lg:w-auto lg:max-w-none"
+              className="w-[72vw] max-w-[19rem] shrink-0 snap-start sm:w-[40vw]"
             />
           ))}
         </div>
@@ -465,32 +478,39 @@ function Statement() {
 /* ================================================================ Imigongo */
 
 /**
- * The one bold moment on the page: an Imigongo panel at full height beside a
- * few lines on where the pattern comes from. It is the geometry the whole
- * brand is drawn from.
+ * Where the page comes to rest: a wall of Imigongo in relief, the full width
+ * of the screen, with one white label set into its corner that says what it
+ * is and what to do next. It takes the place of the footer's closing band.
  */
-function ImigongoStory() {
+function ImigongoStory({ whatsapp }: { whatsapp: string }) {
   return (
-    <section aria-labelledby="imigongo-title" className="grid bg-white lg:grid-cols-[1.1fr_1fr]">
-      <div className="photo-open relative h-[22rem] overflow-hidden sm:h-[30rem] lg:h-auto lg:min-h-[44rem]">
-        <ImigongoPanel className="absolute inset-0" />
-      </div>
-      <div className="flex flex-col justify-center px-6 py-16 sm:px-14 sm:py-20 lg:px-20">
-        <h2 id="imigongo-title" className="max-w-[12ch] font-display text-[clamp(2.5rem,1.6rem+3vw,4.25rem)] font-light leading-[0.98] tracking-[-0.03em]">
+    <section aria-labelledby="imigongo-title" className="relative bg-white">
+      <ImigongoWall className="h-[62svh] min-h-[24rem] lg:h-[100svh] lg:min-h-[44rem]">
+        <Image
+          src="/media/photos/imigongo-wall.jpg"
+          alt="An Imigongo wall: nested lozenges and zigzags in raised ridges, painted black, white and red"
+          fill
+          sizes="100vw"
+          className="object-cover"
+        />
+      </ImigongoWall>
+      <div className="bg-white px-6 py-14 sm:px-14 lg:absolute lg:bottom-0 lg:right-0 lg:w-[36rem] lg:px-14 lg:pb-14 lg:pt-16">
+        <h2 id="imigongo-title" className="font-display text-[clamp(2.5rem,1.8rem+2vw,3.75rem)] font-light leading-[0.98] tracking-[-0.03em]">
           Imigongo, the art of Nyakarambi
         </h2>
-        <p className="mt-7 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
-          In Nyakarambi, in eastern Rwanda, artists shape panels by hand into raised ridges, then paint them black, white and red: zigzags, nested lozenges and spirals, passed down for generations.
+        <p className="mt-6 text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
+          In eastern Rwanda, artists shape cow dung and ash into ridges by hand, then paint them with black, white and red earth. Every pattern on this site comes from theirs.
         </p>
-        <p className="mt-4 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
-          The pattern runs through this site, a reminder that Rwanda is more than its parks.
-        </p>
-        <Link
-          href="/experiences"
-          className="mt-9 inline-flex w-fit items-center gap-2 border-b border-[var(--ink)] pb-1 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-forest-700 hover:text-forest-800"
-        >
-          See every way to travel
-        </Link>
+        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <Button href="/enquire" variant="accent" size="lg">
+            Plan a trip
+          </Button>
+          {whatsapp ? (
+            <Button href={whatsapp} variant="outline" size="lg">
+              WhatsApp us
+            </Button>
+          ) : null}
+        </div>
       </div>
     </section>
   );

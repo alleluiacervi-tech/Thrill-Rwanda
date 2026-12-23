@@ -216,6 +216,8 @@ export function RwandaOpening({ places, intro }: { places: OpeningPlace[]; intro
       style={animated ? { height: `${(1 + OPEN + 0.1 + places.length * EACH) * 100}svh` } : undefined}
     >
       <div className={cn("on-dark relative h-[100svh] min-h-[36rem] overflow-hidden bg-forest-950", animated && "sticky top-0")}>
+        {/* next/image wants a positioned parent of its own; the stage itself is sticky. */}
+        <div className="absolute inset-0">
         {photos.map((photo, i) =>
           i <= reach ? (
             <Image
@@ -232,6 +234,7 @@ export function RwandaOpening({ places, intro }: { places: OpeningPlace[]; intro
             />
           ) : null,
         )}
+        </div>
         <div ref={wordsRef} className="absolute inset-0">
           <div
             aria-hidden
