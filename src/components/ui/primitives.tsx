@@ -37,11 +37,10 @@ export function Eyebrow({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-3 text-2xs font-bold uppercase tracking-[0.2em] text-[var(--label)] sm:text-xs",
+        "inline-flex items-center text-sm font-semibold text-[var(--ink-muted)]",
         className,
       )}
     >
-      <span aria-hidden className="h-0.5 w-6 shrink-0 rounded-full bg-sun-500" />
       {children}
     </span>
   );
@@ -74,7 +73,7 @@ export function SectionHead({
     >
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h2 className={cn("text-display-sm", eyebrow && "mt-3")}>{title}</h2>
+        <h2 className={cn("text-[clamp(2.375rem,1.5rem+2.9vw,4rem)] leading-[1]", eyebrow && "mt-3")}>{title}</h2>
         {lede ? (
           <p className={cn("mt-5 max-w-xl text-base leading-relaxed text-[var(--ink-muted)] sm:text-[1.0625rem]", align === "center" && "mx-auto")}>
             {lede}

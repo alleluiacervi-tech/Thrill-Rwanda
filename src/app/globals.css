@@ -161,6 +161,19 @@
   color: var(--ink);
 }
 
+/* A light panel inside a dark band (the homepage search over the film): the light tokens again. */
+.on-light {
+  --paper: #ffffff;
+  --ink: var(--color-bone-900);
+  --ink-muted: var(--color-bone-600);
+  --ink-faint: #7a6c57;
+  --line: var(--color-bone-300);
+  --line-strong: var(--color-bone-400);
+  --label: var(--color-lake-700);
+  --focus: var(--color-lake-600);
+  color: var(--ink);
+}
+
 @layer base {
   *,
   *::before,
@@ -247,8 +260,26 @@
     text-wrap: balance;
   }
 
+  /* The display headings: light and large, the optical size of a poster, as on
+     the homepage (Dec 2026 redesign). Card titles (h3, h4) keep the text cut. */
+  h1,
+  h2 {
+    font-weight: 300;
+    font-variation-settings:
+      "SOFT" 30,
+      "WONK" 0,
+      "opsz" 120;
+    letter-spacing: -0.03em;
+  }
+
+  /* No accent phrase in headings any more: an <em> inside one reads as the
+     rest of the line. The italic voice stays for .display-italic only. */
   h1 em,
-  h2 em,
+  h2 em {
+    font-style: normal;
+    color: inherit !important;
+  }
+
   .font-display em,
   .display-italic {
     font-style: italic;

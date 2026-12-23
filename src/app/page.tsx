@@ -17,6 +17,8 @@ import { publicListings } from "@/lib/public-listings";
 import { stayLink } from "@/lib/stays";
 import { FilmHero } from "@/components/home/film-hero";
 import { ProofBand } from "@/components/home/proof-band";
+import { HomeSearch } from "@/components/home/home-search";
+import { FlushTiles } from "@/components/journey/flush-tiles";
 import { ImigongoPanel } from "@/components/brand/imigongo";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
@@ -101,7 +103,7 @@ function Hero({
   video: boolean;
   rating: { value: number | null; count: number };
 }) {
-  const { flight, trips, flightAction, tripAction } = offer(publications, live);
+  const { flight, trips, flightAction } = offer(publications, live);
   return (
     <FilmHero video={video} next="services" layout="editorial" className="-mt-[4.5rem] lg:-mt-24">
       <div className="max-w-5xl">
@@ -114,38 +116,14 @@ function Hero({
           </span>
         </h1>
 
-        {/* What we sell, in order: trips in gold, air tickets beside them. */}
-        <div className="anim-rise mt-9 flex flex-col gap-3 [animation-delay:560ms] sm:mt-11 sm:flex-row">
-          {trips || !flight ? (
-            <Button
-              href={trips ? "/experiences" : "/enquire"}
-              variant="accent"
-              size="lg"
-              data-service={trips ? "TRIP" : undefined}
-              data-placement="HOME_HERO"
-              className="w-full sm:w-auto"
-            >
-              <Compass className="size-4" aria-hidden />
-              {trips ? tripAction : "Plan your journey"}
-            </Button>
-          ) : null}
-          {flight ? (
-            <Button
-              href="/flights"
-              variant={trips ? "outline" : "accent"}
-              size="lg"
-              data-service="FLIGHT"
-              data-placement="HOME_HERO"
-              className={cn(
-                "w-full sm:w-auto",
-                trips &&
-                  "border-white/50 bg-black/15 text-white backdrop-blur-sm hover:border-bone-50 hover:bg-bone-50 hover:text-forest-950",
-              )}
-            >
-              <Plane className="size-4" aria-hidden />
-              {flightAction}
-            </Button>
-          ) : null}
+        {/* The search, trips first, as travel and airline sites dock it in their hero. */}
+        <div className="anim-rise mt-9 [animation-delay:560ms] sm:mt-11">
+          <HomeSearch
+            trips={trips}
+            flights={flight}
+            flightAction={flightAction}
+            places={allDestinations.map((d) => ({ code: d.code, city: d.city, country: d.country }))}
+          />
         </div>
 
         {rating.value !== null && rating.count >= 5 ? (
@@ -454,30 +432,7 @@ function Places() {
           </p>
         </div>
       </Container>
-      <ul className="mt-12 grid grid-cols-2 gap-px bg-white lg:mt-16 lg:grid-cols-4">
-        {PLACES.map((place) => (
-          <li key={place.name}>
-            <Link href={place.href} className="group block bg-white focus-visible:outline-none">
-              <span className="block px-4 pb-4 pt-2 sm:px-8 sm:pb-5 lg:px-10">
-                <span className="block min-h-[2.5em] text-xs font-semibold leading-tight text-[var(--ink-muted)] sm:min-h-0 sm:text-sm">{place.what}</span>
-                <span className="mt-1 block font-display text-[1.75rem] font-light leading-none sm:text-[2.25rem] tracking-[-0.02em] text-[var(--ink)] underline-offset-[0.18em] group-hover:underline group-focus-visible:underline">
-                  {place.name}
-                </span>
-              </span>
-              <span className="relative block aspect-[4/5] overflow-hidden bg-forest-950">
-                <Image
-                  src={place.image}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-[1.04]"
-                  style={{ objectPosition: place.position }}
-                />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <FlushTiles className="mt-12 lg:mt-16" tiles={PLACES.map((p) => ({ label: p.what, title: p.name, href: p.href, image: p.image, position: p.position }))} />
     </section>
   );
 }
