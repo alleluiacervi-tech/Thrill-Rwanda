@@ -294,33 +294,26 @@ export function PairWith({
   if (shown.length === 0) return null;
 
   return (
-    <section className="on-dark relative overflow-hidden bg-forest-950 py-20 sm:py-28">
-      <div aria-hidden className="contours absolute inset-0 opacity-[0.06]" />
+    <section className="on-dark relative overflow-hidden bg-forest-950 pt-20 sm:pt-28">
       <Container wide className="relative">
         <div className="max-w-2xl">
           <Eyebrow>{eyebrow}</Eyebrow>
-          <h2 className="mt-3 text-display-sm text-white">{title}</h2>
+          <h2 className="mt-3 text-[clamp(2.375rem,1.5rem+2.9vw,4rem)] leading-[1] text-white">{title}</h2>
           <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-forest-100/80">
             {lede}
           </p>
         </div>
 
-        <ul
-          className={cn(
-            "no-bar -mx-5 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pb-0 lg:mt-16 lg:gap-5",
-            shown.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2",
-          )}
-        >
+      </Container>
+        {/* Flush, edge to edge, as the homepage's doors and places. */}
+        <ul className={cn("mt-12 grid gap-px bg-forest-950 lg:mt-16", shown.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
           {shown.map((pair) => (
-            <li
-              key={pair.key}
-              className="w-[80vw] max-w-[22rem] shrink-0 snap-center sm:w-auto sm:max-w-none"
-            >
+            <li key={pair.key}>
               <Link
                 href={pair.href}
                 data-service={pair.service}
                 data-placement="SERVICE_REQUEST"
-                className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[var(--radius-card)] bg-forest-900 p-6 text-white ring-1 ring-white/10 sm:aspect-[3/4] lg:aspect-[4/5]"
+                className="group relative flex aspect-[4/3] flex-col justify-end overflow-hidden bg-forest-900 p-6 text-white sm:aspect-[3/4] sm:p-8 lg:aspect-[4/5] lg:p-10"
               >
                 <Image
                   src={pair.image}
@@ -336,7 +329,7 @@ export function PairWith({
                 >
                   <ArrowUpRight className="size-4" />
                 </span>
-                <span className="on-media relative font-display text-[1.625rem] leading-[1.08]">
+                <span className="on-media relative font-display text-[2rem] font-light leading-[1.02] tracking-[-0.02em]">
                   {pair.title}
                 </span>
                 <span className="relative mt-2.5 text-[0.9375rem] leading-relaxed text-white/85">
@@ -353,7 +346,6 @@ export function PairWith({
             </li>
           ))}
         </ul>
-      </Container>
     </section>
   );
 }

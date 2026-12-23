@@ -25,8 +25,9 @@ export function ListingGallery({
   alt: string;
   /** Height of the hero. */
   className?: string;
-  /** "framed" is a rectangle in the page with thumbnails — right for cars, whose photos crop badly full-bleed. */
-  layout?: "hero" | "framed";
+  /** "framed" is a rectangle in the page with thumbnails — right for cars, whose photos crop badly full-bleed.
+   *  "bento" is one large photo beside two smaller ones, as tour pages on the best travel sites open. */
+  layout?: "hero" | "framed" | "bento";
   /** Overlay layers drawn above the photo, e.g. the top gradient. */
   children?: React.ReactNode;
 }) {
@@ -44,6 +45,8 @@ export function ListingGallery({
   }, [index]);
 
   const framed = layout === "framed";
+
+  if (layout === "bento" && images.length >= 3) return <BentoGallery images={images} alt={alt} className={className} />;
 
   // Full-bleed heroes with several photos get the cinematic slideshow.
   if (!framed && images.length > 1)
@@ -192,6 +195,40 @@ export function ListingGallery({
           }}
         />
       ) : null}
+    </>
+  );
+}
+
+/** One large photo and two beside it, flush; any of them opens the full-screen view at that photo. */
+function BentoGallery({ images, alt, className }: { images: string[]; alt: string; className?: string }) {
+  const [zoomed, setZoomed] = React.useState<number | null>(null);
+  const tile = (i: number, sizes: string, extra?: string) => (
+    <button
+      key={images[i] + i}
+      type="button"
+      onClick={() => setZoomed(i)}
+      aria-label={`Open photo ${i + 1} of ${images.length}`}
+      className={cn("group relative block overflow-hidden bg-forest-950 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sun-400", extra)}
+    >
+      <Image src={images[i]} alt={i === 0 ? alt : ""} fill priority={i === 0} sizes={sizes} className="object-cover transition-transform duration-[1.6s] ease-out group-hover:scale-[1.03]" />
+    </button>
+  );
+  return (
+    <>
+      <div className={cn("relative grid gap-1 overflow-hidden rounded-[var(--radius-card)] sm:grid-cols-[2fr_1fr] sm:grid-rows-2", className)}>
+        {tile(0, "(min-width: 640px) 66vw, 100vw", "sm:row-span-2")}
+        {tile(1, "33vw", "max-sm:hidden")}
+        {tile(2, "33vw", "max-sm:hidden")}
+        <button
+          type="button"
+          onClick={() => setZoomed(0)}
+          className="absolute bottom-4 left-4 inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-forest-950 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.4)] transition-colors hover:bg-sun-300"
+        >
+          <Expand className="size-3.5" aria-hidden />
+          All {images.length} photos
+        </button>
+      </div>
+      {zoomed !== null ? <Lightbox images={images} alt={alt} start={zoomed} onClose={() => setZoomed(null)} /> : null}
     </>
   );
 }

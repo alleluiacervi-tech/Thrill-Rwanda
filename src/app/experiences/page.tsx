@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
+import { FlushTiles } from "@/components/journey/flush-tiles";
 import { ArrowRight } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { QuickAskCard } from "@/components/booking/quick-ask";
@@ -93,46 +92,14 @@ export default async function ExperiencesPage() {
             lede="Four ways in. Each one is planned for your dates and confirmed in a written quote."
           />
 
-          <ul className="mt-10 divide-y divide-[var(--line)] sm:mt-12 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 sm:divide-y-0 lg:mt-14 lg:grid-cols-4 lg:gap-x-7">
-            {ways.map((way) => (
-              <li key={way.href} className="py-5 first:pt-0 last:pb-0 sm:py-0">
-                <Link
-                  href={way.href}
-                  className="group flex items-center gap-4 rounded-[var(--radius-card)] [-webkit-tap-highlight-color:transparent] touch-manipulation sm:block"
-                >
-                  <span className="relative block aspect-[4/3] w-[7.5rem] shrink-0 overflow-hidden rounded-[var(--radius-card)] bg-bone-200 ring-1 ring-black/5 sm:aspect-[3/2] sm:w-full">
-                    <Image
-                      src={way.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 120px"
-                      className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]"
-                      style={way.position ? { objectPosition: way.position } : undefined}
-                    />
-                  </span>
-                  <span className="min-w-0 flex-1 sm:mt-3.5">
-                    <span className="flex items-start justify-between gap-2 sm:justify-start sm:gap-2.5">
-                      <span className="font-display text-[1.25rem] leading-tight text-[var(--ink)] transition-colors duration-200 group-hover:text-forest-800">
-                        {way.name}
-                      </span>
-                      <ArrowRight
-                        className="mt-1 size-4 shrink-0 text-forest-800 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:translate-x-0.5"
-                        aria-hidden
-                      />
-                    </span>
-                    <span className="mt-1.5 block text-sm leading-snug text-[var(--ink-muted)]">{way.blurb}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+
         </Container>
+        <FlushTiles className="mt-12 lg:mt-14" tiles={ways.map((w) => ({ label: w.blurb, title: w.name, href: w.href, image: w.image, position: w.position }))} />
       </section>
 
       {/* ------------------------------------------------- Approved offers */}
       {tours.length > 0 ? (
-        <section className="relative overflow-hidden bg-bone-100 py-20 sm:py-28">
-          <div aria-hidden className="imigongo absolute inset-0 opacity-[0.035]" />
+        <section className="relative overflow-hidden bg-white py-20 sm:py-28">
           <Container wide className="relative">
             <SectionHead
               eyebrow="Ready-made itineraries"

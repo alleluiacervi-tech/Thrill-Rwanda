@@ -213,7 +213,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       {/* Every route has its own page: recent fares, a fare alert and trips to add. */}
       <section id="routes" className="scroll-mt-24 border-b border-[var(--line)] py-12">
         <Container wide>
-          <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">Routes from Kigali</p>
+          <p className="text-sm font-semibold text-[var(--ink-muted)]">Routes from Kigali</p>
           <ul className="mt-4 flex flex-wrap gap-2">
             <li>
               <Link
@@ -240,8 +240,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       <FlightOffer formId={FORM_ID} />
 
       {/* ---------------------------------------------------- how it works */}
-      <section className="relative overflow-hidden border-y border-[var(--line)] bg-bone-100 py-20 sm:py-28">
-        <div aria-hidden className="imigongo absolute inset-0 opacity-[0.035]" />
+      <section className="relative overflow-hidden border-y border-[var(--line)] bg-white py-20 sm:py-28">
         <Container wide className="relative">
           <div className="max-w-2xl">
             <Eyebrow>How it works</Eyebrow>
