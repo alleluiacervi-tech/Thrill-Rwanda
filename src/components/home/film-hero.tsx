@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ImigongoSeam } from "@/components/brand/imigongo";
 import { MapPin, Volume2, VolumeX } from "lucide-react";
 import { linkBudget, subscribeLink, type LinkBudget } from "@/lib/link-budget";
 import { rwandaFilm, type FilmChapter } from "@/lib/media";
@@ -62,9 +63,12 @@ function chapterAt(chapters: FilmChapter[], t: number) {
 export function FilmHero({
   video = true,
   next,
+  layout = "centered",
   className,
   children,
 }: {
+  /** "editorial": type set low and to the left, the film left clear above it; a seam of Imigongo closes the frame. */
+  layout?: "centered" | "editorial";
   /** Admin → Settings: off shows the still only, and the film never downloads. */
   video?: boolean;
   /** Id of the section after the hero, for the scroll cue. */
@@ -208,7 +212,14 @@ export function FilmHero({
       />
 
       {/* ------------------------------------------------------------ Type */}
-      <div className="relative flex flex-1 items-center justify-center px-8 pb-32 pt-[clamp(8rem,17vh,11rem)] sm:px-16 sm:pb-36">
+      <div
+        className={cn(
+          "relative flex flex-1",
+          layout === "editorial"
+            ? "items-end justify-start px-6 pb-28 pt-[clamp(8rem,20vh,12rem)] sm:px-14 sm:pb-32 lg:px-24 lg:pb-36"
+            : "items-center justify-center px-8 pb-32 pt-[clamp(8rem,17vh,11rem)] sm:px-16 sm:pb-36",
+        )}
+      >
         {children}
       </div>
 
@@ -238,7 +249,7 @@ export function FilmHero({
           ) : null}
         </div>
 
-        {next ? (
+        {next && layout !== "editorial" ? (
           <a
             href={`#${next}`}
             aria-label="Scroll to explore"
@@ -255,6 +266,7 @@ export function FilmHero({
 
         <span />
       </div>
+      {layout === "editorial" ? <ImigongoSeam className="absolute inset-x-0 bottom-0" /> : null}
     </section>
   );
 }
