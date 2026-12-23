@@ -6,7 +6,7 @@ import { toggleSavedTrip, useSavedTrips } from "@/lib/saved-trips";
 import { cn } from "@/lib/utils";
 
 /** Save a trip to compare later, or send it to whoever you travel with. */
-export function SaveShareTrip({ slug, name, className }: { slug: string; name: string; className?: string }) {
+export function SaveShareTrip({ slug, name, tone = "media", className }: { slug: string; name: string; tone?: "media" | "light"; className?: string }) {
   const saved = useSavedTrips().includes(slug);
   const [copied, setCopied] = React.useState(false);
 
@@ -23,8 +23,12 @@ export function SaveShareTrip({ slug, name, className }: { slug: string; name: s
     }
   };
 
-  const pill =
-    "inline-flex h-10 items-center gap-2 rounded-full bg-white/12 px-4 text-sm font-semibold text-white ring-1 ring-white/25 backdrop-blur-md transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun-300";
+  const pill = cn(
+    "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+    tone === "media"
+      ? "bg-white/12 text-white ring-1 ring-white/25 backdrop-blur-md hover:bg-white/20 focus-visible:outline-sun-300"
+      : "text-[var(--ink)] ring-1 ring-[var(--line-strong)] hover:bg-bone-100 focus-visible:outline-lake-600",
+  );
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
       <button type="button" aria-pressed={saved} onClick={() => toggleSavedTrip(slug)} className={pill}>

@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { CalendarClock, CarFront, Luggage, Plane, ReceiptText, UsersRound } from "lucide-react";
-import { Container } from "@/components/ui/primitives";
-import { CabinReveal } from "./flight-cabin-reveal";
-import s from "./flight-offer.module.css";
+import Image from "next/image";
 
 type Offer = {
   icon: typeof Plane;
@@ -23,38 +21,45 @@ function offers(formId: string): Offer[] {
   ];
 }
 
+/** One cabin photograph flush to the edge, beside what the desk does: as the airline sites lay out their services. */
 export function FlightOffer({ formId }: { formId: string }) {
   return (
-    <section className={s.section} aria-labelledby="flight-offer-title">
-      <Container wide className={s.layout}>
-        <div className={s.head}>
-          <h2 id="flight-offer-title" className={s.title}>More than a ticket</h2>
-          <p className={s.lede}>
-            One desk in Kigali, before you fly and after.
-          </p>
-        </div>
-        <div className={s.media}>
-          <CabinReveal />
-        </div>
-        <div className={s.copy}>
-          <ul className={s.list}>
-            {offers(formId).map(({ icon: Icon, title, body, links }) => (
-              <li key={title} className={s.item}>
-                <span className={s.icon} aria-hidden><Icon /></span>
-                <div>
-                  <h3 className={s.itemTitle}>{title}</h3>
-                  <p className={s.itemBody}>{body}</p>
-                  {links.length > 0 && (
-                    <p className={s.links}>
-                      {links.map((link) => <Link key={link.href} href={link.href}>{link.label}</Link>)}
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Container>
+    <section className="grid bg-white lg:grid-cols-[1fr_1.1fr]" aria-labelledby="flight-offer-title">
+      <div className="relative min-h-[20rem] sm:min-h-[28rem]">
+        <Image
+          src="/media/photos/rwandair-business-class.jpg"
+          alt="Business class cabin on a RwandAir aircraft"
+          fill
+          sizes="(min-width: 1024px) 48vw, 100vw"
+          className="object-cover"
+        />
+      </div>
+      <div className="px-6 py-16 sm:px-14 sm:py-20 lg:px-20 lg:py-24">
+        <h2 id="flight-offer-title" className="text-[clamp(2.5rem,1.6rem+3vw,4.25rem)] leading-[0.98]">
+          More than a ticket
+        </h2>
+        <p className="mt-4 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">One desk in Kigali, before you fly and after.</p>
+        <ul className="mt-10 grid border-t border-[var(--line)] sm:grid-cols-2">
+          {offers(formId).map(({ icon: Icon, title, body, links }) => (
+            <li key={title} className="flex gap-4 border-b border-[var(--line)] py-5 sm:odd:pr-6 sm:even:border-l sm:even:pl-6">
+              <Icon className="mt-0.5 size-5 shrink-0 text-forest-700" aria-hidden />
+              <div>
+                <h3 className="text-lg leading-tight">{title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--ink-muted)]">{body}</p>
+                {links.length > 0 ? (
+                  <p className="mt-2 flex gap-4 text-sm font-semibold">
+                    {links.map((link) => (
+                      <Link key={link.href} href={link.href} className="text-forest-800 underline underline-offset-4 hover:text-forest-950">
+                        {link.label}
+                      </Link>
+                    ))}
+                  </p>
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
