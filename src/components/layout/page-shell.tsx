@@ -7,6 +7,7 @@ import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { Analytics } from "@/components/layout/analytics";
 import { PageBar } from "@/components/layout/page-bar";
 import { PageOfferProvider } from "@/components/layout/page-offer-context";
+import { headerMenus } from "@/lib/menus";
 import { breadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
 import { HeroVideo } from "@/components/layout/hero-video";
 import { Container } from "@/components/ui/primitives";
@@ -39,7 +40,7 @@ export function PageShell({
   return (
     <PageOfferProvider value={offer}>
       <AnnouncementBar />
-      <SiteHeader overHero={overHero} />
+      <SiteHeader overHero={overHero} menus={headerMenus} />
       <main id="main">{children}</main>
       <SiteFooter />
       <PageBar />

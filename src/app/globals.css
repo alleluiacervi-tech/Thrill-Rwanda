@@ -426,16 +426,11 @@
   background-repeat: repeat-x;
 }
 
-/* The flag, as a ribbon: sky blue, sun gold, hill green, in the flag's
-   proportions. Top of every public page. */
+/* The flag, as a ribbon: sky blue, sun gold, hill green, in the flag's own
+   colours and proportions. It closes every public page. */
 .flag-ribbon {
   height: 4px;
-  background: linear-gradient(
-    90deg,
-    var(--color-lake-600) 0 50%,
-    var(--color-sun-500) 50% 75%,
-    var(--color-forest-700) 75% 100%
-  );
+  background: linear-gradient(90deg, #00a1de 0 50%, #fad201 50% 75%, #20603d 75% 100%);
 }
 
 /* Hairline rule with a warm gradient falloff — used between sections */

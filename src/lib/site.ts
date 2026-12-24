@@ -58,28 +58,41 @@ export const site = {
  */
 /** `blurb` is the one line under each item in the phone menu. */
 export const primaryNav = [
-  { label: "Tours & Experiences", href: "/experiences", blurb: "Private journeys, safaris and the Tembera i Wacu editions" },
+  { label: "Tours & Experiences", href: "/experiences", blurb: "Private journeys, safaris and city days" },
   { label: "Flights", href: "/flights", blurb: "Air tickets, fares checked by our Kigali desk" },
-  { label: "Thrill Events & Business", href: "/events-business", blurb: "Retreats, conferences and delegation travel" },
+  { label: "Destinations", href: "/destinations", blurb: "The parks, Lake Kivu, Kigali and Nyanza" },
+  { label: "Tembera i Wacu", href: "/tembera-iwacu", blurb: "Group trips for people who live here" },
+  { label: "Events & Business", href: "/events-business", blurb: "Retreats, conferences and delegation travel" },
   { label: "Groups & Schools", href: "/groups", blurb: "School trips, teams and associations" },
-  // Shows once a piece is published (listings.art).
-  { label: "Art Gallery", href: "/art-gallery", blurb: "Imigongo, imitako and other Rwandan work" },
 ] as const;
 
-/** Four short columns: trips first, then flights and events, then help, then the company. */
+/** Joins the menus once a piece is published (listings.art). */
+export const artNav = { label: "Art Gallery", href: "/art-gallery", blurb: "Imigongo, imitako and other Rwandan work" } as const;
+
+/** Five short columns: trips first, where they go, then flights and events, help, and the company. */
 export const footerNav = {
   Trips: [
     { label: "Tours & Experiences", href: "/experiences" },
     { label: "All tours & safaris", href: "/tours" },
     { label: "Tembera i Wacu", href: "/tembera-iwacu" },
-    { label: "Rwanda's national parks", href: "/national-parks" },
+    { label: "Weddings", href: "/weddings" },
     { label: "Trip photos & films", href: "/experiences/gallery" },
     { label: "Rwanda travel guides", href: "/guides" },
+  ],
+  Destinations: [
+    { label: "Volcanoes", href: "/national-parks/volcanoes" },
+    { label: "Akagera", href: "/national-parks/akagera" },
+    { label: "Nyungwe", href: "/national-parks/nyungwe" },
+    { label: "Lake Kivu", href: "/destinations/lake-kivu" },
+    { label: "Kigali", href: "/destinations/kigali" },
+    { label: "Nyanza", href: "/destinations/nyanza" },
+    { label: "All destinations", href: "/destinations" },
+    { label: "National parks", href: "/national-parks" },
   ],
   "Flights & events": [
     { label: "Flights & air tickets", href: "/flights" },
     { label: "Cheap flights from Kigali", href: "/flights/cheap-flights-from-kigali" },
-    { label: "Thrill Events & Business", href: "/events-business" },
+    { label: "Events & Business", href: "/events-business" },
     { label: "Kigali venues & capacities", href: "/venues" },
     { label: "Groups & Schools", href: "/groups" },
     { label: "Corporate travel", href: "/corporate" },
