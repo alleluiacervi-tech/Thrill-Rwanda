@@ -20,7 +20,7 @@ function subscribe(onChange: () => void) {
 function pick(sd: string, hd: string) {
   if (window.matchMedia(MOTION).matches) return null;
   const budget = linkBudget();
-  if (budget === "off") return null;
+  if (budget === "off" || budget === "light") return null; // no small cut of these films
   const wide = window.matchMedia(WIDE).matches;
   return budget === "sd" || !wide ? sd : hd;
 }

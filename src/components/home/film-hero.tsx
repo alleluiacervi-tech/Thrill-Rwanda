@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils";
  *
  * The still is in the server HTML and is the largest paint. The film fades
  * in over it once it plays, in HD on a fast wide or dense screen, 720p on a
- * slower link, and in a portrait framing on phones held upright. A 2G/3G
- * link or data saver keeps the still. It plays muted (browsers allow nothing
+ * slower link, and in a portrait framing on phones held upright. A 3G link
+ * gets a small 360p cut; 2G or data saver keeps the still. It plays muted (browsers allow nothing
  * else) with a sound button in the corner, loops, and leaves the page when
  * the hero is scrolled away so the download stops. Only with motion allowed
  * and the hero video switch on (Admin → Settings). A caption names the place
@@ -78,7 +78,11 @@ export function FilmHero({
 }) {
   const { chapters } = rwandaFilm;
   const motion = useMotionAllowed() && video;
-  const budget = useLinkBudget();
+  const link = useLinkBudget();
+  // The link as it was when the film was about to start. A phone that drifts between 3G and 4G keeps the file it has,
+  // instead of starting over and downloading a second one. Falling to 2G or data saver still stops the film.
+  const [startLink, setStartLink] = React.useState<LinkBudget>("off");
+  const budget = link === "off" ? "off" : startLink;
   const portrait = useMedia(PORTRAIT);
   const hd = useHd();
   const heroRef = React.useRef<HTMLElement>(null);
@@ -90,11 +94,9 @@ export function FilmHero({
   const [settled, setSettled] = React.useState(false);
   // 1080p only on a fast link. Phones held upright keep the portrait cut,
   // which is the smaller file. Nothing is requested until the hero is in view.
-  const file = portrait
-    ? rwandaFilm.video.portrait
-    : budget === "sd" || !hd
-      ? rwandaFilm.video.sd
-      : rwandaFilm.video.hd;
+  const { hd: film1080, sd: film720, portrait: upright, light, portraitLight } = rwandaFilm.video;
+  const wide = budget === "sd" || !hd ? film720 : film1080;
+  const file = budget === "light" ? (portrait ? portraitLight : light) : portrait ? upright : wide;
   const src = motion && budget !== "off" && onScreen && settled ? file : null;
 
   const [live, setLive] = React.useState(false);
@@ -104,7 +106,10 @@ export function FilmHero({
   React.useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const later = () => {
-      timer = setTimeout(() => setSettled(true), 1500);
+      timer = setTimeout(() => {
+        setStartLink(linkBudget());
+        setSettled(true);
+      }, 1500);
     };
     if (document.readyState === "complete") later();
     else window.addEventListener("load", later, { once: true });
