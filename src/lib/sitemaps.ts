@@ -14,6 +14,7 @@ import { visiblePath } from "@/lib/launch-rules";
 import { rwandaFilm } from "@/lib/media";
 import { getPublications } from "@/lib/publication";
 import { getRouteEngine } from "@/lib/route-engine";
+import { DESTINATIONS_PATH, places } from "@/lib/places";
 import { parkPath, parks, PARKS_PATH } from "@/lib/national-parks";
 import { emptyPublicCataloguePaths } from "@/lib/search-visibility";
 import { getSite, getSiteUpdatedAt } from "@/lib/settings";
@@ -60,6 +61,8 @@ async function pages(): Promise<SitemapEntry[]> {
     { path: "/support", priority: 0.7, changeFrequency: "monthly" },
     { path: "/enquire", priority: 0.8, changeFrequency: "weekly" },
     { path: "/experiences", priority: 0.9, changeFrequency: "weekly" },
+    { path: DESTINATIONS_PATH, priority: 0.8, changeFrequency: "monthly" },
+    ...places.map((place) => ({ path: `${DESTINATIONS_PATH}/${place.id}`, priority: 0.7, changeFrequency: "monthly" as const })),
     { path: PARKS_PATH, priority: 0.8, changeFrequency: "monthly" },
     ...parks.map((park) => ({ path: parkPath(park), priority: 0.7, changeFrequency: "monthly" as const })),
     ...collections.map((c) => ({ path: `/experiences/${c.slug}`, priority: 0.8, changeFrequency: "weekly" as const })),

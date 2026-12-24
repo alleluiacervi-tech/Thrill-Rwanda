@@ -72,7 +72,7 @@ describe("guides", () => {
   });
 
   it("link only to clean pages on this site and to other guides that exist", () => {
-    const allowed = /^\/(guides(\/[a-z-]+)?|updates|tours|experiences(\/[a-z-]+)?|national-parks(\/[a-z-]+)?|tembera-iwacu|flights|transfers|enquire)$/;
+    const allowed = /^\/(guides(\/[a-z-]+)?|updates|tours|experiences(\/[a-z-]+)?|national-parks(\/[a-z-]+)?|destinations(\/[a-z-]+)?|tembera-iwacu|flights|transfers|enquire)$/;
     for (const guide of GUIDES) {
       const internal = [
         ...guide.bookable.map((link) => link.href),

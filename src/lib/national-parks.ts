@@ -21,8 +21,12 @@ export type Park = {
   imagePosition?: string;
   /** A second, smaller photograph. */
   detail?: { src: string; alt: string };
-  /** Two more frames, pinned beside the main photograph like prints on a wall. */
-  gallery: { src: string; alt: string }[];
+  /** What a visitor does here, each shown in its own photograph of the place. Text-only things go in the story. */
+  doing: { title: string; line: string; image: string; alt: string; position?: string }[];
+  /** Where people sleep nearby, in general terms: no property is named without an agreement. */
+  stay?: string;
+  /** Lines for "at a glance" that come from the facts registry: shown only while the fact is in date. */
+  registry?: { label: string; key: string }[];
   pins: { x: number; y: number }[];
   links: { href: string; label: string }[];
   /** The park's own page: the longer story, in our words. */
@@ -78,10 +82,12 @@ export const parks: Park[] = [
     imagePosition: "60% 38%",
     imageAlt: "A mountain gorilla eating in the bamboo, Volcanoes National Park",
     detail: { src: "/media/photos/virunga-volcano.jpg", alt: "Cloud over a Virunga volcano" },
-    gallery: [
-      { src: "/media/photos/film-gorilla-mother.jpg", alt: "A mother gorilla with her young" },
-      { src: "/media/photos/volcanoes-summit-mist.jpeg", alt: "A ranger above the clouds in the Virungas" },
+    doing: [
+      { title: "Meet a gorilla family", line: "Rangers lead you up from Kinigi, and you spend an hour with one habituated family.", image: "/media/photos/film-gorilla-mother.jpg", alt: "A mother gorilla with her young in the Virungas" },
+      { title: "Climb above the clouds", line: "Longer hikes go to Bisoke's crater lake, or to the saddle where Dian Fossey worked.", image: "/media/photos/volcanoes-summit-mist.jpeg", alt: "A ranger above the clouds in the Virungas" },
+      { title: "Stay for the farmland", line: "Tea, village visits, canoeing and cycling on the lower slopes around Musanze.", image: "/media/photos/film-sabyinyo-tea.jpg", alt: "Tea fields below the Virunga volcanoes" },
     ],
+    stay: "From simple guesthouses in Musanze to lodges by the park. Treks start early at Kinigi, so sleep close to it.",
     pins: [{ x: 33.7, y: 24.3 }],
     links: [
       { href: "/tours", label: "Gorilla trips" },
@@ -148,10 +154,12 @@ export const parks: Park[] = [
     image: "/media/photos/film-giraffes-akagera.jpg",
     imageAlt: "Giraffes on the savannah in Akagera National Park",
     detail: { src: "/media/photos/film-elephant-akagera.jpg", alt: "An elephant in Akagera National Park" },
-    gallery: [
-      { src: "/media/photos/film-lions-akagera.jpg", alt: "Lions in Akagera National Park" },
-      { src: "/media/photos/film-hippo-akagera.jpg", alt: "A hippo in Lake Ihema" },
+    doing: [
+      { title: "Drive out at first light", line: "Lions, leopards, elephants, buffalo and rhinos, with giraffes and zebras on the open plains.", image: "/media/photos/film-game-drive.jpg", alt: "A safari vehicle on a game drive in Akagera" },
+      { title: "Cross Lake Ihema by boat", line: "Large pods of hippos, crocodiles on the banks and an island crowded with birds.", image: "/media/photos/film-hippo-akagera.jpg", alt: "A hippo in Lake Ihema" },
+      { title: "See it from the air", line: "A hot-air balloon at dawn, over the lakes and the savannah.", image: "/media/photos/film-balloon-akagera.jpg", alt: "A hot-air balloon over Akagera" },
     ],
+    stay: "Inside the park at a lodge, at a bush camp in the north at select periods, or camping at set sites.",
     pins: [{ x: 85.1, y: 39.7 }],
     links: [
       { href: "/tours", label: "Akagera trips" },
@@ -212,11 +220,13 @@ export const parks: Park[] = [
     bestFor: "Primates, birds and forest walks.",
     image: "/media/photos/nyungwe-canopy-walk.jpeg",
     imageAlt: "The canopy walkway over Nyungwe forest",
-    detail: { src: "/media/photos/nyungwe-colobus.jpg", alt: "Colobus monkeys in Nyungwe forest" },
-    gallery: [
-      { src: "/media/photos/nyungwe-colobus.jpg", alt: "Colobus monkeys in Nyungwe" },
-      { src: "/media/photos/nyungwe-canopy-walk-2.jpeg", alt: "A traveller on the Nyungwe canopy walkway" },
+    detail: { src: "/media/photos/nyungwe-road.jpg", alt: "The road through Nyungwe forest" },
+    doing: [
+      { title: "Walk above the trees", line: "The canopy walkway hangs over the forest, with the valley falling away below.", image: "/media/photos/film-nyungwe-canopy.jpg", alt: "A traveller on the Nyungwe canopy walkway" },
+      { title: "Find the primates", line: "Chimpanzees at dawn, and large troops of black-and-white colobus.", image: "/media/photos/nyungwe-colobus.jpg", alt: "Colobus monkeys in Nyungwe forest" },
+      { title: "Follow a trail to water", line: "Forest paths lead on from the walkway to waterfalls.", image: "/media/photos/film-waterfall.jpg", alt: "A waterfall in Nyungwe forest" },
     ],
+    stay: "Chimpanzee tracking starts before dawn, so a night close to the park makes the morning possible.",
     pins: [{ x: 20.1, y: 77.3 }],
     links: [
       { href: "/tours", label: "Nyungwe trips" },
@@ -277,7 +287,7 @@ export const parks: Park[] = [
     body: "Gishwati-Mukura is quiet and little visited, which is its charm. The forests are home to a small group of chimpanzees, golden, blue and L'Hoest's monkeys, and many forest birds, and local community guides lead the walks. It sits between Lake Kivu and the volcanoes, so it fits into a trip along the western side of the country.",
     highlights: ["Chimpanzees", "Golden, blue and L'Hoest's monkeys", "Birdwatching", "Community-led walks"],
     bestFor: "Quiet forest walks off the usual route.",
-    gallery: [],
+    doing: [],
     pins: [
       { x: 27.3, y: 42.3 },
       { x: 35.1, y: 54.1 },
