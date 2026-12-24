@@ -81,7 +81,7 @@ export default async function TemberaPage() {
       offer={
         editions.length
           ? undefined
-          : { href: "#request", label: "Tell me when the next one opens", short: "Tell me", second: undefined, line: "The next dates are being set. Leave your details and we write to you first." }
+          : { href: "#request", label: "Tell me when the next one opens", short: "Tell me", second: null, line: "The next dates are being set. Leave your details and we write to you first." }
       }
     >
       {/* ------------------------------------------------------------ Hero */}

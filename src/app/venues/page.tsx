@@ -69,7 +69,7 @@ export default async function VenuesPage() {
   const top = venues[0];
 
   return (
-    <PageShell overHero>
+    <PageShell>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -87,10 +87,8 @@ export default async function VenuesPage() {
         title="Kigali venues and how many they hold"
         lede={`${spaces} meeting rooms, halls, ballrooms and gardens at ${venues.length} venues.${top?.largest ? ` The largest is ${top.largest.name} at ${top.venue.name}, for up to ${number.format(roomMaximum(top.largest))} people.` : ""} Every figure is the venue's own, with a link to it.`}
         crumbs={[{ label: "Events and business", href: "/events-business" }, { label: "Venues" }]}
-        image="/media/photos/intare-conference-arena.jpg"
-        size="short"
       >
-        <PageActions onDark className="mt-8" />
+        <PageActions className="mt-8" />
       </PageHero>
       <Container wide className="py-12 sm:py-16">
         {mice ? (

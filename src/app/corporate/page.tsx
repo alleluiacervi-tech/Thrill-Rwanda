@@ -19,7 +19,7 @@ export default async function CorporatePage() {
         title="Travel for teams and companies"
         lede="Visiting teams, staff trips, retreats and delegations. Send one brief and get one written proposal."
         crumbs={[{ label: "Groups & Schools", href: "/groups" }, { label: "Companies" }]}
-        image="/media/photos/kigali-skyline.jpg"
+        image="/media/photos/rwandair-business-class.jpg"
       >
         <div id="request" className="scroll-mt-28">
           <CorporateRateForm />

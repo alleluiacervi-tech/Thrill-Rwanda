@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 const photographs: Record<string, string> = {
   "akagera-national-park-entrance-fees": "/media/photos/film-elephant-akagera.jpg",
   "best-time-to-visit-rwanda": "/media/photos/film-tea-fields.jpg",
-  "lake-kivu-rwanda": "/media/photos/lake-kivu-dusk.jpg",
+  "lake-kivu-rwanda": "/media/photos/lake-kivu-fishermen.jpg",
   "is-rwanda-safe-to-visit": "/media/photos/kigali-skyline.jpg",
   "rwanda-gorilla-permit-price": "/media/photos/film-gorilla-mother.jpg",
   "rwanda-visa-on-arrival": "/media/photos/rwandair-takeoff.jpg",

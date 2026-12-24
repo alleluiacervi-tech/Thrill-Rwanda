@@ -89,6 +89,7 @@ export default async function ParkPage({ params }: { params: Promise<{ park: str
         lede={park.intro}
         crumbs={[{ label: "National parks", href: PARKS_PATH }, { label: short }]}
         image={park.image}
+        imagePosition={park.imagePosition}
       >
         <PageActions onDark={Boolean(park.image)} className="mt-8" />
       </PageHero>

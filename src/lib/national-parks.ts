@@ -17,6 +17,8 @@ export type Park = {
   /** Left out where we hold no photograph of the park itself: its map stands in. */
   image?: string;
   imageAlt?: string;
+  /** Where the subject sits, so the words at the foot of the hero stay off it. */
+  imagePosition?: string;
   /** A second, smaller photograph. */
   detail?: { src: string; alt: string };
   /** Two more frames, pinned beside the main photograph like prints on a wall. */
@@ -72,8 +74,9 @@ export const parks: Park[] = [
     body: "This is the park that put Rwanda on the map: families of habituated mountain gorillas live on these slopes, and a morning trek to spend an hour with one is the trip most visitors come for. The same forests hold golden monkeys, and the trails lead to crater lakes and to the site of the research centre Dian Fossey founded. Treks start at the park headquarters in Kinigi.",
     highlights: ["Gorilla trekking", "Golden monkeys", "Dian Fossey's research site", "Volcano and crater-lake hikes"],
     bestFor: "Gorillas, hiking and cool mountain air.",
-    image: "/media/photos/silverback-bamboo.jpg",
-    imageAlt: "A silverback mountain gorilla in bamboo forest, Volcanoes National Park",
+    image: "/media/photos/gorilla-bamboo.jpg",
+    imagePosition: "60% 38%",
+    imageAlt: "A mountain gorilla eating in the bamboo, Volcanoes National Park",
     detail: { src: "/media/photos/virunga-volcano.jpg", alt: "Cloud over a Virunga volcano" },
     gallery: [
       { src: "/media/photos/film-gorilla-mother.jpg", alt: "A mother gorilla with her young" },

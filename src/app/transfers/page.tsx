@@ -25,7 +25,7 @@ export default async function Page() {
         title="Someone waiting when you land"
         lede="Pickups at Kigali International Airport and drives across Rwanda. Tell us your flight or route and we send the vehicle, the meeting point and the full price."
         crumbs={[{ label: "Airport transfers" }]}
-        image="/media/photos/rwandair-takeoff.jpg"
+        image="/media/photos/rwandair-economy-cabin.jpg"
       >
         <div id="request" className="scroll-mt-28">
         {mode === "DIRECT" ? (

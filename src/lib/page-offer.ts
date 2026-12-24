@@ -20,7 +20,8 @@ export type PageAction = {
 };
 
 export type PageOffer = PageAction & {
-  second?: PageAction;
+  /** null (not undefined, which does not survive the trip to the browser) says this page has no second choice. */
+  second?: PageAction | null;
   /** One sentence in the closing band, above the button. */
   line: string;
   /** Finishes "I'd like to ask about …" on WhatsApp. Without one, the page's own title is used. */

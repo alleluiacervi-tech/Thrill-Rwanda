@@ -41,7 +41,7 @@ export default function GuidesPage() {
         title="Before you travel to Rwanda"
         lede="Permits, visas, park fees and when to go. Every figure comes from its official source, with the day we last read it."
         crumbs={[{ label: "Travel guides" }]}
-        image="/media/photos/volcanoes-trek.jpeg"
+        image="/media/photos/film-balloon-akagera.jpg"
       >
         <PageActions onDark className="mt-8" />
       </PageHero>
