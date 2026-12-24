@@ -108,6 +108,7 @@ export const footerNav = {
     { label: "About Us", href: "/about" },
     { label: "Thrill Art Gallery", href: "/art-gallery" },
     { label: "Contact", href: "/contact" },
+    { label: "Photo credits", href: "/experiences/gallery#credits" },
     { label: "Reviews", href: "/reviews" },
     { label: "Become a Provider", href: "/partner" },
     { label: "My Bookings", href: "/account/bookings" },

@@ -1,4 +1,5 @@
 import { documentDeadline } from "@/lib/document-access";
+import { currentPhotos } from "@/lib/photo-updates";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
@@ -29,9 +30,9 @@ export const metadata: Metadata = {
 /** The listing's photo and what the price includes, for the order summary. */
 async function summaryExtras(serviceType: string, resourceId: string) {
   if (serviceType === "TOUR") {
-    const t = await db.tour.findUnique({ where: { id: resourceId }, select: { images: true, inclusions: true } });
+    const t = await db.tour.findUnique({ where: { id: resourceId }, select: { slug: true, images: true, inclusions: true } });
     // The trip's own inclusions; the generic list only for older offers that set none.
-    return { image: t?.images[0], includes: t?.inclusions.length ? t.inclusions : tourIncludes };
+    return { image: t ? currentPhotos(t.slug, t.images)[0] : undefined, includes: t?.inclusions.length ? t.inclusions : tourIncludes };
   }
   if (serviceType === "ROOM") {
     const r = await db.room.findUnique({

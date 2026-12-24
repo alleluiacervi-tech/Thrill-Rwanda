@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { LionBand } from "@/components/journey/lion-band";
 import { ArrowRight, ArrowUpRight, Compass, Plane } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { TourCard, TourLead, TourRow } from "@/components/cards/listing-cards";
@@ -84,6 +85,7 @@ export default async function HomePage() {
         </>
       )}
       {trips && <Experiences />}
+      {trips && <LionBand />}
       {trips && <FeaturedTours tours={tours} />}
       {trips && <TemberaBand />}
       <ReadFirst />
@@ -188,7 +190,7 @@ function Products({ publications, live, hasStays }: { publications: Publications
       service: "TRIP",
       href: "/experiences",
       // Not the gorilla again: the hero is already the gorilla film.
-      image: "/media/photos/film-kivu-road.jpg",
+      image: "/media/photos/nyungwe-tea-road.jpg",
       position: "center 35%",
       eyebrow: "Trips & safaris",
       title: "Rwanda,",
@@ -471,7 +473,7 @@ const PLACES: OpeningPlace[] = [
     what: "Lakeshore towns and islands",
     line: "Slow days beside one of Africa's Great Lakes.",
     href: "/destinations/lake-kivu",
-    image: "/media/photos/lake-kivu-islands.jpeg",
+    image: "/media/photos/lake-kivu-karongi.jpg",
     position: "70% center",
   },
   {
@@ -479,7 +481,7 @@ const PLACES: OpeningPlace[] = [
     what: "The capital on the hills",
     line: "Memorial, galleries, markets and coffee, before or after the parks.",
     href: "/destinations/kigali",
-    image: "/media/photos/kigali-convention-centre-day.jpg",
+    image: "/media/photos/kigali-convention-centre.jpg",
     position: "center",
   },
   {
@@ -487,7 +489,7 @@ const PLACES: OpeningPlace[] = [
     what: "The King's Palace",
     line: "A thatched royal house and the long-horned Inyambo cattle.",
     href: "/destinations/nyanza",
-    image: "/media/photos/kings-palace-nyanza.jpg",
+    image: "/media/photos/nyanza-palace-gate.jpg",
     position: "center 55%",
   },
 ];
@@ -502,7 +504,7 @@ const PLACES: OpeningPlace[] = [
 const WAYS = [
   { name: "Private and luxury", line: "Your own guide and vehicle, and days that move at your pace.", href: "/experiences/private-luxury", image: journeyImages.privateLuxury, frame: "md:col-span-7", ratio: "aspect-[4/3] lg:aspect-[7/5]", sizes: "(min-width: 768px) 58vw, 100vw" },
   { name: "Honeymoons", line: "A lake, a private boat and no early alarm.", href: "/experiences/honeymoon", image: journeyImages.honeymoon, frame: "md:col-span-4 md:col-start-9 md:mt-48", ratio: "aspect-[4/5]", sizes: "(min-width: 768px) 34vw, 100vw" },
-  { name: "Rwandan culture", line: "Intore dance, the King's Palace and the work of weavers.", href: "/destinations/nyanza", image: "/media/photos/film-basket-weaver.jpg", frame: "md:col-span-4 md:col-start-2 md:-mt-24", ratio: "aspect-[4/5]", sizes: "(min-width: 768px) 34vw, 100vw" },
+  { name: "Rwandan culture", line: "Intore dance, the King's Palace and the work of weavers.", href: "/destinations/nyanza", image: "/media/photos/nyanza-inyambo.jpg", frame: "md:col-span-4 md:col-start-2 md:-mt-24", ratio: "aspect-[4/5]", sizes: "(min-width: 768px) 34vw, 100vw" },
   { name: "Kigali in a day", line: "The memorial, the markets and the view from the ridges.", href: "/experiences/kigali-city-tour", image: journeyImages.cityTour, frame: "md:col-span-6 md:col-start-7 md:mt-20", ratio: "aspect-[4/3]", sizes: "(min-width: 768px) 50vw, 100vw" },
 ];
 
@@ -515,7 +517,7 @@ const SIGHTS = [
 
 function Experiences() {
   return (
-    <section aria-labelledby="ways-title" className="pt-24 sm:pt-36">
+    <section aria-labelledby="ways-title" className="py-24 sm:py-36">
       <Container wide>
         <h2 id="ways-title" className="max-w-[14ch] text-[clamp(2.75rem,1.6rem+4.2vw,5.5rem)] leading-[0.98]">
           Ways to see it

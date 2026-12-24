@@ -73,8 +73,8 @@ export default async function GroupsPage() {
         <FlushTiles
           className="mt-8 sm:mt-12"
           tiles={[
-            { title: "Schools and universities", label: "Field trips tied to what is being taught", href: "#schools", image: "/media/photos/nyungwe-canopy-walk-2.jpeg" },
-            { title: "Teams and companies", label: "Retreats, conferences and staff travel", href: "/corporate", image: "/media/photos/kigali-convention-centre-day.jpg" },
+            { title: "Schools and universities", label: "Field trips tied to what is being taught", href: "#schools", image: "/media/photos/nyanza-palace-gate.jpg" },
+            { title: "Teams and companies", label: "Retreats, conferences and staff travel", href: "/corporate", image: "/media/photos/kigali-convention-centre.jpg" },
             { title: "Associations and families", label: "Churches, clubs, alumni and extended families", href: "#request", image: "/media/photos/film-choir.jpg" },
           ]}
         />

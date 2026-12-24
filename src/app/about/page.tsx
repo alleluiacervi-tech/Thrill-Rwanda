@@ -33,7 +33,7 @@ export default async function Page() {
         title="Rwanda's own travel desk, in Kigali"
         lede="Trips across Rwanda, air tickets priced in francs, events and group travel. One desk, written prices, real people on WhatsApp."
         crumbs={[{ label: "About" }]}
-        image="/media/photos/kigali-skyline.jpg"
+        image="/media/photos/kigali-evening.jpg"
       />
 
       <section className="py-20 sm:py-28">
@@ -61,9 +61,9 @@ export default async function Page() {
       <FlushTiles
         tiles={[
           { title: "Trips", label: "Gorillas, savannah, forest and lake", href: "/experiences", image: "/media/photos/gorilla-bamboo.jpg" },
-          { title: "Air tickets", label: "From Kigali, checked every day", href: "/flights", image: "/media/photos/rwandair-takeoff.jpg" },
+          { title: "Air tickets", label: "From Kigali, checked every day", href: "/flights", image: "/media/photos/rwandair-airborne.jpg" },
           { title: "Tembera i Wacu", label: "Group trips for people who live here", href: "/tembera-iwacu", image: "/media/photos/intore-dancers.jpg" },
-          { title: "Events", label: "Conferences, weddings and groups", href: "/events-business", image: "/media/photos/kigali-convention-centre-day.jpg" },
+          { title: "Events", label: "Conferences, weddings and groups", href: "/events-business", image: "/media/photos/kigali-convention-centre.jpg" },
         ]}
       />
 
@@ -79,7 +79,7 @@ export default async function Page() {
         ]}
       />
 
-      <Half title="Talk to us" image="/media/photos/film-kigali-roundabout.jpg" imageAlt="A roundabout in Kigali seen from above">
+      <Half title="Talk to us" image="/media/photos/kigali-centre-night.jpg" imageAlt="The centre of Kigali at night, seen from above">
         <ul className="mt-6 space-y-2 text-[1.125rem] leading-relaxed">
           <li>
             <a href={site.contact.phoneHref} className={link}>{site.contact.phone}</a>, by phone or on{" "}

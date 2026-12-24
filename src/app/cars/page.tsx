@@ -127,7 +127,7 @@ export default async function CarsPage({
           title="A car that suits the road"
           lede="With a driver who knows the way, or for you to drive. Tell us your route and dates and we send the vehicle and the price."
           crumbs={[{ label: "Car hire" }]}
-          image="/media/photos/film-kivu-road.jpg"
+          image="/media/photos/nyungwe-tea-road.jpg"
         >
           <PageActions onDark second={false} className="mt-8" />
         </PageHero>

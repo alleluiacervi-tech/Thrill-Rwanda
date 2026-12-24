@@ -14,7 +14,7 @@ export const venueKinds: {
     style: "Garden or lakeshore",
     name: "Gardens and lakeshores",
     body: "Open-air ceremonies with water or hills behind you.",
-    image: "/media/photos/lake-kivu-islands.jpeg",
+    image: "/media/photos/lake-kivu-karongi.jpg",
     imagePosition: "center 55%",
   },
   {
@@ -28,13 +28,13 @@ export const venueKinds: {
     style: "Lodge or hilltop",
     name: "Lodges and hilltops",
     body: "A whole lodge to yourselves, with rooms for the people closest to you.",
-    image: "/media/photos/virunga-volcano.jpg",
+    image: "/media/photos/virunga-mist.jpg",
   },
   {
     style: "City venue in Kigali",
     name: "City venues in Kigali",
     body: "Hotels and event spaces close to the airport and your guests.",
-    image: "/media/photos/kigali-convention-centre-day.jpg",
+    image: "/media/photos/kigali-convention-centre.jpg",
   },
 ];
 

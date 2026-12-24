@@ -59,7 +59,7 @@ export default async function EventsBusinessPage({
       <PageHero
         title="Conferences and events in Kigali"
         lede="The venue, the rooms, the transfers and the evening out, planned by one team in Kigali."
-        image="/media/photos/kigali-convention-centre-night.jpeg"
+        image="/media/photos/kigali-aerial-night.jpg"
         crumbs={[{ label: "Events and business" }]}
       >
         <PageActions onDark className="mt-8" />

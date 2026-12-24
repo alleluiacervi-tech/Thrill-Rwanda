@@ -165,7 +165,7 @@ export default async function ToursPage({
         title="Trips and safaris"
         lede="Set plans with a guide price. Choose one, tell us your dates, and we confirm everything in writing."
         crumbs={[{ label: "Tours & Safaris" }]}
-        image="/media/film/tours-poster.jpg"
+        image="/media/photos/akagera-zebras.jpg"
         imagePosition="center 45%"
       >
         <PageActions onDark second={false} className="mt-8" />

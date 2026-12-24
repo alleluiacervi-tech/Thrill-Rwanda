@@ -35,10 +35,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Where people stay, by what they came for. No property is named until it is listed. */
 const places = [
-  { title: "By the volcanoes", label: "Musanze and Kinigi, before a gorilla trek", image: "/media/photos/film-sabyinyo-tea.jpg" },
-  { title: "On Lake Kivu", label: "Rubavu, Karongi and Rusizi", image: "/media/photos/lake-kivu-islands.jpeg" },
-  { title: "In the savannah", label: "In and around Akagera", image: "/media/photos/film-balloon-dawn.jpg" },
-  { title: "In Kigali", label: "Your first or last night", image: "/media/photos/kigali-city-centre-aerial.png" },
+  { title: "By the volcanoes", label: "Musanze and Kinigi, before a gorilla trek", image: "/media/photos/mount-sabyinyo.jpg" },
+  { title: "On Lake Kivu", label: "Rubavu, Karongi and Rusizi", image: "/media/photos/lake-kivu-karongi.jpg" },
+  { title: "In the savannah", label: "In and around Akagera", image: "/media/photos/akagera-lake.jpg" },
+  { title: "In Kigali", label: "Your first or last night", image: "/media/photos/kigali-centre-night.jpg" },
 ];
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -137,7 +137,7 @@ export default async function HotelsPage({
           title="Somewhere good to stay"
           lede="Tell us where and when. We ask the lodges and hotels themselves and send you the choices and prices in writing."
           crumbs={[{ label: "Hotels & stays" }]}
-          image="/media/photos/lake-kivu-dusk.jpg"
+          image="/media/photos/lake-kivu-evening.jpg"
         >
           <PageActions onDark second={false} className="mt-8" />
         </PageHero>

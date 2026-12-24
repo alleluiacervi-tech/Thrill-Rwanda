@@ -40,6 +40,7 @@ Every public page is built from these (`src/components/journey/sections.tsx`, `s
 - **`FormPage`:** a page whose job is a form. The photograph stays on the left while the form is filled in on the right.
 - **`Answers`:** the question on the left, a plain answer on the right. Use it instead of icon cards.
 - **`Half`:** a photograph on one half of the screen, words on the other; alternate with `flip`.
+- **`LionBand`:** the Akagera lion with "King of the jungle", on the homepage and the Akagera page only. Its photographer is credited on it.
 - **`FlushTiles`:** photographs side by side, edge to edge, for choosing a place or a service.
 - **`DestinationPage`** (`src/components/journey/destination-page.tsx`): every place, park or not, on one template. Parks live in `src/lib/national-parks.ts`, the others in `src/lib/places.ts`. Figures come from the facts registry.
 - **Uneven pairs:** photographs of different sizes set off from each other (homepage "Ways to see it", destination "things to do"). Use them instead of a row of equal cards.
@@ -51,6 +52,8 @@ Every public page is built from these (`src/components/journey/sections.tsx`, `s
 One bar, edge to edge: clear over a photograph, paper once the page moves or a menu opens. Its height is load-bearing (`-mt-[4.5rem] lg:-mt-24` on pages with `overHero`). Menu content is built on the server in `src/lib/menus.ts`; photographs load when a menu opens. The arrow beside a menu word is a button, for keyboard and touch.
 
 ## Photography
+
+A photograph shown wider than half the screen is at least 1,900 px across (2,560 is better); film frames are for small tiles only. Every source is recorded in `docs/PHOTO_SOURCES.md`, and one that needs a named credit also goes in `src/lib/photo-credits.ts`.
 
 Text over photos uses the neutral `.scrim-b` and `.scrim-t` overlays plus `.on-media`, never a green wash.
 

@@ -96,7 +96,7 @@ export default async function NationalParksPage() {
 
       <ParkCosts />
 
-      <Half title="See more than one" image="/media/photos/lake-kivu-islands.jpeg" imageAlt="Islands on Lake Kivu">
+      <Half title="See more than one" image="/media/photos/lake-kivu-karongi.jpg" imageAlt="Islands on Lake Kivu">
         <p className="mt-6 max-w-lg text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
           Rwanda is small. Gorillas and the savannah fit in one trip, or the volcanoes, the lake and the forest. We plan the route, the
           drives and where you sleep.

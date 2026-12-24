@@ -28,9 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const groupPhotos: Record<GuideGroup, string> = {
   "Before you decide": "/media/photos/volcanoes-summit-mist.jpeg",
-  "Permits and park fees": "/media/photos/film-gorilla-face.jpg",
-  "Planning the trip": "/media/photos/lake-kivu-islands.jpeg",
-  "Once you are here": "/media/photos/film-kigali-roundabout.jpg",
+  "Permits and park fees": "/media/photos/gorilla-silverback.jpg",
+  "Planning the trip": "/media/photos/lake-kivu-karongi.jpg",
+  "Once you are here": "/media/photos/kigali-centre-night.jpg",
 };
 
 export default function GuidesPage() {
@@ -41,7 +41,7 @@ export default function GuidesPage() {
         title="Before you travel to Rwanda"
         lede="Permits, visas, park fees and when to go. Every figure comes from its official source, with the day we last read it."
         crumbs={[{ label: "Travel guides" }]}
-        image="/media/photos/film-balloon-akagera.jpg"
+        image="/media/photos/akagera-lake.jpg"
       >
         <PageActions onDark className="mt-8" />
       </PageHero>

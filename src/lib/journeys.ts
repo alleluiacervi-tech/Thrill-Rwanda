@@ -32,25 +32,24 @@ export const TEMBERA = {
  * used here (docs/PHOTO_SOURCES.md lists which is which).
  */
 export const journeyImages = {
-  privateLuxury: "/media/photos/helicopter-safari.jpg",
+  privateLuxury: "/media/photos/rwanda-lookout.jpg",
   // Hills and the lake at dusk. There is no owned photograph of a lodge interior.
-  lodge: "/media/photos/lake-kivu-dusk.jpg",
-  honeymoon: "/media/photos/film-kivu-boat.jpg",
-  cityTour: "/media/photos/film-kigali-roundabout.jpg",
-  cityCentre: "/media/photos/kigali-convention-centre-day.jpg",
+  lodge: "/media/photos/lake-kivu-evening.jpg",
+  honeymoon: "/media/photos/lake-kivu-kayak.jpg",
+  cityTour: "/media/photos/kigali-evening.jpg",
+  cityCentre: "/media/photos/kigali-convention-centre.jpg",
   safari: "/media/photos/silverback-bamboo.jpg",
-  flights: "/media/photos/rwandair-takeoff.jpg",
-  weddings: "/media/photos/film-sabyinyo-tea.jpg",
-  groups: "/media/photos/volcanoes-trek.jpeg",
-  // Intore dancers at Nyanza: the campaign is the cultural side of what we sell.
-  tembera: "/media/photos/intore-dancers.jpg",
-  culture: "/media/photos/kings-palace-nyanza.jpg",
-  volcano: "/media/photos/virunga-volcano.jpg",
+  flights: "/media/photos/rwandair-airborne.jpg",
+  weddings: "/media/photos/mount-sabyinyo.jpg",
+  groups: "/media/photos/nyungwe-canopy-friends.jpg",
+  // Intore dancers: the campaign is the cultural side of what we sell.
+  tembera: "/media/photos/intore-leap.jpg",
+  culture: "/media/photos/nyanza-palace-gate.jpg",
+  volcano: "/media/photos/virunga-mist.jpg",
   transport: "/media/photos/akagera-safari-vehicle.jpg",
-  canopy: "/media/photos/nyungwe-canopy-walk-2.jpeg",
-  kivu: "/media/photos/lake-kivu-fishermen.jpg",
-  // The photo and film library: our own photograph from the gorilla trail.
-  library: "/media/photos/volcanoes-trek.jpeg",
+  canopy: "/media/photos/nyungwe-waterfall.jpg",
+  kivu: "/media/photos/lake-kivu-hills.jpg",
+  library: "/media/photos/nyungwe-tea-road.jpg",
 } as const;
 
 /* ------------------------------------------------------------- collections */
@@ -99,7 +98,7 @@ export const collections: Collection[] = [
     lede: "A journey designed around you alone: your own guide and vehicle, lodges chosen for the way you like to travel, and days that move at your pace.",
     image: journeyImages.privateLuxury,
     imagePosition: "center 50%",
-    arrangesImage: { src: "/media/photos/film-game-drive.jpg", alt: "A safari vehicle on a game drive in Akagera" },
+    arrangesImage: { src: "/media/photos/akagera-game-drive.jpg", alt: "A safari vehicle on a game drive in Akagera" },
     arranges: [
       { title: "A private guide and vehicle", body: "One guide who stays with you, and a vehicle that leaves when you are ready." },
       { title: "Lodges chosen for you", body: "Stays matched to how you travel, checked for your dates before anything is promised." },
@@ -134,7 +133,7 @@ export const collections: Collection[] = [
     lede: "Lake Kivu at dusk, a lodge above the forest, a morning with the gorillas. We plan the days after the wedding so the two of you only have to arrive.",
     image: journeyImages.honeymoon,
     imagePosition: "center 55%",
-    arrangesImage: { src: "/media/photos/lake-kivu-islands.jpeg", alt: "Islands on Lake Kivu" },
+    arrangesImage: { src: "/media/photos/lake-kivu-karongi.jpg", alt: "Islands on Lake Kivu" },
     arranges: [
       { title: "Stays with a view", body: "Lakeshore rooms and forest lodges, requested for your dates and confirmed in writing." },
       { title: "Dinners for two", body: "Private tables and small celebrations arranged with the lodge." },
@@ -150,7 +149,7 @@ export const collections: Collection[] = [
         "If we are also arranging your wedding, the honeymoon is planned alongside it: one conversation, one quote, one desk that knows the dates.",
       ],
       image: journeyImages.kivu,
-      imageAlt: "A fishing boat beside a wooded island on Lake Kivu, seen from the air",
+      imageAlt: "Two travellers on a green hillside above Lake Kivu",
     },
     pairs: ["weddings", "privateLuxury", "flights"],
     faqs: [
@@ -169,7 +168,7 @@ export const collections: Collection[] = [
     lede: "A guided day through Kigali's hills: its history, its markets, its art and its coffee, with someone who lives here.",
     image: journeyImages.cityTour,
     imagePosition: "center 50%",
-    arrangesImage: { src: "/media/photos/film-basket-weaver.jpg", alt: "A woman weaving a basket" },
+    arrangesImage: { src: "/media/photos/craft-market.jpg", alt: "A traveller and a stallholder in a Rwandan craft shop" },
     arranges: [
       { title: "History, with care", body: "Time at the Kigali Genocide Memorial, guided and unhurried." },
       { title: "Art and craft", body: "Studios and galleries where Kigali's artists work and sell." },
@@ -276,7 +275,7 @@ export const pairs: Record<
     service: "GROUP",
     href: "/groups",
     title: "Travelling as a group",
-    image: journeyImages.groups,
+    image: "/media/photos/volcanoes-bamboo-trek.jpg",
     cta: "Plan a group trip",
   },
   stays: {

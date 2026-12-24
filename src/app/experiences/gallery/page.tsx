@@ -8,6 +8,7 @@ import { featuredFilm, LIBRARY_PATH, libraryPlaces, type LibraryPlace } from "@/
 import { fullLibrary } from "@/lib/library-store";
 import { reelJsonLd, reels, rwandaFilm } from "@/lib/media";
 import { offer } from "@/lib/offer";
+import { licenceUrl, photoCredits } from "@/lib/photo-credits";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
 import { site } from "@/lib/site";
@@ -58,6 +59,27 @@ export default async function GalleryPage({ searchParams }: { searchParams: Sear
             </p>
           </div>
           <MediaLibrary items={libraryItems} initialKind={initialKind} initialPlace={initialPlace} />
+        </Container>
+      </section>
+
+      <section id="credits" className="scroll-mt-24 border-t border-[var(--line)] py-14 sm:py-20">
+        <Container wide className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+          <div>
+            <h2 className="text-display-sm">Photo credits</h2>
+            <p className="mt-4 max-w-md leading-relaxed text-[var(--ink-muted)]">
+              These photographers share their work under a Creative Commons licence. We show it resized and cropped to fit the page.
+            </p>
+          </div>
+          <ul className="border-t border-[var(--line-strong)]">
+            {photoCredits.map((credit) => (
+              <li key={credit.src} className="grid gap-1 border-b border-[var(--line)] py-4 sm:grid-cols-2 sm:gap-6">
+                <a href={credit.page} rel="noopener" className="font-medium underline underline-offset-4">{credit.shows}</a>
+                <span className="text-[var(--ink-muted)]">
+                  {credit.by}, <a href={licenceUrl(credit)} rel="license noopener" className="underline underline-offset-4">{credit.licence}</a>
+                </span>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 
