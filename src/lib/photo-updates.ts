@@ -41,6 +41,7 @@ const FOR_TRIP: Record<string, Record<string, string>> = {
   "gorillas-golden-monkeys-4-day": { "silverback-bamboo.jpg": "golden-monkey.jpg" },
   "rwanda-grand-safari-10-day-comfort": { "film-balloon-dawn.jpg": "akagera-elephants.jpg" },
   "rwanda-grand-safari-10-day-premium": { "film-balloon-dawn.jpg": "akagera-elephants.jpg" },
+  "rwanda-classic-5-day": { "volcanoes-trek.jpeg": "gorilla-bamboo.jpg" },
   "conference-gorilla-day": { "volcanoes-summit-mist.jpeg": "virunga-mist.jpg" },
   "tembera-nyungwe-kivu-long-weekend": { "film-nyungwe-canopy.jpg": "nyungwe-canopy-friends.jpg" },
 };

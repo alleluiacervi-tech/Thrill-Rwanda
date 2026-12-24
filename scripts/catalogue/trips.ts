@@ -235,7 +235,7 @@ export const signatureTrips: TripSeed[] = [
       "Rwanda's two great wildlife experiences in five days: the savannah of Akagera with lions and elephants, and the mountain gorillas of the Virunga volcanoes.",
     pickupInfo: "Airport or Kigali hotel pickup.",
     activities: ["Gorilla trekking", "Game drives", "Kigali city tour"],
-    images: [P("volcanoes-bamboo-trek.jpg"), P("akagera-lion.jpg"), P("akagera-game-drive.jpg"), P("kigali-evening.jpg")],
+    images: [P("gorilla-bamboo.jpg"), P("akagera-lion.jpg"), P("akagera-game-drive.jpg"), P("kigali-evening.jpg")],
     itinerary: [
       "Arrive in Kigali. City tour and the Kigali Genocide Memorial, dinner in town.",
       "Kigali to Akagera. Afternoon game drive and sunset boat trip on Lake Ihema.",
