@@ -788,6 +788,31 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* My account: headings shared with the desk's screens (notifications, the hire
+   agreement) take the public site's size. */
+[data-traveller] [data-dash-head] {
+  margin-bottom: 3rem;
+}
+[data-traveller] [data-dash-head] h1 {
+  font-size: var(--text-display-sm);
+  line-height: var(--text-display-sm--line-height);
+}
+[data-traveller] [data-dash-head] h1 + p {
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+}
+
+[data-traveller] [data-empty-panel] {
+  padding: 2rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  text-align: left;
+}
+[data-traveller] [data-empty-panel] p {
+  margin-inline: 0;
+}
+
 .dash-compact [data-empty-panel] {
   padding-block: 2.5rem;
 }

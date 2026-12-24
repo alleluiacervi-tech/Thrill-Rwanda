@@ -33,8 +33,8 @@ export function SignOutButton({
         className,
       )}
     >
-      <LogOut className="size-4" />
-      <span className={alwaysLabel ? "inline" : "hidden sm:inline"}>
+      <LogOut className="size-4" aria-hidden />
+      <span className={alwaysLabel ? "inline" : "sr-only sm:not-sr-only"}>
         {pending ? "Signing out…" : "Sign out"}
       </span>
     </button>

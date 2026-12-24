@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Download } from "lucide-react";
-import { DashboardHead } from "@/components/dashboard/dashboard-shell";
+import { AccountHead, AccountSection } from "@/components/dashboard/account-ui";
+import { Button } from "@/components/ui/button";
 import { ChangeDates } from "@/components/ticketing/date-change-client";
 import { DateChangeCard } from "@/components/ticketing/date-change-view";
 import { ClientChooseButton, ClientRequestForm } from "@/components/ticketing/ticketing-forms";
-import { DeadlineChip, FlightCard, Panel, StageTracker } from "@/components/ticketing/ticketing-ui";
+import { DeadlineChip, FlightCard, StageTracker } from "@/components/ticketing/ticketing-ui";
 import { Badge } from "@/components/ui/primitives";
 import { DATE_CHANGE, journeyChoices } from "@/lib/date-change-rules";
 import { clientDateChanges, detailsOf } from "@/lib/date-changes";
@@ -31,8 +31,8 @@ export default async function Page({ params }: { params: Promise<{ reference: st
   if (!file) {
     return (
       <>
-        <DashboardHead title="Your trip" lede={enquiry.reference} back={back} />
-        <Panel title="We are preparing your flights" lede="Your travel desk will add fare options and tickets here as soon as they are ready. Quote your reference when you contact us about this request.">{null}</Panel>
+        <AccountHead title="Your flights" lede={`Reference ${enquiry.reference}`} back={back} />
+        <AccountSection title="We are preparing your flights" lede="Your travel desk will add fare options and tickets here as soon as they are ready. Quote your reference when you contact us about this request." />
       </>
     );
   }
@@ -53,21 +53,19 @@ export default async function Page({ params }: { params: Promise<{ reference: st
   const others = file.requests.filter((r) => r.kind !== DATE_CHANGE);
   return (
     <>
-      <DashboardHead
-        title="Your trip"
-        lede={`${enquiry.reference}${file.pnr ? ` · Booking reference ${file.pnr}` : ""}`}
+      <AccountHead
+        title="Your flights"
+        lede={file.pnr ? `Airline booking reference ${file.pnr}. Ours is ${enquiry.reference}.` : `Reference ${enquiry.reference}`}
         back={back}
         action={issued ? (
-          <a href={`/account/enquiries/${enquiry.reference}/trip/itinerary`} className="inline-flex items-center gap-2 rounded-full bg-sun-500 px-5 py-2.5 font-semibold text-forest-950 hover:bg-sun-300">
-            <Download className="size-4" aria-hidden />Download itinerary
-          </a>
+          <Button href={`/account/enquiries/${enquiry.reference}/trip/itinerary`} prefetch={false} variant="accent">Download itinerary</Button>
         ) : undefined}
       />
       <StageTracker status={status} />
 
       {status === "OPTIONS" && file.options.length > 0 && (
-        <Panel title="Choose your fare" lede="These prices were checked for you and are held until the time shown. Choosing a fare does not take any payment; we confirm the price and send payment instructions next.">
-          <div className="space-y-8">
+        <AccountSection title="Choose your fare" lede="These prices were checked for you and are held until the time shown. Choosing a fare does not take any payment; we confirm the price and send payment instructions next.">
+          <div className="space-y-12 pt-6">
             {file.options.map((o) => (
               <section key={o.id} className="space-y-3" aria-labelledby={`opt-${o.id}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -86,30 +84,30 @@ export default async function Page({ params }: { params: Promise<{ reference: st
               </section>
             ))}
           </div>
-        </Panel>
+        </AccountSection>
       )}
       {status === "OPTIONS" && file.options.length === 0 && (
-        <Panel title="Fare options are on their way" lede="We are checking live prices. You will be told when they are ready to compare.">{null}</Panel>
+        <AccountSection title="Fare options are on their way" lede="We are checking live prices. You will be told when they are ready to compare." />
       )}
 
       {status !== "OPTIONS" && chosen && (
-        <Panel
+        <AccountSection
           title={issued ? "Your flights" : "Your chosen fare"}
           lede={issued ? "Times are local to each airport."
-            : status === "AWAITING_PAYMENT" ? `${chosen.label} · ${money2(chosen.totalMinor, chosen.currency)}. Complete payment from your request page so we can issue your tickets.`
-            : `${chosen.label} · ${money2(chosen.totalMinor, chosen.currency)}. Your payment is verified and we are preparing your tickets.`}>
-          <div className="space-y-4">{chosen.segments.map((s) => <FlightCard key={s.id} segment={s} />)}</div>
+            : status === "AWAITING_PAYMENT" ? `${chosen.label}, ${money2(chosen.totalMinor, chosen.currency)}. Complete payment from your request page so we can issue your tickets.`
+            : `${chosen.label}, ${money2(chosen.totalMinor, chosen.currency)}. Your payment is verified and we are preparing your tickets.`}>
+          <div className="space-y-4 pt-6">{chosen.segments.map((s) => <FlightCard key={s.id} segment={s} />)}</div>
           {!issued && <p className="mt-4"><Link href={`/account/enquiries/${enquiry.reference}`} className="underline">Go to your request and payment</Link></p>}
-        </Panel>
+        </AccountSection>
       )}
 
       {issued && (
-        <Panel title="Travellers and e-tickets" lede="Check each name against the passport before you travel. If anything is wrong, tell us straight away.">
-          {file.externalProvider === "FXPORT" && <a className="mb-3 inline-block underline" href={`/account/enquiries/${enquiry.reference}/trip/ticket`}>Open supplier e-ticket PDF</a>}
-          <ul className="divide-y divide-[var(--line)]">
+        <AccountSection title="Travellers and e-tickets" lede="Check each name against the passport before you travel. If anything is wrong, tell us straight away.">
+          {file.externalProvider === "FXPORT" && <a className="mt-4 inline-block font-medium underline underline-offset-4" href={`/account/enquiries/${enquiry.reference}/trip/ticket`}>Open your e-ticket (PDF)</a>}
+          <ul className="mt-3 divide-y divide-[var(--line)]">
             {file.passengers.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <span className="font-medium">{name(p)} <span className="text-sm font-normal text-[var(--ink-muted)]">· {label(p.kind)}</span></span>
+                <span className="font-medium">{name(p)} <span className="ml-2 text-sm font-normal text-[var(--ink-muted)]">{label(p.kind)}</span></span>
                 <span className="flex items-center gap-3 tabular-nums">
                   {p.ticketNumber ? `${p.ticketNumber.slice(0, 3)} ${p.ticketNumber.slice(3)}` : "Pending"}
                   {p.status !== "ACTIVE" && <Badge tone="outline">{label(p.status)}</Badge>}
@@ -117,40 +115,40 @@ export default async function Page({ params }: { params: Promise<{ reference: st
               </li>
             ))}
           </ul>
-        </Panel>
+        </AccountSection>
       )}
 
       {changes.length > 0 && (
-        <Panel title="Your date changes" lede="Follow each change from the airline's answer to your new ticket.">
-          <div className="space-y-5">
+        <AccountSection title="Your date changes" lede="Follow each change from the airline's answer to your new ticket.">
+          <div className="space-y-5 pt-6">
             {changes.map((c) => (
               <DateChangeCard key={c.id} reference={enquiry.reference} change={c} canApprove={canApprove} name={user.name ?? enquiry.name}
                 phone={site.contact.phone} phoneHref={site.contact.phoneHref} />
             ))}
           </div>
-        </Panel>
+        </AccountSection>
       )}
 
       {status === "ISSUED" && choices.length > 0 && (
-        <Panel title="Change your travel dates" lede="Staying longer or leaving earlier? Pick the flight to move and the date you want. We ask the airline and show you the full cost before anything is charged.">
-          <ChangeDates reference={enquiry.reference} journeys={choices} passengers={active} changeRule={chosen?.changeRule ?? ""}
-            phone={site.contact.phone} phoneHref={site.contact.phoneHref} />
-        </Panel>
+        <AccountSection title="Change your travel dates" lede="Staying longer or leaving earlier? Pick the flight to move and the date you want. We ask the airline and show you the full cost before anything is charged.">
+          <div className="pt-6"><ChangeDates reference={enquiry.reference} journeys={choices} passengers={active} changeRule={chosen?.changeRule ?? ""}
+            phone={site.contact.phone} phoneHref={site.contact.phoneHref} /></div>
+        </AccountSection>
       )}
 
       {status === "ISSUED" && (
-        <Panel title="Something else?" lede="A name correction, a different route or a refund. Airlines set the fees and rules, so we confirm the cost with you before we do anything.">
-          <details className="group">
+        <AccountSection title="Something else?" lede="A name correction, a different route or a refund. Airlines set the fees and rules, so we confirm the cost with you before we do anything.">
+          <details className="group mt-4">
             <summary className="cursor-pointer text-sm font-semibold underline underline-offset-4">Send another request</summary>
             <div className="mt-4"><ClientRequestForm reference={enquiry.reference} passengers={active} /></div>
           </details>
-        </Panel>
+        </AccountSection>
       )}
       {others.length > 0 && (
-        <Panel title="Your other requests">
-          <ul className="space-y-3">
+        <AccountSection title="Your other requests">
+          <ul className="divide-y divide-[var(--line)]">
             {others.map((r) => (
-              <li key={r.id} className="rounded-xl border border-[var(--line)] p-4">
+              <li key={r.id} className="py-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold">{SERVICE_KIND_LABEL[r.kind as ServiceKind] ?? label(r.kind)}</p>
                   <Badge tone={isServiceOpen(r.status) ? "sun" : "neutral"}>{label(r.status)}</Badge>
@@ -160,7 +158,7 @@ export default async function Page({ params }: { params: Promise<{ reference: st
               </li>
             ))}
           </ul>
-        </Panel>
+        </AccountSection>
       )}
     </>
   );

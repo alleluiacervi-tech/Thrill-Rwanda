@@ -15,6 +15,10 @@ export type BookingSubject = {
   title: string;
   href: string | null;
   kind: string;
+  /** Where it happens, when the listing says. */
+  place?: string;
+  /** The listing's first photo. */
+  image?: string;
 };
 
 export async function resolveBookingSubjectDetails(
@@ -34,7 +38,7 @@ export async function resolveBookingSubjectDetails(
     byType.TOUR.length
       ? db.tour.findMany({
           where: { id: { in: byType.TOUR } },
-          select: { id: true, name: true, slug: true, destination: true },
+          select: { id: true, name: true, slug: true, destination: true, images: true },
         })
       : [],
     byType.ROOM.length
@@ -43,14 +47,15 @@ export async function resolveBookingSubjectDetails(
           select: {
             id: true,
             name: true,
-            hotel: { select: { name: true, slug: true } },
+            images: true,
+            hotel: { select: { name: true, slug: true, location: true, images: true } },
           },
         })
       : [],
     byType.VEHICLE.length
       ? db.vehicle.findMany({
           where: { id: { in: byType.VEHICLE } },
-          select: { id: true, make: true, model: true, year: true, slug: true },
+          select: { id: true, make: true, model: true, year: true, slug: true, images: true },
         })
       : [],
   ]);
@@ -59,14 +64,18 @@ export async function resolveBookingSubjectDetails(
     out.set(t.id, {
       title: t.name,
       href: `/tours/${t.slug}`,
-      kind: `Safari · ${t.destination}`,
+      kind: "Trip",
+      place: t.destination,
+      image: t.images[0],
     });
   }
   for (const r of rooms) {
     out.set(r.id, {
-      title: `${r.hotel.name} — ${r.name}`,
+      title: `${r.name}, ${r.hotel.name}`,
       href: `/hotels/${r.hotel.slug}`,
       kind: "Hotel stay",
+      place: r.hotel.location,
+      image: r.images[0] ?? r.hotel.images[0],
     });
   }
   for (const v of vehicles) {
@@ -74,6 +83,7 @@ export async function resolveBookingSubjectDetails(
       title: `${v.make} ${v.model} (${v.year})`,
       href: `/cars/${v.slug}`,
       kind: "Car hire",
+      image: v.images[0],
     });
   }
 
@@ -90,7 +100,7 @@ export async function resolveBookingSubjectDetails(
       out.set(r.resourceId, {
         title: "Listing no longer available",
         href: null,
-        kind: r.serviceType,
+        kind: "Booking",
       });
     }
   }

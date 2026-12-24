@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useActionState } from "react";
-import { AlertTriangle, CheckCircle2, Star } from "lucide-react";
+import { AlertTriangle, Star } from "lucide-react";
 import { submitReview, type ReviewState } from "@/app/actions/review";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,12 +17,11 @@ export function ReviewForm({ reference }: { reference: string }) {
 
   if (state.status === "success") {
     return (
-      <div className="rounded-[var(--radius-card)] border border-forest-300 bg-forest-100 p-6 text-center">
-        <CheckCircle2 className="mx-auto size-8 text-forest-600" />
-        <h2 className="mt-4 text-xl text-forest-900">Thank you</h2>
-        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-forest-800/80">
-          Your review is with our team and will appear on the listing once
-          it&rsquo;s approved.
+      <div className="border-t border-[var(--line-strong)] pt-6">
+        <h2 className="text-2xl">Thank you</h2>
+        <p className="mt-2 leading-relaxed text-[var(--ink-muted)]">
+          We read every review before it goes on the listing. Yours will appear
+          there once it&rsquo;s approved.
         </p>
       </div>
     );
@@ -33,13 +32,13 @@ export function ReviewForm({ reference }: { reference: string }) {
   return (
     <form
       action={action}
-      className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6"
+      className="border-t border-[var(--line-strong)] pt-6"
     >
       <input type="hidden" name="reference" value={reference} />
 
-      <h2 className="text-lg">Leave a review</h2>
-      <p className="mt-1.5 text-2xs leading-relaxed text-[var(--ink-faint)]">
-        Only travellers who completed this trip can review it.
+      <h2 className="text-2xl">How was it?</h2>
+      <p className="mt-2 leading-relaxed text-[var(--ink-muted)]">
+        Your review helps the next traveller choose. Only travellers who finished a trip can write one.
       </p>
 
       {state.status === "error" && (
@@ -53,8 +52,8 @@ export function ReviewForm({ reference }: { reference: string }) {
       )}
 
       <fieldset className="mt-5">
-        <legend className="text-sm font-semibold text-[var(--ink-faint)]">
-          Rating
+        <legend className="text-sm font-semibold">
+          Your rating
         </legend>
         <div
           className="mt-2.5 flex items-center gap-1"
@@ -89,20 +88,20 @@ export function ReviewForm({ reference }: { reference: string }) {
           ))}
           {rating > 0 && (
             <span className="tnum ml-2 text-sm text-[var(--ink-muted)]">
-              {rating}/5
+              {rating} out of 5
             </span>
           )}
         </div>
       </fieldset>
 
       <label className="mt-5 flex flex-col gap-1.5">
-        <span className="text-sm font-semibold text-[var(--ink-faint)]">
-          Comment (optional)
+        <span className="text-sm font-semibold">
+          What should others know? (optional)
         </span>
         <textarea
           name="comment"
           rows={4}
-          placeholder="What went well? What should the next traveller know?"
+          placeholder="The guide, the pace, what to bring"
           className="w-full resize-y rounded-[var(--radius-inset)] border border-[var(--line-strong)] bg-transparent px-4 py-3 text-sm leading-relaxed outline-none focus-visible:border-lake-600"
         />
       </label>
@@ -113,7 +112,7 @@ export function ReviewForm({ reference }: { reference: string }) {
         className="mt-5 w-full"
         disabled={pending || rating === 0}
       >
-        {pending ? "Sending…" : "Submit review"}
+        {pending ? "Sending…" : "Send review"}
       </Button>
     </form>
   );

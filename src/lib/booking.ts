@@ -553,7 +553,7 @@ export const STATUS_TONE: Record<
  * terminal rejection/cancellation must give the units back; moving between
  * two of them must not touch the calendar.
  */
-const HOLDING: BookingStatus[] = [
+export const HOLDING: BookingStatus[] = [
   "PENDING",
   "AWAITING_PAYMENT",
   "PAID",

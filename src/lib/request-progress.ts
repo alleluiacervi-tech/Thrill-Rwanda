@@ -47,13 +47,13 @@ export type RequestProgress =
 
 export function requestProgress(status: EnquiryStatusCode): RequestProgress {
   if (status === "CANCELLED") return { closed: true, label: "Cancelled", note: "This request was cancelled. Ask the desk if you want to start again." };
-  if (status === "REFUNDED") return { closed: true, label: "Refunded", note: "This request was refunded. The receipts below show what was paid back." };
+  if (status === "REFUNDED") return { closed: true, label: "Refunded", note: "This request was refunded. Ask the desk if you need a receipt." };
   if (status === "LOST") return { closed: true, label: "Closed", note: "This request was closed without a booking. Send a new one any time." };
   const step = STEP[status];
   const waitingOnYou = status === "NEEDS_INFORMATION" || status === "QUOTE_SENT" || status === "AWAITING_PAYMENT";
   const note =
     status === "NEEDS_INFORMATION"
-      ? "We need something from you to continue: see the desk's message below."
+      ? "We need something from you to continue. Reply to the desk's message, or contact us if you haven't had one."
       : PROGRESS_STEPS[step].body;
   return { closed: false, step, label: status === "NEEDS_INFORMATION" ? "Waiting for you" : PROGRESS_STEPS[step].title, note, waitingOnYou };
 }

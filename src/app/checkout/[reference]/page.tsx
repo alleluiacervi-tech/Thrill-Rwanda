@@ -2,7 +2,6 @@ import { documentDeadline } from "@/lib/document-access";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
-import { Check, ImageIcon } from "lucide-react";
 import { AgreementText } from "@/components/booking/agreement-text";
 import { CheckoutForm, type CheckoutMode } from "@/components/booking/checkout-form";
 import { agreementForBooking } from "@/lib/agreement-booking";
@@ -20,10 +19,10 @@ import { CHECKOUT_STATUSES } from "@/lib/payments";
 import { bookingPaymentAvailability } from "@/lib/collections/checkout";
 import { requireUser } from "@/lib/session";
 import { getSiteSettings } from "@/lib/settings";
-import { cn, formatDateRange, formatMoney, toDateInput } from "@/lib/utils";
+import { formatDateRange, formatMoney, toDateInput } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Payment & complete",
+  title: "Confirm your booking",
   robots: { index: false, follow: false },
 };
 
@@ -138,14 +137,12 @@ export default async function CheckoutPage({
   return (
     <PageShell>
       <Container wide className="py-12 lg:py-16">
-        {/* Where they are in the booking. */}
-        <ol className="flex items-center gap-4 text-sm">
-          <Step n={1} label="Details" />
-          <li aria-hidden className="h-px w-10 bg-[var(--line-strong)]" />
-          <Step n={2} label="Payment & complete" current />
-        </ol>
+        <h1 className="text-display-sm">Confirm your booking</h1>
+        <p className="mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
+          Your dates are held while you finish. Check the summary, then agree to the terms.
+        </p>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-start">
+        <div className="mt-10 grid gap-x-16 gap-y-12 lg:mt-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start">
           <CheckoutForm
             reference={booking.reference}
             mode={mode}
@@ -170,38 +167,32 @@ export default async function CheckoutPage({
                 : mode === "phone"
                   ? "Confirm booking request"
                   : charge.kind === "deposit"
-                  ? `Confirm booking · pay ${amount} deposit`
-                  : `Confirm booking · ${amount}`
+                  ? `Confirm and pay ${amount} deposit`
+                  : `Confirm and pay ${amount}`
             }
             note={
               mode !== "property" && charge.kind === "deposit"
-                ? `The remaining ${formatMoney(booking.totalMinor - charge.amountMinor, booking.currency)} is paid later from your booking page.`
+                ? `You pay the remaining ${formatMoney(booking.totalMinor - charge.amountMinor, booking.currency)} later, from your booking page.`
                 : undefined
             }
           />
 
-          <aside className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6 sm:p-7">
-            <p className="text-sm font-semibold text-[var(--ink-faint)]">
-              Order summary
+          {/* On a phone the summary comes first: people check what they are agreeing to before they agree. */}
+          <aside className="order-first min-w-0 bg-[var(--paper-sunken)] lg:sticky lg:top-28 lg:order-none">
+            {extras.image ? (
+              <div className="relative aspect-[16/9] overflow-hidden">
+                <Image src={extras.image} alt="" fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+              </div>
+            ) : null}
+            <div className="p-6 sm:p-8">
+            <h2 className="text-2xl leading-tight sm:text-[1.75rem]">{subject?.title ?? "Your booking"}</h2>
+            <p className="tnum mt-3 leading-relaxed">
+              {when}
+              {subject?.place ? `, ${subject.place}` : ""}
             </p>
-            <div className="mt-5 flex gap-4">
-              <div className="relative size-20 shrink-0 overflow-hidden rounded-[var(--radius-inset)] bg-[var(--paper-sunken)]">
-                {extras.image ? (
-                  <Image src={extras.image} alt="" fill sizes="80px" className="object-cover" />
-                ) : (
-                  <ImageIcon className="absolute inset-0 m-auto size-6 text-[var(--ink-faint)]" />
-                )}
-              </div>
-              <div className="min-w-0">
-                <p className="font-display text-lg leading-snug">{subject?.title ?? "Booking"}</p>
-                <p className="mt-1 text-2xs text-[var(--ink-muted)]">
-                  {subject?.kind} · {when}
-                </p>
-                <p className="tnum mt-1 text-2xs text-[var(--ink-faint)]">Ref {booking.reference}</p>
-              </div>
-            </div>
+            <p className="tnum text-sm text-[var(--ink-muted)]">Reference {booking.reference}</p>
 
-            <dl className="mt-6 divide-y divide-[var(--line)] border-y border-[var(--line)] text-sm">
+            <dl className="mt-6 divide-y divide-[var(--line)] border-y border-[var(--line-strong)]">
               {bookingExtras(booking.details).map((e) => (
                 <div key={e.key} className="flex justify-between gap-4 py-3">
                   <dt className="text-[var(--ink-muted)]">{e.label}</dt>
@@ -214,13 +205,13 @@ export default async function CheckoutPage({
                   <dd>{l.value}</dd>
                 </div>
               ))}
-              <div className="tnum flex justify-between gap-4 py-3 text-base font-semibold">
+              <div className="tnum flex justify-between gap-4 py-3 text-lg font-semibold">
                 <dt>Total</dt>
                 <dd>{formatMoney(booking.totalMinor, booking.currency)}</dd>
               </div>
               {mode !== "property" && charge.kind === "deposit" ? (
                 <div className="tnum flex justify-between gap-4 py-3">
-                  <dt className="text-[var(--ink-muted)]">Due now (deposit)</dt>
+                  <dt className="text-[var(--ink-muted)]">Deposit to pay now</dt>
                   <dd className="font-medium">{amount}</dd>
                 </div>
               ) : null}
@@ -238,38 +229,18 @@ export default async function CheckoutPage({
 
             {extras.includes.length ? (
               <>
-                <p className="mt-6 text-sm font-semibold text-[var(--ink-faint)]">
-                  What&rsquo;s included
-                </p>
-                <ul className="mt-3 space-y-2">
+                <h3 className="mt-7 text-lg">What&rsquo;s included</h3>
+                <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed text-[var(--ink-muted)] marker:text-forest-500">
                   {extras.includes.slice(0, 8).map((item) => (
-                    <li key={item} className="flex gap-2.5 text-sm text-[var(--ink-muted)]">
-                      <Check className="mt-0.5 size-4 shrink-0 text-forest-600" />
-                      {item}
-                    </li>
+                    <li key={item}>{item}</li>
                   ))}
                 </ul>
               </>
             ) : null}
+            </div>
           </aside>
         </div>
       </Container>
     </PageShell>
-  );
-}
-
-function Step({ n, label, current = false }: { n: number; label: string; current?: boolean }) {
-  return (
-    <li className="flex items-center gap-2.5">
-      <span
-        className={cn(
-          "grid size-8 place-items-center rounded-full text-sm font-semibold",
-          current ? "bg-forest-800 text-bone-50" : "bg-[var(--paper-sunken)] text-[var(--ink-muted)]",
-        )}
-      >
-        {n}
-      </span>
-      <span className={current ? "font-semibold" : "text-[var(--ink-muted)]"}>{label}</span>
-    </li>
   );
 }

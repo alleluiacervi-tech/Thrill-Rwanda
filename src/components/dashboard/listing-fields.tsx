@@ -19,7 +19,7 @@ export const fieldCls =
   "w-full rounded-[var(--radius-inset)] border border-[var(--line-strong)] bg-[var(--paper-raised)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[#9a9a9a] outline-none transition-colors focus-visible:border-lake-600";
 
 const labelCls =
-  "flex flex-col gap-1.5 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]";
+  "flex flex-col gap-1.5 text-sm font-semibold";
 
 export function Labelled({
   label,
@@ -39,12 +39,12 @@ export function Labelled({
       {label}
       {children}
       {hint && !error ? (
-        <span className="font-normal normal-case tracking-normal text-[var(--ink-faint)]">
+        <span className="text-xs font-normal normal-case tracking-normal text-[var(--ink-faint)]">
           {hint}
         </span>
       ) : null}
       {error ? (
-        <span className="font-medium normal-case tracking-normal text-red-700">
+        <span className="text-xs font-medium normal-case tracking-normal text-red-700">
           {error}
         </span>
       ) : null}

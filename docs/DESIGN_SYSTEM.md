@@ -67,3 +67,18 @@ These are what make the brand recognisably Rwandan. Keep them consistent.
 - **Imigongo band** (`.imigongo-band`). A 12px strip of gold peaks on green, used as a seam between major bands. Today it appears only between the footer's welcome and its directory.
 - **Flag ribbon** (`.flag-ribbon`). A 4px strip in sky blue, sun gold and green, in the flag's proportions. It sits at the top of every public and auth page and closes the footer.
 - **Murakaza neza.** The footer opens with the Kinyarwanda welcome. Mark any Kinyarwanda text with `lang="rw"`.
+
+## My account and checkout
+
+Travellers stay in the public site's language after they sign in: white page, photographs, light headings, hairlines.
+The grey working surface and boxed panels are for the desk and providers.
+
+- `DashboardShell traveller` turns that on. Shared screens (notifications, the hire agreement) pick up the larger
+  heading through `[data-traveller]` in `globals.css`.
+- The parts are in `src/components/dashboard/account-ui.tsx`: `AccountHead`, `AccountSection`, `Facts`, `BookingRows`,
+  `RequestRows`, `AccountEmpty`, `SubjectPhoto`.
+- Never show a code. A request is named by `requestTitle()`, a status by `requestProgress()` or `BOOKING_NOTE`, and a
+  support topic by `SUPPORT_TOPICS`.
+- One filled box per page, and it holds the thing to act on: the payment, the quote to accept, the order summary.
+- `airportCity()` returns the city travellers say (Brussels), not the town the airport stands in (Zaventem). Add to
+  `CITY` in `src/lib/flight-geography.ts` when a name looks wrong.

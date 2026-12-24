@@ -3,14 +3,13 @@
 import * as React from "react";
 import { useActionState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, Building2, CreditCard, Lock, Phone } from "lucide-react";
+import { AlertTriangle, Phone } from "lucide-react";
 import { confirmBooking, leaveCheckout, type ConfirmState } from "@/app/actions/checkout";
 import { DocumentUpload, type UploadedDocument } from "@/components/booking/document-upload";
 import { ProcessingOverlay } from "@/components/booking/processing-overlay";
 import { SignaturePad } from "@/components/booking/signature-pad";
 import { Labelled, fieldCls } from "@/components/dashboard/listing-fields";
 import { Button } from "@/components/ui/button";
-import { PaymentLogos, type PaymentMark } from "@/components/ui/payment-logos";
 import { useSite } from "@/components/layout/site-context";
 
 const initial: ConfirmState = { status: "idle" };
@@ -18,28 +17,22 @@ const initial: ConfirmState = { status: "idle" };
 /** How this booking is paid: online now, by phone (gateway off), or at the hotel. */
 export type CheckoutMode = "online" | "phone" | "property";
 
-const METHOD_COPY: Record<
-  CheckoutMode,
-  { title: string; logos?: PaymentMark[]; chips: string[]; note: string }
-> = {
+const METHOD_COPY: Record<CheckoutMode, { title: string; note: string }> = {
   online: {
-    title: "Online checkout",
-    chips: [],
-    note: "Review the exact amount and available methods at secure checkout.",
+    title: "You pay online",
+    note: "The next page shows the exact amount and the ways to pay. Nothing is charged until you pay there.",
   },
   phone: {
-    title: "Pay by phone or WhatsApp",
-    chips: [],
-    note: "Contact the desk at {phone} for approved payment instructions.",
+    title: "You pay through the desk",
+    note: "Confirm first, then call or WhatsApp {phone} and we'll give you payment instructions. Nothing is charged on this page.",
   },
   property: {
-    title: "Pay at the property",
-    chips: ["On arrival"],
-    note: "Nothing is paid online for a hotel stay. The property confirms your room, and you settle with them when you arrive.",
+    title: "You pay at the hotel",
+    note: "Nothing is paid online for a hotel stay. The hotel confirms your room and you pay when you arrive.",
   },
 };
 
-/** Step two: how to pay, the agreement for car hire, the terms, then confirm. */
+/** How they will pay, the agreement for car hire, the terms, then confirm. */
 export function CheckoutForm({
   reference,
   buttonLabel,
@@ -51,7 +44,7 @@ export function CheckoutForm({
   documentNotice,
 }: {
   reference: string;
-  /** e.g. "Confirm booking · Ksh 144,000" */
+  /** e.g. "Confirm and pay $534 deposit" */
   buttonLabel: string;
   mode: CheckoutMode;
   /** Deposit wording, shown under the button when only part is charged now. */
@@ -104,45 +97,22 @@ export function CheckoutForm({
   const copy = { ...METHOD_COPY[mode], note: METHOD_COPY[mode].note.replace("{phone}", site.contact.phone) };
 
   return (
-    <div className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6 sm:p-8">
+    <div className="min-w-0">
       {pending || leaving ? <ProcessingOverlay /> : null}
-      <h2 className="text-2xl">{mode === "property" ? "How you pay" : "Choose a payment method"}</h2>
+      <section className="border-t border-[var(--line-strong)] pt-6">
+        <h2 className="text-2xl sm:text-[1.75rem]">{copy.title}</h2>
+        <p className="mt-3 max-w-prose leading-relaxed text-[var(--ink-muted)]">{copy.note}</p>
+      </section>
 
-      <label className="mt-6 flex cursor-pointer items-start gap-4 rounded-[var(--radius-inset)] border-2 border-forest-800 bg-forest-100/40 p-5">
-        <input type="radio" name="method" defaultChecked className="mt-1 size-4 shrink-0 accent-forest-800" />
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2 font-medium">
-            {mode === "property" ? <Building2 className="size-4 text-forest-700" /> : null}
-            {copy.title}
-          </span>
-          <span className="mt-3 flex flex-wrap items-center gap-2">
-            {copy.logos ? <PaymentLogos marks={copy.logos} /> : null}
-            {copy.chips.map((m) => (
-              <span
-                key={m}
-                className="rounded-[var(--radius-inset)] border border-[var(--line-strong)] bg-[var(--paper-raised)] px-2 py-1 text-2xs font-semibold"
-              >
-                {m}
-              </span>
-            ))}
-          </span>
-        </span>
-      </label>
-
-      <p className="mt-3 flex items-start gap-2 text-2xs leading-relaxed text-[var(--ink-muted)]">
-        <Lock className="mt-px size-3.5 shrink-0 text-forest-700" />
-        {copy.note}
-      </p>
-
-      <form id="checkout" onSubmit={onSubmit} className="mt-6 space-y-5">
+      <form id="checkout" onSubmit={onSubmit} className="mt-12 space-y-12">
         <input type="hidden" name="reference" value={reference} />
 
         {documents.length ? (
-          <section className="space-y-3">
+          <section className="space-y-4 border-t border-[var(--line-strong)] pt-6">
             <div>
-              <h3 className="text-lg">Your documents</h3>
-              <p className="mt-1 text-2xs leading-relaxed text-[var(--ink-muted)]">
-                {documentNotice ?? "Contact the desk to confirm the approved collection purpose and retention before uploading. Collection may be unavailable pending approval."}
+              <h2 className="text-2xl sm:text-[1.75rem]">Your documents</h2>
+              <p className="mt-3 max-w-prose leading-relaxed text-[var(--ink-muted)]">
+                {documentNotice ?? "Before you upload anything, ask the desk why we need it and how long we keep it. Uploads may not be open yet."}
               </p>
             </div>
             {documents.map((d) => (
@@ -167,10 +137,10 @@ export function CheckoutForm({
         ) : null}
 
         {agreement ? (
-          <section className="space-y-4">
+          <section className="space-y-4 border-t border-[var(--line-strong)] pt-6">
             <div>
-              <h3 className="text-lg">Car hire agreement</h3>
-              <p className="mt-1 text-2xs leading-relaxed text-[var(--ink-muted)]">
+              <h2 className="text-2xl sm:text-[1.75rem]">Car hire agreement</h2>
+              <p className="mt-3 max-w-prose leading-relaxed text-[var(--ink-muted)]">
                 Filled in with your details and this vehicle. Read it to the end, then sign below.
               </p>
             </div>
@@ -193,39 +163,41 @@ export function CheckoutForm({
           </section>
         ) : null}
 
-        <label className="flex items-start gap-3 rounded-[var(--radius-inset)] border border-[var(--line-strong)] p-4 text-sm leading-relaxed">
-          <input type="checkbox" name="termsAccepted" required className="mt-1 size-4 shrink-0 accent-forest-800" />
+        <section className="border-t border-[var(--line-strong)] pt-6">
+        <h2 className="text-2xl sm:text-[1.75rem]">Terms</h2>
+        <label className="mt-4 flex items-start gap-3.5 leading-relaxed">
+          <input type="checkbox" name="termsAccepted" required className="mt-1 size-5 shrink-0 accent-forest-800" />
           <span>
             I have read and agree to the{" "}
-            <Link href="/legal/terms" target="_blank" className="link-draw text-clay-700">
+            <Link href="/legal/terms" target="_blank" className="font-medium underline underline-offset-4 hover:no-underline">
               Terms and Conditions
             </Link>{" "}
             and the{" "}
-            <Link href="/legal/cancellation" target="_blank" className="link-draw text-clay-700">
+            <Link href="/legal/cancellation" target="_blank" className="font-medium underline underline-offset-4 hover:no-underline">
               Cancellation Policy
             </Link>{" "}
             of {site.name}.
           </span>
         </label>
+        </section>
 
         {state.status === "error" ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-[var(--radius-inset)] border border-red-200 bg-red-50 p-3 text-2xs leading-relaxed text-red-900"
+            className="flex items-start gap-2.5 border-l-4 border-red-700 bg-red-50 p-4 text-sm leading-relaxed text-red-900"
           >
-            <AlertTriangle className="mt-px size-3.5 shrink-0" />
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
             <span>{state.message}</span>
           </p>
         ) : null}
       </form>
 
-      <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row">
+      <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">
         {/* Its own form: going back must not need the terms ticked. */}
         <form action={leaveCheckout}>
           <input type="hidden" name="reference" value={reference} />
           <Button type="submit" variant="outline" size="lg" className="w-full" disabled={pending || leaving}>
-            <ArrowLeft className="size-4" />
-            Back
+            Change details
           </Button>
         </form>
         {blocked ? (
@@ -242,18 +214,17 @@ export function CheckoutForm({
             className="sm:flex-1"
             disabled={pending || leaving || !read || !hasInk || !documentsDone}
           >
-            <CreditCard className="size-4" />
             {pending || leaving ? (mode === "online" ? "Preparing payment…" : "Confirming…") : buttonLabel}
           </Button>
         )}
       </div>
 
       {!documentsDone ? (
-        <p className="mt-4 text-2xs font-medium text-clay-800">Upload your documents above to confirm.</p>
+        <p className="mt-4 text-sm font-semibold">Upload your documents above to confirm.</p>
       ) : null}
-      {note ? <p className="mt-4 text-2xs text-[var(--ink-muted)]">{note}</p> : null}
-      <p className="mt-2 text-2xs leading-relaxed text-[var(--ink-faint)]">
-        Back releases the dates you&rsquo;re holding so you can change your details.
+      {note ? <p className="mt-5 text-sm text-[var(--ink-muted)]">{note}</p> : null}
+      <p className="mt-1 text-sm leading-relaxed text-[var(--ink-muted)]">
+        Changing your details lets go of the dates you&rsquo;re holding, so you&rsquo;ll choose them again.
       </p>
     </div>
   );

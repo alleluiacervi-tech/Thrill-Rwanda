@@ -18,7 +18,7 @@ export default function Page() {
           Do you run a lodge, a vehicle, a trip or a workshop in Rwanda? Tell us what you offer and we will talk about sending
           travellers your way.
         </p>
-        <Button href="/provider/apply" variant="accent" size="lg" className="mt-8 self-start">Tell us about your business</Button>
+        <Button href="/contact?subject=Provider%20application" variant="accent" size="lg" className="mt-8 self-start">Tell us about your business</Button>
       </Half>
       <Answers
         title="How it works"
