@@ -30,7 +30,7 @@ export function CurrencyNote({
   if (!ready || !currency || !rates || currency === charge) return null;
   const name = names?.of(currency);
   return (
-    <p className={cn("text-xs leading-relaxed opacity-80", className)}>
+    <p className={cn("text-xs leading-relaxed", className)}>
       Prices shown in {currency}
       {name ? ` (${name})` : ""} at today&apos;s rate.{" "}
       {atCheckout ? `You pay the exact amount in ${charge} at checkout.` : `The price itself is in ${charge}.`}

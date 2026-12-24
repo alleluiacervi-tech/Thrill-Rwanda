@@ -35,12 +35,12 @@ export const journeyImages = {
   privateLuxury: "/media/photos/helicopter-safari.jpg",
   // Hills and the lake at dusk. There is no owned photograph of a lodge interior.
   lodge: "/media/photos/lake-kivu-dusk.jpg",
-  honeymoon: "/media/photos/lake-kivu-islands.jpeg",
-  cityTour: "/media/photos/kigali-city-centre-aerial.png",
+  honeymoon: "/media/photos/film-kivu-boat.jpg",
+  cityTour: "/media/photos/film-kigali-roundabout.jpg",
   cityCentre: "/media/photos/kigali-convention-centre-day.jpg",
   safari: "/media/photos/silverback-bamboo.jpg",
   flights: "/media/photos/rwandair-takeoff.jpg",
-  weddings: "/media/photos/lake-kivu-dusk.jpg",
+  weddings: "/media/photos/film-sabyinyo-tea.jpg",
   groups: "/media/photos/volcanoes-trek.jpeg",
   // Intore dancers at Nyanza: the campaign is the cultural side of what we sell.
   tembera: "/media/photos/intore-dancers.jpg",
@@ -134,7 +134,7 @@ export const collections: Collection[] = [
     lede: "Lake Kivu at dusk, a lodge above the forest, a morning with the gorillas. We plan the days after the wedding so the two of you only have to arrive.",
     image: journeyImages.honeymoon,
     imagePosition: "center 55%",
-    arrangesImage: { src: "/media/photos/film-kivu-boat.jpg", alt: "A boat on Lake Kivu" },
+    arrangesImage: { src: "/media/photos/lake-kivu-islands.jpeg", alt: "Islands on Lake Kivu" },
     arranges: [
       { title: "Stays with a view", body: "Lakeshore rooms and forest lodges, requested for your dates and confirmed in writing." },
       { title: "Dinners for two", body: "Private tables and small celebrations arranged with the lodge." },

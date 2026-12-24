@@ -51,7 +51,7 @@ export default async function NationalParksPage() {
         title="Rwanda's national parks"
         lede="Gorillas on the volcanoes, the Big Five on the savannah, chimpanzees in an old rainforest, and a quiet forest few visitors see."
         crumbs={[{ label: "Experiences", href: "/experiences" }, { label: "National parks" }]}
-        image="/media/photos/virunga-volcano.jpg"
+        image="/media/photos/akagera-giraffe.jpg"
         imagePosition="center 40%"
       >
         <PageActions onDark className="mt-8" />
