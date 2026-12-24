@@ -24,18 +24,24 @@ export function tourQuestions(text: string | null): { question: string; answer: 
 }
 
 /**
- * The itinerary, one day per line. "Day 3:" in front is dropped, since the page
- * numbers the days, and a short first sentence becomes the day's heading.
+ * The itinerary, one entry per line. "Day 3:" or "Day 2-3:" in front becomes the
+ * label, a line without one follows the day before it, and a short first
+ * sentence becomes the heading.
  */
-export function tourDays(itinerary: string): { day: number; title: string | null; body: string }[] {
+export function tourDays(itinerary: string): { day: string; title: string | null; body: string }[] {
+  let last = 0;
   return itinerary
     .split(/\n+/)
     .map((line) => line.trim())
     .filter(Boolean)
-    .map((line, i) => {
-      const text = line.replace(/^day\s*\d+\s*[:.\-–]\s*/i, "");
+    .map((line) => {
+      const [prefix = "", from, to] = /^days?\s*(\d+)(?:\s*(?:-|–|to|and|&)\s*(?:day\s*)?(\d+)(?=\s*[:.\-–]))?\s*[:.\-–]\s*/i.exec(line) ?? [];
+      const start = from ? Number(from) : last + 1;
+      last = to ? Number(to) : start;
+      const day = last > start ? `${start}–${last}` : String(start);
+      const text = line.slice(prefix.length);
       const clean = text.charAt(0).toUpperCase() + text.slice(1);
       const [, first, rest] = /^([^.]{3,80})\.\s+(\S[\s\S]*)$/.exec(clean) ?? [];
-      return first && rest ? { day: i + 1, title: first, body: rest } : { day: i + 1, title: null, body: clean };
+      return first && rest ? { day, title: first, body: rest } : { day, title: null, body: clean };
     });
 }

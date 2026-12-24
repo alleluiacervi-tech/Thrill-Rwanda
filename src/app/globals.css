@@ -339,6 +339,10 @@
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
+  /* A heading set in the body font is drawn at the size it asks for. */
+  :is(h1, h2, h3, h4).font-sans {
+    font-size-adjust: none;
+  }
   .dash-surface :is(h1, h2, h3, h4, .font-display) {
     font-size-adjust: none;
     font-weight: 600;

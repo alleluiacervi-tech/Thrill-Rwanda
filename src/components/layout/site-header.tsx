@@ -124,6 +124,7 @@ export function SiteHeader({ overHero = false, menus: allMenus }: { overHero?: b
 
   /* ----- the wide menus: hover intent for a mouse, a button for everyone else ----- */
   const timer = React.useRef(0);
+  const header = React.useRef<HTMLElement>(null);
   const later = (next: MenuKey | null, delay: number) => {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setMenu(next), delay);
@@ -143,8 +144,16 @@ export function SiteHeader({ overHero = false, menus: allMenus }: { overHero?: b
       }
       closeNow();
     };
+    // A finger has no pointer-leave: tapping the page closes the menu.
+    const onPointer = (e: PointerEvent) => {
+      if (!header.current?.contains(e.target as Node)) closeNow();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+    };
   }, [menu, closeNow]);
 
   const tucked = hidden && !open && !menu;
@@ -160,6 +169,7 @@ export function SiteHeader({ overHero = false, menus: allMenus }: { overHero?: b
       />
 
       <header
+        ref={header}
         onPointerLeave={(e) => e.pointerType === "mouse" && later(null, 180)}
         onBlur={(e) => {
           if (menu && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) closeNow();

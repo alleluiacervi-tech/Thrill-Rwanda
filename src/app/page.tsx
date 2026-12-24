@@ -500,10 +500,10 @@ const PLACES: OpeningPlace[] = [
  * as words, because the section above has just shown the places.
  */
 const WAYS = [
-  { name: "Private and luxury", line: "Your own guide and vehicle, and days that move at your pace.", href: "/experiences/private-luxury", image: journeyImages.privateLuxury, frame: "lg:col-span-7", ratio: "aspect-[4/3] lg:aspect-[7/5]", sizes: "(min-width: 1024px) 58vw, 100vw" },
-  { name: "Honeymoons", line: "A lake, a private boat and no early alarm.", href: "/experiences/honeymoon", image: journeyImages.honeymoon, frame: "lg:col-span-4 lg:col-start-9 lg:mt-48", ratio: "aspect-[4/5]", sizes: "(min-width: 1024px) 34vw, 100vw" },
-  { name: "Rwandan culture", line: "Intore dance, the King's Palace and the work of weavers.", href: "/destinations/nyanza", image: "/media/photos/film-basket-weaver.jpg", frame: "lg:col-span-4 lg:col-start-2 lg:-mt-24", ratio: "aspect-[4/5]", sizes: "(min-width: 1024px) 34vw, 100vw" },
-  { name: "Kigali in a day", line: "The memorial, the markets and the view from the ridges.", href: "/experiences/kigali-city-tour", image: journeyImages.cityTour, frame: "lg:col-span-6 lg:col-start-7 lg:mt-20", ratio: "aspect-[4/3]", sizes: "(min-width: 1024px) 50vw, 100vw" },
+  { name: "Private and luxury", line: "Your own guide and vehicle, and days that move at your pace.", href: "/experiences/private-luxury", image: journeyImages.privateLuxury, frame: "md:col-span-7", ratio: "aspect-[4/3] lg:aspect-[7/5]", sizes: "(min-width: 768px) 58vw, 100vw" },
+  { name: "Honeymoons", line: "A lake, a private boat and no early alarm.", href: "/experiences/honeymoon", image: journeyImages.honeymoon, frame: "md:col-span-4 md:col-start-9 md:mt-48", ratio: "aspect-[4/5]", sizes: "(min-width: 768px) 34vw, 100vw" },
+  { name: "Rwandan culture", line: "Intore dance, the King's Palace and the work of weavers.", href: "/destinations/nyanza", image: "/media/photos/film-basket-weaver.jpg", frame: "md:col-span-4 md:col-start-2 md:-mt-24", ratio: "aspect-[4/5]", sizes: "(min-width: 768px) 34vw, 100vw" },
+  { name: "Kigali in a day", line: "The memorial, the markets and the view from the ridges.", href: "/experiences/kigali-city-tour", image: journeyImages.cityTour, frame: "md:col-span-6 md:col-start-7 md:mt-20", ratio: "aspect-[4/3]", sizes: "(min-width: 768px) 50vw, 100vw" },
 ];
 
 const SIGHTS = [
@@ -520,7 +520,7 @@ function Experiences() {
         <h2 id="ways-title" className="max-w-[14ch] text-[clamp(2.75rem,1.6rem+4.2vw,5.5rem)] leading-[0.98]">
           Ways to see it
         </h2>
-        <ul className="mt-12 grid gap-x-6 gap-y-14 sm:mt-16 lg:grid-cols-12 lg:gap-x-10">
+        <ul className="mt-12 grid gap-x-6 gap-y-14 sm:mt-16 md:grid-cols-12 lg:gap-x-10">
           {WAYS.map((way) => (
             <li key={way.href} className={cn("group relative", way.frame)}>
               <div className={cn("photo-open relative overflow-hidden bg-bone-200", way.ratio)}>

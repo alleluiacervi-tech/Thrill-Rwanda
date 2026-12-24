@@ -15,8 +15,11 @@ import { fact as registryFact, factDate, factValue } from "@/lib/facts";
 import type { Park } from "@/lib/national-parks";
 import { parkOffer, requestHref } from "@/lib/page-offer";
 import { destinationCards } from "@/lib/places";
+import { getPublications } from "@/lib/publication";
+import { publicListings } from "@/lib/public-listings";
 import { RELIEF_MAP } from "@/lib/rwanda-journey";
 import { site } from "@/lib/site";
+import { stayLink } from "@/lib/stays";
 import { groupTourVersions } from "@/lib/tour-versions";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +28,7 @@ import { cn } from "@/lib/utils";
  * there in its own photographs, the longer story, the figures with their
  * source, the trips that go, where people sleep, and where to go next.
  */
-export function DestinationPage({
+export async function DestinationPage({
   place,
   path,
   crumbs,
@@ -42,6 +45,8 @@ export function DestinationPage({
   const trips = groupTourVersions(all);
   const short = place.name.replace(" National Park", "");
   const now = new Date();
+  const [publications, listings] = await Promise.all([getPublications(), publicListings()]);
+  const stay = publications.STAY === "HIDDEN" ? null : stayLink({ href: "/hotels", label: "" }, listings.stays).href;
   // Fees and figures come from the facts registry. One past its review date is not shown.
   const fees = (place.fees ?? []).flatMap((fee) => {
     const found = registryFact(fee.key, now);
@@ -136,7 +141,7 @@ export function DestinationPage({
           />
           {trips.length ? (
             <div className="mt-12 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-              {trips.slice(0, 6).map((tour) => (
+              {trips.map((tour) => (
                 <TourCard key={tour.slug} tour={tour} versions={tour.versions} />
               ))}
             </div>
@@ -156,8 +161,13 @@ export function DestinationPage({
                 title: "Where you sleep",
                 body: (
                   <>
-                    {place.stay}{" "}
-                    <Link href="/hotels" className="underline underline-offset-4">Ask us to find a room</Link>.
+                    {place.stay}
+                    {stay ? (
+                      <>
+                        {" "}
+                        <Link href={stay} className="underline underline-offset-4">Ask us to find a room</Link>.
+                      </>
+                    ) : null}
                   </>
                 ),
               }]
@@ -211,14 +221,14 @@ function ThingsToDo({ items, chapters }: { items: Park["doing"]; chapters: Park[
   return (
     <section className="py-20 sm:py-32">
       {items.length ? (
-        <Container wide className="grid gap-x-6 gap-y-14 lg:grid-cols-12 lg:gap-x-10">
+        <Container wide className="grid gap-x-6 gap-y-14 md:grid-cols-12 lg:gap-x-10">
           {items.map((item, i) => (
             <figure
               key={item.title}
               className={cn(
-                i === 0 && (items.length === 1 ? "lg:col-span-12" : "lg:col-span-7"),
-                i === 1 && "lg:col-span-5 lg:mt-40",
-                i === 2 && "lg:col-span-6 lg:col-start-2 lg:-mt-24",
+                i === 0 && (items.length === 1 ? "md:col-span-12" : "md:col-span-7"),
+                i === 1 && "md:col-span-5 md:mt-40",
+                i === 2 && "md:col-span-6 md:col-start-2 md:-mt-24",
               )}
             >
               <div className={cn("photo-open relative overflow-hidden bg-bone-200", items.length === 1 ? "aspect-[4/3] sm:aspect-[21/9]" : i === 1 ? "aspect-[4/5]" : "aspect-[4/3]")}>
@@ -226,7 +236,7 @@ function ThingsToDo({ items, chapters }: { items: Park["doing"]; chapters: Park[
                   src={item.image}
                   alt={item.alt}
                   fill
-                  sizes={items.length === 1 ? "100vw" : "(min-width: 1024px) 55vw, 100vw"}
+                  sizes={items.length === 1 ? "100vw" : "(min-width: 768px) 55vw, 100vw"}
                   className="object-cover"
                   style={item.position ? { objectPosition: item.position } : undefined}
                 />

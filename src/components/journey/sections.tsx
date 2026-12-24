@@ -331,7 +331,7 @@ export function RequestSection({
               <li key={step} className="grid grid-cols-[2rem_minmax(0,1fr)] border-b border-[var(--line-strong)] py-4">
                 <span aria-hidden className="tnum font-display text-xl font-light text-[var(--ink-muted)]">{i + 1}</span>
                 <div>
-                  <h3 className="text-[1.0625rem] font-semibold leading-snug [font-family:var(--font-sans)]">{step}</h3>
+                  <h3 className="text-[1.0625rem] font-semibold font-sans leading-snug">{step}</h3>
                   <p className="mt-1 text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">{body}</p>
                 </div>
               </li>

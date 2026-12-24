@@ -65,8 +65,8 @@ export function TemberaTrips({ trips, bookable }: { trips: TemberaTrip[]; bookab
                       <Plus className="size-4 transition-transform duration-300 group-open:rotate-45" aria-hidden />
                     </summary>
                     <ol className="space-y-3 pb-5 text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">
-                      {days.map((d) => (
-                        <li key={d.day} className="grid grid-cols-[1.75rem_minmax(0,1fr)]">
+                      {days.map((d, i) => (
+                        <li key={i} className="grid grid-cols-[2.5rem_minmax(0,1fr)]">
                           <span className="font-display text-xl leading-tight text-[#6b2a16]">{d.day}</span>
                           <span>{d.title ? `${d.title}. ` : ""}{d.body}</span>
                         </li>

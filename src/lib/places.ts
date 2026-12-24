@@ -190,9 +190,9 @@ export const places: Place[] = [
 
 export const placePath = (place: Pick<Place, "id">) => `${DESTINATIONS_PATH}/${place.id}`;
 
-/** Trips that name the place in their title, destination, activities or day-by-day plan. */
+/** Trips filed under the place, or that name it in their title, destination, activities or day-by-day plan. */
 export function tripsToPlace<T extends Pick<CatalogueTour, "name" | "destination" | "activities" | "itinerary">>(place: Place, trips: T[]) {
-  return trips.filter((trip) => place.trips.test([trip.name, trip.destination, ...trip.activities, trip.itinerary].join("\n")));
+  return trips.filter((trip) => trip.destination === place.name || place.trips.test([trip.name, trip.destination, ...trip.activities, trip.itinerary].join("\n")));
 }
 
 /** Every place, in the order most trips take them: what the menu, the homepage and /destinations list. */
