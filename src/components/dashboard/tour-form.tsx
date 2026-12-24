@@ -33,6 +33,7 @@ export type TourInitial = {
   enquiryOnly: boolean;
   fixedDepartures: boolean;
   itinerary: string; suitability: string; inclusions: string[]; exclusions: string[];
+  accommodation: string | null; transport: string | null; requirements: string | null; questions: string | null;
   id: string;
   name: string;
   destination: string;
@@ -421,6 +422,32 @@ export function TourForm({
         <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
           Changing a trip after it is approved removes the approval until an administrator approves it again.
         </p>
+      </fieldset>
+
+      <fieldset className="space-y-4 rounded-[var(--radius-card)] border border-[var(--line)] p-4">
+        <legend className="px-1 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+          More for the trip page (optional)
+        </legend>
+        {(
+          [
+            ["accommodation", "Where guests sleep", "Two nights in a lodge near Kinigi, twin or double rooms, own bathroom."],
+            ["transport", "Vehicle and driving", "A private 4x4 with a pop-up roof. The longest drive is three hours."],
+            ["requirements", "What to bring and have ready", "Passport or national ID, walking boots, a light waterproof."],
+            ["questions", "Questions and answers (one per line)", "Can we arrive the day before? Yes, we book the extra night for you."],
+          ] as const
+        ).map(([name, label, placeholder]) => (
+          <Labelled key={name} label={label} error={errors[name]}>
+            <textarea
+              name={name}
+              rows={3}
+              maxLength={3000}
+              placeholder={placeholder}
+              defaultValue={existing?.[name] ?? ""}
+              className={cn(fieldCls, "resize-y leading-relaxed")}
+            />
+          </Labelled>
+        ))}
+        <p className="text-xs leading-relaxed text-[var(--ink-muted)]">Write only what is agreed with the supplier. A blank box leaves its section off the page.</p>
       </fieldset>
 
       <Labelled

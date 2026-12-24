@@ -1,4 +1,5 @@
 "use server";
+import { tourDetails } from "@/lib/tour-details";
 import { TEMBERA_SINGLE_PRICE } from "@/lib/tembera";
 import { temberaRefusal } from "@/lib/tembera-guard";
 
@@ -238,6 +239,7 @@ export async function updateTour(
           suitability: String(formData.get("suitability") ?? "").trim().slice(0,3000),
           inclusions: toList(formData.get("inclusions")),
           exclusions: toList(formData.get("exclusions")),
+          ...tourDetails(formData),
           parks: tourParks(formData),
           offerApproval: null,
           isPublished: false,

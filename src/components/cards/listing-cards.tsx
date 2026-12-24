@@ -112,6 +112,35 @@ export function TourLead({ tour, className }: { tour: CatalogueTour; className?:
   );
 }
 
+/** One trip across the whole page, to open a list: photograph on one side, the case for it on the other. */
+export function TourSpread({ tour, versions = [], className }: { tour: CatalogueTour; versions?: CatalogueTour[]; className?: string }) {
+  return (
+    <article className={cn("group relative grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-16", className)}>
+      <div className="relative aspect-[4/3] overflow-hidden bg-bone-200 lg:aspect-[7/5]">
+        {tour.image ? <Image src={tour.image} alt={`${tour.name} in ${tour.destination}`} fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-[1.03]" /> : null}
+      </div>
+      <div>
+        <h3 className="text-[clamp(2.25rem,1.6rem+2.2vw,3.75rem)] leading-[1]">
+          <Link href={`/tours/${tour.slug}`} className="underline-offset-[0.16em] after:absolute after:inset-0 group-hover:underline focus-visible:outline-none focus-visible:underline">
+            {tour.name}
+          </Link>
+        </h3>
+        <p className="mt-5 max-w-lg text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">{tour.summary}</p>
+        <dl className="mt-8 grid max-w-lg grid-cols-2 gap-x-8 border-t border-[var(--line-strong)] pt-5">
+          <div>
+            <dt className="text-sm text-[var(--ink-muted)]">Length</dt>
+            <dd className="mt-1 font-semibold">{daysOf(tour)}</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-[var(--ink-muted)]">{versions.length > 1 ? `In ${versions.length} styles, from` : "From, per person"}</dt>
+            <dd className="mt-1 font-semibold"><TourFrom tour={tour} /></dd>
+          </div>
+        </dl>
+      </div>
+    </article>
+  );
+}
+
 /** A trip as one line of a list: photograph on the left, what it holds and costs on the right. */
 export function TourRow({ tour }: { tour: CatalogueTour }) {
   return (

@@ -1,5 +1,6 @@
 "use server";
 
+import { tourDetails } from "@/lib/tour-details";
 import { revalidatePath } from "next/cache";
 import { refreshPublicCatalogue } from "@/lib/catalogue";
 import { z } from "zod";
@@ -226,6 +227,7 @@ export async function createTour(
           suitability: String(formData.get("suitability") ?? "").trim().slice(0,3000),
           inclusions: toList(formData.get("inclusions")),
           exclusions: toList(formData.get("exclusions")),
+          ...tourDetails(formData),
           parks: tourParks(formData),
           offerApproval: null,
           isPublished: false,

@@ -7,7 +7,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { paginateList } from "@/lib/pagination";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { FilterBar } from "@/components/search/filter-bar";
-import { TourCard } from "@/components/cards/listing-cards";
+import { TourCard, TourSpread } from "@/components/cards/listing-cards";
 import { groupTourVersions } from "@/lib/tour-versions";
 import { SavedTripsStrip } from "@/components/booking/saved-trips-strip";
 import { CurrencyNote } from "@/components/currency/currency-note";
@@ -15,7 +15,8 @@ import { ResidencySwitch } from "@/components/booking/residency-price";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { listTours, type CatalogueTour } from "@/lib/catalogue";
-import { destinations } from "@/lib/content";
+import { destinationCards, tripsTo } from "@/lib/places";
+import { parks } from "@/lib/national-parks";
 import { JOURNEY_LABELS, TOUR_COLLECTIONS } from "@/lib/journey-requests";
 import { canonicalPath, robotsForCount } from "@/lib/search-visibility";
 import { withSharing } from "@/lib/seo";
@@ -45,6 +46,9 @@ const sorts = [
   { value: "duration", label: "Duration" },
 ];
 
+/** Every place, by the full name the search and old links use. */
+const PLACE_IDS = new Map(destinationCards.map((d) => [parks.find((p) => p.id === d.id)?.name ?? d.name, d.id]));
+
 const filterGroups = [
   {
     key: "collection",
@@ -54,7 +58,7 @@ const filterGroups = [
   {
     key: "destination",
     label: "Destination",
-    options: destinations.map((d) => ({ value: d.name, label: d.name })),
+    options: [...PLACE_IDS.keys()].map((name) => ({ value: name, label: name })),
   },
   {
     key: "duration",
@@ -91,7 +95,10 @@ function applyFilters(list: CatalogueTour[], sp: Record<string, string>) {
   }
 
   if (sp.destination) {
-    out = out.filter((t) => t.destination === sp.destination);
+    // A trip counts for every place it visits, not only the one it is filed under.
+    const id = PLACE_IDS.get(sp.destination);
+    const there = new Set(id ? tripsTo(id, out).map((t) => t.slug) : []);
+    out = out.filter((t) => t.destination === sp.destination || there.has(t.slug));
   }
 
   if (sp.collection) {
@@ -144,7 +151,12 @@ export default async function ToursPage({
   const catalogue = await listTours();
   // Comfort and Premium of one trip share a card (src/lib/tour-versions.ts).
   const all = groupTourVersions(applyFilters(catalogue, sp));
-  const { page, items: results } = paginateList(sp, all, 12);
+  // The untouched list opens on one trip at full size: the one that crosses the most of the country.
+  const untouched = !["q", "destination", "collection", "duration", "budget", "sort", "page"].some((key) => sp[key]);
+  const lead = untouched && all.length > 3
+    ? [...all].filter((t) => t.collection !== "TEMBERA" && t.image).sort((a, b) => b.parks.length - a.parks.length || a.durationDays - b.durationDays)[0]
+    : undefined;
+  const { page, items: results } = paginateList(sp, all, 18);
 
   return (
     <PageShell overHero>
@@ -164,11 +176,11 @@ export default async function ToursPage({
           groups={filterGroups}
           sorts={sorts}
           resultCount={all.length}
-          searchLabel="Search safaris"
+          searchLabel="Search trips"
         />
       </Suspense>
 
-      <Container wide className="py-14">
+      <Container wide className="py-12 sm:py-16">
         {sp.q ? (
           <p className="mb-8 text-sm text-[var(--ink-muted)]">
             Showing results for{" "}
@@ -184,9 +196,10 @@ export default async function ToursPage({
               <CurrencyNote charge={catalogue[0]?.currency ?? "USD"} className="mr-auto text-[var(--ink-muted)]" />
               <ResidencySwitch />
             </div>
-            <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-              {results.map((tour, i) => (
-                <TourCard key={tour.slug} tour={tour} versions={tour.versions} priority={i < 3} />
+            {lead ? <TourSpread tour={lead} versions={lead.versions} className="mb-16 sm:mb-24" /> : null}
+            <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-20">
+              {results.filter((tour) => tour.slug !== lead?.slug).map((tour, i) => (
+                <TourCard key={tour.slug} tour={tour} versions={tour.versions} priority={!lead && i < 3} />
               ))}
             </div>
           </>
@@ -194,7 +207,7 @@ export default async function ToursPage({
           <EmptyState unlisted={catalogue.length === 0} />
         )}
 
-        <Pagination page={page} pathname="/tours" params={raw} label="safaris" />
+        <Pagination page={page} pathname="/tours" params={raw} label="trips" />
       </Container>
     </PageShell>
   );

@@ -2,9 +2,9 @@ import { Money } from "@/components/currency/local-price";
 import { TEMBERA_WHO } from "@/lib/tembera";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Check, Clock3, MapPin, ShieldCheck, Users, X } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 import { ListingGallery } from "@/components/ui/listing-gallery";
-import { PageShell, Breadcrumbs } from "@/components/layout/page-shell";
+import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { BookingPanel } from "@/components/booking/booking-panel";
 import { TourPriceBar } from "@/components/booking/tour-price-bar";
@@ -12,12 +12,13 @@ import { SaveShareTrip } from "@/components/booking/save-share-trip";
 import { CurrencyNote } from "@/components/currency/currency-note";
 import { TourCard } from "@/components/cards/listing-cards";
 import {
-  Badge,
   Container,
   Rating,
   SectionHead,
 } from "@/components/ui/primitives";
-import { getTour, listTours } from "@/lib/catalogue";
+import { getTour, listTours, type CatalogueTour } from "@/lib/catalogue";
+import { tourDays, tourQuestions } from "@/lib/tour-details";
+import { groupTourVersions } from "@/lib/tour-versions";
 import { upcomingDepartures } from "@/lib/departures";
 import {
   RESIDENCY_HINTS,
@@ -29,6 +30,7 @@ import { getSiteSettings } from "@/lib/settings";
 import Link from "next/link";
 import { ResidencyPrice } from "@/components/booking/residency-price";
 import { TrustStrip } from "@/components/booking/trust-strip";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { getSite } from "@/lib/settings";
@@ -74,6 +76,9 @@ export async function generateMetadata({
   });
 }
 
+const ASK_ROW = "grid gap-2 border-t border-[var(--line-strong)] py-6 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-8";
+const ASK_TERM = "font-display text-[1.5rem] leading-[1.15] text-forest-950";
+
 export default async function TourDetailPage({
   params,
 }: {
@@ -84,10 +89,15 @@ export default async function TourDetailPage({
   const tour = await getTour(slug);
   if (!tour) notFound();
 
-  const itinerary = tour.itinerary.split(/\n+/).filter(Boolean).map((body,i)=>({day:i+1,title:`Day ${i+1}`,body}));
+  const itinerary = tourDays(tour.itinerary);
+  const questions = tourQuestions(tour.questions);
   const { depositPercent } = await getSiteSettings();
   const all = await listTours();
-  const related = all.filter((t) => t.slug !== tour.slug && (!tour.series || t.series !== tour.series)).slice(0, 3);
+  // Trips that share a park or a place with this one come first. One card per trip, whatever its styles.
+  const near = (t: CatalogueTour) => t.parks.filter((id) => tour.parks.includes(id)).length + (t.destination === tour.destination ? 1 : 0);
+  const related = groupTourVersions(all.filter((t) => t.slug !== tour.slug && (!tour.series || t.series !== tour.series)))
+    .sort((a, b) => near(b) - near(a))
+    .slice(0, 3);
   // Its other lengths and styles, shortest first, Comfort before Premium.
   const siblings = tour.series
     ? all
@@ -102,6 +112,13 @@ export default async function TourDetailPage({
   // Tembera i Wacu is sold to Rwandans first: their rate until a visitor chooses another.
   const tembera = tour.collection === "TEMBERA";
   const clip = clipForTrip(tour.slug);
+  const [hero, ...photos] = tour.images;
+  const details = [
+    { title: "Where it starts", body: tour.pickupInfo },
+    { title: "Where you sleep", body: tour.accommodation },
+    { title: "Getting around", body: tour.transport },
+    { title: "Bring and have ready", body: tour.requirements },
+  ].filter((d): d is { title: string; body: string } => Boolean(d.body));
 
   /* Step 19: structured data so this page can win a rich result. */
   // Offers only in a currency the page may show (brief §2), one per residency rate.
@@ -124,7 +141,7 @@ export default async function TourDetailPage({
       itemListElement: itinerary.map((day) => ({
         "@type": "ListItem",
         position: day.day,
-        item: { "@type": "TouristAttraction", name: `Day ${day.day}`, description: day.body },
+        item: { "@type": "TouristAttraction", name: `Day ${day.day}`, description: day.title ? `${day.title}. ${day.body}` : day.body },
       })),
     },
     ...(priceShown
@@ -152,73 +169,54 @@ export default async function TourDetailPage({
   };
 
   return (
-    <PageShell offer={{ label: bookable ? "Book this trip" : "Get my price", short: bookable ? "Book trip" : "Get price", ask: tour.name }}>
+    <PageShell overHero={Boolean(hero)} offer={{ label: bookable ? "Book this trip" : "Get my price", short: bookable ? "Book trip" : "Get price", ask: tour.name }}>
       <JsonLd data={jsonLd} />
 
-      {/* ---------------------------------------------------------- Header */}
-      <Container wide className="pt-8 sm:pt-10">
-        <Breadcrumbs
-          items={[
-            { label: "Tours & Safaris", href: "/tours" },
-            { label: tour.name },
-          ]}
-          className="mb-6 text-[var(--ink-muted)]"
-        />
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0">
-            <p className="flex flex-wrap items-center gap-3 text-sm font-semibold text-[var(--ink-muted)]">
-              {tour.badge ? <Badge tone="sun">{tour.badge}</Badge> : null}
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="size-4 text-forest-700" aria-hidden />
-                {tour.destination}
-              </span>
-            </p>
-            <h1 className="mt-3 max-w-4xl text-[clamp(2.75rem,1.4rem+4.6vw,5.5rem)] leading-[0.98]">{tour.name}</h1>
-          </div>
-          <SaveShareTrip slug={tour.slug} name={tour.name} tone="light" className="shrink-0" />
+      <PageHero
+        title={tour.name}
+        lede={tour.summary}
+        crumbs={[{ label: "Trips and safaris", href: "/tours" }, { label: tour.name }]}
+        image={hero}
+      >
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <Button href="#book" variant="accent" size="lg" data-service="TRIP" data-placement="SERVICE_REQUEST">
+            {bookable ? "Book this trip" : "Get my price"}
+          </Button>
+          <SaveShareTrip slug={tour.slug} name={tour.name} tone={hero ? "media" : "light"} />
         </div>
-        <ListingGallery
-          seed={tour.slug}
-          images={tour.images}
-          alt={`${tour.name}, ${tour.destination}`}
-          layout="bento"
-          className="mt-8 h-[22rem] sm:h-[min(64vh,36rem)]"
-        />
-        {/* The facts a traveller compares first, in one flush row. */}
-        <dl className="mt-1 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] bg-[var(--line)] sm:grid-cols-4">
-          {[
-            { k: "Length", v: `${tour.durationDays} ${tour.durationDays === 1 ? "day" : "days"}${tour.nights > 0 ? `, ${tour.nights} ${tour.nights === 1 ? "night" : "nights"}` : ""}`, icon: Clock3 },
-            { k: "Group", v: `Up to ${tour.maxParticipants}`, icon: Users },
-            { k: "Starts", v: tour.pickupInfo ? "Kigali pickup" : "From Kigali", icon: MapPin },
-          ].map(({ k, v, icon: Icon }) => (
-            <div key={k} className="bg-white px-5 py-4">
-              <dt className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-muted)]">
-                <Icon className="size-3.5 text-forest-700" aria-hidden />
-                {k}
-              </dt>
-              <dd className="mt-1 font-semibold text-[var(--ink)]">{v}</dd>
-            </div>
-          ))}
-          <div className="bg-white px-5 py-4">
-            <dt className="text-xs font-semibold text-[var(--ink-muted)]">From, per person</dt>
-            <dd className="mt-1 text-lg font-semibold text-[var(--ink)]">
-              <ResidencyPrice rates={tour} currency={tour.currency} fallback={tembera ? "CITIZEN" : undefined} />
-            </dd>
-          </div>
+      </PageHero>
+
+      {/* The facts a traveller compares first, in one row. */}
+      <div className="border-b border-[var(--line)]">
+        <Container wide>
+          <dl className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-5">
+            {[
+              { k: "Where", v: tour.destination },
+              { k: "Length", v: `${tour.durationDays} ${tour.durationDays === 1 ? "day" : "days"}${tour.nights > 0 ? `, ${tour.nights} ${tour.nights === 1 ? "night" : "nights"}` : ""}` },
+              { k: "Group", v: `Up to ${tour.maxParticipants} people` },
+              { k: "Starts", v: tour.pickupInfo ? "Kigali, with pickup" : "Kigali" },
+              { k: "From, per person", v: <ResidencyPrice rates={tour} currency={tour.currency} fallback={tembera ? "CITIZEN" : undefined} /> },
+            ].map(({ k, v }) => (
+              <div key={k} className="py-5 sm:py-7">
+                <dt className="text-sm text-[var(--ink-muted)]">{k}</dt>
+                <dd className="mt-1.5 font-display text-[1.375rem] leading-[1.15] text-forest-950">{v}</dd>
+              </div>
+            ))}
+          </dl>
           {tour.rating !== null ? (
-            <div className="col-span-2 bg-white px-5 py-3 sm:col-span-4">
+            <div className="border-t border-[var(--line)] py-4">
               <Rating value={tour.rating} count={tour.reviews} />
             </div>
           ) : null}
-        </dl>
-      </Container>
+        </Container>
+      </div>
 
       {/* ------------------------------------------------------------ Body */}
-      <Container wide className="grid gap-14 pb-16 pt-12 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
+      <Container wide className="grid gap-14 pb-20 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-20">
         <div className="min-w-0">
           {/* The same trip in other lengths and styles: clients pick from a menu, not a blank form. */}
           {siblings.length > 1 ? (
-            <nav aria-label="Other lengths and styles of this trip" className="mb-8">
+            <nav aria-label="Other lengths and styles of this trip" className="mb-14">
               <p className="text-sm font-semibold text-[var(--ink-muted)]">
                 Choose your version
               </p>
@@ -254,18 +252,45 @@ export default async function TourDetailPage({
             </nav>
           ) : null}
 
-          <p className="text-lg leading-relaxed text-[var(--ink-muted)]">
-            {tour.summary}
-          </p>
-          {tour.pickupInfo ? (
-            <p className="mt-4 flex items-start gap-2 text-sm text-[var(--ink-muted)]">
-              <MapPin className="mt-0.5 size-4 shrink-0 text-clay-600" />
-              <span>{tour.pickupInfo}</span>
-            </p>
+          {tour.activities.length ? (
+            <section>
+              <h2 className="text-display-sm">What you do</h2>
+              <ul className="mt-7 grid gap-x-10 sm:grid-cols-2">
+                {tour.activities.map((activity) => (
+                  <li key={activity} className="border-t border-[var(--line-strong)] py-3.5 text-[1.0625rem]">{activity}</li>
+                ))}
+              </ul>
+            </section>
           ) : null}
 
-          {tour.activities.length ? (
-            <p className="mt-6 leading-relaxed"><span className="font-semibold">On this trip:</span> {tour.activities.join(", ")}.</p>
+          {itinerary.length ? (
+            <section className="mt-16 sm:mt-24">
+              <h2 className="text-display-sm">Day by day</h2>
+              <ol className="mt-8">
+                {itinerary.map((day) => (
+                  <li key={day.day} className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-x-4 border-t border-[var(--line-strong)] py-7 last:border-b sm:grid-cols-[6rem_minmax(0,1fr)]">
+                    <span className="font-display text-[2.5rem] leading-[0.9] text-forest-700 sm:text-[3.25rem]">
+                      <span className="sr-only">Day </span>
+                      {day.day}
+                    </span>
+                    <div>
+                      {day.title ? <h3 className="text-[1.625rem] leading-[1.15]">{day.title}</h3> : null}
+                      <p className={cn("max-w-2xl leading-relaxed text-[var(--ink-muted)]", day.title && "mt-2")}>{day.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+
+          {photos.length ? (
+            <ListingGallery
+              seed={tour.slug}
+              images={photos}
+              alt={`${tour.name}, ${tour.destination}`}
+              layout={photos.length > 2 ? "bento" : "framed"}
+              className="mt-16 h-[20rem] sm:h-[28rem]"
+            />
           ) : null}
 
           {clip ? (
@@ -304,9 +329,9 @@ export default async function TourDetailPage({
                 matches: the operator checks it on the day.
                 {bookable ? null : " Your written quote confirms the final price for your dates."}
               </p>
-              <dl className="mt-8 grid gap-px overflow-hidden rounded-[var(--radius-card)] bg-[var(--line)] ring-1 ring-[var(--line)] sm:grid-cols-3">
+              <dl className="mt-8 grid overflow-hidden border-t border-[var(--line-strong)] sm:grid-cols-3">
                 {allRates(tour).map(({ residency, perPersonMinor }) => (
-                  <div key={residency} className="bg-white p-6">
+                  <div key={residency} className="py-6 pr-6">
                     <dt className="text-sm font-semibold text-[var(--ink-muted)]">
                       {RESIDENCY_LABELS[residency]}
                     </dt>
@@ -342,47 +367,36 @@ export default async function TourDetailPage({
             </section>
           ) : null}
 
-          <section className="mt-10"><h2 className="text-display-sm">Who this trip suits</h2><p className="mt-3 whitespace-pre-wrap">{tour.suitability}</p></section>
-          {itinerary.length ? (
-            <section className="mt-16">
-              <h2 className="text-display-sm">Day by day</h2>
-              <ol className="mt-8 space-y-0">
-                {itinerary.map((day) => (
-                  <li
-                    key={day.day}
-                    className="flex gap-4 border-t border-[var(--line-strong)] py-6 last:border-b"
-                  >
-                    <span className="tnum w-20 shrink-0 pt-1.5 text-[var(--ink-muted)] sm:w-28">Day {day.day}</span>
-                    <div className="min-w-0 pt-1.5">
-                      {/^day \d+$/i.test(day.title) ? null : <h3 className="text-[1.5rem] font-light leading-[1.15]">{day.title}</h3>}
-                      <p className="mt-2 leading-relaxed text-[var(--ink-muted)]">
-                        {day.body}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          ) : null}
+          <section className="mt-16 sm:mt-24">
+            <h2 className="text-display-sm">Good to know</h2>
+            <dl className="mt-8">
+              {[{ title: "Who it suits", body: tour.suitability }, ...details].filter((d) => d.body.trim()).map((d) => (
+                <div key={d.title} className="grid gap-2 border-t border-[var(--line-strong)] py-6 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-8">
+                  <dt className="font-display text-[1.5rem] leading-[1.15] text-forest-950">{d.title}</dt>
+                  <dd className="whitespace-pre-line leading-relaxed text-[var(--ink-muted)]">{d.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
           <section className="mt-16 grid gap-10 sm:grid-cols-2">
             <div>
-              <h3 className="text-xl">What&rsquo;s included</h3>
+              <h2 className="text-[1.875rem] leading-tight">What&rsquo;s included</h2>
               <ul className="mt-5 space-y-3">
                 {tour.inclusions.map((item) => (
-                  <li key={item} className="flex gap-3 text-sm">
-                    <Check className="mt-0.5 size-4 shrink-0 text-forest-600" />
+                  <li key={item} className="flex gap-3">
+                    <Check className="mt-1 size-4 shrink-0 text-forest-700" aria-hidden />
                     <span className="text-[var(--ink-muted)]">{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <h3 className="text-xl">Not included</h3>
+              <h2 className="text-[1.875rem] leading-tight">Not included</h2>
               <ul className="mt-5 space-y-3">
                 {tour.exclusions.map((item) => (
-                  <li key={item} className="flex gap-3 text-sm">
-                    <X className="mt-0.5 size-4 shrink-0 text-[var(--ink-faint)]" />
+                  <li key={item} className="flex gap-3">
+                    <Minus className="mt-1 size-4 shrink-0 text-[var(--ink-faint)]" aria-hidden />
                     <span className="text-[var(--ink-muted)]">{item}</span>
                   </li>
                 ))}
@@ -390,52 +404,54 @@ export default async function TourDetailPage({
             </div>
           </section>
 
-          <section className="mt-16 border-t border-[var(--ink)] pt-7">
-            <h3 className="flex items-center gap-2.5 text-lg">
-              <ShieldCheck className="size-5 text-clay-700" />
-              Operated by {tour.provider}
-            </h3>
-            <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
-              Your written quote names the operator again, with the conditions and when each payment is due.
-            </p>
-          </section>
-
           {/* The questions people ask before they send a request, answered where they ask them. */}
-          <section className="mt-10 border-t border-[var(--line)] pt-7">
-            <h3 className="text-lg">{bookable ? "Before you book" : "Before you ask"}</h3>
-            <dl className="mt-4 space-y-4 text-sm leading-relaxed">
-              <div>
-                <dt className="font-semibold">What happens next</dt>
-                <dd className="mt-1 text-[var(--ink-muted)]">
+          <section className="mt-16 sm:mt-24">
+            <h2 className="text-display-sm">{bookable ? "Before you book" : "Before you ask"}</h2>
+            <dl className="mt-8">
+              {questions.map((q) => (
+                <div key={q.question} className={ASK_ROW}>
+                  <dt className={ASK_TERM}>{q.question}</dt>
+                  <dd className="leading-relaxed text-[var(--ink-muted)]">{q.answer}</dd>
+                </div>
+              ))}
+              <div className={ASK_ROW}>
+                <dt className={ASK_TERM}>What happens next</dt>
+                <dd className="leading-relaxed text-[var(--ink-muted)]">
                   {bookable
                     ? "Pick your dates and book online. Your confirmation sets out what you have paid, what is still due and the terms that apply to this trip."
                     : "Our Kigali desk checks your dates with the operator and replies in writing with the price, what is included and the conditions. Nothing is reserved or charged until you accept."}
                 </dd>
               </div>
               {tour.parks.length > 0 ? (
-                <div>
-                  <dt className="font-semibold">Permits and availability</dt>
-                  <dd className="mt-1 text-[var(--ink-muted)]">
+                <div className={ASK_ROW}>
+                  <dt className={ASK_TERM}>Permits and availability</dt>
+                  <dd className="leading-relaxed text-[var(--ink-muted)]">
                     Park permits and rooms depend on what is available for your dates. Your quote says which parts are confirmed and
                     which are still being checked.
                   </dd>
                 </div>
               ) : null}
-              <div>
-                <dt className="font-semibold">Fitness and accessibility</dt>
-                <dd className="mt-1 text-[var(--ink-muted)]">
+              <div className={ASK_ROW}>
+                <dt className={ASK_TERM}>Fitness and accessibility</dt>
+                <dd className="leading-relaxed text-[var(--ink-muted)]">
                   Tell us about anyone with limited mobility, young children or health needs when you ask. We check with the operator
                   what suits the route and say so in writing.
                 </dd>
               </div>
-              <div>
-                <dt className="font-semibold">Changes and cancellation</dt>
-                <dd className="mt-1 text-[var(--ink-muted)]">
+              <div className={ASK_ROW}>
+                <dt className={ASK_TERM}>Changes and cancellation</dt>
+                <dd className="leading-relaxed text-[var(--ink-muted)]">
                   {bookable ? "The terms that apply are in your booking confirmation." : "The terms that apply are in your written quote."} The general rules are in our{" "}
                   <Link href="/legal/cancellation" className="font-medium text-forest-800 underline underline-offset-4">
                     cancellation policy
                   </Link>
                   .
+                </dd>
+              </div>
+              <div className={ASK_ROW}>
+                <dt className={ASK_TERM}>Who runs it</dt>
+                <dd className="leading-relaxed text-[var(--ink-muted)]">
+                  Operated by {tour.provider}. Your written {bookable ? "confirmation" : "quote"} names the operator again, with the conditions and when each payment is due.
                 </dd>
               </div>
             </dl>
@@ -483,11 +499,11 @@ export default async function TourDetailPage({
       <section className="border-t border-[var(--line)] py-20">
         <Container wide>
           <SectionHead 
-            title="Other trips"
+            title="You could also go"
           />
           <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((t) => (
-              <TourCard key={t.slug} tour={t} />
+              <TourCard key={t.slug} tour={t} versions={t.versions} />
             ))}
           </div>
         </Container>
