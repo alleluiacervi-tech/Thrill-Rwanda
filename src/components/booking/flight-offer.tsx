@@ -22,7 +22,7 @@ function offers(formId: string): Offer[] {
 /** One cabin photograph flush to the edge, beside what the desk does: as the airline sites lay out their services. */
 export function FlightOffer({ formId }: { formId: string }) {
   return (
-    <section className="grid bg-white lg:grid-cols-[1fr_1.1fr]" aria-labelledby="flight-offer-title">
+    <section className="grid lg:grid-cols-[1fr_1.1fr]" aria-labelledby="flight-offer-title">
       <div className="photo-open relative min-h-[20rem] overflow-hidden sm:min-h-[28rem]">
         <Image
           src="/media/photos/rwandair-business-class.jpg"

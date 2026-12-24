@@ -85,7 +85,7 @@ export default async function TemberaPage() {
       }
     >
       {/* ------------------------------------------------------------ Hero */}
-      <section className="on-dark relative -mt-[4.5rem] overflow-hidden bg-[#0c1f19] pb-24 pt-[8.5rem] sm:pb-32 lg:-mt-24 lg:pt-48">
+      <section className="on-dark relative -mt-[4.5rem] overflow-hidden bg-[#2a130b] pb-24 pt-[8.5rem] sm:pb-32 lg:-mt-24 lg:pt-48">
         <Image
           src={journeyImages.tembera}
           alt=""
@@ -100,7 +100,7 @@ export default async function TemberaPage() {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(90deg, rgb(8 20 15 / 0.86) 0%, rgb(8 20 15 / 0.6) 48%, rgb(8 20 15 / 0.2) 100%), linear-gradient(to top, rgb(8 20 15 / 0.7), transparent 55%)",
+              "linear-gradient(90deg, rgb(42 19 11 / 0.84) 0%, rgb(42 19 11 / 0.52) 46%, rgb(42 19 11 / 0.08) 100%), linear-gradient(to top, rgb(42 19 11 / 0.72), transparent 55%)",
           }}
         />
         <div aria-hidden className="scrim-t absolute inset-x-0 top-0 h-40" />
@@ -149,7 +149,7 @@ export default async function TemberaPage() {
               </div>
               <div className="flex gap-4 p-5">
                 <div className="w-16 shrink-0 overflow-hidden rounded-xl text-center ring-1 ring-[var(--line)]">
-                  <p className="bg-forest-900 py-0.5 text-sm font-bold text-white">{dateParts(next.departure.startsOn).month}</p>
+                  <p className="bg-[#3b1c10] py-0.5 text-sm font-bold text-white">{dateParts(next.departure.startsOn).month}</p>
                   <p className="tnum pt-1 font-display text-3xl leading-none">{dateParts(next.departure.startsOn).day}</p>
                   <p className="pb-1.5 text-2xs font-semibold text-bone-600">{dateParts(next.departure.startsOn).weekday}</p>
                 </div>
@@ -180,8 +180,8 @@ export default async function TemberaPage() {
       {/* ------------------------------------------------------- The trips */}
       <section id="editions" className="scroll-mt-24 py-20 sm:py-28">
         <Container wide>
-          <div className="max-w-2xl">
-            <h2 className="mt-3 text-display-sm">
+          <div className="max-w-4xl">
+            <h2 className="text-[clamp(2.75rem,1.6rem+4vw,5.25rem)] leading-[0.98]">
               Three days, five or ten. One price each.
             </h2>
           </div>
@@ -242,7 +242,7 @@ export default async function TemberaPage() {
       </section>
 
       <Answers
-        tone="forest"
+        tone="earth"
         title="Made for those who live here"
         lede={`The fixed price includes citizen and resident park fees, so Tembera i Wacu is for ${TEMBERA_WHO}.`}
         items={[

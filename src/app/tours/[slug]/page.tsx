@@ -194,7 +194,7 @@ export default async function TourDetailPage({
               { k: "Where", v: tour.destination },
               { k: "Length", v: `${tour.durationDays} ${tour.durationDays === 1 ? "day" : "days"}${tour.nights > 0 ? `, ${tour.nights} ${tour.nights === 1 ? "night" : "nights"}` : ""}` },
               { k: "Group", v: `Up to ${tour.maxParticipants} people` },
-              { k: "Starts", v: tour.pickupInfo ? "Kigali, with pickup" : "Kigali" },
+              { k: "Starts", v: "Kigali" },
               { k: "From, per person", v: <ResidencyPrice rates={tour} currency={tour.currency} fallback={tembera ? "CITIZEN" : undefined} /> },
             ].map(({ k, v }) => (
               <div key={k} className="py-5 sm:py-7">

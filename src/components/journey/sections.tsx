@@ -91,11 +91,12 @@ export function Answers({
   image?: string;
   imageAlt?: string;
   imagePosition?: string;
-  tone?: "paper" | "mist" | "forest";
+  /** "earth" is Tembera i Wacu's own ground. */
+  tone?: "paper" | "mist" | "forest" | "earth";
   /** Buttons or links under the rows. */
   children?: React.ReactNode;
 }) {
-  const ground = cn(tone === "mist" && "bg-bone-100", tone === "forest" && "on-dark bg-forest-950 text-white");
+  const ground = cn(tone === "mist" && "bg-bone-100", tone === "forest" && "on-dark bg-forest-950 text-white", tone === "earth" && "on-dark bg-[#3b1c10] text-white");
   if (image) {
     return (
       <section id={id} className={cn("scroll-mt-16 lg:grid lg:grid-cols-2", ground)}>

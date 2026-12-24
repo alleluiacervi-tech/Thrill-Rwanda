@@ -12,6 +12,7 @@ import { QuickAsk } from "@/components/booking/quick-ask";
 import { TrustStrip } from "@/components/booking/trust-strip";
 import { TourCard } from "@/components/cards/listing-cards";
 import { listTours } from "@/lib/catalogue";
+import { groupTourVersions } from "@/lib/tour-versions";
 import { getFareBoard } from "@/lib/fare-board";
 import { DIRECT_NOTE, fareStopsCell } from "@/lib/fare-stops";
 import { allDestinations, arrivalAirports, nearestRoutes, placeForRouteSlug, routePath } from "@/lib/flight-destinations";
@@ -104,7 +105,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
     .filter((f) => f.place.code === place.code)
     .filter((f, i, all) => all.findIndex((g) => g.date === f.date && g.price === f.price) === i)
     .slice(0, 6);
-  const trips = tours.filter((t) => t.collection !== "TEMBERA").slice(0, 3);
+  const trips = groupTourVersions(tours.filter((t) => t.collection !== "TEMBERA")).slice(0, 3);
   const near = nearestRoutes(place, 4);
   const others = allDestinations.filter((d) => d.code !== place.code && !near.some((n) => n.code === d.code));
   const stats = assessed?.stats;
@@ -347,7 +348,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
             />
             <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {trips.map((t) => (
-                <TourCard key={t.slug} tour={t} />
+                <TourCard key={t.slug} tour={t} versions={t.versions} />
               ))}
             </div>
           </Container>
