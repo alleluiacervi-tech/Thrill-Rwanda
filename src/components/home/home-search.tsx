@@ -186,9 +186,9 @@ export function HomeSearch({
       <p className="px-3 pb-1.5 pt-2.5 text-xs text-[var(--ink-muted)]">
         {tab === "trips" ? (
           <>
-            Know your dates already?{" "}
+            Rather have it planned for you?{" "}
             <Link href="/enquire" className="font-semibold text-forest-800 underline underline-offset-2">
-              Tell us and we plan it
+              Plan your journey
             </Link>
           </>
         ) : (

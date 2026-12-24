@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * The homepage's one set piece. The word RWANDA is cut out of the white page
  * with a sunrise behind it; scrolling opens the letters until the photograph
  * fills the screen, and the question "Where do you want to go?" is standing in
- * it with four places as the answers. Scrolling on, or pointing at a name,
+ * it with six places as the answers. Scrolling on, or pointing at a name,
  * turns the photograph to that place; each name is a link to its page.
  *
  * What the server sends is the finished scene: photograph, question, links.
@@ -86,7 +86,7 @@ export function RwandaOpening({ places, intro }: { places: OpeningPlace[]; intro
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const wordsRef = React.useRef<HTMLDivElement>(null);
   const [animated, setAnimated] = React.useState(false);
-  /** 0 is the opening photograph; 1 to 4 are the places. */
+  /** 0 is the opening photograph; 1 onwards are the places. */
   const [scene, setScene] = React.useState(0);
   const [pointed, setPointed] = React.useState<number | null>(null);
   const shown = pointed ?? scene;
@@ -256,7 +256,7 @@ export function RwandaOpening({ places, intro }: { places: OpeningPlace[]; intro
                       onPointerLeave={(e) => e.pointerType === "mouse" && setPointed(null)}
                       onFocus={() => reveal(i)}
                       className={cn(
-                        "on-media inline-block py-1 font-display text-[clamp(2.75rem,1.2rem+min(6vw,9svh),6.5rem)] font-light leading-[0.98] tracking-[-0.015em] transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun-400",
+                        "on-media inline-block py-1 font-display text-[clamp(2.375rem,0.8rem+min(6vw,7.6svh),5.75rem)] font-light leading-[0.98] tracking-[-0.015em] transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun-400",
                         !active || active === place ? "text-white" : "text-white/70",
                       )}
                     >
@@ -275,7 +275,7 @@ export function RwandaOpening({ places, intro }: { places: OpeningPlace[]; intro
                   <p className="mt-1.5 max-w-sm text-[1.0625rem] leading-relaxed text-white/85">{active.line}</p>
                 </div>
               ) : (
-                <p className="max-w-sm text-[1.0625rem] leading-relaxed text-white/85">Four landscapes in one small country. Most trips join two or three.</p>
+                <p className="max-w-sm text-[1.0625rem] leading-relaxed text-white/85">Six places in one small country. Most trips join two or three.</p>
               )}
             </div>
           </div>

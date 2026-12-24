@@ -1,6 +1,7 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { usePageOffer, whatsappText } from "@/components/layout/page-offer-context";
 import { useSite } from "@/components/layout/site-context";
 import { Button } from "@/components/ui/button";
@@ -31,10 +32,41 @@ export function PageActions({ onDark = false, second = true, className }: { onDa
   );
 }
 
-/** The light band above the footer: a welcome, one sentence about this page's product, and its button again. */
+/**
+ * The band above the footer: a welcome, one sentence about this page's product,
+ * and its button again. The homepage ends on its own invitation instead.
+ */
 export function ClosingBand() {
   const offer = usePageOffer();
   const site = useSite();
+  if (usePathname() === "/") {
+    return (
+      <div className="bg-forest-800">
+        <Container wide className="grid gap-10 py-24 sm:py-32 lg:grid-cols-[1.6fr_1fr] lg:items-end">
+          <p className="max-w-[14ch] font-display text-[clamp(3rem,1.6rem+5.4vw,6.5rem)] leading-[0.98] text-bone-50">Your Rwanda journey starts here.</p>
+          <div className="lg:justify-self-end">
+            <p className="max-w-sm text-[1.0625rem] leading-relaxed text-forest-100">Tell us your dates and who is coming. We answer with a plan and a price in writing.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button href="/enquire" variant="accent" size="lg" data-service="TRIP" data-placement="CLOSING">Plan your journey</Button>
+              {site.contact.whatsapp ? (
+                <Button
+                  href={site.contact.whatsapp}
+                  variant="outline"
+                  size="lg"
+                  data-service="OTHER"
+                  data-placement="WHATSAPP"
+                  className="border-white/60 text-white hover:border-white hover:bg-white hover:text-forest-950"
+                >
+                  <MessageCircle className="size-4" aria-hidden />
+                  WhatsApp us
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        </Container>
+      </div>
+    );
+  }
   return (
     <div className="relative border-t border-bone-300 bg-bone-50 text-bone-800">
       <Container wide className="relative grid gap-6 py-10 sm:py-12 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">

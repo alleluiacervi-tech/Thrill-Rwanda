@@ -26,6 +26,13 @@ describe("buildSite", () => {
     expect(s.contact.phoneAlt).toBeNull();
   });
 
+  it("replaces the old shipped headline but never one the owner wrote", () => {
+    const old = buildSite({ heroTitle: "Discover Rwanda", heroSubtitle: "with people who call it home." });
+    expect([old.heroTitle, old.heroSubtitle]).toEqual(["Rwanda,", "Beyond the Expected."]);
+    const own = buildSite({ heroTitle: "Discover Rwanda", heroSubtitle: "in good company." });
+    expect([own.heroTitle, own.heroSubtitle]).toEqual(["Discover Rwanda", "in good company."]);
+  });
+
   it("lists only the social links that are filled in", () => {
     const s = buildSite({ instagramUrl: "https://instagram.com/x", facebookUrl: "" });
     expect(s.socials.map((x) => x.key)).toEqual(["instagram"]);

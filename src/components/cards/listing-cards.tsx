@@ -103,7 +103,7 @@ export function TourLead({ tour, className }: { tour: CatalogueTour; className?:
         </Link>
       </h3>
       <p className="mt-3 max-w-xl text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
-        {daysOf(tour)}. {tour.activities.slice(0, 4).join(", ")}.
+        {daysOf(tour)} in {tour.destination}. {tour.activities.slice(0, 4).join(", ")}.
       </p>
       <p className="mt-2 text-[1.0625rem] text-[var(--ink-muted)]">
         From <TourFrom tour={tour} /> per person
@@ -126,7 +126,7 @@ export function TourRow({ tour }: { tour: CatalogueTour }) {
           </Link>
         </h3>
         <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)]">
-          {daysOf(tour)}. {tour.activities.slice(0, 2).join(", ")}.
+          {daysOf(tour)} in {tour.destination}. {tour.activities.slice(0, 2).join(", ")}.
         </p>
         <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
           From <TourFrom tour={tour} /> per person
