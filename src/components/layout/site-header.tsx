@@ -4,44 +4,34 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ArrowUpRight, ChevronDown, MapPin, Menu, MessageCircle, Phone, UserRound, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu as MenuIcon, MessageCircle, Phone, Plus, UserRound, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { HeaderCurrency } from "@/components/currency/currency-picker";
+import { usePageOffer } from "@/components/layout/page-offer-context";
+import { useSite } from "@/components/layout/site-context";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { useSession } from "@/lib/auth-client";
-import { HeaderCurrency } from "@/components/currency/currency-picker";
+import { visiblePath } from "@/lib/launch-rules";
+import type { HeaderMenus, Menu, MenuLink } from "@/lib/menus";
 import { homeForRole } from "@/lib/session-routes";
-import { usePageOffer } from "@/components/layout/page-offer-context";
-import { useSite } from "@/components/layout/site-context";
-import { destinations } from "@/lib/content";
-import { destinationImages } from "@/lib/images";
-
-/** Where each "Where to go" entry leads: the park's own story, or the journey across Rwanda. */
-const DESTINATION_PAGE: Record<string, string> = {
-  "volcanoes-national-park": "/national-parks/volcanoes",
-  "nyungwe-national-park": "/national-parks/nyungwe",
-  "akagera-national-park": "/national-parks/akagera",
-};
-import { TEMBERA, collections, journeyImages, visibleEssentials } from "@/lib/journeys";
-import { visiblePath, type Publications } from "@/lib/launch-rules";
-import { primaryNav as allPrimaryNav } from "@/lib/site";
-import { LIBRARY_PATH } from "@/lib/library";
+import { artNav, primaryNav } from "@/lib/site";
+import { stayLink } from "@/lib/stays";
 import { cn } from "@/lib/utils";
 
 /**
  * The site header.
  *
- *  - Over a hero (`overHero`) it starts transparent, then, once the page
- *    moves, gathers into a floating glass bar. Pages without a hero get the
- *    bar from the start.
+ *  - Over a hero (`overHero`) the bar is clear; once the page moves, or a menu
+ *    opens, it turns to paper with a hairline under it. It runs edge to edge.
  *  - Past the first screen it slides away while the visitor scrolls down to
  *    read and comes back the moment they scroll up, or tab into it.
- *  - On desktop one highlight glides to whichever link is under the pointer,
- *    and "Tours & Experiences" opens a panel: ways to travel, where to go,
- *    the photo and film library, the Tembera i Wacu editions and the travel
- *    essentials.
- *  - On phones the menu is a full-screen sheet: each section with a line of
- *    context, popular places, and the two actions people come for.
+ *  - Tours and Destinations open a full-width menu: names on the left, one
+ *    large photograph on the right that follows the name under the pointer. The
+ *    photographs load only when a menu is opened. A mouse opens it by hovering;
+ *    the arrow beside the word opens it by keyboard and touch.
+ *  - On phones the menu is a full screen: sections that open in place, and the
+ *    two actions people come for, always in reach.
  */
 
 /** Below this the header never hides: the hero and first section stay framed. */
@@ -81,30 +71,50 @@ function useScrollState() {
   return state;
 }
 
+type MenuKey = keyof HeaderMenus;
 
-/** The item that opens the panel, and the sections it stays lit for: everything it leads to. */
-const PANEL_HREF = "/experiences";
-const PANEL_SECTIONS = ["/tours", TEMBERA.href];
-const isActive = (pathname: string, href: string) =>
-  pathname.startsWith(href) || (href === PANEL_HREF && PANEL_SECTIONS.some((p) => pathname.startsWith(p)));
+/** Sections a nav item stays lit for, besides its own path. */
+const ALSO: Record<string, string[]> = {
+  "/experiences": ["/tours", "/weddings"],
+  "/destinations": ["/national-parks"],
+  "/events-business": ["/venues", "/corporate"],
+};
+const under = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+const isActive = (pathname: string, href: string) => [href, ...(ALSO[href] ?? [])].some((path) => under(pathname, path));
 
-export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
+/** The menus as this visitor may see them: hidden services dropped, empty listings turned into a request. */
+function useMenus(menus: HeaderMenus) {
+  const { publications, listings } = useSite();
+  const shown = (link: MenuLink) => visiblePath(link.href, publications) && (link.href !== artNav.href || listings.art);
+  const tidy = (menu: Menu): Menu => ({
+    ...menu,
+    links: menu.links.filter(shown),
+    aside: { ...menu.aside, links: menu.aside.links.filter(shown).map((link) => stayLink(link, listings.stays)) },
+  });
+  return {
+    nav: primaryNav.filter((item) => visiblePath(item.href, publications)),
+    menus: { "/experiences": tidy(menus["/experiences"]), "/destinations": tidy(menus["/destinations"]) } satisfies HeaderMenus,
+  };
+}
+
+export function SiteHeader({ overHero = false, menus: allMenus }: { overHero?: boolean; menus: HeaderMenus }) {
   const site = useSite();
   const pathname = usePathname();
-  const primaryNav = allPrimaryNav.filter(n => visiblePath(n.href, site.publications) && (n.href !== "/art-gallery" || site.listings.art));
+  const { nav, menus } = useMenus(allMenus);
   const lead = usePageOffer();
   const { scrolled, hidden } = useScrollState();
   const [open, setOpen] = React.useState(false);
-  const [mega, setMega] = React.useState(false);
+  const [menu, setMenu] = React.useState<MenuKey | null>(null);
   const { data: session, isPending } = useSession();
 
-  const floating = overHero && !scrolled;
+  const tall = overHero && !scrolled;
+  const clear = tall && !menu;
   const accountHref = session ? homeForRole(session.user.role) : "/sign-in";
   const firstName = session?.user.name?.split(" ")[0];
 
-  // Lock background scroll while the phone sheet is open. (The sheet closes
-  // via each link's onClick rather than by reacting to a pathname change —
-  // setState in an effect body causes a cascading render.)
+  // Lock background scroll while the phone menu is open. (It closes via each
+  // link's onClick rather than by reacting to a pathname change: setState in
+  // an effect body causes a cascading render.)
   React.useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
@@ -112,459 +122,297 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
     };
   }, [open]);
 
-  /* ----- the gliding highlight ----- */
-  const navRef = React.useRef<HTMLElement>(null);
-  const [glide, setGlide] = React.useState<{ left: number; width: number } | null>(null);
-  const glideTo = (el: HTMLElement) => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const a = el.getBoundingClientRect();
-    const b = nav.getBoundingClientRect();
-    setGlide({ left: a.left - b.left, width: a.width });
+  /* ----- the wide menus: hover intent for a mouse, a button for everyone else ----- */
+  const timer = React.useRef(0);
+  const later = (next: MenuKey | null, delay: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setMenu(next), delay);
   };
-
-  /* ----- the destinations panel: opens on hover intent, survives the gap to the panel ----- */
-  const megaTimer = React.useRef(0);
-  const panelRef = React.useRef<HTMLDivElement>(null);
-  const [megaLeft, setMegaLeft] = React.useState(0);
-  // Centre the panel on the bar rather than on its own link, so it never runs off a narrow screen.
-  const placeMega = React.useCallback(() => {
-    const nav = navRef.current;
-    const bar = nav?.parentElement;
-    const panel = panelRef.current;
-    if (nav && bar && panel) setMegaLeft((bar.clientWidth - panel.offsetWidth) / 2 - nav.offsetLeft);
+  const closeNow = React.useCallback(() => {
+    window.clearTimeout(timer.current);
+    setMenu(null);
   }, []);
-  // Placed before it is ever opened, too: the closed panel still has a size, and must not widen the page.
+  React.useEffect(() => () => window.clearTimeout(timer.current), []);
   React.useEffect(() => {
-    const frame = requestAnimationFrame(placeMega);
-    window.addEventListener("resize", placeMega);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", placeMega);
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // Someone reading inside the menu goes back to the button that opened it.
+      if (document.getElementById(`menu-${menu.slice(1)}`)?.contains(document.activeElement)) {
+        document.getElementById(`menu-button-${menu.slice(1)}`)?.focus();
+      }
+      closeNow();
     };
-  }, [placeMega]);
-  const openMega = (delay = 90) => {
-    window.clearTimeout(megaTimer.current);
-    megaTimer.current = window.setTimeout(() => {
-      placeMega();
-      setMega(true);
-    }, delay);
-  };
-  const closeMega = (delay = 160) => {
-    window.clearTimeout(megaTimer.current);
-    megaTimer.current = window.setTimeout(() => setMega(false), delay);
-  };
-  React.useEffect(() => {
-    if (!mega) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMega(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mega]);
-  React.useEffect(() => () => window.clearTimeout(megaTimer.current), []);
+  }, [menu, closeNow]);
 
-  const tucked = hidden && !open && !mega;
+  const tucked = hidden && !open && !menu;
   // Stable, so the menu's focus handling doesn't re-run on every header render.
-  const closeMenu = React.useCallback(() => setOpen(false), [setOpen]);
+  const closeMenu = React.useCallback(() => setOpen(false), []);
 
   return (
     <>
-      {/* The flag as a ribbon, in place of a utility bar: the phone line lives
-          in the menu and footer, the provider link in the footer. */}
-      <div aria-hidden className="flag-ribbon relative z-[51]" />
+      {/* The page steps back while a menu is open. */}
+      <div
+        aria-hidden
+        className={cn("pointer-events-none fixed inset-0 z-40 hidden bg-forest-950/35 transition-opacity duration-300 xl:block", menu ? "opacity-100" : "opacity-0")}
+      />
 
       <header
+        onPointerLeave={(e) => e.pointerType === "mouse" && later(null, 180)}
+        onBlur={(e) => {
+          if (menu && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) closeNow();
+        }}
         className={cn(
-          // No overflow clipping here: Chrome then stops hit-testing the experiences
-          // panel below the header's edge, and the panel closes as the pointer moves
-          // into it. The phone sheet is fixed to the viewport and the panel is
-          // centred on the bar (placeMega), so neither widens the page.
-          "sticky top-0 z-50 transition-transform duration-500 [transition-timing-function:var(--ease-out-expo)] focus-within:translate-y-0",
-          tucked ? "-translate-y-[120%]" : "translate-y-0",
-          floating && "on-dark",
+          // No overflow clipping here: the menus hang below the header's edge.
+          "sticky top-0 z-50 transition-[transform,background-color,border-color] duration-500 [transition-timing-function:var(--ease-out-expo)] focus-within:translate-y-0",
+          tucked ? "-translate-y-[110%]" : "translate-y-0",
+          clear ? "on-dark border-b border-transparent" : "border-b border-[var(--line)] bg-[var(--paper)]",
         )}
       >
         <Container wide>
           {/* Height is load-bearing: every overHero page cancels it with
-              `-mt-[4.5rem] lg:-mt-24`. Change one side, change both. The
-              glass bar sits inside this height, so gathering never shifts the page. */}
-          <div
-            className={cn(
-              "flex items-center transition-[height] duration-500",
-              floating ? "h-[4.5rem] lg:h-24" : "h-[4.5rem]",
-            )}
-          >
-            <div
-              className={cn(
-                "relative flex w-full items-center justify-between rounded-full transition-all duration-500 [transition-timing-function:var(--ease-out-expo)]",
-                floating
-                  ? "h-full border border-transparent"
-                  : "-mx-2 h-14 border border-[color-mix(in_oklab,var(--line)_80%,transparent)] bg-[color-mix(in_oklab,white_82%,transparent)] pl-4 pr-2 shadow-[0_1px_0_rgb(255_255_255/0.6)_inset,0_18px_40px_-24px_rgb(15_58_44/0.45)] backdrop-blur-xl backdrop-saturate-150 sm:-mx-3 lg:pl-5",
-              )}
-            >
-              <Link
-                href="/"
-                aria-label={`${site.name} home`}
-                className={cn("shrink-0 transition-colors", floating ? "text-bone-50" : "text-forest-800")}
-              >
-                <Logo
-                  tone={floating ? "dark" : "light"}
-                  className={cn("transition-[height] duration-500", floating ? "h-9 lg:h-11" : "h-8 lg:h-9")}
-                />
-              </Link>
+              `-mt-[4.5rem] lg:-mt-24`. Change one side, change both. */}
+          <div className={cn("-mb-px flex items-center justify-between gap-4 transition-[height] duration-500", tall ? "h-[4.5rem] lg:h-24" : "h-[4.5rem]")}>
+            <Link href="/" aria-label={`${site.name} home`} className="shrink-0">
+              <Logo tone={clear ? "dark" : "light"} className={cn("transition-[height] duration-500", tall ? "h-9 lg:h-11" : "h-8 lg:h-10")} />
+            </Link>
 
-              {/* Desktop links, with one highlight that glides between them. */}
-              <nav
-                ref={navRef}
-                aria-label="Primary"
-                onPointerLeave={() => setGlide(null)}
-                className="relative hidden items-center xl:flex"
-              >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "pointer-events-none absolute top-1/2 h-9 -translate-y-1/2 rounded-full transition-[left,width,opacity] duration-300 [transition-timing-function:var(--ease-out-expo)]",
-                    floating ? "bg-white/12 ring-1 ring-white/15" : "bg-forest-100/80",
-                  )}
-                  style={{ left: glide?.left ?? 0, width: glide?.width ?? 0, opacity: glide ? 1 : 0 }}
-                />
-                {primaryNav.map((item) => {
-                  const active = isActive(pathname, item.href);
-                  const isTours = item.href === PANEL_HREF;
-                  const link = (
+            <nav aria-label="Primary" className="hidden h-full items-stretch xl:flex">
+              {[...nav, ...(site.listings.art ? [artNav] : [])].map((item) => {
+                const active = isActive(pathname, item.href);
+                const key = item.href in menus ? (item.href as MenuKey) : null;
+                const isOpen = key !== null && menu === key;
+                return (
+                  <div
+                    key={item.href}
+                    // The art gallery is also in the Tours menu: the bar has room for it only on a wide screen.
+                    className={cn("relative flex items-center", item.href === artNav.href && "hidden min-[100rem]:flex")}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && later(key, menu ? 60 : 110)}
+                  >
                     <Link
                       href={item.href}
-                      onPointerEnter={(e) => glideTo(e.currentTarget)}
-                      onFocus={(e) => glideTo(e.currentTarget)}
-                      onClick={() => setMega(false)}
+                      onClick={closeNow}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-[2px] px-3 text-sm font-medium transition-colors duration-300 2xl:px-4",
-                        floating ? "text-white/80 hover:text-white" : "text-bone-700 hover:text-forest-900",
-                        active && (floating ? "text-white" : "text-forest-800"),
-                        isTours && "pr-2.5 xl:pr-3",
+                        "relative inline-flex h-11 items-center whitespace-nowrap px-2.5 text-[0.875rem] font-medium transition-colors duration-300 min-[90rem]:px-3.5",
+                        "after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:scale-x-100 min-[90rem]:after:inset-x-3.5",
+                        clear ? "text-white/90 hover:text-white" : "text-bone-800 hover:text-forest-900",
+                        (active || isOpen) && "after:scale-x-100",
+                        key && "pr-1 after:right-1 min-[90rem]:pr-1 min-[90rem]:after:right-1",
                       )}
                     >
                       {item.label}
-                      {isTours ? (
-                        <ChevronDown
-                          aria-hidden
-                          className={cn("size-3.5 opacity-70 transition-transform duration-300", mega && "rotate-180")}
-                        />
-                      ) : null}
-                      {active && (
-                        <span aria-hidden className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-sun-500" />
-                      )}
                     </Link>
-                  );
-                  if (!isTours) return <React.Fragment key={item.href}>{link}</React.Fragment>;
-                  return (
-                    <div
-                      key={item.href}
-                      onPointerEnter={() => openMega()}
-                      onPointerLeave={() => closeMega()}
-                      onFocus={() => openMega(0)}
-                      onBlur={(e) => {
-                        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) closeMega(0);
-                      }}
-                    >
-                      {link}
-                      <ExperiencesPanel
-                        ref={panelRef}
-                        left={megaLeft}
-                        open={mega}
-                        publications={site.publications}
-                        onNavigate={() => setMega(false)}
-                        onEnter={() => openMega(0)}
-                      />
-                    </div>
-                  );
-                })}
-              </nav>
+                    {key ? (
+                      <button
+                        type="button"
+                        id={`menu-button-${key.slice(1)}`}
+                        aria-label={`${item.label} menu`}
+                        aria-expanded={isOpen}
+                        aria-controls={`menu-${key.slice(1)}`}
+                        onClick={() => {
+                          window.clearTimeout(timer.current);
+                          setMenu(isOpen ? null : key);
+                        }}
+                        className={cn("grid h-11 w-6 place-items-center", clear ? "text-white/80" : "text-bone-700")}
+                      >
+                        <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-300", isOpen && "rotate-180")} />
+                      </button>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </nav>
 
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                {/* `isPending` keeps the button from flickering between the
-                    signed-out and signed-in label on first paint. */}
-                <HeaderCurrency
-                  className={cn("hidden md:inline-flex", floating ? "text-white/85" : "text-bone-700")}
-                />
-                <Link
-                  href={accountHref}
-                  className={cn(
-                    "hidden h-9 items-center gap-2 rounded-[2px] pl-1 pr-3.5 text-[0.8125rem] font-medium transition-colors duration-300 sm:inline-flex",
-                    isPending && "pointer-events-none opacity-0",
-                    floating ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-bone-700 hover:bg-forest-100/70 hover:text-forest-900",
-                  )}
+            <div className="flex items-center gap-1 sm:gap-2">
+              <HeaderCurrency className={cn("hidden md:inline-flex xl:px-2", clear ? "text-white/90" : "text-bone-800")} />
+              {/* `isPending` keeps the link from flickering between the signed-out and signed-in label on first paint. */}
+              <Link
+                href={accountHref}
+                className={cn(
+                  "hidden h-11 items-center gap-2 px-2 text-[0.8125rem] font-medium transition-colors duration-300 sm:inline-flex",
+                  isPending && "pointer-events-none opacity-0",
+                  clear ? "text-white/90 hover:text-white" : "text-bone-800 hover:text-forest-900",
+                )}
+              >
+                <UserRound aria-hidden className="size-[1.125rem]" />
+                <span className="xl:sr-only min-[90rem]:not-sr-only">{session ? (firstName ?? "Account") : "Sign in"}</span>
+              </Link>
+              <Button href={lead.href} variant="accent" size="sm" data-service={lead.service ?? "OTHER"} data-placement="HEADER" className="font-semibold max-sm:px-3.5">
+                {lead.short ? (
+                  <>
+                    <span className="sm:hidden xl:inline min-[90rem]:hidden">{lead.short}</span>
+                    <span className="hidden sm:inline xl:hidden min-[90rem]:inline">{lead.label}</span>
+                  </>
+                ) : (
+                  lead.label
+                )}
+              </Button>
+              {/* Phones: one tap to call. WhatsApp is the floating button on every page. */}
+              {site.contact.phoneHref ? (
+                <a
+                  href={site.contact.phoneHref}
+                  aria-label={`Call ${site.contact.phone}`}
+                  className={cn("hidden size-11 place-items-center min-[375px]:grid sm:hidden", clear ? "text-bone-50" : "text-forest-900")}
                 >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "grid size-7 place-items-center rounded-full text-[0.6875rem] font-semibold",
-                      floating ? "bg-white/15 text-white ring-1 ring-white/25" : "bg-forest-800 text-bone-50",
-                    )}
-                  >
-                    {firstName ? firstName[0]!.toUpperCase() : <UserRound className="size-3.5" />}
-                  </span>
-                  {session ? (firstName ?? "Account") : "Sign in"}
-                </Link>
-                <Button href={lead.href} variant="accent" size="sm" data-service={lead.service ?? "OTHER"} data-placement="HEADER" className="group font-semibold max-sm:px-3.5">
-                  {lead.short ? (
-                    <>
-                      <span className="sm:hidden xl:inline min-[90rem]:hidden">{lead.short}</span>
-                      <span className="hidden sm:inline xl:hidden min-[90rem]:inline">{lead.label}</span>
-                    </>
-                  ) : (
-                    lead.label
-                  )}
-                </Button>
-                {/* Phones: one tap to call (brief §4.1). WhatsApp is the floating button on every page. */}
-                {site.contact.phoneHref ? (
-                  <a
-                    href={site.contact.phoneHref}
-                    aria-label={`Call ${site.contact.phone}`}
-                    className={cn(
-                      "hidden size-11 place-items-center rounded-full transition-colors min-[375px]:grid sm:hidden",
-                      floating ? "text-bone-50 hover:bg-white/10" : "text-forest-800 hover:bg-forest-100/70",
-                    )}
-                  >
-                    <Phone className="size-[1.125rem]" aria-hidden />
-                  </a>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => setOpen(true)}
-                  aria-label="Open menu"
-                  aria-expanded={open}
-                  aria-controls="site-menu"
-                  className={cn(
-                    "grid size-11 place-items-center rounded-full transition-colors active:scale-95 xl:hidden",
-                    floating ? "text-bone-50 hover:bg-white/10" : "text-forest-800 hover:bg-forest-100/70",
-                  )}
-                >
-                  <Menu className="size-5" />
-                </button>
-              </div>
+                  <Phone className="size-[1.125rem]" aria-hidden />
+                </a>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                aria-label="Open menu"
+                aria-expanded={open}
+                aria-controls="site-menu"
+                className={cn("-mr-2 grid size-11 place-items-center xl:hidden", clear ? "text-bone-50" : "text-forest-900")}
+              >
+                <MenuIcon className="size-5" aria-hidden />
+              </button>
             </div>
           </div>
         </Container>
+
+        {(Object.keys(menus) as MenuKey[])
+          .filter((key) => nav.some((item) => item.href === key))
+          .map((key) => (
+            <WideMenu
+              key={key}
+              id={`menu-${key.slice(1)}`}
+              menu={menus[key]}
+              open={menu === key}
+              onNavigate={closeNow}
+              onEnter={() => window.clearTimeout(timer.current)}
+            />
+          ))}
       </header>
 
       <PhoneMenu
         open={open}
         onClose={closeMenu}
         pathname={pathname}
+        nav={site.listings.art ? [...nav, artNav] : nav}
+        menus={menus}
         accountHref={accountHref}
         accountLabel={session ? "My account" : "Sign in"}
-        whatsapp={site.contact.whatsapp}
-        phone={site.contact.phone}
       />
     </>
   );
 }
 
-/* --------------------------------------------- Tours & Experiences panel */
+/* ---------------------------------------------------------- Wide menu */
 
-const panelLabel = "px-2 text-sm font-semibold text-bone-500";
-const panelRow =
-  "group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-bone-100 focus-visible:bg-bone-100";
+function WideMenu({ id, menu, open, onNavigate, onEnter }: { id: string; menu: Menu; open: boolean; onNavigate: () => void; onEnter: () => void }) {
+  const pictured = menu.links.filter((link) => link.image);
+  const [current, setCurrent] = React.useState(pictured[0]?.href);
+  // Photographs already asked for stay mounted, so going back to a name is instant.
+  const [asked, setAsked] = React.useState<string[]>([]);
+  const show = (link: MenuLink) => {
+    if (!link.image) return;
+    setCurrent(link.href);
+    setAsked((list) => (list.includes(link.href) ? list : [...list, link.href]));
+  };
+  const now = pictured.find((link) => link.href === current);
 
-function PanelThumb({ src }: { src?: string }) {
   return (
-    <span className="relative size-11 shrink-0 overflow-hidden rounded-xl bg-bone-200">
-      {src ? (
-        <Image
-          src={src}
-          alt=""
-          fill
-          sizes="44px"
-          className="object-cover transition-transform duration-500 group-hover:scale-110"
-        />
-      ) : null}
-    </span>
-  );
-}
-
-function PanelArrow() {
-  return (
-    <ArrowUpRight
-      aria-hidden
-      className="size-4 shrink-0 -translate-x-1 text-forest-700 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100"
-    />
-  );
-}
-
-function ExperiencesPanel({
-  ref,
-  left,
-  open,
-  publications,
-  onNavigate,
-  onEnter,
-}: {
-  ref: React.Ref<HTMLDivElement>;
-  /** Offset from the nav's left edge that centres the panel on the bar. */
-  left: number;
-  open: boolean;
-  publications: Publications;
-  onNavigate: () => void;
-  onEnter: () => void;
-}) {
-  const extras = visibleEssentials(publications, useSite().listings.stays);
-  return (
-    // The top padding bridges the gap from the link, so the pointer can travel into the panel.
     <div
-      ref={ref}
+      id={id}
+      inert={!open}
       onPointerEnter={onEnter}
-      style={{ left }}
       className={cn(
-        "absolute top-full z-10 w-[min(60rem,calc(100vw-3rem))] pt-4 transition-[opacity,transform,visibility] duration-300 [transition-timing-function:var(--ease-out-expo)]",
-        open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1.5 opacity-0",
+        "absolute inset-x-0 top-full hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] transition-[opacity,visibility] duration-300 xl:block",
+        open ? "visible opacity-100" : "invisible opacity-0",
       )}
     >
-      <div className="grid grid-cols-[1.15fr_1fr_1.05fr] gap-2 overflow-hidden rounded-[2px] border border-[var(--line)] bg-white p-2 text-[var(--ink)] shadow-[0_40px_80px_-32px_rgb(15_58_44/0.5),0_2px_6px_rgb(15_58_44/0.06)]">
-        <div className="p-3">
-          <p className={panelLabel}>Ways to travel</p>
-          <ul className="mt-2">
-            {collections.map((c) => (
-              <li key={c.slug}>
-                <Link href={`/experiences/${c.slug}`} onClick={onNavigate} className={panelRow}>
-                  <PanelThumb src={c.image} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-forest-900">{c.name}</span>
-                    <span className="block truncate text-xs text-bone-600">{c.blurb}</span>
-                  </span>
-                  <PanelArrow />
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link href="/tours" onClick={onNavigate} className={panelRow}>
-                <PanelThumb src={journeyImages.safari} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-forest-900">Tours & safaris</span>
-                  <span className="block truncate text-xs text-bone-600">Gorillas, chimpanzees and the Big Five</span>
-                </span>
-                <PanelArrow />
-              </Link>
-            </li>
-          </ul>
-          <Link
-            href="/experiences"
-            onClick={onNavigate}
-            className="group mt-2 flex items-center justify-between rounded-[2px] bg-forest-800 px-4 py-3 text-sm font-semibold text-bone-50 transition-colors hover:bg-forest-700"
-          >
-            All tours & experiences
-            <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-
-        <div className="rounded-[2px] bg-bone-100/70 p-3">
-          <p className={panelLabel}>Where to go</p>
-          <ul className="mt-2">
-            {destinations.map((d) => (
-              <li key={d.slug}>
+      <Container wide className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,1.7fr)] gap-12 py-10">
+        <div>
+          <p className="text-sm text-[var(--ink-muted)]">{menu.title}</p>
+          <ul className="mt-4">
+            {menu.links.map((link) => (
+              <li key={link.href}>
                 <Link
-                  href={DESTINATION_PAGE[d.slug] ?? "/experiences"}
+                  href={link.href}
                   onClick={onNavigate}
-                  className="group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-white focus-visible:bg-white"
+                  onPointerEnter={() => show(link)}
+                  onFocus={() => show(link)}
+                  className="block border-b border-[var(--line)] py-2.5 font-display text-[1.75rem] leading-tight text-forest-950 underline-offset-[0.2em] hover:underline focus-visible:underline"
                 >
-                  <PanelThumb src={destinationImages[d.slug]} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-forest-900">
-                      {d.name.replace(" National Park", "")}
-                    </span>
-                    <span className="block truncate text-xs text-bone-600">{d.region}</span>
-                  </span>
-                  <PanelArrow />
+                  {link.label}
                 </Link>
               </li>
             ))}
           </ul>
-          <Link
-            href={LIBRARY_PATH}
-            onClick={onNavigate}
-            className="group mt-2 flex items-center gap-3 rounded-2xl border-t border-[var(--line)] p-2 pt-3 transition-colors hover:bg-white focus-visible:bg-white"
-          >
-            <PanelThumb src={journeyImages.library} />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-forest-900">Photos & films</span>
-              <span className="block truncate text-xs text-bone-600">See the places before you go</span>
-            </span>
-            <PanelArrow />
+          <Link href={menu.all.href} onClick={onNavigate} className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-forest-800">
+            {menu.all.label}
+            <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <Link
-            href={TEMBERA.href}
-            onClick={onNavigate}
-            className="group relative flex min-h-[13.5rem] flex-1 flex-col justify-end overflow-hidden rounded-[2px] p-5 text-white"
-          >
-            <Image
-              src={journeyImages.tembera}
-              alt=""
-              fill
-              sizes="320px"
-              className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
-            />
-            <span aria-hidden className="scrim-b absolute inset-0" />
-            <span className="relative text-sm font-semibold text-sun-300">
-              All-inclusive editions
-            </span>
-            <span className="on-media relative mt-1.5 font-display text-[1.45rem] leading-[1.1]" lang="rw">
-              {TEMBERA.name}
-            </span>
-            <span className="relative mt-2 flex items-center gap-1.5 text-xs text-white/85">
-              <MapPin aria-hidden className="size-3.5 text-sun-400" />
-              Transport, meals and stays in one booking
-            </span>
-          </Link>
-          {extras.length ? (
-            <div className="rounded-[2px] border border-[var(--line)] p-3">
-              <p className={panelLabel}>Travel essentials</p>
-              <ul className="mt-1.5">
-                {extras.map((e) => (
-                  <li key={e.href}>
-                    <Link
-                      href={e.href}
-                      onClick={onNavigate}
-                      className="group flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 text-sm transition-colors hover:bg-bone-100 focus-visible:bg-bone-100"
-                    >
-                      <span className="font-medium text-forest-900">{e.label}</span>
-                      <PanelArrow />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+        <div>
+          <p className="text-sm text-[var(--ink-muted)]">{menu.aside.title}</p>
+          <ul className="mt-5 space-y-3.5">
+            {menu.aside.links.map((link) => (
+              <li key={link.label}>
+                <Link href={link.href} onClick={onNavigate} className="text-[0.9375rem] text-forest-950 underline-offset-4 hover:underline">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
+
+        <div className="relative min-h-[22rem] overflow-hidden bg-forest-900">
+          {open || asked.length
+            ? pictured
+                .filter((link) => link.href === current || asked.includes(link.href))
+                .map((link) => (
+                  <Image
+                    key={link.href}
+                    src={link.image!}
+                    alt=""
+                    fill
+                    sizes="44vw"
+                    className={cn("object-cover transition-opacity duration-500", link.href === current ? "opacity-100" : "opacity-0")}
+                    style={link.position ? { objectPosition: link.position } : undefined}
+                  />
+                ))
+            : null}
+          <span aria-hidden className="scrim-b absolute inset-x-0 bottom-0 h-1/2" />
+          <p aria-hidden className="on-media absolute inset-x-6 bottom-5 text-white">
+            <span className="block font-display text-2xl">{now?.label}</span>
+            <span className="mt-1 block text-sm text-white/90">{now?.line}</span>
+          </p>
+        </div>
+      </Container>
     </div>
   );
 }
 
-/* -------------------------------------------------------- Phone menu */
+/* --------------------------------------------------------- Phone menu */
 
 function PhoneMenu({
   open,
   onClose,
   pathname,
+  nav,
+  menus,
   accountHref,
   accountLabel,
-  whatsapp,
-  phone,
 }: {
   open: boolean;
   onClose: () => void;
   pathname: string;
+  nav: readonly { label: string; href: string }[];
+  menus: HeaderMenus;
   accountHref: string;
   accountLabel: string;
-  whatsapp?: string | null;
-  phone?: string | null;
 }) {
   const site = useSite();
-  const primaryNav = allPrimaryNav.filter(n => visiblePath(n.href, site.publications) && (n.href !== "/art-gallery" || site.listings.art));
+  const lead = usePageOffer();
+  const { phone, phoneHref, whatsapp } = site.contact;
   const sheetRef = React.useRef<HTMLDivElement>(null);
+  const [group, setGroup] = React.useState<string | null>(null);
 
   // A real dialog: focus moves in, Escape closes, focus returns to the menu button.
   React.useEffect(() => {
@@ -575,7 +423,7 @@ function PhoneMenu({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
       if (e.key !== "Tab" || !sheet) return;
-      const items = [...sheet.querySelectorAll<HTMLElement>("a, button")];
+      const items = [...sheet.querySelectorAll<HTMLElement>("a, button, select")];
       const first = items[0];
       const last = items[items.length - 1];
       if (e.shiftKey && document.activeElement === first) {
@@ -593,20 +441,25 @@ function PhoneMenu({
     };
   }, [open, onClose]);
 
-  const lead = usePageOffer();
-  // Tembera i Wacu sits under Tours & Experiences, early in the rail so it is on screen without scrolling.
-  const chips = [
-    { href: "/tours", label: "Tours & safaris", image: journeyImages.safari },
-    { href: TEMBERA.href, label: TEMBERA.name, image: journeyImages.tembera },
-    ...collections.map((c) => ({ href: `/experiences/${c.slug}`, label: c.name, image: c.image })),
-    { href: LIBRARY_PATH, label: "Photos & films", image: journeyImages.library },
+  const essentials = menus["/experiences"].aside;
+  const rows: { label: string; href?: string; links?: MenuLink[] }[] = [
+    ...nav.map((item) => {
+      const menu = item.href in menus ? menus[item.href as MenuKey] : null;
+      return menu ? { label: item.label, href: item.href, links: [menu.all, ...menu.links] } : { label: item.label, href: item.href };
+    }),
+    {
+      label: essentials.title,
+      links: [
+        ...essentials.links.filter((link) => link.href !== artNav.href),
+        { label: "Travel guides", href: "/guides" },
+        { label: "How it works", href: "/how-it-works" },
+        { label: "Contact", href: "/contact" },
+      ],
+    },
   ];
-  const extras = visibleEssentials(site.publications, site.listings.stays);
 
-  /* Three fixed parts: a top bar, a list that scrolls on its own (and never
-     sideways), and an action bar that is always on screen, however short the
-     phone. It appears in 200ms with no staggered entrances: a menu should feel
-     like it was already there. */
+  /* Three fixed parts: a top bar, a list that scrolls on its own, and an action
+     bar that is always on screen, however short the phone. */
   return (
     <div
       id="site-menu"
@@ -617,163 +470,92 @@ function PhoneMenu({
       aria-hidden={!open}
       inert={!open}
       className={cn(
-        "on-dark fixed inset-0 z-[70] flex flex-col overflow-hidden bg-forest-950 transition-[opacity,visibility,transform] duration-200 ease-out xl:hidden",
-        open ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-2 opacity-0",
+        "on-dark fixed inset-0 z-[70] flex flex-col overflow-hidden bg-forest-950 text-bone-50 transition-[opacity,visibility] duration-200 ease-out xl:hidden",
+        open ? "visible opacity-100" : "pointer-events-none invisible opacity-0",
       )}
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(70% 45% at 100% 0%, rgb(47 128 96 / 0.45), transparent 70%)" }}
-      />
-
-      <Container className="relative flex h-[4.5rem] shrink-0 items-center justify-between">
+      <Container className="flex h-[4.5rem] shrink-0 items-center justify-between">
         <Link href="/" onClick={onClose} aria-label="Home">
           <Logo tone="dark" className="h-9" />
         </Link>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close menu"
-          className="grid size-11 place-items-center rounded-full text-bone-50 ring-1 ring-white/15 transition-colors hover:bg-white/10 active:bg-white/15"
-        >
-          <X className="size-5" />
+        <button type="button" onClick={onClose} aria-label="Close menu" className="-mr-2 grid size-11 place-items-center">
+          <X className="size-6" aria-hidden />
         </button>
       </Container>
 
-      <div className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-        <Container className="pb-6">
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+        <Container className="pb-8 pt-2">
           <nav aria-label="Sections">
             <ul>
-              {primaryNav.map((item, i) => {
-                const active = isActive(pathname, item.href);
+              {rows.map((row) => {
+                const active = row.href ? isActive(pathname, row.href) : false;
+                const expanded = group === row.label;
+                const name = "flex min-h-[3.75rem] w-full items-center justify-between gap-4 text-left font-display text-[1.75rem] leading-tight";
+                const id = `phone-${row.label.toLowerCase().replace(/[^a-z]+/g, "-")}`;
                 return (
-                  <li key={item.href} className="border-b border-white/10">
-                    <Link
-                      href={item.href}
-                      onClick={onClose}
-                      aria-current={active ? "page" : undefined}
-                      className="group grid min-h-16 grid-cols-[1.75rem_1fr_auto] items-center gap-x-2 py-3 transition-colors active:bg-white/[0.04]"
-                    >
-                      <span className="self-start pt-1.5 font-display text-sm italic text-sun-400 tabular-nums">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="flex items-center gap-2 font-display text-[1.375rem] leading-tight text-bone-50 min-[400px]:text-[1.5rem]">
-                          {item.label}
-                          {active ? <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-sun-500" /> : null}
-                        </span>
-                        <span className="mt-0.5 block text-[0.8125rem] leading-snug text-forest-200/80 [@media(max-height:680px)]:hidden">
-                          {item.blurb}
-                        </span>
-                      </span>
-                      <ArrowUpRight
-                        aria-hidden
-                        className="size-5 text-bone-50/50 transition-colors group-hover:text-sun-400"
-                      />
-                    </Link>
+                  <li key={row.label} className="border-b border-white/15">
+                    {row.links ? (
+                      <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setGroup(expanded ? null : row.label)} className={cn(name, active && "text-sun-300")}>
+                        {row.label}
+                        <Plus aria-hidden className={cn("size-5 shrink-0 transition-transform duration-300", expanded && "rotate-45")} />
+                      </button>
+                    ) : (
+                      <Link href={row.href!} onClick={onClose} aria-current={active ? "page" : undefined} className={cn(name, active && "text-sun-300")}>
+                        {row.label}
+                      </Link>
+                    )}
+                    {row.links ? (
+                      <ul id={id} hidden={!expanded} className="pb-4">
+                        {expanded
+                          ? row.links.map((link) => (
+                              <li key={link.label}>
+                                <Link href={link.href} onClick={onClose} aria-current={pathname === link.href ? "page" : undefined} className="flex min-h-12 items-center gap-4 text-[1.0625rem] text-forest-100">
+                                  {link.image ? (
+                                    <span className="relative h-9 w-12 shrink-0 overflow-hidden bg-forest-800">
+                                      <Image src={link.image} alt="" fill sizes="48px" className="object-cover" style={link.position ? { objectPosition: link.position } : undefined} />
+                                    </span>
+                                  ) : null}
+                                  {link.label}
+                                </Link>
+                              </li>
+                            ))
+                          : null}
+                      </ul>
+                    ) : null}
                   </li>
                 );
               })}
             </ul>
           </nav>
-
-          {site.publications.TRIP !== "HIDDEN" ? (
-            <section className="mt-7">
-              <p className="text-sm font-semibold text-forest-300">
-                Ways to travel
-              </p>
-              {/* Its own sideways rail; the menu itself never scrolls sideways. */}
-              <div className="no-bar -mx-5 mt-3 flex snap-x gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8">
-                {chips.map((c) => (
-                  <Link
-                    key={c.href}
-                    href={c.href}
-                    onClick={onClose}
-                    className="flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-[2px] bg-white/[0.07] py-1.5 pl-1.5 pr-4 text-sm text-bone-50 ring-1 ring-white/12 transition-colors hover:bg-white/15 active:bg-white/15"
-                  >
-                    <span className="relative size-8 overflow-hidden rounded-full bg-forest-800">
-                      <Image src={c.image} alt="" fill sizes="32px" className="object-cover" />
-                    </span>
-                    {c.label}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ) : null}
-
-          {extras.length ? (
-            <section className="mt-6">
-              <p className="text-sm font-semibold text-forest-300">
-                Travel essentials
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {extras.map((e) => (
-                  <Link
-                    key={e.href}
-                    href={e.href}
-                    onClick={onClose}
-                    className="inline-flex min-h-11 items-center rounded-[2px] px-4 text-sm text-forest-100 ring-1 ring-white/15 transition-colors hover:bg-white/10 hover:text-white active:bg-white/10"
-                  >
-                    {e.label}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ) : null}
         </Container>
       </div>
 
       {/* Always on screen: the two actions people open the menu for, and a way to talk to someone. */}
-      <div className="relative shrink-0 border-t border-white/10 bg-forest-950/95 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur">
+      <div className="shrink-0 border-t border-white/15 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4">
         <Container>
-          <div className="grid grid-cols-2 gap-3">
-            <Button
-              href={accountHref}
-              variant="outline"
-              onClick={onClose}
-              className="h-12 border-white/25 px-4 text-bone-50 hover:bg-bone-50 hover:text-forest-900"
-            >
-              {accountLabel}
-            </Button>
-            <Button
-              href={lead.href}
-              variant="accent"
-              onClick={onClose}
-              data-service={lead.service ?? "OTHER"}
-              data-placement="HEADER"
-              className="h-12 px-4"
-            >
+          <div className="grid grid-cols-[1.4fr_1fr] gap-3">
+            <Button href={lead.href} variant="accent" onClick={onClose} data-service={lead.service ?? "OTHER"} data-placement="HEADER" className="h-12 px-4">
               {lead.short ?? lead.label}
             </Button>
+            <Button href={accountHref} variant="outline" onClick={onClose} className="h-12 border-white/30 px-4 text-bone-50 hover:bg-bone-50 hover:text-forest-900">
+              {accountLabel}
+            </Button>
           </div>
-          {phone || whatsapp ? (
-            <div className="mt-3 flex items-center justify-center gap-2 text-sm">
-              {phone ? (
-                <a
-                  href={site.contact.phoneHref}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[2px] px-3 text-forest-200 transition-colors hover:text-white"
-                >
-                  <Phone aria-hidden className="size-4" />
-                  {phone}
-                </a>
-              ) : null}
-              {whatsapp ? (
-                <a
-                  href={whatsapp}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[2px] px-3 text-forest-200 transition-colors hover:text-white"
-                >
-                  <MessageCircle aria-hidden className="size-4" />
-                  WhatsApp
-                </a>
-              ) : null}
-              <HeaderCurrency className="min-h-11 text-forest-200" />
-            </div>
-          ) : (
-            <div className="mt-3 flex justify-center">
-              <HeaderCurrency className="min-h-11 text-forest-200" />
-            </div>
-          )}
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 text-sm text-forest-100">
+            {phone ? (
+              <a href={phoneHref} className="inline-flex min-h-11 items-center gap-2 px-3">
+                <Phone aria-hidden className="size-4" />
+                {phone}
+              </a>
+            ) : null}
+            {whatsapp ? (
+              <a href={whatsapp} className="inline-flex min-h-11 items-center gap-2 px-3">
+                <MessageCircle aria-hidden className="size-4" />
+                WhatsApp
+              </a>
+            ) : null}
+            <HeaderCurrency className="min-h-11" />
+          </div>
         </Container>
       </div>
     </div>

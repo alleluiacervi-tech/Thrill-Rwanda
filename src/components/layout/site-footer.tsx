@@ -17,7 +17,7 @@ import { stayLink } from "@/lib/stays";
 /**
  * Three bands, top to bottom:
  *  1. A welcome in Kinyarwanda and what this page sells (ClosingBand).
- *  2. An Imigongo seam, then the directory: brand and contacts, four link columns.
+ *  2. An Imigongo seam, then the directory: brand and contacts, five link columns.
  *  3. Legal line, payment marks and the flag ribbon closing the page.
  */
 export async function SiteFooter() {
@@ -53,41 +53,32 @@ export async function SiteFooter() {
 
       {/* ----------------------------------------------------- Directory */}
       <Container wide className="relative">
-        <div className="grid gap-12 py-14 sm:py-16 lg:grid-cols-[1.2fr_2fr] lg:gap-16">
-          <div className="max-w-sm">
+        <div className="grid gap-10 pb-12 pt-16 sm:pt-20 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+          <div>
             <Logo tone="dark" className="h-14 lg:h-16" />
-            <p className="mt-6 text-sm leading-relaxed text-forest-200">{site.description}</p>
-
+            <p className="mt-7 max-w-[34ch] font-display text-[1.625rem] leading-[1.2] text-bone-50">{site.description}</p>
+          </div>
+          <div className="lg:justify-self-end">
             {contacts.length ? (
-              <ul className="mt-8 space-y-3.5 text-sm">
+              <ul className="space-y-1 text-[0.9375rem]">
                 {contacts.map((c) => (
-                  <li key={c.label} className="flex items-start gap-3">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/8 ring-1 ring-white/10">
-                      <c.icon className="size-3.5 text-sun-400" aria-hidden />
-                    </span>
+                  <li key={c.label} className="flex items-center gap-3">
+                    <c.icon className="size-4 shrink-0 text-sun-400" aria-hidden />
                     {c.href ? (
-                      <a href={c.href} className="link-draw relative after:absolute after:-inset-x-1 after:-inset-y-3 mt-1.5 text-forest-100 hover:text-white">
-                        {c.label}
-                      </a>
+                      <a href={c.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{c.label}</a>
                     ) : (
-                      <span className="mt-1.5 text-forest-200">{c.label}</span>
+                      <span className="inline-flex min-h-11 items-center">{c.label}</span>
                     )}
                   </li>
                 ))}
               </ul>
             ) : null}
-
             {/* Only the networks the admin has filled in. */}
             {site.socials.length ? (
-              <ul className="mt-7 flex flex-wrap gap-2" aria-label="Social media">
+              <ul className="mt-3 flex flex-wrap gap-x-6" aria-label="Social media">
                 {site.socials.map((link) => (
                   <li key={link.key}>
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center rounded-[2px] border border-white/15 px-4 text-xs font-semibold text-forest-100 transition-colors hover:border-sun-400 hover:text-sun-300"
-                    >
+                    <a href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[0.9375rem] underline underline-offset-4 hover:text-sun-300">
                       {link.label}
                     </a>
                   </li>
@@ -95,28 +86,23 @@ export async function SiteFooter() {
               </ul>
             ) : null}
           </div>
+        </div>
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4">
-            {Object.entries(footerNav).map(([heading, links]) => (
-              <nav key={heading} aria-label={heading}>
-                <h3 className="font-sans text-xs font-bold text-sun-300">
-                  {heading}
-                </h3>
-                <ul className="mt-5 space-y-3">
-                  {links.map((link) => (
-                    <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        className="link-draw text-[0.9375rem] text-forest-100/85 hover:text-white"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
-          </div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 border-t border-white/15 py-12 sm:grid-cols-3 lg:grid-cols-5 lg:py-14">
+          {Object.entries(footerNav).map(([heading, links]) => (
+            <nav key={heading} aria-label={heading}>
+              <h3 className="text-[1.375rem] leading-tight">{heading}</h3>
+              <ul className="mt-4 space-y-1">
+                {links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="inline-flex min-h-8 items-center text-[0.9375rem] text-forest-100 underline-offset-4 hover:text-white hover:underline max-sm:min-h-10">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
         {/* The methods the checkout really runs (src/lib/urubuto-pay.ts). */}
