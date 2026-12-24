@@ -6,6 +6,7 @@ import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { FaqSection, PairWith } from "@/components/journey/sections";
+import { CountryFlag } from "@/components/booking/flight-marks";
 import { FlightOffer } from "@/components/booking/flight-offer";
 import { FlightHeroBackdrop } from "@/components/booking/flight-hero-backdrop";
 import { FlightAirlines } from "@/components/booking/flight-airlines";
@@ -216,8 +217,9 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
           <ul className="grid grid-cols-2 gap-x-8 border-t border-[var(--line-strong)] sm:grid-cols-3">
             {allDestinations.map((d) => (
               <li key={d.code} className="border-b border-[var(--line)]">
-                <Link href={routePath(d)} className="block py-3.5 font-display text-[1.25rem] font-light leading-tight underline-offset-4 hover:underline">
-                  {d.city}
+                <Link href={routePath(d)} className="group flex items-center gap-3 py-3.5 font-display text-[1.25rem] font-light leading-tight">
+                  <CountryFlag country={d.country} />
+                  <span className="min-w-0 underline-offset-4 group-hover:underline">{d.city}</span>
                 </Link>
               </li>
             ))}
