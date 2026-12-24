@@ -876,7 +876,7 @@
     max-height: 88dvh;
     overflow-y: auto;
     border: 0;
-    border-radius: 2px 1.5rem 0 0;
+    border-radius: 2px 2px 0 0;
     padding: 0.75rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
     animation: sheet-up 0.32s var(--ease-out-expo);
   }

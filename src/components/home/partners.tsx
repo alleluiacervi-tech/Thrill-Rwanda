@@ -28,7 +28,7 @@ export function Partners({ className }: { className?: string }) {
               const mark = (
                 <span
                   className={cn(
-                    "flex items-center gap-3 opacity-70 transition-opacity duration-300 hover:opacity-100",
+                    "flex items-center gap-3 opacity-80 transition-opacity duration-300 hover:opacity-100",
                     // Optical sizes: a bare symbol reads larger than a badge, a thin wordmark smaller.
                     partner.size === "sm" ? "h-10 sm:h-11" : partner.size === "md" ? "h-14 sm:h-16" : "h-16 sm:h-20",
                   )}

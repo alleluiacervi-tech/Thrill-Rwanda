@@ -338,7 +338,7 @@ a.stripDay:focus-visible { outline: 2px solid var(--color-sun-500); outline-offs
   display: grid; justify-items: center; gap: 0.9rem; margin: 1rem auto 2rem; padding: 2.25rem 1.5rem 2rem; max-width: 40rem;
   border-radius: 2px; background: var(--color-forest-950); color: #fff; text-align: center;
 }
-.waitingEyebrow { font-size: 0.75rem; font-weight: 800;  color: var(--color-sun-300, #ffd970); }
+.waitingEyebrow { font-size: 0.75rem; font-weight: 800;  color: var(--color-sun-300, #d3bc8d); }
 .waitingRoute { display: grid; grid-template-columns: auto minmax(6rem, 16rem) auto; align-items: center; gap: 1rem; }
 .waitingRoute b { font-family: var(--font-display); font-size: clamp(2.2rem, 7vw, 3.4rem); line-height: 1; letter-spacing: 0.02em; }
 .waitingTrack { position: relative; height: 1.5rem; border-top: 2px dashed rgb(255 255 255 / 0.35); margin-top: 0.75rem; }

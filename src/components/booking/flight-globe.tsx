@@ -22,7 +22,7 @@ type Vec = [number, number, number];
 type Point = { x: number; y: number; z: number };
 
 const RAD = Math.PI / 180;
-const GOLD = "252,203,26";
+const GOLD = "211,188,141";
 const MINT = "140,199,174";
 const SPIN = 5; // degrees per second, about 70 seconds a turn
 const REST_PITCH = 14;
@@ -358,7 +358,7 @@ export function FlightGlobe({
         boxes.push([bx, by, wBox, h]);
         ctx!.beginPath();
         ctx!.roundRect(bx, by, wBox, h, h / 2);
-        ctx!.fillStyle = strong ? "rgba(252,203,26,0.97)" : "rgba(6,26,19,0.86)";
+        ctx!.fillStyle = strong ? "rgba(211,188,141,0.97)" : "rgba(6,26,19,0.86)";
         ctx!.fill();
         ctx!.strokeStyle = strong ? `rgba(${GOLD},1)` : "rgba(140,199,174,0.32)";
         ctx!.lineWidth = dpr;
