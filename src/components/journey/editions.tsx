@@ -75,7 +75,7 @@ export function EditionCard({
 
         <span
           className={cn(
-            "tnum absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold backdrop-blur-md",
+            "tnum absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold backdrop-blur-md",
             full
               ? "bg-black/55 text-white ring-1 ring-white/25"
               : departure.seatsLeft <= 5

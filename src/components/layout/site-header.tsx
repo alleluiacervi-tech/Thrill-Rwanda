@@ -238,7 +238,7 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
                       onClick={() => setMega(false)}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors duration-300 2xl:px-4",
+                        "relative inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-[2px] px-3 text-sm font-medium transition-colors duration-300 2xl:px-4",
                         floating ? "text-white/80 hover:text-white" : "text-bone-700 hover:text-forest-900",
                         active && (floating ? "text-white" : "text-forest-800"),
                         isTours && "pr-2.5 xl:pr-3",
@@ -290,7 +290,7 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
                 <Link
                   href={accountHref}
                   className={cn(
-                    "hidden h-9 items-center gap-2 rounded-full pl-1 pr-3.5 text-[0.8125rem] font-medium transition-colors duration-300 sm:inline-flex",
+                    "hidden h-9 items-center gap-2 rounded-[2px] pl-1 pr-3.5 text-[0.8125rem] font-medium transition-colors duration-300 sm:inline-flex",
                     isPending && "pointer-events-none opacity-0",
                     floating ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-bone-700 hover:bg-forest-100/70 hover:text-forest-900",
                   )}
@@ -420,7 +420,7 @@ function ExperiencesPanel({
         open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1.5 opacity-0",
       )}
     >
-      <div className="grid grid-cols-[1.15fr_1fr_1.05fr] gap-2 overflow-hidden rounded-[1.75rem] border border-[var(--line)] bg-white p-2 text-[var(--ink)] shadow-[0_40px_80px_-32px_rgb(15_58_44/0.5),0_2px_6px_rgb(15_58_44/0.06)]">
+      <div className="grid grid-cols-[1.15fr_1fr_1.05fr] gap-2 overflow-hidden rounded-[2px] border border-[var(--line)] bg-white p-2 text-[var(--ink)] shadow-[0_40px_80px_-32px_rgb(15_58_44/0.5),0_2px_6px_rgb(15_58_44/0.06)]">
         <div className="p-3">
           <p className={panelLabel}>Ways to travel</p>
           <ul className="mt-2">
@@ -450,14 +450,14 @@ function ExperiencesPanel({
           <Link
             href="/experiences"
             onClick={onNavigate}
-            className="group mt-2 flex items-center justify-between rounded-[1.125rem] bg-forest-800 px-4 py-3 text-sm font-semibold text-bone-50 transition-colors hover:bg-forest-700"
+            className="group mt-2 flex items-center justify-between rounded-[2px] bg-forest-800 px-4 py-3 text-sm font-semibold text-bone-50 transition-colors hover:bg-forest-700"
           >
             All tours & experiences
             <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
           </Link>
         </div>
 
-        <div className="rounded-[1.375rem] bg-bone-100/70 p-3">
+        <div className="rounded-[2px] bg-bone-100/70 p-3">
           <p className={panelLabel}>Where to go</p>
           <ul className="mt-2">
             {destinations.map((d) => (
@@ -497,7 +497,7 @@ function ExperiencesPanel({
           <Link
             href={TEMBERA.href}
             onClick={onNavigate}
-            className="group relative flex min-h-[13.5rem] flex-1 flex-col justify-end overflow-hidden rounded-[1.375rem] p-5 text-white"
+            className="group relative flex min-h-[13.5rem] flex-1 flex-col justify-end overflow-hidden rounded-[2px] p-5 text-white"
           >
             <Image
               src={journeyImages.tembera}
@@ -519,7 +519,7 @@ function ExperiencesPanel({
             </span>
           </Link>
           {extras.length ? (
-            <div className="rounded-[1.375rem] border border-[var(--line)] p-3">
+            <div className="rounded-[2px] border border-[var(--line)] p-3">
               <p className={panelLabel}>Travel essentials</p>
               <ul className="mt-1.5">
                 {extras.map((e) => (
@@ -690,7 +690,7 @@ function PhoneMenu({
                     key={c.href}
                     href={c.href}
                     onClick={onClose}
-                    className="flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full bg-white/[0.07] py-1.5 pl-1.5 pr-4 text-sm text-bone-50 ring-1 ring-white/12 transition-colors hover:bg-white/15 active:bg-white/15"
+                    className="flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-[2px] bg-white/[0.07] py-1.5 pl-1.5 pr-4 text-sm text-bone-50 ring-1 ring-white/12 transition-colors hover:bg-white/15 active:bg-white/15"
                   >
                     <span className="relative size-8 overflow-hidden rounded-full bg-forest-800">
                       <Image src={c.image} alt="" fill sizes="32px" className="object-cover" />
@@ -713,7 +713,7 @@ function PhoneMenu({
                     key={e.href}
                     href={e.href}
                     onClick={onClose}
-                    className="inline-flex min-h-11 items-center rounded-full px-4 text-sm text-forest-100 ring-1 ring-white/15 transition-colors hover:bg-white/10 hover:text-white active:bg-white/10"
+                    className="inline-flex min-h-11 items-center rounded-[2px] px-4 text-sm text-forest-100 ring-1 ring-white/15 transition-colors hover:bg-white/10 hover:text-white active:bg-white/10"
                   >
                     {e.label}
                   </Link>
@@ -752,7 +752,7 @@ function PhoneMenu({
               {phone ? (
                 <a
                   href={site.contact.phoneHref}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-forest-200 transition-colors hover:text-white"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[2px] px-3 text-forest-200 transition-colors hover:text-white"
                 >
                   <Phone aria-hidden className="size-4" />
                   {phone}
@@ -761,7 +761,7 @@ function PhoneMenu({
               {whatsapp ? (
                 <a
                   href={whatsapp}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-forest-200 transition-colors hover:text-white"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[2px] px-3 text-forest-200 transition-colors hover:text-white"
                 >
                   <MessageCircle aria-hidden className="size-4" />
                   WhatsApp

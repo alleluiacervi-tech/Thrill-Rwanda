@@ -38,7 +38,7 @@ export function TemberaTrips({ trips, bookable }: { trips: TemberaTrip[]; bookab
               <div className="relative aspect-[16/10] overflow-hidden bg-forest-950">
                 <Media seed={trip.slug} src={trip.image} alt="" sizes="(min-width: 1024px) 33vw, 100vw" className="absolute inset-0" />
                 <div aria-hidden className="scrim-b absolute inset-0" />
-                <span className="absolute left-4 top-4 rounded-full bg-sun-500 px-3.5 py-1.5 font-display text-lg leading-none text-forest-950">
+                <span className="absolute left-4 top-4 rounded-[2px] bg-sun-500 px-3.5 py-1.5 font-display text-lg leading-none text-forest-950">
                   {trip.durationDays} days
                 </span>
                 <p className="on-media absolute inset-x-4 bottom-4 flex items-center gap-1.5 text-sm text-white/90">

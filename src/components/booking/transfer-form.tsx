@@ -53,7 +53,7 @@ function BarField({
   return (
     <label
       className={cn(
-        "flex min-w-0 flex-col justify-center gap-1 rounded-[0.875rem] bg-bone-50 px-4 py-3 ring-1 ring-bone-200 transition-colors hover:bg-white focus-within:bg-white focus-within:ring-2 focus-within:ring-lake-600",
+        "flex min-w-0 flex-col justify-center gap-1 rounded-[2px] bg-bone-50 px-4 py-3 ring-1 ring-bone-200 transition-colors hover:bg-white focus-within:bg-white focus-within:ring-2 focus-within:ring-lake-600",
         className,
       )}
     >
@@ -247,7 +247,7 @@ export function TransferForm({
             aria-checked={region === r}
             onClick={() => pickRegion(r)}
             className={cn(
-              "h-10 rounded-full px-5 text-sm font-semibold transition-colors",
+              "h-10 rounded-[2px] px-5 text-sm font-semibold transition-colors",
               region === r
                 ? "bg-white text-forest-900 shadow-[var(--shadow-lift)]"
                 : "bg-forest-950/40 text-white/85 ring-1 ring-white/20 backdrop-blur-md hover:bg-forest-950/60 hover:text-white",
@@ -266,7 +266,7 @@ export function TransferForm({
           type="button"
           onClick={() => setDirection((d) => (d === "from" ? "to" : "from"))}
           aria-label="Swap pick-up and destination"
-          className="grid place-items-center rounded-[0.875rem] bg-bone-50 px-3 py-2 text-[var(--ink-muted)] ring-1 ring-bone-200 transition-colors hover:bg-white hover:text-forest-800"
+          className="grid place-items-center rounded-[2px] bg-bone-50 px-3 py-2 text-[var(--ink-muted)] ring-1 ring-bone-200 transition-colors hover:bg-white hover:text-forest-800"
         >
           <ArrowLeftRight className="size-4 rotate-90 lg:rotate-0" />
         </button>
@@ -295,7 +295,7 @@ export function TransferForm({
             ))}
           </select>
         </BarField>
-        <Button type="button" onClick={search} variant="accent" size="lg" className="h-auto min-h-14 rounded-[0.875rem] px-7">
+        <Button type="button" onClick={search} variant="accent" size="lg" className="h-auto min-h-14 rounded-[2px] px-7">
           <Search className="size-5" />
           Search
         </Button>

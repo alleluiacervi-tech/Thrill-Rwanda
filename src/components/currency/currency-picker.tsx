@@ -23,7 +23,7 @@ export function CurrencyPicker({ className, credit }: { className?: string; cred
         <select
           value={currency ?? ""}
           onChange={(e) => isDisplayCurrency(e.target.value) && choose(e.target.value)}
-          className="rounded-full border border-white/25 bg-transparent px-3 py-1.5 text-sm text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun-300 [&>option]:text-[var(--ink)]"
+          className="rounded-[2px] border border-white/25 bg-transparent px-3 py-1.5 text-sm text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun-300 [&>option]:text-[var(--ink)]"
         >
           {currency ? null : <option value="">As listed</option>}
           {DISPLAY_CURRENCIES.map((code) => (
@@ -55,7 +55,7 @@ export function HeaderCurrency({ className }: { className?: string }) {
   return (
     <label
       className={cn(
-        "relative inline-flex h-9 items-center gap-1 rounded-full px-3 text-[0.8125rem] font-semibold transition-opacity has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-current",
+        "relative inline-flex h-9 items-center gap-1 rounded-[2px] px-3 text-[0.8125rem] font-semibold transition-opacity has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-current",
         !ready && "opacity-0",
         className,
       )}

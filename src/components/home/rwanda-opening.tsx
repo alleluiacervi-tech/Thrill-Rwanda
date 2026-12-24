@@ -121,7 +121,7 @@ export function RwandaOpening({ places, intro }: { places: OpeningPlace[]; intro
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const family = getComputedStyle(section).getPropertyValue("--font-fraunces").trim() || "Georgia, serif";
+      const family = getComputedStyle(section).getPropertyValue("--font-cormorant").trim() || "Georgia, serif";
       cut = measureCut(family, Math.min(w * 0.9, h * 2.4));
       last = -1;
     };
@@ -134,7 +134,7 @@ export function RwandaOpening({ places, intro }: { places: OpeningPlace[]; intro
       if (wordsRef.current) wordsRef.current.style.opacity = String(clamp((p - 0.74) / 0.22));
       if (p >= 1) return;
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = "#f7f5ef";
       ctx.fillRect(0, 0, w, h);
       if (!cut) return;
       // Even growth to the eye is a constant ratio per step, eased in so the first moments are slow.
@@ -212,7 +212,7 @@ export function RwandaOpening({ places, intro }: { places: OpeningPlace[]; intro
     <section
       ref={sectionRef}
       aria-labelledby="places-title"
-      className="relative bg-white"
+      className="relative bg-[var(--paper)]"
       style={animated ? { height: `${(1 + OPEN + 0.1 + places.length * EACH) * 100}svh` } : undefined}
     >
       <div className={cn("on-dark relative h-[100svh] min-h-[36rem] overflow-hidden bg-forest-950", animated && "sticky top-0")}>
@@ -256,7 +256,7 @@ export function RwandaOpening({ places, intro }: { places: OpeningPlace[]; intro
                       onPointerLeave={(e) => e.pointerType === "mouse" && setPointed(null)}
                       onFocus={() => reveal(i)}
                       className={cn(
-                        "on-media inline-block py-1 font-display text-[clamp(2.75rem,1.2rem+min(6vw,9svh),6.5rem)] font-light leading-[0.98] tracking-[-0.035em] transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun-400",
+                        "on-media inline-block py-1 font-display text-[clamp(2.75rem,1.2rem+min(6vw,9svh),6.5rem)] font-light leading-[0.98] tracking-[-0.015em] transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun-400",
                         !active || active === place ? "text-white" : "text-white/70",
                       )}
                     >

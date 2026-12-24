@@ -58,7 +58,7 @@ export function PageBar() {
       aria-label="Next step"
       inert={!shown}
       className={cn(
-        "fixed bottom-5 left-3 right-[5.25rem] z-40 rounded-full bg-forest-950/90 p-1.5 shadow-[0_12px_32px_-8px_rgb(4_14_10/0.55)] ring-1 ring-white/10 backdrop-blur-xl transition-[transform,opacity] duration-500 [transition-timing-function:var(--ease-out-expo)] sm:bottom-6 sm:left-6 sm:right-[6.5rem] lg:hidden",
+        "fixed bottom-5 left-3 right-[5.25rem] z-40 rounded-[2px] bg-forest-950/90 p-1.5 shadow-[0_12px_32px_-8px_rgb(4_14_10/0.55)] ring-1 ring-white/10 backdrop-blur-xl transition-[transform,opacity] duration-500 [transition-timing-function:var(--ease-out-expo)] sm:bottom-6 sm:left-6 sm:right-[6.5rem] lg:hidden",
         shown ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[140%] opacity-0",
       )}
     >

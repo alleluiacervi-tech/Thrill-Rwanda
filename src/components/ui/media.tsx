@@ -18,11 +18,11 @@ import { cn } from "@/lib/utils";
  * every other tile is warm, so only one wash in six runs hot.
  */
 const washes = [
-  ["#1c5c45", "#2f8060"], // forest
-  ["#154a38", "#3a9470"], // deep forest
+  ["#173d32", "#2f8060"], // forest
+  ["#143329", "#3a9470"], // deep forest
   ["#256e52", "#57a888"], // sage
   ["#4a230a", "#a85c22"], // bark
-  ["#154a38", "#2a7a5a"], // pine
+  ["#143329", "#2a7a5a"], // pine
   ["#6b330f", "#c07636"], // clay
 ] as const;
 

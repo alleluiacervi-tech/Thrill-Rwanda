@@ -67,7 +67,7 @@ export default async function WeddingsPage({
 
   return (
     <PageShell overHero>
-      <section className="on-dark relative -mt-[4.5rem] bg-[#0b1611] pb-20 pt-[7.5rem] sm:pb-24 lg:-mt-24 lg:pb-28 lg:pt-44">
+      <section className="on-dark relative -mt-[4.5rem] bg-[#0c1f19] pb-20 pt-[7.5rem] sm:pb-24 lg:-mt-24 lg:pb-28 lg:pt-44">
         {/* On narrow screens the photograph stays in the top band, so it is not blown up behind the checker. */}
         <div aria-hidden className="absolute inset-x-0 top-0 h-[36rem] overflow-hidden sm:h-[44rem] lg:inset-0 lg:h-auto">
           <Image src={journeyImages.weddings} alt="" fill preload sizes="100vw" className="object-cover object-[center_45%]" />
@@ -79,7 +79,7 @@ export default async function WeddingsPage({
             }}
           />
           <div className="scrim-t absolute inset-x-0 top-0 h-40" />
-          <div className="absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-[#0b1611] to-transparent lg:hidden" />
+          <div className="absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-[#0c1f19] to-transparent lg:hidden" />
         </div>
 
         <Container wide className="relative">
@@ -192,7 +192,7 @@ export default async function WeddingsPage({
                           {venue.features.slice(0, 4).map((feature) => (
                             <li
                               key={feature}
-                              className="rounded-full bg-bone-100 px-2.5 py-1 text-xs text-bone-700"
+                              className="rounded-[2px] bg-bone-100 px-2.5 py-1 text-xs text-bone-700"
                             >
                               {feature}
                             </li>

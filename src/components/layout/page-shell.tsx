@@ -195,7 +195,7 @@ export function FormPage({
         <Image src={image} alt="" fill priority sizes="(min-width: 1024px) 42vw, 100vw" className="-z-10 object-cover" style={{ objectPosition: imagePosition }} />
         <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[rgb(8_20_15/0.92)] via-[rgb(8_20_15/0.68)] to-[rgb(8_20_15/0.35)] lg:via-[rgb(8_20_15/0.45)] lg:to-transparent" />
         <Breadcrumbs items={crumbs} className="on-media mb-5 text-white/90" />
-        <h1 className="on-media max-w-[14ch] font-display text-[clamp(2.5rem,1.6rem+2.8vw,4.25rem)] font-light leading-[0.98] tracking-[-0.03em] text-white">
+        <h1 className="on-media max-w-[14ch] font-display text-[clamp(2.5rem,1.6rem+2.8vw,4.25rem)] font-light leading-[0.98] tracking-[-0.015em] text-white">
           {title}
         </h1>
         <div className="on-media mt-5 max-w-md text-[1.0625rem] leading-relaxed text-white/90">{lede}</div>

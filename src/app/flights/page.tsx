@@ -125,7 +125,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
   return (
     <PageShell overHero>
       {/* ------------------------------------------------------------ hero */}
-      <section className="on-dark relative -mt-[4.5rem] bg-[#061a13] pb-16 pt-[7.5rem] sm:pb-20 lg:-mt-24 lg:pb-20 lg:pt-44">
+      <section className="on-dark relative -mt-[4.5rem] bg-[#102820] pb-16 pt-[7.5rem] sm:pb-20 lg:-mt-24 lg:pb-20 lg:pt-44">
         {/* On narrow screens the photograph stays in the top band, so it is not blown up behind the whole form. */}
         <div aria-hidden className="absolute inset-x-0 top-0 h-[34rem] overflow-hidden sm:h-[42rem] lg:inset-0 lg:h-auto">
           <FlightHeroBackdrop />
@@ -137,7 +137,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
             }}
           />
           <div className="scrim-t absolute inset-x-0 top-0 h-40" />
-          <div className="absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-[#061a13] to-transparent lg:hidden" />
+          <div className="absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-[#102820] to-transparent lg:hidden" />
         </div>
 
         <Container wide className="relative">
@@ -180,7 +180,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       </section>
 
       {/* ------------------------------------------------- departures + globe */}
-      <section className="on-dark relative overflow-hidden border-t border-white/[0.08] bg-[#061a13] py-20 sm:py-28">
+      <section className="on-dark relative overflow-hidden border-t border-white/[0.08] bg-[#102820] py-20 sm:py-28">
         <div
           aria-hidden
           className="absolute inset-0"

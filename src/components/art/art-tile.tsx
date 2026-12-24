@@ -19,7 +19,7 @@ export function ArtPrice({ piece, className }: { piece: Pick<ArtPieceView, "pric
 export function ArtTile({ piece, priority }: { piece: ArtPieceView; priority?: boolean }) {
   return (
     <Link href={artPath(piece.slug)} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lake-600">
-      <span className="relative block aspect-[4/5] overflow-hidden bg-[#f1f1ef]">
+      <span className="relative block aspect-[4/5] overflow-hidden bg-[#efeade]">
         <Image
           src={piece.images[0]!}
           alt={piece.alt}

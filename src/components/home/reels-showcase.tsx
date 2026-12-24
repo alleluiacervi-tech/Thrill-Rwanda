@@ -236,7 +236,7 @@ function ReelCard({
         onPointerEnter={startPreview}
         onPointerLeave={stopPreview}
         aria-label={`Watch: ${reel.title}, ${reel.place}, ${formatDuration(reel.duration)}`}
-        className="group relative block aspect-[9/16] w-full overflow-hidden rounded-[1.25rem] bg-forest-900 text-left shadow-[0_30px_60px_-32px_rgb(4_14_10/0.9)] ring-1 ring-white/10 transition-[box-shadow,transform] duration-500 ease-out hover:-translate-y-1 hover:ring-white/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun-400"
+        className="group relative block aspect-[9/16] w-full overflow-hidden rounded-[2px] bg-forest-900 text-left shadow-[0_30px_60px_-32px_rgb(4_14_10/0.9)] ring-1 ring-white/10 transition-[box-shadow,transform] duration-500 ease-out hover:-translate-y-1 hover:ring-white/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun-400"
       >
         {fit === "contain" ? <AmbientFill poster={reel.poster} /> : null}
         <video
@@ -270,7 +270,7 @@ function ReelCard({
           <span className="font-display text-sm italic text-white/75 tabular-nums">
             {String(number).padStart(2, "0")}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 text-[0.6875rem] font-semibold text-white tabular-nums ring-1 ring-white/15 backdrop-blur-md">
+          <span className="inline-flex items-center gap-1.5 rounded-[2px] bg-black/35 px-2.5 py-1 text-[0.6875rem] font-semibold text-white tabular-nums ring-1 ring-white/15 backdrop-blur-md">
             <Play className="size-2.5 fill-current" aria-hidden />
             {formatDuration(reel.duration)}
           </span>
@@ -430,7 +430,7 @@ function ReelViewer({
         <ChevronLeft className="size-5" aria-hidden />
       </button>
 
-      <div ref={stageRef} className="anim-fade relative h-full w-full overflow-hidden bg-black sm:aspect-[9/16] sm:h-[min(90dvh,54rem)] sm:w-auto sm:rounded-[1.5rem] sm:shadow-[0_40px_120px_-40px_rgb(0_0_0/0.9)] sm:ring-1 sm:ring-white/10">
+      <div ref={stageRef} className="anim-fade relative h-full w-full overflow-hidden bg-black sm:aspect-[9/16] sm:h-[min(90dvh,54rem)] sm:w-auto sm:rounded-[2px] sm:shadow-[0_40px_120px_-40px_rgb(0_0_0/0.9)] sm:ring-1 sm:ring-white/10">
         {fit === "contain" ? <AmbientFill key={`fill-${reel.src}`} poster={reel.poster} /> : null}
         <video
           key={reel.src}
@@ -522,7 +522,7 @@ function ReelViewer({
           <p className="mt-2 font-display text-2xl leading-tight">{reel.title}</p>
           <Link
             href="/tours"
-            className="pointer-events-auto relative mt-4 inline-flex items-center gap-2 rounded-full bg-sun-500 px-4 py-2.5 text-sm font-semibold text-forest-950 transition hover:bg-sun-400"
+            className="pointer-events-auto relative mt-4 inline-flex items-center gap-2 rounded-[2px] bg-sun-500 px-4 py-2.5 text-sm font-semibold text-forest-950 transition hover:bg-sun-400"
           >
             Plan a trip like this
             <ArrowRight className="size-4" aria-hidden />

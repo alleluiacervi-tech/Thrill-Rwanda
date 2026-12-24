@@ -84,7 +84,7 @@ export default async function ExperiencesPage() {
 
       {/* ------------------------------------------------- Approved offers */}
       {tours.length > 0 ? (
-        <section className="relative overflow-hidden bg-white py-20 sm:py-28">
+        <section className="relative overflow-hidden py-20 sm:py-28">
           <Container wide className="relative">
             <SectionHead
               title="Trips to start from"

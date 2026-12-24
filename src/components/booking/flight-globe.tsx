@@ -378,7 +378,7 @@ export function FlightGlobe({
           ctx!.stroke();
         }
         ctx!.textBaseline = "middle";
-        ctx!.fillStyle = strong ? "#0f3a2c" : "#ffffff";
+        ctx!.fillStyle = strong ? "#102820" : "#ffffff";
         ctx!.fillText(text, fx + fw + 6 * dpr, by + h / 2 + dpr * 0.5);
         if (price) {
           ctx!.fillStyle = `rgb(${GOLD})`;

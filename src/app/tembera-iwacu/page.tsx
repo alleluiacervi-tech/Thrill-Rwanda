@@ -85,7 +85,7 @@ export default async function TemberaPage() {
       }
     >
       {/* ------------------------------------------------------------ Hero */}
-      <section className="on-dark relative -mt-[4.5rem] overflow-hidden bg-[#0b1611] pb-24 pt-[8.5rem] sm:pb-32 lg:-mt-24 lg:pt-48">
+      <section className="on-dark relative -mt-[4.5rem] overflow-hidden bg-[#0c1f19] pb-24 pt-[8.5rem] sm:pb-32 lg:-mt-24 lg:pt-48">
         <Image
           src={journeyImages.tembera}
           alt=""
@@ -113,7 +113,7 @@ export default async function TemberaPage() {
           />
           <h1
             lang="rw"
-            className="on-media mt-4 font-display text-[clamp(3.5rem,1.4rem+9vw,9.5rem)] leading-[0.9] tracking-[-0.035em] text-white"
+            className="on-media mt-4 font-display text-[clamp(3.5rem,1.4rem+9vw,9.5rem)] leading-[0.9] tracking-[-0.015em] text-white"
           >
             <span className="reveal-line">
               <span className="pb-[0.08em]">Tembera</span>
@@ -138,7 +138,7 @@ export default async function TemberaPage() {
             // The next edition, as a ticket: the campaign is live and this is the next bus.
             <Link
               href={nextDirect ? bookHref(next) : requestHref(next)}
-              className="anim-rise group relative block overflow-hidden rounded-[1.5rem] bg-white text-forest-950 shadow-[0_40px_80px_-36px_rgb(0_0_0/0.7)] [animation-delay:640ms]"
+              className="anim-rise group relative block overflow-hidden rounded-[2px] bg-white text-forest-950 shadow-[0_40px_80px_-36px_rgb(0_0_0/0.7)] [animation-delay:640ms]"
             >
               <div className="flex items-center justify-between bg-sun-500 px-5 py-2.5">
                 <span className="text-sm font-bold">Next departure</span>
@@ -167,7 +167,7 @@ export default async function TemberaPage() {
                   <span className="block text-sm font-semibold text-bone-600">Per person, all-inclusive</span>
                   <Money minor={next.tour.priceMinor} currency={next.tour.currency} className="tnum font-display text-2xl leading-none" />
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-900 px-4 py-2.5 text-sm font-bold text-white transition-colors group-hover:bg-forest-800">
+                <span className="inline-flex items-center gap-1.5 rounded-[2px] bg-forest-900 px-4 py-2.5 text-sm font-bold text-white transition-colors group-hover:bg-forest-800">
                   {nextDirect ? "Book" : "Request a place"}
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </span>

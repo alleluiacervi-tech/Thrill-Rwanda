@@ -103,7 +103,7 @@ export function ResidencySwitch({
         value={residency}
         onChange={(e) => isResidency(e.target.value) && chooseResidency(e.target.value)}
         className={cn(
-          "cursor-pointer rounded-full border px-2.5 py-1 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-sun-400",
+          "cursor-pointer rounded-[2px] border px-2.5 py-1 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-sun-400",
           tone === "dark"
             ? "border-white/25 bg-white/10 text-white [&>option]:text-forest-950"
             : "border-[var(--line-strong)] bg-[var(--paper-raised)] text-[var(--ink)]",

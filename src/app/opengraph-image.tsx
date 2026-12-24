@@ -23,8 +23,8 @@ export default async function Image() {
         position: "relative",
         width: "100%",
         height: "100%",
-        background: "#0f3a2c",
-        color: "#fdfbf7",
+        background: "#102820",
+        color: "#f7f5ef",
       }}
     >
       {still ? (
@@ -58,14 +58,14 @@ export default async function Image() {
           width: "100%",
         }}
       >
-        <div style={{ display: "flex", fontSize: 30, letterSpacing: 8, color: "#fccb1a" }}>
+        <div style={{ display: "flex", fontSize: 30, letterSpacing: 8, color: "#d3bc8d" }}>
           {site.name.toUpperCase()}
         </div>
         <div style={{ display: "flex", fontSize: 72, marginTop: 36, lineHeight: 1.08, maxWidth: 720 }}>
           Trips to the Land of a Thousand Hills
         </div>
         <div style={{ display: "flex", marginTop: 44, gap: 16, fontSize: 28 }}>
-          <div style={{ display: "flex", background: "#f8c300", color: "#0f3a2c", padding: "14px 28px", borderRadius: 999 }}>
+          <div style={{ display: "flex", background: "#b99a61", color: "#102820", padding: "14px 28px", borderRadius: 999 }}>
             Rwanda trips
           </div>
           <div style={{ display: "flex", border: "2px solid rgba(255,255,255,0.6)", padding: "12px 26px", borderRadius: 999 }}>

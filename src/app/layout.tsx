@@ -1,6 +1,6 @@
 import { InteractionCounter } from "@/components/layout/interaction-counter";
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Karla } from "next/font/google";
+import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { SiteProvider } from "@/components/layout/site-context";
 import { CurrencyProvider } from "@/components/currency/currency-context";
 import { verificationToken } from "@/lib/search-visibility";
@@ -15,18 +15,17 @@ import { organizationJsonLd } from "@/lib/organization-ld";
 import "./globals.css";
 
 /**
- * Fraunces carries the brand voice: a soft, warm old-style serif, with the
- * wonky italic kept for accent lines. Karla is the working face — a
- * grotesque with humanist warmth that pairs with Fraunces without fighting it.
+ * Cormorant Garamond carries the brand voice: a light, sharp Renaissance serif
+ * that is at its best set large. Manrope is the working face, plain and even.
  */
-const fraunces = Fraunces({
+const display = Cormorant_Garamond({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
   display: "swap",
-  axes: ["SOFT", "WONK", "opsz"],
 });
 
-const body = Karla({
+const body = Manrope({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
@@ -87,7 +86,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const revalidate = 300;
 
 export const viewport: Viewport = {
-  themeColor: "#1c5c45",
+  themeColor: "#173d32",
   colorScheme: "light",
 };
 
@@ -103,7 +102,7 @@ export default async function RootLayout({
       // Tells Next the smooth scroll in globals.css is intentional, so it
       // suppresses it during route transitions rather than warning.
       data-scroll-behavior="smooth"
-      className={`${fraunces.variable} ${body.variable}`}
+      className={`${display.variable} ${body.variable}`}
     >
       {/* Browser extensions (ColorZilla, Grammarly) add attributes to body before React hydrates. */}
       <body className="grain antialiased" suppressHydrationWarning>
@@ -113,7 +112,7 @@ export default async function RootLayout({
         </noscript>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-forest-800 focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-bone-50 focus:shadow-[var(--shadow-float)]"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-[2px] focus:bg-forest-800 focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-bone-50 focus:shadow-[var(--shadow-float)]"
         >
           Skip to content
         </a>

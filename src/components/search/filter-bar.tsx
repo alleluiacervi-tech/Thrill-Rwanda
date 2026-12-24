@@ -97,7 +97,7 @@ export function FilterBar({
             onChange={(e) => setTerm(e.target.value)}
             aria-label={searchLabel}
             placeholder={searchLabel}
-            className="w-full rounded-full border border-[var(--line-strong)] bg-[var(--paper-raised)] py-2 pl-9 pr-9 text-sm outline-none transition-colors focus-visible:border-lake-600"
+            className="w-full rounded-[2px] border border-[var(--line-strong)] bg-[var(--paper-raised)] py-2 pl-9 pr-9 text-sm outline-none transition-colors focus-visible:border-lake-600"
           />
           {term ? (
             <button
@@ -118,7 +118,7 @@ export function FilterBar({
           type="button"
           onClick={() => setOpenOnMobile((v) => !v)}
           aria-expanded={openOnMobile}
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm font-medium lg:hidden"
+          className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--line-strong)] px-4 py-2 text-sm font-medium lg:hidden"
         >
           <SlidersHorizontal className="size-4" />
           Filters
@@ -148,7 +148,7 @@ export function FilterBar({
             <button
               type="button"
               onClick={clearAll}
-              className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm text-[var(--ink-muted)] underline-offset-4 hover:text-clay-700 hover:underline"
+              className="inline-flex items-center gap-1 rounded-[2px] px-3 py-2 text-sm text-[var(--ink-muted)] underline-offset-4 hover:text-clay-700 hover:underline"
             >
               <X className="size-3.5" />
               Clear
@@ -168,7 +168,7 @@ export function FilterBar({
             <select
               value={current("sort")}
               onChange={(e) => apply("sort", e.target.value)}
-              className="cursor-pointer rounded-full border border-[var(--line-strong)] bg-transparent py-1.5 pl-3 pr-7 text-sm font-medium outline-none focus-visible:border-lake-600"
+              className="cursor-pointer rounded-[2px] border border-[var(--line-strong)] bg-transparent py-1.5 pl-3 pr-7 text-sm font-medium outline-none focus-visible:border-lake-600"
             >
               {sorts.map((s) => (
                 <option key={s.value} value={s.value}>
@@ -221,7 +221,7 @@ function FilterMenu({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className={cn(
-          "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+          "inline-flex items-center gap-2 rounded-[2px] border px-4 py-2 text-sm font-medium transition-colors",
           selected
             ? "border-forest-800 bg-forest-800 text-bone-50"
             : "border-[var(--line-strong)] text-[var(--ink)] hover:border-forest-800",

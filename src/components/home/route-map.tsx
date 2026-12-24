@@ -96,7 +96,7 @@ export function RouteMap({
             href={current.href}
             data-service="FLIGHT"
             data-placement="HOME_FARES"
-            className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-sun-500 px-5 text-sm font-semibold text-forest-950 transition-colors hover:bg-sun-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="mt-6 inline-flex h-11 items-center gap-2 rounded-[2px] bg-sun-500 px-5 text-sm font-semibold text-forest-950 transition-colors hover:bg-sun-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <Plane className="size-4" aria-hidden />
             See fares to {current.city}
@@ -192,7 +192,7 @@ export function RouteMap({
                   cx={p.x}
                   cy={p.y}
                   r="14"
-                  fill="#061a13"
+                  fill="#102820"
                   stroke={on ? "var(--color-sun-400)" : "rgb(255 255 255 / 0.35)"}
                   strokeWidth={on ? 2.5 : 1.5}
                   className="transition-[stroke] duration-300"

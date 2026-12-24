@@ -170,7 +170,7 @@ export default async function HotelDetailPage({
                         {room.features.map((f) => (
                           <li
                             key={f}
-                            className="rounded-full bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] px-2.5 py-1 text-2xs text-[var(--ink-muted)]"
+                            className="rounded-[2px] bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] px-2.5 py-1 text-2xs text-[var(--ink-muted)]"
                           >
                             {f}
                           </li>

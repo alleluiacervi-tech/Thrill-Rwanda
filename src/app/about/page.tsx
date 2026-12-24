@@ -38,7 +38,7 @@ export default async function Page() {
 
       <section className="py-20 sm:py-28">
         <Container wide>
-          <p className="max-w-[26ch] font-display text-[clamp(1.875rem,1.2rem+2.6vw,3.5rem)] font-light leading-[1.12] tracking-[-0.025em] sm:max-w-[30ch]">
+          <p className="max-w-[26ch] font-display text-[clamp(1.875rem,1.2rem+2.6vw,3.5rem)] font-light leading-[1.12] tracking-[-0.015em] sm:max-w-[30ch]">
             We live here. We plan your trip, price your ticket and stay on the phone until you are home.
           </p>
           <div className="mt-10 grid max-w-4xl gap-x-16 gap-y-6 leading-relaxed text-[var(--ink-muted)] sm:grid-cols-2">

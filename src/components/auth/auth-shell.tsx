@@ -46,7 +46,7 @@ export async function AuthShell({
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
           {/* Deliberately smaller than a page headline. These screens are a
               single task, and the form has to clear the fold. */}
-          <h1 className="text-4xl tracking-[-0.025em] sm:text-5xl">{title}</h1>
+          <h1 className="text-4xl tracking-[-0.015em] sm:text-5xl">{title}</h1>
           {lede ? (
             <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">
               {lede}

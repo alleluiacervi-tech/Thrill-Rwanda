@@ -24,7 +24,7 @@ export function SaveShareTrip({ slug, name, tone = "media", className }: { slug:
   };
 
   const pill = cn(
-    "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+    "inline-flex h-10 items-center gap-2 rounded-[2px] px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
     tone === "media"
       ? "bg-white/12 text-white ring-1 ring-white/25 backdrop-blur-md hover:bg-white/20 focus-visible:outline-sun-300"
       : "text-[var(--ink)] ring-1 ring-[var(--line-strong)] hover:bg-bone-100 focus-visible:outline-lake-600",

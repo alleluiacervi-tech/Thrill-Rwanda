@@ -59,7 +59,7 @@ const fieldCls =
 const labelCls =
   "block text-xs font-semibold text-[var(--ink-faint)]";
 const chipCls =
-  "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--line-strong)] bg-white px-4 text-sm transition-colors duration-200 hover:border-forest-700 peer-checked:border-forest-800 peer-checked:bg-forest-800 peer-checked:text-bone-50 peer-focus-visible:ring-4 peer-focus-visible:ring-forest-100";
+  "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--line-strong)] bg-white px-4 text-sm transition-colors duration-200 hover:border-forest-700 peer-checked:border-forest-800 peer-checked:bg-forest-800 peer-checked:text-bone-50 peer-focus-visible:ring-4 peer-focus-visible:ring-forest-100";
 
 /** "Art Gallery: Agaseke (agaseke-abc123)" → "Agaseke": the desk needs the address, the visitor does not. */
 const subjectName = (context: string) => context.replace(/^Art Gallery: (.+?)(?: \([\w-]+\))?$/, "$1");

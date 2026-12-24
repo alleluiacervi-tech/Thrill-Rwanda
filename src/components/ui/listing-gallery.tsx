@@ -130,7 +130,7 @@ export function ListingGallery({
             <button
               type="button"
               onClick={() => setZoomed(index)}
-              className="hidden h-9 items-center gap-2 rounded-full bg-forest-950/55 px-4 text-2xs font-semibold text-bone-50 backdrop-blur transition-colors hover:bg-forest-950/80 sm:inline-flex"
+              className="hidden h-9 items-center gap-2 rounded-[2px] bg-forest-950/55 px-4 text-2xs font-semibold text-bone-50 backdrop-blur transition-colors hover:bg-forest-950/80 sm:inline-flex"
             >
               <Expand className="size-3.5" />
               View all {images.length} photos
@@ -148,7 +148,7 @@ export function ListingGallery({
               type="button"
               onClick={() => setZoomed(index)}
               aria-label={`View all ${images.length} photos`}
-              className="tnum h-11 rounded-full bg-forest-950/55 px-4 text-xs font-semibold text-bone-50 backdrop-blur transition-colors hover:bg-forest-950/80"
+              className="tnum h-11 rounded-[2px] bg-forest-950/55 px-4 text-xs font-semibold text-bone-50 backdrop-blur transition-colors hover:bg-forest-950/80"
             >
               {index + 1} / {images.length}
             </button>
@@ -222,7 +222,7 @@ function BentoGallery({ images, alt, className }: { images: string[]; alt: strin
         <button
           type="button"
           onClick={() => setZoomed(0)}
-          className="absolute bottom-4 left-4 inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-forest-950 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.4)] transition-colors hover:bg-sun-300"
+          className="absolute bottom-4 left-4 inline-flex h-10 items-center gap-2 rounded-[2px] bg-white px-4 text-xs font-semibold text-forest-950 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.4)] transition-colors hover:bg-sun-300"
         >
           <Expand className="size-3.5" aria-hidden />
           All {images.length} photos
@@ -464,7 +464,7 @@ function HeroSlideshow({
             <button
               type="button"
               onClick={() => setZoomed(index)}
-              className="hidden h-9 items-center gap-2 rounded-full bg-forest-950/55 px-4 text-2xs font-semibold text-bone-50 backdrop-blur transition-colors hover:bg-forest-950/80 sm:inline-flex"
+              className="hidden h-9 items-center gap-2 rounded-[2px] bg-forest-950/55 px-4 text-2xs font-semibold text-bone-50 backdrop-blur transition-colors hover:bg-forest-950/80 sm:inline-flex"
             >
               <Expand className="size-3.5" />
               View all {images.length} photos
@@ -481,7 +481,7 @@ function HeroSlideshow({
               type="button"
               onClick={() => setZoomed(index)}
               aria-label={`View all ${images.length} photos`}
-              className="tnum h-11 rounded-full bg-forest-950/55 px-4 text-xs font-semibold text-bone-50 backdrop-blur transition-colors hover:bg-forest-950/80"
+              className="tnum h-11 rounded-[2px] bg-forest-950/55 px-4 text-xs font-semibold text-bone-50 backdrop-blur transition-colors hover:bg-forest-950/80"
             >
               {index + 1} / {images.length}
             </button>

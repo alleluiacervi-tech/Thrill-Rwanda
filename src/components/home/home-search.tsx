@@ -88,7 +88,7 @@ export function HomeSearch({
   return (
     <form
       onSubmit={submit}
-      className="on-light w-full max-w-4xl rounded-[1.25rem] bg-white p-2 text-[var(--ink)] shadow-[0_30px_60px_-24px_rgb(4_14_10/0.6)] ring-1 ring-black/5"
+      className="on-light w-full max-w-4xl rounded-[2px] bg-white p-2 text-[var(--ink)] shadow-[0_30px_60px_-24px_rgb(4_14_10/0.6)] ring-1 ring-black/5"
       data-placement="HOME_SEARCH"
     >
       {tabs.length > 1 ? (
@@ -101,7 +101,7 @@ export function HomeSearch({
               aria-selected={tab === key}
               onClick={() => setTab(key)}
               className={cn(
-                "inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lake-600",
+                "inline-flex h-9 items-center gap-2 rounded-[2px] px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lake-600",
                 tab === key ? "bg-forest-900 text-white" : "text-[var(--ink-muted)] hover:bg-bone-100",
               )}
             >

@@ -166,7 +166,7 @@ export function SearchPanel({
               aria-selected={isActive}
               onClick={() => switchTab(t.key)}
               className={cn(
-                "relative flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors duration-300 sm:px-5",
+                "relative flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[2px] px-4 text-sm font-semibold transition-colors duration-300 sm:px-5",
                 "[transition-timing-function:var(--ease-out-expo)]",
                 isActive
                   ? "bg-forest-800 text-bone-50 shadow-[0_1px_2px_rgb(7_28_21/0.25)]"
@@ -184,7 +184,7 @@ export function SearchPanel({
         {/* Hairlines come from the 1px gap over a tinted ground, so they stay right at every column count. */}
         <div
           className={cn(
-            "grid grid-cols-2 gap-px overflow-hidden rounded-[1.25rem] border border-bone-200 bg-bone-200",
+            "grid grid-cols-2 gap-px overflow-hidden rounded-[2px] border border-bone-200 bg-bone-200",
             // Cars and transfers carry times, so their row has more columns.
             tab === "cars"
               ? "lg:grid-cols-[1.25fr_1fr_0.9fr_1fr_0.9fr_auto]"

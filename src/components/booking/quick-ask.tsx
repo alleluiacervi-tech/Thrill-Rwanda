@@ -105,7 +105,7 @@ export function QuickAsk({
             target="_blank"
             rel="noopener noreferrer"
             data-placement="WHATSAPP"
-            className="mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-[#25D366] px-5 font-semibold text-white hover:bg-[#1fb855]"
+            className="mt-5 inline-flex h-12 items-center gap-2 rounded-[2px] bg-[#25D366] px-5 font-semibold text-white hover:bg-[#1fb855]"
           >
             <WhatsAppIcon className="size-5 fill-current" />
             Continue on WhatsApp now
@@ -185,7 +185,7 @@ export function QuickAsk({
                 }}
                 aria-pressed={channel === c}
                 className={cn(
-                  "rounded-full px-3 py-1 transition",
+                  "rounded-[2px] px-3 py-1 transition",
                   channel === c
                     ? "bg-forest-800 text-white"
                     : dark
@@ -233,7 +233,7 @@ export function QuickAsk({
         disabled={pending || !key}
         data-service={service === "GENERAL" ? undefined : service}
         data-placement="QUICK_ASK"
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sun-500 font-semibold text-forest-950 transition hover:bg-sun-300 disabled:opacity-60"
+        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[2px] bg-sun-500 font-semibold text-forest-950 transition hover:bg-sun-300 disabled:opacity-60"
       >
         {pending ? "Sending…" : "Get my price"}
         <ArrowRight className="size-4" aria-hidden />

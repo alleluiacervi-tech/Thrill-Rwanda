@@ -23,7 +23,7 @@ export function TemberaBand({ children }: { children?: React.ReactNode }) {
       <div className="px-6 py-20 sm:px-14 sm:py-24 lg:px-20 lg:py-28">
           <h2
             lang="rw"
-            className="font-display text-[clamp(3rem,1.6rem+6vw,6.5rem)] leading-[0.92] tracking-[-0.03em] text-white"
+            className="font-display text-[clamp(3rem,1.6rem+6vw,6.5rem)] leading-[0.98] tracking-[-0.015em] text-white"
           >
             Tembera
             <span className="block">i Wacu</span>
