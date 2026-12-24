@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageActions } from "@/components/layout/page-actions";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
@@ -91,8 +92,8 @@ export default async function Page() {
           {site.contact.hours ? <li className="text-[var(--ink-muted)]">{site.contact.hours}</li> : null}
         </ul>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button href="/enquire" variant="accent">Plan a trip</Button>
-          <Button href="/how-it-works" variant="outline">How it works</Button>
+          <PageActions second={false} />
+          <Button href="/how-it-works" variant="outline" size="lg">How it works</Button>
         </div>
       </Half>
 

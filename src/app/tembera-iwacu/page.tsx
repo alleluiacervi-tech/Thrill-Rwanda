@@ -1,9 +1,10 @@
+import { PageActions } from "@/components/layout/page-actions";
 import { Money } from "@/components/currency/local-price";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, MapPin, Users } from "lucide-react";
+import { ArrowRight, MapPin, Users } from "lucide-react";
 import {
   Breadcrumbs,
   PageShell,
@@ -74,7 +75,15 @@ export default async function TemberaPage() {
   const nextDirect = next && bookable && !next.tour.enquiryOnly && next.departure.seatsLeft > 0;
 
   return (
-    <PageShell overHero>
+    <PageShell
+      overHero
+      // With no date open there is nothing to join yet, so the page's button is the waiting list.
+      offer={
+        editions.length
+          ? undefined
+          : { href: "#request", label: "Tell me when the next one opens", short: "Tell me", second: undefined, line: "The next dates are being set. Leave your details and we write to you first." }
+      }
+    >
       {/* ------------------------------------------------------------ Hero */}
       <section className="on-dark relative -mt-[4.5rem] overflow-hidden bg-[#0b1611] pb-24 pt-[8.5rem] sm:pb-32 lg:-mt-24 lg:pt-48">
         <Image
@@ -121,26 +130,7 @@ export default async function TemberaPage() {
             fixed price. You bring yourself; the rest is done.
           </p>
 
-          <div className="anim-rise mt-9 flex flex-wrap gap-3 [animation-delay:480ms]">
-            <Button
-              href="#editions"
-              variant="accent"
-              size="lg"
-              data-service="TRIP"
-              data-placement="SERVICE_REQUEST"
-            >
-              <CalendarDays className="size-4" aria-hidden />
-              See the three trips
-            </Button>
-            <Button
-              href="#request"
-              variant="outline"
-              size="lg"
-              className="border-white/45 text-white hover:border-bone-50 hover:bg-bone-50 hover:text-forest-950"
-            >
-              {editions.length > 0 ? "Ask about a private date" : "Tell me when the next one opens"}
-            </Button>
-          </div>
+          <PageActions onDark className="anim-rise mt-9 [animation-delay:480ms]" />
 
           </div>
 

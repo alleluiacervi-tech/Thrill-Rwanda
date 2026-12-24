@@ -1,14 +1,14 @@
 import Image from "next/image";
+import { PageActions } from "@/components/layout/page-actions";
 import { PageHero, type Crumb } from "@/components/layout/page-shell";
 import { FlushTiles } from "@/components/journey/flush-tiles";
-import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import {
   pairs,
   type Faq,
   type PairKey,
 } from "@/lib/journeys";
-import type { PublicService, Publications } from "@/lib/launch-rules";
+import type { Publications } from "@/lib/launch-rules";
 import { cn } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
 
@@ -25,21 +25,13 @@ const heading = "font-display text-[clamp(2.25rem,1.5rem+2.4vw,3.75rem)] font-li
 
 /* -------------------------------------------------------------------- Hero */
 
-export type HeroAction = {
-  href: string;
-  label: string;
-  /** Counted by the interaction counter when set. */
-  service?: PublicService;
-};
-
+/** The buttons are the page's own (src/lib/page-offer.ts), the same as in the header and the closing band. */
 export function JourneyHero({
   title,
   lede,
   image,
   imagePosition,
   crumbs,
-  primary,
-  secondary,
   lang,
 }: {
   title: string;
@@ -47,34 +39,12 @@ export function JourneyHero({
   image: string;
   imagePosition?: string;
   crumbs: Crumb[];
-  primary: HeroAction;
-  secondary?: HeroAction;
   /** Set when the headline is not in English, e.g. "rw". */
   lang?: string;
 }) {
   return (
     <PageHero title={<span lang={lang}>{title}</span>} lede={lede} crumbs={crumbs} image={image} imagePosition={imagePosition}>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button
-          href={primary.href}
-          variant="accent"
-          size="lg"
-          data-service={primary.service}
-          data-placement={primary.service ? "SERVICE_REQUEST" : undefined}
-        >
-          {primary.label}
-        </Button>
-        {secondary ? (
-          <Button
-            href={secondary.href}
-            variant="outline"
-            size="lg"
-            className="border-white/60 text-white hover:border-white hover:bg-white hover:text-forest-950"
-          >
-            {secondary.label}
-          </Button>
-        ) : null}
-      </div>
+      <PageActions onDark className="mt-8" />
     </PageHero>
   );
 }

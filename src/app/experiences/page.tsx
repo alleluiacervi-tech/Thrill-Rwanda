@@ -72,8 +72,6 @@ export default async function ExperiencesPage() {
         image={journeyImages.volcano}
         imagePosition="center 80%"
         crumbs={[{ label: "Tours & Experiences" }]}
-        primary={{ href: "#request", label: "Plan a journey", service: "TRIP" }}
-        secondary={{ href: "#ways", label: "Ways to travel" }}
       />
 
       {/* ------------------------------------------------------------ Ways */}

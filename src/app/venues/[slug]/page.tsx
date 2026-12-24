@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ExternalLink, MapPin } from "lucide-react";
+import { PageActions } from "@/components/layout/page-actions";
 import { PageShell, Breadcrumbs } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ServiceEnquiryForm } from "@/components/booking/service-enquiry-form";
@@ -86,7 +87,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 function CapacityTable({ rooms, caption }: { rooms: MeetingSpace[]; caption: string }) {
   const shown = layoutsWithFigures(rooms);
   return (
-    <div className="mt-6 overflow-x-auto">
+    <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Capacities by layout">
       <table className="w-full min-w-[36rem] text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -158,6 +159,7 @@ export default async function VenuePage({
             {comparison.lede} {rows.length} spaces at {comparisonVenueCount(rows)} venues qualify; the largest is{" "}
             {rows[0]!.space.name} at {rows[0]!.venue.name}, for up to {number.format(roomMaximum(rows[0]!.space))} people.
           </p>
+          <PageActions second={false} className="mt-7" />
           <h2 className="mt-10 text-xl">The spaces, largest first</h2>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[34rem] text-left text-sm">
@@ -244,6 +246,7 @@ export default async function VenuePage({
                 ? `${venue.name} has ${rooms.length} event ${rooms.length === 1 ? "space" : "spaces"} in our directory; ${figures.length} publish a capacity, and the largest, ${largest.name}, takes up to ${number.format(roomMaximum(largest))} people. ${venue.description}`
                 : venue.description}
             </p>
+            <PageActions second={false} className="mt-7" />
             <dl className="mt-6 space-y-2 text-sm">
               {venue.address ? (
                 <div className="flex gap-2">

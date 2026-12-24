@@ -152,7 +152,7 @@ export default async function TourDetailPage({
   };
 
   return (
-    <PageShell>
+    <PageShell offer={{ label: bookable ? "Book this trip" : "Get my price", short: bookable ? "Book trip" : "Get price", ask: tour.name }}>
       <JsonLd data={jsonLd} />
 
       {/* ---------------------------------------------------------- Header */}
@@ -475,7 +475,7 @@ export default async function TourDetailPage({
           }}
           currency={tour.currency}
           fallback={tembera ? "CITIZEN" : undefined}
-          action={bookable ? "Book" : "Get my price"}
+          action={bookable ? "Book this trip" : "Get my price"}
         />
       </Container>
 

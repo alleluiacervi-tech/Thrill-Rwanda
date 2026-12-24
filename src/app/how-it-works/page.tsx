@@ -1,11 +1,8 @@
-import { getPublications } from "@/lib/publication";
-import { flightsSoldOnline } from "@/lib/flight-shop";
-import { offer } from "@/lib/offer";
+import { PageActions } from "@/components/layout/page-actions";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { Half } from "@/components/journey/sections";
-import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { withSharing } from "@/lib/seo";
 export const metadata: Metadata = withSharing({
@@ -23,9 +20,7 @@ const steps = [
   ["Travel, with us on the phone", "Message the desk with your reference if anything needs to change, before you leave or on the road."],
 ] as const;
 
-export default async function Page() {
-  const [publications, flightsOnline] = await Promise.all([getPublications(), flightsSoldOnline()]);
-  const { flight: flights, flightAction } = offer(publications, { flightsOnline });
+export default function Page() {
   return (
     <PageShell>
       <PageHero
@@ -51,10 +46,7 @@ export default async function Page() {
         <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
           Dates can be rough and plans half made. That is enough to start.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button href="/enquire" variant="accent">Plan a trip</Button>
-          {flights ? <Button href="/flights" variant="outline">{flightAction}</Button> : null}
-        </div>
+        <PageActions className="mt-8" />
         <p className="mt-8 text-sm text-[var(--ink-muted)]">
           Already travelling with us? <Link href="/support" className="underline underline-offset-4">Get support</Link> or read the{" "}
           <Link href="/legal/cancellation" className="underline underline-offset-4">cancellation terms</Link>.

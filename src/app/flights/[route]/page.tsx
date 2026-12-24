@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageActions } from "@/components/layout/page-actions";
 import { CurrencyNote } from "@/components/currency/currency-note";
 import { LocalPrice } from "@/components/currency/local-price";
 import { cn } from "@/lib/utils";
@@ -7,7 +8,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { Container, SectionHead } from "@/components/ui/primitives";
-import { Button } from "@/components/ui/button";
 import { QuickAsk } from "@/components/booking/quick-ask";
 import { TrustStrip } from "@/components/booking/trust-strip";
 import { TourCard } from "@/components/cards/listing-cards";
@@ -17,6 +17,7 @@ import { DIRECT_NOTE, fareStopsCell } from "@/lib/fare-stops";
 import { allDestinations, arrivalAirports, nearestRoutes, placeForRouteSlug, routePath } from "@/lib/flight-destinations";
 import { countryName } from "@/lib/flight-geography";
 import { flightsSoldOnline } from "@/lib/flight-shop";
+import { routeOffer } from "@/lib/page-offer";
 import { requirePublicService } from "@/lib/publication";
 import { getRouteEngine } from "@/lib/route-engine";
 import { dayLabel, durationLabel, monthLabel, rwf } from "@/lib/route-insights";
@@ -103,7 +104,6 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
     .filter((f) => f.place.code === place.code)
     .filter((f, i, all) => all.findIndex((g) => g.date === f.date && g.price === f.price) === i)
     .slice(0, 6);
-  const search = `/flights?to=${place.code}#flight-request`;
   const trips = tours.filter((t) => t.collection !== "TEMBERA").slice(0, 3);
   const near = nearestRoutes(place, 4);
   const others = allDestinations.filter((d) => d.code !== place.code && !near.some((n) => n.code === d.code));
@@ -140,7 +140,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
     : [];
 
   return (
-    <PageShell overHero>
+    <PageShell overHero offer={routeOffer(place.city, place.code, online)}>
       <PageHero
         title={`Flights from Kigali to ${place.city}`}
         lede={
@@ -152,9 +152,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
         image="/media/photos/rwandair-takeoff.jpg"
         imagePosition="center 60%"
       >
-        <Button href={search} rel="nofollow" variant="accent" size="lg" className="mt-8" data-service="FLIGHT" data-placement="SERVICE_REQUEST">
-          Search fares to {place.city}
-        </Button>
+        <PageActions onDark second={false} className="mt-8" />
       </PageHero>
 
       <Container wide className="grid gap-12 py-14 lg:grid-cols-[1.4fr_1fr] lg:gap-16">

@@ -11,6 +11,7 @@ import { Container } from "@/components/ui/primitives";
 import { useSession } from "@/lib/auth-client";
 import { HeaderCurrency } from "@/components/currency/currency-picker";
 import { homeForRole } from "@/lib/session-routes";
+import { usePageOffer } from "@/components/layout/page-offer-context";
 import { useSite } from "@/components/layout/site-context";
 import { destinations } from "@/lib/content";
 import { destinationImages } from "@/lib/images";
@@ -25,7 +26,6 @@ import { TEMBERA, collections, journeyImages, visibleEssentials } from "@/lib/jo
 import { visiblePath, type Publications } from "@/lib/launch-rules";
 import { primaryNav as allPrimaryNav } from "@/lib/site";
 import { LIBRARY_PATH } from "@/lib/library";
-import { offer } from "@/lib/offer";
 import { cn } from "@/lib/utils";
 
 /**
@@ -92,7 +92,7 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
   const site = useSite();
   const pathname = usePathname();
   const primaryNav = allPrimaryNav.filter(n => visiblePath(n.href, site.publications) && (n.href !== "/art-gallery" || site.listings.art));
-  const lead = headerAction(site.publications, pathname, site.flightsOnline);
+  const lead = usePageOffer();
   const { scrolled, hidden } = useScrollState();
   const [open, setOpen] = React.useState(false);
   const [mega, setMega] = React.useState(false);
@@ -306,8 +306,15 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
                   </span>
                   {session ? (firstName ?? "Account") : "Sign in"}
                 </Link>
-                <Button href={lead.href} variant="accent" size="sm" data-service={lead.service} data-placement="HEADER" className="group font-semibold">
-                  {lead.label}
+                <Button href={lead.href} variant="accent" size="sm" data-service={lead.service ?? "OTHER"} data-placement="HEADER" className="group font-semibold max-sm:px-3.5">
+                  {lead.short ? (
+                    <>
+                      <span className="sm:hidden xl:inline min-[90rem]:hidden">{lead.short}</span>
+                      <span className="hidden sm:inline xl:hidden min-[90rem]:inline">{lead.label}</span>
+                    </>
+                  ) : (
+                    lead.label
+                  )}
                 </Button>
                 {/* Phones: one tap to call (brief §4.1). WhatsApp is the floating button on every page. */}
                 {site.contact.phoneHref ? (
@@ -586,7 +593,7 @@ function PhoneMenu({
     };
   }, [open, onClose]);
 
-  const lead = headerAction(site.publications, pathname, site.flightsOnline);
+  const lead = usePageOffer();
   // Tembera i Wacu sits under Tours & Experiences, early in the rail so it is on screen without scrolling.
   const chips = [
     { href: "/tours", label: "Tours & safaris", image: journeyImages.safari },
@@ -733,11 +740,11 @@ function PhoneMenu({
               href={lead.href}
               variant="accent"
               onClick={onClose}
-              data-service={lead.service}
+              data-service={lead.service ?? "OTHER"}
               data-placement="HEADER"
               className="h-12 px-4"
             >
-              {lead.label}
+              {lead.short ?? lead.label}
             </Button>
           </div>
           {phone || whatsapp ? (
@@ -771,15 +778,4 @@ function PhoneMenu({
       </div>
     </div>
   );
-}
-
-/** The one gold action in the header: the lead product that is on sale (trips, then air tickets). On the flights page it is the flight form. */
-function headerAction(publications: Publications, pathname: string, flightsOnline: boolean) {
-  const o = offer(publications, { flightsOnline });
-  if (pathname.startsWith("/flights") && o.flight) {
-    return { href: "/flights#flight-request", label: o.flightShort, service: "FLIGHT" };
-  }
-  if (o.trips) return { href: "/experiences", label: o.tripShort, service: "TRIP" };
-  if (o.flight) return { href: "/flights", label: o.flightShort, service: "FLIGHT" };
-  return { href: "/enquire", label: "Enquire", service: undefined };
 }

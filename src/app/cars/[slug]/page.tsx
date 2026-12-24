@@ -183,7 +183,7 @@ export default async function VehicleDetailPage({
           </section>
         </div>
 
-        <aside className="lg:sticky lg:top-28 lg:self-start">
+        <aside id="book" className="scroll-mt-28 lg:sticky lg:top-28 lg:self-start">
           <BookingPanel
             title={`${name} (${vehicle.year})`}
             slug={vehicle.slug}

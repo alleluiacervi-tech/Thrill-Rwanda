@@ -5,9 +5,12 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { Analytics } from "@/components/layout/analytics";
+import { PageBar } from "@/components/layout/page-bar";
+import { PageOfferProvider } from "@/components/layout/page-offer-context";
 import { breadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
 import { HeroVideo } from "@/components/layout/hero-video";
 import { Container } from "@/components/ui/primitives";
+import type { PageOffer } from "@/lib/page-offer";
 import { getSite } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
@@ -26,19 +29,23 @@ export async function AnnouncementBar() {
 export function PageShell({
   children,
   overHero = false,
+  offer,
 }: {
   children: React.ReactNode;
   overHero?: boolean;
+  /** What this page sells, where the page knows more than its address (src/lib/page-offer.ts). */
+  offer?: Partial<PageOffer>;
 }) {
   return (
-    <>
+    <PageOfferProvider value={offer}>
       <AnnouncementBar />
       <SiteHeader overHero={overHero} />
       <main id="main">{children}</main>
       <SiteFooter />
+      <PageBar />
       <WhatsAppButton />
       <Analytics />
-    </>
+    </PageOfferProvider>
   );
 }
 

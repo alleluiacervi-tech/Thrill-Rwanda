@@ -171,7 +171,7 @@ const alsoArranged: { label: string; href: string; service: PublicService }[] = 
 type Live = { flightsOnline: boolean };
 
 function Products({ publications, live, hasStays }: { publications: Publications; live: Live; hasStays: boolean }) {
-  const { flight, trips, flightAction, tripAction, tripDirect, flightDirect } = offer(publications, live);
+  const { flight, trips, flightAction, tripDirect, flightDirect } = offer(publications, live);
   const doors = [
     trips && {
       key: "trip",
@@ -186,7 +186,7 @@ function Products({ publications, live, hasStays }: { publications: Publications
       line: tripDirect
         ? "Gorillas, safaris and Lake Kivu. Book a set trip or have one built around your dates."
         : "Gorillas, safaris and Lake Kivu, planned around your dates and confirmed in writing.",
-      action: tripAction,
+      action: "Find trips",
       icon: Compass,
       lead: true,
     },
@@ -422,9 +422,9 @@ function FeaturedTours({ tours }: { tours: CatalogueTour[] }) {
 
 /** Phones: the two products, trips first, stay a thumb away once the hero has scrolled off. */
 function ProductBar({ publications, live }: { publications: Publications; live: Live }) {
-  const { flight, trips, flightShort, tripShort } = offer(publications, live);
+  const { flight, trips, flightShort } = offer(publications, live);
   if (!flight && !trips) return null;
-  return <ProductBarClient trip={trips ? tripShort : null} flight={flight ? flightShort : null} />;
+  return <ProductBarClient trip={trips ? "Find trips" : null} flight={flight ? flightShort : null} />;
 }
 
 

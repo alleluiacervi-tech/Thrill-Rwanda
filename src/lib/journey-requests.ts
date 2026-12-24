@@ -252,3 +252,75 @@ const forms: Partial<Record<JourneyKey, JourneyForm>> = {
 
 export const journeyForm = (journey: string): JourneyForm =>
   (isJourneyKey(journey) ? forms[journey] : undefined) ?? general;
+
+/* ------------------------------------------------ one thing at a time */
+
+/**
+ * What the visitor was looking at when it is narrower than a service: a piece
+ * of art, a car, their company's travel. The form then asks only what that
+ * needs. It changes the questions on screen, never what the server accepts.
+ */
+export const ABOUT_KEYS = ["art", "car", "company"] as const;
+export type AboutKey = (typeof ABOUT_KEYS)[number];
+export const isAboutKey = (value: unknown): value is AboutKey =>
+  typeof value === "string" && (ABOUT_KEYS as readonly string[]).includes(value);
+
+/** The enquiry service each is filed under. Art has none of its own, so the desk reads it as a general request. */
+export const ABOUT_SERVICE: Record<AboutKey, string> = { art: "GENERAL", car: "TRANSPORT", company: "GROUP" };
+
+/** What the desk reads when no particular piece or car was named. The visitor is not shown it: the page's heading says it. */
+export const ABOUT_CONTEXT: Record<AboutKey, string> = {
+  art: "Art Gallery: a piece I am looking for",
+  car: "Car hire",
+  company: "Corporate travel enquiry",
+};
+
+const aboutForms: Record<AboutKey, JourneyForm> = {
+  art: {
+    title: "Ask about a piece",
+    party: "",
+    location: { label: "Where would it be sent? (optional)", placeholder: "Your city and country, or collected in Kigali" },
+    message: { label: "What would you like to know?", placeholder: "Is it available, how large is it, what does delivery cost?" },
+    addOns: [],
+  },
+  car: {
+    title: "Request a car",
+    party: "People in the car",
+    location: { label: "", placeholder: "" },
+    message: { label: "What kind of car, and would you like a driver?", placeholder: "A 4x4 with a driver for three days, or a small car to drive yourself." },
+    addOns: ["Flights", "Accommodation"],
+  },
+  company: {
+    title: "Set up company travel",
+    party: "People travelling",
+    location: { label: "Where are they going?", placeholder: "Kigali, Lake Kivu, or open to ideas" },
+    message: { label: "What is the trip for?", placeholder: "A staff retreat, visiting colleagues, regular flights. Tell us what the work needs." },
+    addOns: ["Flights", "Airport transfers", "Accommodation"],
+  },
+};
+
+const serviceForms: Record<string, JourneyForm> = {
+  TRIP: {
+    ...general,
+    title: "Plan a trip",
+    message: { label: "What would you like to see?", placeholder: "Gorillas, chimpanzees, the savannah, the lake. Tell us how many days you have." },
+  },
+  STAY: {
+    title: "Find a stay",
+    party: "Guests",
+    location: { label: "Where would you like to stay?", placeholder: "Kigali, Lake Kivu, near a park" },
+    message: { label: "What kind of place do you like?", placeholder: "A quiet lodge, a city hotel, two rooms side by side." },
+    addOns: ["Flights", "Airport transfers", "A private tour"],
+  },
+  TRANSPORT: {
+    title: "Request transport",
+    party: "People travelling",
+    location: { label: "", placeholder: "" },
+    message: { label: "Luggage, stops or special requests", placeholder: "Two suitcases, a child seat, a stop on the way." },
+    addOns: ["Flights", "Accommodation"],
+  },
+};
+
+/** The questions for a request: what it is about first, then its journey, then its service. */
+export const requestForm = ({ about, journey = "", service = "" }: { about?: AboutKey; journey?: string; service?: string }): JourneyForm =>
+  about ? aboutForms[about] : isJourneyKey(journey) ? journeyForm(journey) : (serviceForms[service] ?? general);

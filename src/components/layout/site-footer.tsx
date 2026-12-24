@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Clock3, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Clock3, Mail, MapPin, Phone } from "lucide-react";
 import { ImigongoSeam } from "@/components/brand/imigongo";
 import { Logo } from "@/components/brand/logo";
-import { Button } from "@/components/ui/button";
+import { ClosingBand } from "@/components/layout/page-actions";
 import { Container } from "@/components/ui/primitives";
 import { AcceptedPayments } from "@/components/ui/accepted-payments";
 import { CurrencyPicker } from "@/components/currency/currency-picker";
@@ -16,7 +16,7 @@ import { stayLink } from "@/lib/stays";
 
 /**
  * Three bands, top to bottom:
- *  1. A welcome in Kinyarwanda and the one thing to do next.
+ *  1. A welcome in Kinyarwanda and what this page sells (ClosingBand).
  *  2. An Imigongo seam, then the directory: brand and contacts, four link columns.
  *  3. Legal line, payment marks and the flag ribbon closing the page.
  */
@@ -47,36 +47,8 @@ export async function SiteFooter() {
 
   return (
     <footer className="on-dark relative overflow-hidden bg-forest-950 text-bone-100">
-      {/* ------------------------------------------------------- Welcome
-          A light band, so it never merges with a dark closing section above. */}
-      <div className="relative border-t border-bone-300 bg-white text-bone-900">
-        <Container wide className="relative grid gap-6 py-10 sm:py-12 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
-          <div>
-            <p className="display-italic font-display text-2xl text-lake-700 sm:text-3xl" lang="rw">
-              Murakaza neza.
-            </p>
-            <p className="mt-2 max-w-2xl font-display text-2xl leading-tight text-forest-950 sm:text-[1.75rem]">
-              Questions? Our Kigali desk answers.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-            <Button href="/enquire" variant="accent" size="lg">
-              Plan a trip
-            </Button>
-            {site.contact.whatsapp ? (
-              <Button
-                href={site.contact.whatsapp}
-                variant="outline"
-                size="lg"
-                className="border-forest-800/30 text-forest-900 hover:border-forest-800 hover:bg-forest-800 hover:text-white"
-              >
-                <MessageCircle className="size-4" />
-                WhatsApp us
-              </Button>
-            ) : null}
-          </div>
-        </Container>
-      </div>
+      {/* A light band, so it never merges with a dark closing section above. Its words and button follow the page. */}
+      <ClosingBand />
       <ImigongoSeam />
 
       {/* ----------------------------------------------------- Directory */}

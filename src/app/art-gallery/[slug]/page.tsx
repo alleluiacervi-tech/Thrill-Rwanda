@@ -7,8 +7,9 @@ import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
-import { ART_NAME, ART_PATH, artPath, artSubject, kindLabel } from "@/lib/art";
+import { ART_NAME, ART_PATH, artPath, kindLabel } from "@/lib/art";
 import { getArtPiece, listArt } from "@/lib/art-store";
+import { requestHref } from "@/lib/page-offer";
 import { pageMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/settings";
 import { site as siteMeta } from "@/lib/site";
@@ -46,7 +47,7 @@ export default async function ArtPiecePage({ params }: Params) {
   ].filter((f): f is [string, string] => !!f[1]);
 
   return (
-    <PageShell>
+    <PageShell offer={{ label: sold ? "Ask for one like it" : "Ask about this piece", short: "Ask", ask: `"${piece.title}"` }}>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -109,8 +110,8 @@ export default async function ArtPiecePage({ params }: Params) {
               ))}
             </dl>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button href={`/enquire?subject=${encodeURIComponent(artSubject(piece))}`} variant="accent" size="lg">
-                {sold ? "Ask for one like it" : "Ask to buy"}
+              <Button href={requestHref({ about: "art", piece: piece.slug })} variant="accent" size="lg">
+                {sold ? "Ask for one like it" : "Ask about this piece"}
               </Button>
               {site.contact.whatsapp ? (
                 <Button href={`${site.contact.whatsapp}?text=${encodeURIComponent(`Hello, I would like to ask about "${piece.title}": ${address}`)}`} variant="outline" size="lg">

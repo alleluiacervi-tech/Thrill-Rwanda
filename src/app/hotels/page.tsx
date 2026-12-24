@@ -1,3 +1,4 @@
+import { PageActions } from "@/components/layout/page-actions";
 import { comparableCents } from "@/lib/utils";
 import { requirePublicService } from "@/lib/publication";
 import type { Metadata } from "next";
@@ -138,7 +139,7 @@ export default async function HotelsPage({
           crumbs={[{ label: "Hotels & stays" }]}
           image="/media/photos/lake-kivu-dusk.jpg"
         >
-          <Button href={STAY_REQUEST_HREF} variant="accent" size="lg" className="mt-8">Ask about a stay</Button>
+          <PageActions onDark second={false} className="mt-8" />
         </PageHero>
 
         <section className="pt-20 sm:pt-28">
@@ -179,7 +180,9 @@ export default async function HotelsPage({
         lede="Choose a place and your dates. We check the rooms and the price with the hotel and confirm in writing."
         crumbs={[{ label: "Hotels" }]}
         image={destinationImages["lake-kivu"]}
-      />
+      >
+        <PageActions onDark second={false} className="mt-8" />
+      </PageHero>
 
       <Suspense fallback={<div className="h-16" />}>
         <FilterBar

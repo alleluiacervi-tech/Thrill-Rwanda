@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
+import { PageActions } from "@/components/layout/page-actions";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { FeaturedFilm, MediaLibrary, type Kind } from "@/components/library/media-library";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { featuredFilm, LIBRARY_PATH, libraryPlaces, type LibraryPlace } from "@/lib/library";
 import { fullLibrary } from "@/lib/library-store";
@@ -28,7 +27,7 @@ type Search = Promise<{ type?: string; place?: string }>;
 export default async function GalleryPage({ searchParams }: { searchParams: Search }) {
   await requirePublicService("TRIP");
   const [{ publications }, query, libraryItems] = await Promise.all([getSite(), searchParams, fullLibrary()]);
-  const { tripAction, tripDirect } = offer(publications);
+  const { tripDirect } = offer(publications);
   const initialKind: Kind = query.type === "photos" ? "photo" : query.type === "films" ? "film" : "all";
   const initialPlace = libraryPlaces.some((p) => p.id === query.place) ? (query.place as LibraryPlace) : null;
   const own = libraryItems.filter((i) => i.source === "own").length;
@@ -72,20 +71,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Sear
                 : "Tell us where and when. We plan the trip around your dates and send a written quote. Nothing is reserved or charged by asking."}
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Button href={tripDirect ? "/tours" : "/enquire?service=TRIP"} variant="accent" size="lg" data-service="TRIP" data-placement="SERVICE_REQUEST">
-              {tripAction}
-              <ArrowRight className="size-4" aria-hidden />
-            </Button>
-            <Button
-              href={tripDirect ? "/enquire?service=TRIP" : "/tours"}
-              variant="outline"
-              size="lg"
-              className="border-white/45 text-white hover:border-bone-50 hover:bg-bone-50 hover:text-forest-950"
-            >
-              {tripDirect ? "Plan a custom trip" : "All tours & safaris"}
-            </Button>
-          </div>
+          <PageActions onDark />
         </Container>
       </section>
     </PageShell>

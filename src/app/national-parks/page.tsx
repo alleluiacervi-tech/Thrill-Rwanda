@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageActions } from "@/components/layout/page-actions";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ParkMap } from "@/components/journey/park-map";
@@ -52,7 +53,9 @@ export default async function NationalParksPage() {
         crumbs={[{ label: "Experiences", href: "/experiences" }, { label: "National parks" }]}
         image="/media/photos/virunga-volcano.jpg"
         imagePosition="center 40%"
-      />
+      >
+        <PageActions onDark className="mt-8" />
+      </PageHero>
 
       {parks.map((park, i) => {
         const trips = tripsInPark(park.id, tours).length;
@@ -98,10 +101,7 @@ export default async function NationalParksPage() {
           Rwanda is small. Gorillas and the savannah fit in one trip, or the volcanoes, the lake and the forest. We plan the route, the
           drives and where you sleep.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button href="/enquire" variant="accent">Plan a trip</Button>
-          <Button href="/tours" variant="outline">See the trips</Button>
-        </div>
+        <PageActions className="mt-8" />
       </Half>
     </PageShell>
   );

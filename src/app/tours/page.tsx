@@ -1,3 +1,4 @@
+import { PageActions } from "@/components/layout/page-actions";
 import { comparableCents } from "@/lib/utils";
 import { requirePublicService } from "@/lib/publication";
 import type { Metadata } from "next";
@@ -154,7 +155,9 @@ export default async function ToursPage({
         crumbs={[{ label: "Tours & Safaris" }]}
         image="/media/film/tours-poster.jpg"
         imagePosition="center 45%"
-      />
+      >
+        <PageActions onDark second={false} className="mt-8" />
+      </PageHero>
 
       <Suspense fallback={<div className="h-16" />}>
         <FilterBar
@@ -210,8 +213,8 @@ function EmptyState({ unlisted }: { unlisted: boolean }) {
         <Button href="/tours" variant="outline">
           Clear filters
         </Button>
-        <Button href="/contact" variant="accent">
-          Ask us to plan it
+        <Button href="/enquire?service=TRIP" variant="accent" data-service="TRIP" data-placement="SERVICE_REQUEST">
+          Ask for a private trip
         </Button>
       </div>
     </div>

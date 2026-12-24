@@ -1,3 +1,4 @@
+import { PageActions } from "@/components/layout/page-actions";
 import { comparableCents } from "@/lib/utils";
 import { requirePublicService } from "@/lib/publication";
 import type { Metadata } from "next";
@@ -120,7 +121,6 @@ export default async function CarsPage({
 
   // Nothing listed: no filters over an empty page, just which vehicle suits which road and the way to ask.
   if (catalogue.length === 0) {
-    const ask = "/enquire?service=TRANSPORT";
     return (
       <PageShell overHero>
         <PageHero
@@ -129,7 +129,7 @@ export default async function CarsPage({
           crumbs={[{ label: "Car hire" }]}
           image="/media/photos/film-kivu-road.jpg"
         >
-          <Button href={ask} variant="accent" size="lg" className="mt-8">Ask for a car</Button>
+          <PageActions onDark second={false} className="mt-8" />
         </PageHero>
         <Answers
           title="Which car for which road?"
@@ -164,7 +164,9 @@ export default async function CarsPage({
         crumbs={[{ label: "Car Hire" }]}
         image={vehicleImages["toyota-rav4-2022"]}
         imagePosition="center 70%"
-      />
+      >
+        <PageActions onDark second={false} className="mt-8" />
+      </PageHero>
 
       <Suspense fallback={<div className="h-16" />}>
         <FilterBar
@@ -195,7 +197,7 @@ export default async function CarsPage({
               <Button href="/cars" variant="outline">
                 Clear filters
               </Button>
-              <Button href="/contact" variant="accent">
+              <Button href="/enquire?about=car" variant="accent">
                 Check availability
               </Button>
             </div>

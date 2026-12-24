@@ -412,7 +412,7 @@ export function WeddingRequestForm({
             </button>
           ) : (
             <button type="submit" className={s.next} disabled={pending}>
-              {pending ? "Sending…" : "Check our date"} {pending ? null : <ArrowRight size={17} aria-hidden />}
+              {pending ? "Sending…" : "Check my date"} {pending ? null : <ArrowRight size={17} aria-hidden />}
             </button>
           )}
         </footer>

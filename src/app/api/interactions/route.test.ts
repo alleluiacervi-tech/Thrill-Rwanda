@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 const { execute } = vi.hoisted(() => ({ execute: vi.fn() }));
-vi.mock("@/lib/db", () => ({ db: { $executeRaw: execute } }));
+vi.mock("@/lib/db", () => ({ db: { $executeRaw: execute, $transaction: (all: Promise<unknown>[]) => Promise.all(all) } }));
 import { POST } from "./route";
 const request = (
   body: unknown,
@@ -19,7 +19,16 @@ describe("non-identifying interaction counter", () => {
       (await POST(request({ service: "FLIGHT", placement: "HOME_HERO" })))
         .status,
     ).toBe(204);
-    expect(execute).toHaveBeenCalledTimes(1);
+    // The daily total, and the same press by kind of page.
+    expect(execute).toHaveBeenCalledTimes(2);
+    expect(execute.mock.calls[1]!.slice(1)).toEqual(["OTHER", "FLIGHT", "HOME_HERO"]);
+  });
+  it("counts the kind of page, and refuses an address", async () => {
+    expect((await POST(request({ service: "EVENT", placement: "PAGE_BAR", page: "WEDDINGS" }))).status).toBe(204);
+    expect(execute.mock.calls[1]!.slice(1)).toEqual(["WEDDINGS", "EVENT", "PAGE_BAR"]);
+    vi.clearAllMocks();
+    expect((await POST(request({ service: "EVENT", placement: "PAGE_BAR", page: "/weddings?name=Private" }))).status).toBe(400);
+    expect(execute).not.toHaveBeenCalled();
   });
   it("rejects a different origin before persisting", async () => {
     expect(

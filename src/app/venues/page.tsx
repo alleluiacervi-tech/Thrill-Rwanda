@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageActions } from "@/components/layout/page-actions";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { publicBusinessVenueCatalogue } from "@/lib/business-venue-catalogue";
 import { fact, factDate, factValue } from "@/lib/facts";
@@ -89,7 +89,9 @@ export default async function VenuesPage() {
         crumbs={[{ label: "Events and business", href: "/events-business" }, { label: "Venues" }]}
         image="/media/photos/intare-conference-arena.jpg"
         size="short"
-      />
+      >
+        <PageActions onDark className="mt-8" />
+      </PageHero>
       <Container wide className="py-12 sm:py-16">
         {mice ? (
           <p className="max-w-3xl text-sm text-[var(--ink-muted)]">
@@ -150,10 +152,7 @@ export default async function VenuesPage() {
           </section>
         ) : null}
 
-        <div className="mt-12 flex flex-wrap gap-3">
-          <Button href="/events-business#request">Ask for an event proposal</Button>
-          <Button href="/weddings" variant="outline">Planning a wedding?</Button>
-        </div>
+        <PageActions className="mt-12" />
       </Container>
     </PageShell>
   );

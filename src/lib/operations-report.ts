@@ -1,3 +1,4 @@
+import { pressesByPage } from "@/lib/page-groups";
 import { db } from "@/lib/db";
 import { canUseEnquiries, enquiryScope, CLOSED } from "@/lib/enquiry-workflow";
 import { financialSummary } from "@/lib/finance-rules";
@@ -48,7 +49,7 @@ export async function operationsReport(
     throw new OperationsError("Reports access denied");
   const range = reportRange(from, to),
     scope = enquiryScope(actor);
-  const [rows, unresolved, overdue, support, interactions] = await Promise.all([
+  const [rows, unresolved, overdue, support, interactions, pagePresses] = await Promise.all([
     db.enquiry.findMany({
       where: { AND: [scope, { createdAt: { gte: range.gte, lt: range.lt } }] },
       select: {
@@ -94,6 +95,18 @@ export async function operationsReport(
             },
           },
           orderBy: [{ day: "desc" }, { service: "asc" }],
+        })
+      : Promise.resolve([]),
+    actor.role === "ADMIN"
+      ? db.interactionPageDaily.groupBy({
+          by: ["page", "placement"],
+          where: {
+            day: {
+              gte: new Date(`${range.from}T00:00:00Z`),
+              lt: new Date(Date.parse(`${range.to}T00:00:00Z`) + 86400000),
+            },
+          },
+          _sum: { clicks: true },
         })
       : Promise.resolve([]),
   ]);
@@ -166,6 +179,7 @@ export async function operationsReport(
     overdue,
     support,
     interactions,
+    pagePresses: pressesByPage(pagePresses.map((p) => ({ page: p.page, placement: p.placement, clicks: p._sum.clicks ?? 0 }))),
     median,
     sources,
     stages,

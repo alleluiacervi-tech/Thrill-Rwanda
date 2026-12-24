@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageActions } from "@/components/layout/page-actions";
 import { GuideSections, GuideText } from "@/components/guides/guide-blocks";
+import { GuideNext } from "@/components/guides/guide-next";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Container } from "@/components/ui/primitives";
 import { AUDIENCE_LABELS, factDate, factValue, type Fact } from "@/lib/facts";
+import { flightsSoldOnline } from "@/lib/flight-shop";
+import { guideOffer } from "@/lib/guide-offer";
 import { GUIDES, guideBySlug, guidePath, guideSources, plainText, resolveGuide } from "@/lib/guides";
 import { ogImagePath, pageMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/settings";
@@ -103,7 +107,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const now = new Date();
   const resolved = resolveGuide(guide, now);
   const { facts } = resolved;
-  const site = await getSite();
+  const [site, flightsOnline] = await Promise.all([getSite(), flightsSoldOnline()]);
+  const offer = guideOffer(guide.slug, site.publications, flightsOnline);
   const pageUrl = new URL(guidePath(guide), siteMeta.url).toString();
   const sources = guideSources(facts);
   const tableFacts = (guide.tableKeys ?? []).flatMap((key) => facts.filter((f) => f.key === key));
@@ -144,7 +149,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     : null;
 
   return (
-    <PageShell overHero>
+    <PageShell overHero offer={offer}>
       <JsonLd data={article} />
       {faq ? <JsonLd data={faq} /> : null}
       <PageHero
@@ -152,7 +157,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         title={guide.title}
         crumbs={[{ label: "Travel guides", href: "/guides" }, { label: guide.title }]}
         image={photographs[guide.slug] ?? "/media/photos/rwanda-sunrise.jpg"}
-      />
+      >
+        <PageActions onDark second={false} className="mt-8" />
+      </PageHero>
       <Container className="max-w-3xl py-12 sm:py-16">
         <p className="text-[1.25rem] leading-relaxed"><GuideText text={guide.answer} facts={facts} /></p>
         {tableFacts.length ? <FactsTable facts={tableFacts} /> : null}
@@ -161,6 +168,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             Some figures are being re-checked against their source and are not shown until they are confirmed.
           </p>
         ) : null}
+        {offer ? <GuideNext slug={guide.slug} /> : null}
         <div className="leading-relaxed">
           <GuideSections sections={guide.sections} facts={facts} />
           {questions.length ? (

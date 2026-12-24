@@ -59,8 +59,6 @@ export default async function CollectionPage({ params }: { params: Params }) {
           { label: "Tours & Experiences", href: "/experiences" },
           { label: collection.name },
         ]}
-        primary={{ href: "#request", label: "Start your request", service: "TRIP" }}
-        secondary={{ href: "/how-it-works", label: "How it works" }}
       />
 
       <Story

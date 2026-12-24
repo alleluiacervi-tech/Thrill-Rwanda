@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { PageActions } from "@/components/layout/page-actions";
 import { CurrencyNote } from "@/components/currency/currency-note";
 import { LocalPrice } from "@/components/currency/local-price";
 import Link from "next/link";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
-import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { dealRows, dealsHubGate } from "@/lib/airfare-index";
 import { DIRECT_NOTE, fareStopsCell } from "@/lib/fare-stops";
@@ -59,7 +59,7 @@ export default async function CheapFlightsPage() {
         }
         crumbs={[{ label: "Flights", href: "/flights" }, { label: "Cheap flights from Kigali" }]}
       >
-        <Button href="/flights" variant="accent" size="lg" className="mt-8">Search flights</Button>
+        <PageActions onDark second={false} className="mt-8" />
       </PageHero>
       <Container wide className="py-12 sm:py-16">
         {rows.length ? (

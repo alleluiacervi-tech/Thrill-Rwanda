@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageActions } from "@/components/layout/page-actions";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
@@ -76,8 +77,9 @@ export default async function AirfareIndexPage() {
         crumbs={[{ label: "Flights", href: "/flights" }, { label: "Kigali Airfare Index" }]}
       >
         <div className="mt-8 flex flex-wrap gap-3">
-          {routes.length ? <Button href={`${PATH}.csv`} variant="outline">Download the data (CSV)</Button> : null}
-          <Button href="/flights/cheap-flights-from-kigali">This month&apos;s lowest fares</Button>
+          <PageActions second={false} />
+          <Button href="/flights/cheap-flights-from-kigali" variant="outline" size="lg">This month&apos;s lowest fares</Button>
+          {routes.length ? <Button href={`${PATH}.csv`} variant="ghost" size="lg">Download the data (CSV)</Button> : null}
         </div>
       </PageHero>
       <Container className="max-w-4xl py-12 sm:py-16">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { PageActions } from "@/components/layout/page-actions";
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { Answers, Half } from "@/components/journey/sections";
-import { Button } from "@/components/ui/button";
 import { withSharing } from "@/lib/seo";
 export const metadata: Metadata = withSharing({
   title: "Work with the travel desk",
@@ -18,7 +18,7 @@ export default function Page() {
           Do you run a lodge, a vehicle, a trip or a workshop in Rwanda? Tell us what you offer and we will talk about sending
           travellers your way.
         </p>
-        <Button href="/contact?subject=Provider%20application" variant="accent" size="lg" className="mt-8 self-start">Tell us about your business</Button>
+        <PageActions className="mt-8 self-start" />
       </Half>
       <Answers
         title="How it works"

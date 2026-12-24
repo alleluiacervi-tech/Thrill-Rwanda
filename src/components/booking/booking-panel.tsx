@@ -183,7 +183,7 @@ function QuotePanel({
             className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[var(--line-strong)] font-semibold text-[var(--ink)] transition hover:border-[#25D366] hover:text-[#128C7E]"
           >
             <WhatsAppIcon className="size-5 fill-[#25D366]" />
-            Ask about this trip on WhatsApp
+            Ask about {service === "TRANSPORT" ? "this car" : service === "STAY" ? "this stay" : "this trip"} on WhatsApp
           </a>
         ) : null}
 

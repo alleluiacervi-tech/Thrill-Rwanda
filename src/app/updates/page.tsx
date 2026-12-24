@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageActions } from "@/components/layout/page-actions";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
 import { FACT_CHANGES, factDate } from "@/lib/facts";
@@ -29,7 +30,9 @@ export default function UpdatesPage() {
         title="What changed"
         lede="When a fee, a rule or a figure on this site changes at its source, we correct the page and note it here."
         crumbs={[{ label: "Travel guides", href: "/guides" }, { label: "What changed" }]}
-      />
+      >
+        <PageActions className="mt-10" />
+      </PageHero>
       <Container className="max-w-3xl py-12 sm:py-16">
         <ol className="space-y-8 border-l border-[var(--line-strong)] pl-6">
           {entries.map((entry) => (

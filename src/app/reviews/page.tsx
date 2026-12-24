@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageActions } from "@/components/layout/page-actions";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { Answers } from "@/components/journey/sections";
 import { Button } from "@/components/ui/button";
@@ -52,7 +53,7 @@ export default async function ReviewsPage() {
           ]}
         >
           <div className="mt-10 flex flex-wrap gap-3">
-            <Button href="/enquire" variant="accent" size="lg">Plan a trip</Button>
+            <PageActions second={false} />
             <Button href="/account/bookings" variant="outline" size="lg">My bookings</Button>
           </div>
         </Answers>

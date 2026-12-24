@@ -50,7 +50,7 @@ export function WeddingDateChecker({ today }: { today: string }) {
         </DropField>
         <button type="button" className={s.checkerGo}
           onClick={() => { setPanel(null); prefillWedding({ startDate: date, partySize: guests, venueStyle: style }); }}>
-          Check this date <ArrowRight size={18} aria-hidden />
+          Check my date <ArrowRight size={18} aria-hidden />
         </button>
       </div>
     </div>

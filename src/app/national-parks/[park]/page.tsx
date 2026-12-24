@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageActions } from "@/components/layout/page-actions";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { FlushTiles } from "@/components/journey/flush-tiles";
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
 import { listTours } from "@/lib/catalogue";
 import { fact as registryFact, factDate, factValue } from "@/lib/facts";
+import { parkOffer, requestHref } from "@/lib/page-offer";
 import { parkPath, parks, PARKS_PATH, tripsInPark } from "@/lib/national-parks";
 import { requirePublicService } from "@/lib/publication";
 import { RELIEF_MAP } from "@/lib/rwanda-journey";
@@ -68,7 +70,7 @@ export default async function ParkPage({ params }: { params: Promise<{ park: str
   ];
 
   return (
-    <PageShell overHero={Boolean(park.image)}>
+    <PageShell overHero={Boolean(park.image)} offer={parkOffer(short, park.name, trips.length)}>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -87,7 +89,9 @@ export default async function ParkPage({ params }: { params: Promise<{ park: str
         lede={park.intro}
         crumbs={[{ label: "National parks", href: PARKS_PATH }, { label: short }]}
         image={park.image}
-      />
+      >
+        <PageActions onDark={Boolean(park.image)} className="mt-8" />
+      </PageHero>
 
       <section className="pt-20 sm:pt-28">
         <Container wide className="grid gap-8 lg:grid-cols-2 lg:gap-20">
@@ -180,7 +184,7 @@ export default async function ParkPage({ params }: { params: Promise<{ park: str
             </div>
           ) : null}
           <div className="mt-12 flex flex-wrap gap-3">
-            <Button href="/enquire" variant="accent">{trips.length ? "Ask for a private trip" : `Plan a trip to ${short}`}</Button>
+            <Button href={requestHref({ service: "TRIP", place: park.name })} variant="accent" data-service="TRIP" data-placement="SERVICE_REQUEST">{trips.length ? "Ask for a private trip" : `Plan a trip to ${short}`}</Button>
             <Button href="/tours" variant="outline">All trips</Button>
           </div>
         </Container>

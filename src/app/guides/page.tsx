@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { PageActions } from "@/components/layout/page-actions";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
 import { factDate } from "@/lib/facts";
@@ -41,7 +42,9 @@ export default function GuidesPage() {
         lede="Permits, visas, park fees and when to go. Every figure comes from its official source, with the day we last read it."
         crumbs={[{ label: "Travel guides" }]}
         image="/media/photos/volcanoes-trek.jpeg"
-      />
+      >
+        <PageActions onDark className="mt-8" />
+      </PageHero>
       {GUIDE_GROUPS.map((group) => {
         const inGroup = guides.filter(({ guide }) => guide.group === group);
         if (!inGroup.length) return null;

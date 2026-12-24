@@ -21,7 +21,7 @@ export default async function CorporatePage() {
         crumbs={[{ label: "Groups & Schools", href: "/groups" }, { label: "Companies" }]}
         image="/media/photos/kigali-skyline.jpg"
       >
-        <div id="rate-card-form">
+        <div id="request" className="scroll-mt-28">
           <CorporateRateForm />
         </div>
       </FormPage>

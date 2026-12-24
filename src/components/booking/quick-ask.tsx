@@ -104,7 +104,7 @@ export function QuickAsk({
             href={`${site.contact.whatsapp}?text=${encodeURIComponent(text)}`}
             target="_blank"
             rel="noopener noreferrer"
-            data-placement="quick_ask_done"
+            data-placement="WHATSAPP"
             className="mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-[#25D366] px-5 font-semibold text-white hover:bg-[#1fb855]"
           >
             <WhatsAppIcon className="size-5 fill-current" />

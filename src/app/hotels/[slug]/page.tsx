@@ -150,7 +150,7 @@ export default async function HotelDetailPage({
           </section>
 
           {rooms.length > 0 ? (
-            <section className="mt-16">
+            <section id="rooms" className="mt-16">
               <h2 className="text-3xl">Choose a room</h2>
               <div className="mt-8 space-y-4">
                 {rooms.map((room) => (

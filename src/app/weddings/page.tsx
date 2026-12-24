@@ -115,7 +115,7 @@ export default async function WeddingsPage({
               </p>
             </div>
             <Button href="#request" variant="outline" className="shrink-0">
-              Check a date
+              Check my date
             </Button>
           </div>
 

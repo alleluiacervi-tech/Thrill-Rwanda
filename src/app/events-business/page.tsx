@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageActions } from "@/components/layout/page-actions";
 import { MeetingDirectory } from "@/components/booking/meeting-directory";
 import { ServiceEnquiryForm } from "@/components/booking/service-enquiry-form";
 import { Answers } from "@/components/journey/sections";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
-import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
 import { layouts } from "@/lib/meeting-directory";
 import { publicBusinessVenueCatalogue } from "@/lib/business-venue-catalogue";
@@ -62,10 +62,7 @@ export default async function EventsBusinessPage({
         image="/media/photos/kigali-convention-centre-night.jpeg"
         crumbs={[{ label: "Events and business" }]}
       >
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button href="#request" variant="accent" size="lg">Ask for a proposal</Button>
-          <Button href="/venues" variant="outline" size="lg" className="border-white/60 text-white hover:border-white hover:bg-white hover:text-forest-950">Compare venues</Button>
-        </div>
+        <PageActions onDark className="mt-8" />
       </PageHero>
       <Answers
         title="What we arrange"

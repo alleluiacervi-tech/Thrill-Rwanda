@@ -63,8 +63,6 @@ export default async function GroupsPage() {
         image={journeyImages.groups}
         imagePosition="center 45%"
         crumbs={[{ label: "Groups & Schools" }]}
-        primary={{ href: "#request", label: "Plan a group trip", service: "GROUP" }}
-        secondary={{ href: "#schools", label: "School trips" }}
       />
 
       {/* ------------------------------------------------------- Audiences */}
