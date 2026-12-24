@@ -2,26 +2,24 @@
 
 /* ============================================================
    THRILL RWANDA — DESIGN SYSTEM
-   Direction: "Land of a Thousand Hills"
-   The palette is the logo's, which is the flag's: forest green for
-   ground, Imigongo sun gold for the one action that matters, Virunga
-   sky blue for labels and wayfinding, warm bone paper underneath.
-   Topographic contours are the connective texture.
+   Direction: African editorial (owner's brief, 24 December 2026)
+   Deep forest for ground, ivory for paper, soft sand between them and a
+   muted gold for the one action that matters. Photographs lead; lines are
+   thin, corners are square, type is large. The logo keeps its own colours.
    ============================================================ */
 
 @theme {
   /* ---- Brand core (from brand guidelines) ---- */
-  /* Lifted from near-black to a true jungle green after client feedback that the old greens read too dark. */
-  --color-forest-950: #0f3a2c;
-  --color-forest-900: #154a38;
-  --color-forest-800: #1c5c45; /* BRAND Forest Green */
-  --color-forest-700: #256e52;
-  --color-forest-600: #2f8060;
-  --color-forest-500: #3a9470;
-  --color-forest-400: #57a888;
-  --color-forest-300: #8cc7ae;
-  --color-forest-200: #bfe1d2;
-  --color-forest-100: #e2f1e9;
+  --color-forest-950: #102820;
+  --color-forest-900: #143329;
+  --color-forest-800: #173d32; /* Primary forest */
+  --color-forest-700: #225244;
+  --color-forest-600: #316858;
+  --color-forest-500: #45806e;
+  --color-forest-400: #6b9f8d;
+  --color-forest-300: #9cc0b2;
+  --color-forest-200: #c6dad1;
+  --color-forest-100: #e6eee9;
 
   --color-clay-900: #4a230a;
   --color-clay-800: #6b330f;
@@ -33,46 +31,47 @@
   --color-clay-200: #efdac4;
   --color-clay-100: #f7ece0;
 
-  /* Sun gold — the logo's path and the flag's sun (#F8C300). Fills and
-     marks only: as text on white it fails contrast below 800. */
-  --color-sun-900: #5c430a;
-  --color-sun-800: #7d5b05;
-  --color-sun-700: #a87b00;
-  --color-sun-600: #d9a300;
-  --color-sun-500: #f8c300; /* BRAND Gold */
-  --color-sun-400: #fccb1a;
-  --color-sun-300: #ffd84d;
-  --color-sun-200: #ffe58a;
-  --color-sun-100: #fff3c4;
-  --color-sun-50: #fffbea;
+  /* Muted gold. Fills, rules and marks: as text it passes only from 700 on
+     ivory, and from 400 down on forest. Text on a gold fill is forest-950. */
+  --color-sun-900: #42351c;
+  --color-sun-800: #5f4c28;
+  --color-sun-700: #7a6233;
+  --color-sun-600: #9f8149;
+  --color-sun-500: #b99a61; /* Muted gold */
+  --color-sun-400: #c6aa74;
+  --color-sun-300: #d3bc8d;
+  --color-sun-200: #e3d3b2;
+  --color-sun-100: #f1e8d6;
+  --color-sun-50: #faf6ee;
 
-  /* Virunga sky — the logo's mountains and arc (#086DBB). Labels, links,
-     focus rings. 600 and up pass 4.5:1 on white. */
-  --color-lake-900: #0d3d66;
-  --color-lake-800: #0a4a7d;
-  --color-lake-700: #07599a;
-  --color-lake-600: #086dbb; /* BRAND Blue */
-  --color-lake-500: #1680d1;
-  --color-lake-400: #3f9ae3;
-  --color-lake-300: #7cbbe8;
-  --color-lake-200: #b3d6f1;
-  --color-lake-100: #d9ebf8;
-  --color-lake-50: #eef6fc;
+  /* Links and focus rings. Green since the December 2026 redesign; the name stays so every use follows. */
+  --color-lake-900: #102820;
+  --color-lake-800: #173d32;
+  --color-lake-700: #225244;
+  --color-lake-600: #2a5e4f; 
+  --color-lake-500: #45806e;
+  --color-lake-400: #6b9f8d;
+  --color-lake-300: #9cc0b2;
+  --color-lake-200: #c6dad1;
+  --color-lake-100: #e6eee9;
+  --color-lake-50: #f1f5f2;
 
-  /* ---- Neutrals: the mist over the Virungas, a grey that leans to the forest green ---- */
-  --color-bone-50: #fbfdfc;
-  --color-bone-100: #f0f4f1;
-  --color-bone-200: #e5ebe7;
-  --color-bone-300: #d6ded9;
-  --color-bone-400: #b3beb7;
-  --color-bone-500: #84918a;
-  --color-bone-600: #54605a;
-  --color-bone-700: #39433e;
-  --color-bone-800: #222926;
-  --color-bone-900: #1a1a1a; /* BRAND Black */
+  /* ---- Neutrals: ivory (50), soft sand (200), body text (800). 600 is the muted text: the brief's #777D75 fails contrast on ivory. ---- */
+  --color-bone-50: #f7f5ef;
+  --color-bone-100: #efeade;
+  --color-bone-200: #e8e0d1;
+  --color-bone-300: #ddd3c1;
+  --color-bone-400: #c4b8a3;
+  --color-bone-500: #948c7e;
+  --color-bone-600: #5f665e;
+  --color-bone-700: #454c46;
+  --color-bone-800: #343a35;
+  --color-bone-900: #232a26; 
 
   /* ---- Typography ---- */
-  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-display: var(--font-cormorant), "Iowan Old Style", Georgia, serif;
+  /* The display face has no use for a hairline at any size here: "light" is its regular cut. */
+  --font-weight-light: 500;
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 
   /* Editorial type scale — generous top end for display moments */
@@ -95,24 +94,31 @@
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* ---- Radii: soft but not pill-happy ---- */
-  --radius-card: 1.25rem;
-  --radius-inset: 0.75rem;
-  --radius-panel: 1.75rem;
+  /* ---- Radii: square, with the edge just taken off ---- */
+  --radius-card: 2px;
+  --radius-inset: 2px;
+  --radius-panel: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 3px;
+  --radius-3xl: 3px;
 }
 
 /* ============================================================
    SEMANTIC TOKENS
    ============================================================ */
 :root {
-  /* White, matching the reference site's --brand-white. */
-  --paper: #ffffff;
+  /* Ivory page; forms and panels are white on it. */
+  --paper: var(--color-bone-50);
+  /* Headings are a shade deeper than the text under them. */
+  --heading: var(--color-forest-950);
   --paper-raised: #ffffff;
   --paper-sunken: var(--color-bone-200);
-  --ink: var(--color-bone-900);
+  --ink: var(--color-bone-800);
   --ink-muted: var(--color-bone-600);
-  /* Darker than bone-500 so small grey text passes 4.5:1 on white and bone. */
-  --ink-faint: #5c6762;
+  /* Darker than bone-500 so small grey text passes 4.5:1 on ivory and sand. */
+  --ink-faint: #61675f;
   --line: var(--color-bone-300);
   --line-strong: var(--color-bone-400);
   /* Gold means "act": the one primary button per view, the selected state. */
@@ -120,7 +126,7 @@
   /* The italic accent phrase in a heading on dark ground: pale gold, so it never reads as a button. */
   --accent-soft: var(--color-sun-100);
   /* Cinematic bands (films, the flight globe), darker than forest-950. */
-  --night: #0b221a;
+  --night: #0c1f19;
   /* Section labels: sky blue on light ground, sun gold on dark sections. */
   --label: var(--color-lake-700);
   --focus: var(--color-lake-600);
@@ -138,16 +144,88 @@
     0 32px 64px -28px rgb(20 24 22 / 0.24);
 }
 
-/* Dashboards keep the tinted page. The public site is white to match the
-   reference, but --paper-raised is also white, so cards there would sit on
-   their own colour and every panel would flatten into the background. */
+/* The desk and provider screens are a working surface, not the brand's shop
+   window: they keep the brighter palette (status colours read faster), soft
+   corners and one plain typeface. */
 .dash-surface {
+  --color-forest-950: #0f3a2c;
+  --color-forest-900: #154a38;
+  --color-forest-800: #1c5c45;
+  --color-forest-700: #256e52;
+  --color-forest-600: #2f8060;
+  --color-forest-500: #3a9470;
+  --color-forest-400: #57a888;
+  --color-forest-300: #8cc7ae;
+  --color-forest-200: #bfe1d2;
+  --color-forest-100: #e2f1e9;
+  --color-clay-900: #4a230a;
+  --color-clay-800: #6b330f;
+  --color-clay-700: #8b4513;
+  --color-clay-600: #a85c22;
+  --color-clay-500: #c07636;
+  --color-clay-400: #d29a63;
+  --color-clay-300: #e2bd96;
+  --color-clay-200: #efdac4;
+  --color-clay-100: #f7ece0;
+  --color-sun-900: #5c430a;
+  --color-sun-800: #7d5b05;
+  --color-sun-700: #a87b00;
+  --color-sun-600: #d9a300;
+  --color-sun-500: #f8c300;
+  --color-sun-400: #fccb1a;
+  --color-sun-300: #ffd84d;
+  --color-sun-200: #ffe58a;
+  --color-sun-100: #fff3c4;
+  --color-sun-50: #fffbea;
+  --color-lake-900: #0d3d66;
+  --color-lake-800: #0a4a7d;
+  --color-lake-700: #07599a;
+  --color-lake-600: #086dbb;
+  --color-lake-500: #1680d1;
+  --color-lake-400: #3f9ae3;
+  --color-lake-300: #7cbbe8;
+  --color-lake-200: #b3d6f1;
+  --color-lake-100: #d9ebf8;
+  --color-lake-50: #eef6fc;
+  --color-bone-50: #fbfdfc;
+  --color-bone-100: #f0f4f1;
+  --color-bone-200: #e5ebe7;
+  --color-bone-300: #d6ded9;
+  --color-bone-400: #b3beb7;
+  --color-bone-500: #84918a;
+  --color-bone-600: #54605a;
+  --color-bone-700: #39433e;
+  --color-bone-800: #222926;
+  --color-bone-900: #1a1a1a;
+  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-weight-light: 400;
+  --heading: currentcolor;
+  --radius-card: 1.25rem;
+  --radius-inset: 0.75rem;
+  --radius-panel: 1.75rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
   --paper: var(--color-bone-100);
+  --paper-sunken: var(--color-bone-200);
+  --ink: var(--color-bone-900);
+  --ink-muted: var(--color-bone-600);
+  --ink-faint: #5c6762;
+  --line: var(--color-bone-300);
+  --line-strong: var(--color-bone-400);
+  --accent: var(--color-sun-500);
+  --label: var(--color-lake-700);
+  --focus: var(--color-lake-600);
+  --brand: var(--color-forest-800);
+  color: var(--ink);
 }
 
 /* Dark surfaces are a deliberate *section* treatment, not a user toggle.
    Any block can opt in with .on-dark and inherit correct tokens. */
 .on-dark {
+  --heading: currentcolor;
   --paper: var(--color-forest-900);
   --paper-raised: color-mix(in oklab, var(--color-forest-800) 82%, white 6%);
   --paper-sunken: var(--color-forest-950);
@@ -161,12 +239,18 @@
   color: var(--ink);
 }
 
+/* Dark panels that set their own text colour: the headings in them follow it. */
+:where(.text-white, .text-bone-50) {
+  --heading: currentcolor;
+}
+
 /* A light panel inside a dark band (the homepage search over the film): the light tokens again. */
 .on-light {
+  --heading: var(--color-forest-950);
   --paper: #ffffff;
-  --ink: var(--color-bone-900);
+  --ink: var(--color-bone-800);
   --ink-muted: var(--color-bone-600);
-  --ink-faint: #5c6762;
+  --ink-faint: #61675f;
   --line: var(--color-bone-300);
   --line-strong: var(--color-bone-400);
   --label: var(--color-lake-700);
@@ -193,7 +277,6 @@
   select {
     font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
     font-weight: 400;
-    font-variation-settings: normal;
     letter-spacing: normal;
     text-transform: none;
     color: var(--ink);
@@ -240,54 +323,37 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Fraunces with its corners softened and the optical size held at 60:
-     sturdy, warm strokes that stay readable over photographs, instead of
-     the hairline 144 cut that turns brittle at 100px. The roman stays
-     straight; the italic gets the wonky alternates and carries the voice. */
+  /* Cormorant Garamond is drawn small on its body, so font-size-adjust brings
+     its lower case to the height the page was laid out for. The fallback serif
+     is adjusted too, so nothing jumps when the font arrives. */
   h1,
   h2,
   h3,
   h4,
   .font-display {
     font-family: var(--font-display);
-    font-optical-sizing: none;
-    font-variation-settings:
-      "SOFT" 30,
-      "WONK" 0,
-      "opsz" 60;
-    font-weight: 400;
-    letter-spacing: -0.02em;
+    font-size-adjust: 0.455;
+    /* Lining figures: its default old-style ones make a price look uneven. */
+    font-variant-numeric: lining-nums;
+    font-weight: 500;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
+  .dash-surface :is(h1, h2, h3, h4, .font-display) {
+    font-size-adjust: none;
+    font-weight: 600;
+  }
 
-  /* The display headings: light and large, the optical size of a poster, as on
-     the homepage (Dec 2026 redesign). Card titles (h3, h4) keep the text cut. */
   h1,
-  h2 {
-    font-weight: 300;
-    font-variation-settings:
-      "SOFT" 30,
-      "WONK" 0,
-      "opsz" 120;
-    letter-spacing: -0.03em;
+  h2,
+  h3,
+  h4 {
+    color: var(--heading);
   }
 
-  /* No accent phrase in headings any more: an <em> inside one reads as the
-     rest of the line. The italic voice stays for .display-italic only. */
-  h1 em,
-  h2 em {
-    font-style: normal;
-    color: inherit !important;
-  }
-
-  .font-display em,
   .display-italic {
     font-style: italic;
-    font-variation-settings:
-      "SOFT" 100,
-      "WONK" 1,
-      "opsz" 60;
-    letter-spacing: -0.015em;
+    letter-spacing: 0;
   }
 
   p {
@@ -308,7 +374,7 @@
 
   /* Tabular figures everywhere prices and dates appear */
   .tnum {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
 }
 
@@ -340,7 +406,7 @@
    picks the pattern up.) */
 .contours,
 .imigongo {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%230f3a2c' stroke-width='1.1'%3E%3Cpath d='M48 0 96 48 48 96 0 48Z'/%3E%3Cpath d='M48 16 80 48 48 80 16 48Z'/%3E%3Cpath d='M48 32 64 48 48 64 32 48Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23102820' stroke-width='1.1'%3E%3Cpath d='M48 0 96 48 48 96 0 48Z'/%3E%3Cpath d='M48 16 80 48 48 80 16 48Z'/%3E%3Cpath d='M48 32 64 48 48 64 32 48Z'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 96px 96px;
 }
 
@@ -355,7 +421,7 @@
 .imigongo-band {
   height: 12px;
   background-color: var(--color-forest-900);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12 12 0 24 12Z' fill='%23f8c300'/%3E%3Cpath d='M6 12 12 6 18 12Z' fill='%23154a38'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12 12 0 24 12Z' fill='%23b99a61'/%3E%3Cpath d='M6 12 12 6 18 12Z' fill='%23143329'/%3E%3C/svg%3E");
   background-size: 24px 12px;
   background-repeat: repeat-x;
 }
@@ -710,18 +776,7 @@
 }
 
 
-/* Admin density. Fraunces sits at opsz 60 globally — a display optical size
-   that reads oversized at UI scale — so .type-ui retunes the axis only, safe
-   on the sidebar's tiny caps. .dash-compact adds sizing and goes on the
-   content column. Unlayered: utilities live in @layer and would win. */
-.type-ui,
-.type-ui :is(h1, h2, h3, h4, .font-display) {
-  font-optical-sizing: none;
-  font-variation-settings:
-    "SOFT" 0,
-    "WONK" 0,
-    "opsz" 24;
-}
+/* Admin density. .dash-compact goes on the content column. Unlayered: utilities live in @layer and would win. */
 
 .dash-compact h1 {
   font-size: 1.5rem;

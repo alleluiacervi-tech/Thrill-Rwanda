@@ -117,7 +117,7 @@ function Hero({
   return (
     <FilmHero video={video} next="services" layout="editorial" className="-mt-[4.5rem] lg:-mt-24">
       <div className="max-w-5xl">
-        <h1 className="on-media font-display text-[clamp(3.25rem,1.6rem+7vw,8.25rem)] font-light leading-[0.92] tracking-[-0.035em] text-white [font-variation-settings:'opsz'_144,'SOFT'_30]">
+        <h1 className="on-media font-display text-[clamp(3.25rem,1.6rem+7vw,8.25rem)] font-light leading-[0.98] tracking-[-0.015em] text-white">
           <span className="reveal-line">
             <span className="pb-[0.12em] [animation-delay:200ms]">{title}</span>
           </span>{" "}
@@ -225,9 +225,9 @@ function Products({ publications, live, hasStays }: { publications: Publications
   if (doors.length === 0 && more.length === 0) return null;
 
   return (
-    <section id="services" className="scroll-mt-20 bg-white">
+    <section id="services" className="scroll-mt-20">
       {/* Two doors, flush and edge to edge, as tall as the screen allows. */}
-      <ul className={cn("grid gap-px bg-white", doors.length > 1 && "md:grid-cols-2")}>
+      <ul className={cn("grid gap-px bg-[var(--paper)]", doors.length > 1 && "md:grid-cols-2")}>
         {doors.map(({ key, icon: Icon, ...d }) => (
           <li key={key}>
             <Link
@@ -249,13 +249,13 @@ function Products({ publications, live, hasStays }: { publications: Publications
                 <Icon className="size-4" aria-hidden />
                 {d.eyebrow}
               </span>
-              <span className="on-media relative mt-3 max-w-[14ch] font-display text-[clamp(2.5rem,1.4rem+3.4vw,4.5rem)] font-light leading-[0.98] tracking-[-0.03em]">
+              <span className="on-media relative mt-3 max-w-[14ch] font-display text-[clamp(2.5rem,1.4rem+3.4vw,4.5rem)] font-light leading-[0.98] tracking-[-0.015em]">
                 {d.title} {d.titleEm}
               </span>
               <span className="relative mt-4 max-w-md text-[1.0625rem] leading-relaxed text-white/88">{d.line}</span>
               <span
                 className={cn(
-                  "relative mt-7 inline-flex h-12 w-fit items-center gap-2 rounded-full px-6 text-sm font-semibold transition-colors duration-300",
+                  "relative mt-7 inline-flex h-12 w-fit items-center gap-2 rounded-[2px] px-6 text-sm font-semibold transition-colors duration-300",
                   d.lead ? "bg-sun-500 text-forest-950 group-hover:bg-sun-300" : "bg-white text-forest-950 group-hover:bg-sun-500",
                 )}
               >
@@ -338,14 +338,14 @@ function FlightFares({ board, publications, live }: { board: FareBoard; publicat
   if (routes.length === 0) return null;
 
   return (
-    <section className="on-dark overflow-hidden bg-[#061a13] py-16 sm:py-24">
+    <section className="on-dark overflow-hidden bg-[#102820] py-16 sm:py-24">
       <Container wide>
         <RouteMap
           routes={routes}
           flightAction={flightAction}
           intro={
             <>
-              <h2 className="font-display text-[clamp(2.5rem,1.6rem+3vw,4.25rem)] font-light leading-[0.98] tracking-[-0.03em] text-white">Where people fly from Kigali</h2>
+              <h2 className="font-display text-[clamp(2.5rem,1.6rem+3vw,4.25rem)] font-light leading-[0.98] tracking-[-0.015em] text-white">Where people fly from Kigali</h2>
               <p className="mt-4 max-w-md text-[1.0625rem] leading-relaxed text-white/70">
                 Point at a city to see the route. Our desk compares the airlines for your dates and looks
                 after the ticket until you land.
@@ -381,7 +381,7 @@ function FeaturedTours({ tours }: { tours: CatalogueTour[] }) {
     <section className="pb-24 pt-20 sm:pb-28 sm:pt-28">
       <Container wide>
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
-          <h2 className="font-display text-[clamp(2.5rem,1.6rem+3vw,4.25rem)] font-light leading-[0.98] tracking-[-0.03em]">
+          <h2 className="font-display text-[clamp(2.5rem,1.6rem+3vw,4.25rem)] font-light leading-[0.98] tracking-[-0.015em]">
             Trips to start from
           </h2>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between lg:justify-end lg:gap-8">
@@ -469,9 +469,9 @@ const PLACES: OpeningPlace[] = [
 /** What we believe, in one breath, before the page opens. */
 function Statement() {
   return (
-    <section aria-label="Why Rwanda, and why with us" className="bg-white pb-16 pt-20 sm:pb-24 sm:pt-32">
+    <section aria-label="Why Rwanda, and why with us" className="pb-16 pt-20 sm:pb-24 sm:pt-32">
       <Container wide>
-        <LitStatement className="max-w-[22ch] font-display text-[clamp(2.125rem,1.2rem+4vw,5rem)] font-light leading-[1.04] tracking-[-0.03em] sm:max-w-[24ch]">
+        <LitStatement className="max-w-[22ch] font-display text-[clamp(2.125rem,1.2rem+4vw,5rem)] font-light leading-[1.04] tracking-[-0.015em] sm:max-w-[24ch]">
           Rwanda is small enough to cross in a day and too good to rush. We live here, so we plan it the way we would for our own family.
         </LitStatement>
       </Container>
@@ -490,10 +490,10 @@ function ArtStory({ pieces }: { pieces: ArtPieceView[] }) {
   const shown = pieces.filter((p) => p.status !== "SOLD").slice(0, 3);
   const open = shown.length > 0;
   return (
-    <section aria-labelledby="art-title" className="bg-white py-20 sm:py-28">
+    <section aria-labelledby="art-title" className="py-20 sm:py-28">
       <Container wide className={cn("grid gap-12 lg:items-center lg:gap-20", open ? "lg:grid-cols-[4fr_7fr]" : "lg:grid-cols-2")}>
         <div>
-          <h2 id="art-title" className="font-display text-[clamp(2.25rem,1.6rem+2.2vw,3.5rem)] font-light leading-[1] tracking-[-0.03em]">
+          <h2 id="art-title" className="font-display text-[clamp(2.25rem,1.6rem+2.2vw,3.5rem)] font-light leading-[1] tracking-[-0.015em]">
             {open ? ART_NAME : "Imigongo, the art of Nyakarambi"}
           </h2>
           <p className="mt-6 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">

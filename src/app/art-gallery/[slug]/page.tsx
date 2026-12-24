@@ -80,7 +80,7 @@ export default async function ArtPiecePage({ params }: Params) {
               const wide = cover || (i === piece.images.length - 1 && i % 2 === 1);
               return (
                 <li key={src} className={wide ? "col-span-2" : undefined}>
-                  <span className={cn("relative block bg-[#f1f1ef]", cover ? "aspect-square sm:aspect-[5/4]" : wide ? "aspect-[3/2]" : "aspect-[4/5]")}>
+                  <span className={cn("relative block bg-[#efeade]", cover ? "aspect-square sm:aspect-[5/4]" : wide ? "aspect-[3/2]" : "aspect-[4/5]")}>
                     <Image
                       src={src}
                       alt={cover ? piece.alt : `${piece.title}, photo ${i + 1}`}

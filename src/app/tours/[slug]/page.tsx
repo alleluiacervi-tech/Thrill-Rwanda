@@ -173,7 +173,7 @@ export default async function TourDetailPage({
                 {tour.destination}
               </span>
             </p>
-            <h1 className="mt-3 max-w-4xl text-[clamp(2.75rem,1.4rem+4.6vw,5.5rem)] leading-[0.95]">{tour.name}</h1>
+            <h1 className="mt-3 max-w-4xl text-[clamp(2.75rem,1.4rem+4.6vw,5.5rem)] leading-[0.98]">{tour.name}</h1>
           </div>
           <SaveShareTrip slug={tour.slug} name={tour.name} tone="light" className="shrink-0" />
         </div>

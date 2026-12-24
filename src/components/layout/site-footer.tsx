@@ -86,7 +86,7 @@ export async function SiteFooter() {
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center rounded-full border border-white/15 px-4 text-xs font-semibold text-forest-100 transition-colors hover:border-sun-400 hover:text-sun-300"
+                      className="inline-flex h-9 items-center rounded-[2px] border border-white/15 px-4 text-xs font-semibold text-forest-100 transition-colors hover:border-sun-400 hover:text-sun-300"
                     >
                       {link.label}
                     </a>

@@ -24,7 +24,7 @@ export function ProofBand({ site }: { site: Pick<SiteInfo, "legalName" | "trust"
   ].filter((f): f is NonNullable<typeof f> => f !== null);
 
   return (
-    <section aria-labelledby="proof-title" className="border-b border-[var(--line)] bg-white">
+    <section aria-labelledby="proof-title" className="border-b border-[var(--line)]">
       <Container wide className="py-10 sm:py-12">
         <h2 id="proof-title" className="sr-only">
           Why book with {site.legalName}

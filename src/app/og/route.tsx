@@ -26,7 +26,7 @@ export async function GET(request: Request) {
   const still = await PHOTO[photo]().catch(() => null);
 
   return new ImageResponse(
-    <div style={{ display: "flex", position: "relative", width: "100%", height: "100%", background: "#0f3a2c", color: "#fdfbf7" }}>
+    <div style={{ display: "flex", position: "relative", width: "100%", height: "100%", background: "#102820", color: "#f7f5ef" }}>
       {still ? (
         // ImageResponse renders plain <img>; next/image does not apply here.
         // eslint-disable-next-line @next/next/no-img-element
@@ -50,7 +50,7 @@ export async function GET(request: Request) {
         }}
       />
       <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "center", padding: "80px", width: "100%" }}>
-        <div style={{ display: "flex", fontSize: 28, letterSpacing: 6, color: "#fccb1a" }}>{kicker.toUpperCase()}</div>
+        <div style={{ display: "flex", fontSize: 28, letterSpacing: 6, color: "#d3bc8d" }}>{kicker.toUpperCase()}</div>
         <div style={{ display: "flex", fontSize: title.length > 60 ? 56 : 68, marginTop: 30, lineHeight: 1.1, maxWidth: 900 }}>{title}</div>
         <div style={{ display: "flex", marginTop: 40, fontSize: 26, color: "rgba(253,251,247,0.85)" }}>{new URL(site.url).host} · Kigali travel desk</div>
       </div>

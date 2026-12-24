@@ -82,14 +82,14 @@ export function Analytics() {
           <button
             type="button"
             onClick={() => choose("granted")}
-            className="h-10 rounded-full bg-sun-500 px-5 font-semibold text-forest-950 hover:bg-sun-300"
+            className="h-10 rounded-[2px] bg-sun-500 px-5 font-semibold text-forest-950 hover:bg-sun-300"
           >
             Accept
           </button>
           <button
             type="button"
             onClick={() => choose("denied")}
-            className="h-10 rounded-full px-5 font-semibold text-bone-50 ring-1 ring-white/25 hover:bg-white/10"
+            className="h-10 rounded-[2px] px-5 font-semibold text-bone-50 ring-1 ring-white/25 hover:bg-white/10"
           >
             Decline
           </button>

@@ -21,7 +21,7 @@ import { JsonLd } from "@/components/seo/json-ld";
  * section is, and a row says what it holds.
  */
 
-const heading = "font-display text-[clamp(2.25rem,1.5rem+2.4vw,3.75rem)] font-light leading-[1] tracking-[-0.03em]";
+const heading = "font-display text-[clamp(2.25rem,1.5rem+2.4vw,3.75rem)] font-light leading-[1] tracking-[-0.015em]";
 
 /* -------------------------------------------------------------------- Hero */
 
@@ -150,7 +150,7 @@ export function Story({
   return (
     <section className="pt-20 sm:pt-28">
       <Container wide className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
-        <h2 className="max-w-[13ch] font-display text-[clamp(2.5rem,1.5rem+3.6vw,5rem)] font-light leading-[0.98] tracking-[-0.035em]">{title}</h2>
+        <h2 className="max-w-[13ch] font-display text-[clamp(2.5rem,1.5rem+3.6vw,5rem)] font-light leading-[0.98] tracking-[-0.015em]">{title}</h2>
         <div className="max-w-xl space-y-5 text-[1.125rem] leading-relaxed text-[var(--ink-muted)] lg:pt-2">
           {body.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>

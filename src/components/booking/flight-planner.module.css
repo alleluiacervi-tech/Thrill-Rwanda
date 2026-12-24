@@ -6,7 +6,7 @@
   --paper-raised: #fff;
   --ink: var(--color-bone-900);
   --ink-muted: var(--color-bone-600);
-  --ink-faint: #7a6c57;
+  --ink-faint: #61675f;
   --line: var(--color-bone-300);
   --line-strong: var(--color-bone-400);
   --label: var(--color-lake-700);
@@ -18,7 +18,7 @@
 
 .search {
   position: relative;
-  border-radius: 1.25rem;
+  border-radius: 2px;
   background: #fff;
   padding: clamp(0.75rem, 1.2vw, 1rem);
   box-shadow:
@@ -47,7 +47,7 @@
 .tripTypes {
   display: inline-flex;
   gap: 0.15rem;
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 0.2rem;
   background: var(--color-bone-100);
   box-shadow: inset 0 0 0 1px var(--color-bone-200);
@@ -56,7 +56,7 @@
 .tripTypes input { position: absolute; opacity: 0; pointer-events: none; }
 .tripTypes span {
   display: block;
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 0.36rem 0.85rem;
   font-size: 0.8rem;
   font-weight: 650;
@@ -83,7 +83,7 @@
   align-items: center;
   gap: 0.45rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 0.3rem 0.7rem 0.3rem 0.45rem;
   font-size: 0.78rem;
   font-weight: 600;
@@ -136,7 +136,7 @@
   min-width: 0;
   min-height: 3.5rem;
   border: 1px solid var(--line-strong);
-  border-radius: 0.8rem;
+  border-radius: 2px;
   padding: 0.45rem 0.85rem;
   background: #fff;
   text-align: left;
@@ -197,7 +197,7 @@
   overflow: auto;
   margin: 0;
   border: 1px solid var(--line);
-  border-radius: 1.1rem;
+  border-radius: 2px;
   padding: 0.4rem;
   background: #fff;
   box-shadow: 0 28px 60px -24px rgb(8 20 15 / 0.45);
@@ -210,7 +210,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.75rem;
-  border-radius: 0.7rem;
+  border-radius: 2px;
   padding: 0.6rem 0.7rem;
   cursor: pointer;
 }
@@ -269,7 +269,7 @@
   left: 0;
   z-index: 50;
   border: 1px solid var(--line);
-  border-radius: 1.35rem;
+  border-radius: 2px;
   padding: 1.25rem;
   background: #fff;
   box-shadow: 0 40px 80px -30px rgb(8 20 15 / 0.5);
@@ -359,10 +359,10 @@
   gap: 0.05rem;
   aspect-ratio: auto;
   min-height: 3.1rem;
-  border-radius: 0.75rem;
+  border-radius: 2px;
   line-height: 1.1;
 }
-.daysPriced .day::after { border-radius: 0.75rem; }
+.daysPriced .day::after { border-radius: 2px; }
 .dayPrice { min-height: 0.8rem; font-size: 0.66rem; font-weight: 600; color: var(--color-forest-700); letter-spacing: -0.01em; }
 .dayCheapest .dayPrice { font-weight: 800; color: var(--color-forest-800); }
 .dayCheapest::after { background: var(--color-forest-50); border-color: var(--color-forest-300); }
@@ -409,7 +409,7 @@
 .cabins span {
   display: block;
   border: 1px solid var(--line-strong);
-  border-radius: 0.7rem;
+  border-radius: 2px;
   padding: 0.6rem 0.7rem;
   font-size: 0.86rem;
   font-weight: 650;
@@ -425,7 +425,7 @@
   width: 100%;
   height: 2.5rem;
   border: 1px solid var(--line-strong);
-  border-radius: 0.7rem;
+  border-radius: 2px;
   padding: 0 0.6rem;
   background: #fff;
   font-size: 0.86rem;
@@ -436,7 +436,7 @@
 .partyNote a { color: var(--label); text-decoration: underline; text-underline-offset: 3px; }
 .done {
   height: 2.9rem;
-  border-radius: 0.8rem;
+  border-radius: 2px;
   background: var(--color-forest-900);
   font-weight: 700;
   color: #fff;
@@ -452,7 +452,7 @@
   justify-content: center;
   gap: 0.6rem;
   min-height: 3.5rem;
-  border-radius: 0.8rem;
+  border-radius: 2px;
   padding: 0 1.5rem;
   background: var(--color-sun-500);
   font-size: 0.97rem;
@@ -469,7 +469,7 @@
 
 .issue {
   margin-top: 0.9rem;
-  border-radius: 0.75rem;
+  border-radius: 2px;
   padding: 0.7rem 0.9rem;
   background: #fef2f2;
   font-size: 0.9rem;
@@ -506,7 +506,7 @@
   align-items: baseline;
   gap: 0.4rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 0.26rem 0.7rem;
   white-space: nowrap;
   transition: border-color 0.2s, background-color 0.2s;
@@ -553,7 +553,7 @@
   place-items: center;
   width: 3rem;
   border: 1px solid var(--line);
-  border-radius: 0.95rem;
+  border-radius: 2px;
   color: var(--color-bone-600);
   transition: color 0.2s, border-color 0.2s, background-color 0.2s;
 }
@@ -565,7 +565,7 @@
   justify-content: center;
   gap: 0.45rem;
   border: 1.5px dashed var(--line-strong);
-  border-radius: 0.95rem;
+  border-radius: 2px;
   padding: 0.85rem;
   font-size: 0.9rem;
   font-weight: 700;
@@ -619,14 +619,14 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
   align-items: start;
   gap: 1.25rem;
-  --notch: #061a13;
+  --notch: #102820;
 }
 .pass, .issued {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
   overflow: hidden;
-  border-radius: 1.5rem;
+  border-radius: 2px;
   background: #fff;
   box-shadow: 0 2px 6px rgb(8 20 15 / 0.06), 0 40px 80px -40px rgb(8 20 15 / 0.5);
 }
@@ -634,7 +634,7 @@
 .passHead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1.1rem; }
 .passHead h2 { font-size: clamp(1.4rem, 2.4vw, 1.75rem); outline: none; }
 .passHead span {
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 0.3rem 0.75rem;
   background: var(--color-forest-100);
   font-size: 0.75rem;
@@ -679,7 +679,7 @@
   gap: 0.45rem;
   margin-top: auto;
   border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 0.6rem 1rem;
   font-size: 0.88rem;
   font-weight: 700;
@@ -691,7 +691,7 @@
   display: grid;
   gap: 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 1.5rem;
+  border-radius: 2px;
   padding: clamp(1.25rem, 3vw, 2.25rem);
   background: #fff;
 }
@@ -710,7 +710,7 @@
   align-items: center;
   gap: 0.5rem;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 0.6rem 1rem;
   font-size: 0.9rem;
   font-weight: 650;
@@ -727,7 +727,7 @@
   min-width: 0;
   min-height: 3.1rem;
   border: 1px solid var(--line-strong);
-  border-radius: 0.8rem;
+  border-radius: 2px;
   padding: 0.7rem 0.9rem;
   background: #fff;
   font-size: 1rem;
@@ -761,7 +761,7 @@
   justify-content: center;
   min-height: 3.4rem;
   border: 1px solid var(--line);
-  border-radius: 0.8rem;
+  border-radius: 2px;
   padding: 0.4rem 0.6rem;
   font-size: 0.88rem;
   font-weight: 650;
@@ -773,13 +773,13 @@
 .consent { display: flex; align-items: flex-start; gap: 0.75rem; font-size: 0.88rem; line-height: 1.5; color: var(--ink-muted); }
 .consent input { margin-top: 0.25rem; width: 1.05rem; height: 1.05rem; flex-shrink: 0; }
 .consent a { color: var(--label); text-decoration: underline; text-underline-offset: 3px; }
-.serverError { border-radius: 0.75rem; padding: 0.75rem 0.9rem; background: #fef2f2; font-size: 0.9rem; color: #991b1b; }
+.serverError { border-radius: 2px; padding: 0.75rem 0.9rem; background: #fef2f2; font-size: 0.9rem; color: #991b1b; }
 .contact > .go { justify-self: start; min-height: 3.6rem; }
 
 .next {
   position: sticky;
   top: 7rem;
-  border-radius: 1.5rem;
+  border-radius: 2px;
   padding: 1.5rem;
   background: var(--color-bone-100);
   box-shadow: inset 0 0 0 1px var(--color-bone-200);
@@ -802,12 +802,12 @@
 
 /* ============================================================ confirmation */
 
-.issued { --notch: #061a13; }
+.issued { --notch: #102820; }
 .issuedBadge {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  border-radius: 999px;
+  border-radius: 2px;
   padding: 0.35rem 0.8rem 0.35rem 0.55rem;
   background: var(--color-forest-100);
   font-size: 0.8rem;
@@ -876,7 +876,7 @@
     max-height: 88dvh;
     overflow-y: auto;
     border: 0;
-    border-radius: 1.5rem 1.5rem 0 0;
+    border-radius: 2px 1.5rem 0 0;
     padding: 0.75rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
     animation: sheet-up 0.32s var(--ease-out-expo);
   }
@@ -895,7 +895,7 @@
     width: 2.5rem;
     height: 0.25rem;
     transform: translateX(-50%);
-    border-radius: 999px;
+    border-radius: 2px;
     background: var(--color-bone-300);
   }
   .sheetHead p { font-family: var(--font-display); font-size: 1.25rem; }

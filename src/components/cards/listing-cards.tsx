@@ -46,7 +46,7 @@ export function ListingRating({ rating, reviews }: { rating: number | null; revi
 
 const tileTitle = "font-display text-[1.625rem] font-light leading-[1.1] tracking-[-0.015em] text-[var(--ink)] underline-offset-[0.16em] group-hover:underline";
 const tileMeta = "mt-1.5 text-sm text-[var(--ink-muted)]";
-const tilePill = "tnum rounded-full bg-white/95 px-2.5 py-1 text-2xs font-semibold text-forest-950 shadow-[0_1px_2px_rgb(8_20_15/0.18)]";
+const tilePill = "tnum rounded-[2px] bg-white/95 px-2.5 py-1 text-2xs font-semibold text-forest-950 shadow-[0_1px_2px_rgb(8_20_15/0.18)]";
 
 function TilePhoto({
   seed,
@@ -97,7 +97,7 @@ export function TourLead({ tour, className }: { tour: CatalogueTour; className?:
       <div className="photo-open relative min-h-[26rem] flex-1 overflow-hidden bg-bone-200">
         {tour.image ? <Image src={tour.image} alt={`${tour.name} in ${tour.destination}`} fill sizes="(min-width: 1024px) 56vw, 100vw" className="object-cover" /> : null}
       </div>
-      <h3 className="mt-6 font-display text-[clamp(2rem,1.4rem+1.6vw,3rem)] font-light leading-[1] tracking-[-0.025em]">
+      <h3 className="mt-6 font-display text-[clamp(2rem,1.4rem+1.6vw,3rem)] font-light leading-[1] tracking-[-0.015em]">
         <Link href={`/tours/${tour.slug}`} className="underline-offset-[0.16em] after:absolute after:inset-0 group-hover:underline focus-visible:outline-none focus-visible:underline">
           {tour.name}
         </Link>

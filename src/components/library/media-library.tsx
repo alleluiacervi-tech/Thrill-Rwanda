@@ -86,7 +86,7 @@ export function MediaLibrary({
     <>
       <div>
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-          <div role="group" aria-label="Show" className="inline-flex w-fit rounded-full bg-bone-200/70 p-1 ring-1 ring-black/5">
+          <div role="group" aria-label="Show" className="inline-flex w-fit rounded-[2px] bg-bone-200/70 p-1 ring-1 ring-black/5">
             {kinds.map((k) => (
               <button
                 key={k.id}
@@ -94,7 +94,7 @@ export function MediaLibrary({
                 aria-pressed={kind === k.id}
                 onClick={() => choose(k.id, place)}
                 className={cn(
-                  "min-h-9 rounded-full px-4 text-sm font-medium transition-colors duration-200",
+                  "min-h-9 rounded-[2px] px-4 text-sm font-medium transition-colors duration-200",
                   kind === k.id ? "bg-forest-800 text-bone-50 shadow-sm" : "text-bone-700 hover:text-forest-900",
                 )}
               >
@@ -158,7 +158,7 @@ function PlaceChip({ active, onClick, children }: { active: boolean; onClick: ()
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-9 shrink-0 items-center rounded-full px-3.5 text-sm transition-colors duration-200",
+        "inline-flex min-h-9 shrink-0 items-center rounded-[2px] px-3.5 text-sm transition-colors duration-200",
         active
           ? "bg-sun-500 font-semibold text-forest-950"
           : "text-bone-700 ring-1 ring-[var(--line)] hover:bg-bone-100 hover:text-forest-900",
@@ -205,12 +205,12 @@ function Tile({ item, onOpen }: { item: LibraryItem; onOpen: () => void }) {
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[rgb(8_20_15/0.45)] via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         />
         {item.source === "own" ? (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-forest-950/70 px-2.5 py-1 text-sm font-semibold text-sun-300 ring-1 ring-white/15 backdrop-blur-md sm:text-[0.6875rem]">
+          <span className="absolute left-2.5 top-2.5 rounded-[2px] bg-forest-950/70 px-2.5 py-1 text-sm font-semibold text-sun-300 ring-1 ring-white/15 backdrop-blur-md sm:text-[0.6875rem]">
             Our trip
           </span>
         ) : null}
         {film ? (
-          <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[0.6875rem] font-semibold text-white tabular-nums ring-1 ring-white/20 backdrop-blur-md">
+          <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-[2px] bg-black/45 px-2.5 py-1 text-[0.6875rem] font-semibold text-white tabular-nums ring-1 ring-white/20 backdrop-blur-md">
             <Play className="size-2.5 fill-current" aria-hidden />
             {formatDuration(film.duration)}
           </span>
@@ -385,7 +385,7 @@ function Viewer({
             {where ? (
               <Link
                 href={where.link.href}
-                className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-full bg-sun-500 px-4 text-sm font-semibold text-forest-950 transition hover:bg-sun-400"
+                className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-[2px] bg-sun-500 px-4 text-sm font-semibold text-forest-950 transition hover:bg-sun-400"
               >
                 {where.link.label}
                 <ArrowRight className="size-3.5" aria-hidden />
@@ -455,7 +455,7 @@ export function FeaturedFilm({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-10">
-      <div className="relative aspect-video overflow-hidden rounded-[1.5rem] bg-black shadow-[0_40px_100px_-40px_rgb(4_14_10/0.9)] ring-1 ring-white/10">
+      <div className="relative aspect-video overflow-hidden rounded-[2px] bg-black shadow-[0_40px_100px_-40px_rgb(4_14_10/0.9)] ring-1 ring-white/10">
         {src ? (
           <video
             ref={ref}

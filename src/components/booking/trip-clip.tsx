@@ -33,7 +33,7 @@ export function TripClip({ reel }: { reel: Reel }) {
   };
 
   return (
-    <div className="relative mx-auto aspect-[9/16] w-52 shrink-0 overflow-hidden rounded-[1.75rem] bg-forest-950 shadow-[0_24px_60px_-28px_rgb(4_14_10/0.7)] ring-1 ring-black/10 sm:mx-0">
+    <div className="relative mx-auto aspect-[9/16] w-52 shrink-0 overflow-hidden rounded-[2px] bg-forest-950 shadow-[0_24px_60px_-28px_rgb(4_14_10/0.7)] ring-1 ring-black/10 sm:mx-0">
       <video
         ref={ref}
         src={reel.src}

@@ -33,7 +33,7 @@ export default async function ArtGalleryPage() {
         <Breadcrumbs items={[{ label: ART_NAME }]} className="text-[var(--ink-muted)]" />
         <div className={empty ? "mt-8 grid gap-14 lg:grid-cols-2 lg:items-center" : "mt-8 grid gap-6 lg:grid-cols-[7fr_5fr] lg:items-end"}>
           <div>
-            <h1 className="text-[clamp(2.75rem,1.4rem+4.6vw,5.5rem)] leading-[0.95]">{ART_NAME}</h1>
+            <h1 className="text-[clamp(2.75rem,1.4rem+4.6vw,5.5rem)] leading-[0.98]">{ART_NAME}</h1>
             {empty ? (
               <>
                 <p className="mt-7 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">

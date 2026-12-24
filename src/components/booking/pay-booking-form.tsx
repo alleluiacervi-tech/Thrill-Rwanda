@@ -59,7 +59,7 @@ export function PayBookingForm({
       {blocked ? (
         <a
           href={site.contact.phoneHref}
-          className="flex items-center justify-center gap-2 rounded-full border border-[var(--line-strong)] px-5 py-3 text-sm font-medium transition-colors hover:border-forest-800 hover:bg-forest-800 hover:text-bone-50"
+          className="flex items-center justify-center gap-2 rounded-[2px] border border-[var(--line-strong)] px-5 py-3 text-sm font-medium transition-colors hover:border-forest-800 hover:bg-forest-800 hover:text-bone-50"
         >
           <Phone className="size-4" />
           Call {site.contact.phone}

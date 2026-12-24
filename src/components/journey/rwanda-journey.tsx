@@ -94,11 +94,11 @@ function Map({
         />
         {d ? (
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
-            <path d={d} fill="none" stroke="#0f3a2c" strokeWidth="3.25" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity="0.28" />
+            <path d={d} fill="none" stroke="#102820" strokeWidth="3.25" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity="0.28" />
             <path
               d={d}
               fill="none"
-              stroke="#f8c300"
+              stroke="#b99a61"
               strokeWidth="1.75"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -141,7 +141,7 @@ function Map({
               {label ? (
                 <span
                   className={cn(
-                    "pointer-events-none absolute left-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold shadow-[0_6px_18px_-6px_rgb(4_14_10/0.6)]",
+                    "pointer-events-none absolute left-1/2 whitespace-nowrap rounded-[2px] px-2 py-0.5 text-[0.6875rem] font-semibold shadow-[0_6px_18px_-6px_rgb(4_14_10/0.6)]",
                     s.labelBelow ? "top-[calc(50%+10px)]" : "bottom-[calc(50%+10px)]",
                     "-translate-x-1/2",
                     on ? "bg-sun-400 text-forest-950" : "bg-forest-950/88 text-white",
@@ -160,7 +160,7 @@ function Map({
 }
 
 const mapChip =
-  "rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-forest-950 shadow-[var(--shadow-lift)] ring-1 ring-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800";
+  "rounded-[2px] bg-white/95 px-3 py-1.5 text-xs font-semibold text-forest-950 shadow-[var(--shadow-lift)] ring-1 ring-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800";
 
 /**
  * After the camera settles, one silent film covers the map. Opacity only.
@@ -241,7 +241,7 @@ function MapFilm({
 function Story({ stop }: { stop: JourneyStop }) {
   return (
     <article>
-      <h3 className="font-display text-[clamp(2rem,1.4rem+1.8vw,3rem)] font-light leading-[1.02] tracking-[-0.025em]">{stop.title}</h3>
+      <h3 className="font-display text-[clamp(2rem,1.4rem+1.8vw,3rem)] font-light leading-[1.02] tracking-[-0.015em]">{stop.title}</h3>
       <p className="mt-2 text-[var(--ink-muted)]">{stop.place}, {stop.region}</p>
       <div className="relative mt-6 aspect-[16/10] overflow-hidden bg-bone-200">
         <Image src={stop.image} alt={stop.imageAlt} fill sizes="(min-width: 1024px) 24rem, 100vw" className="object-cover" />

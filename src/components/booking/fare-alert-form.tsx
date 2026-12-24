@@ -42,7 +42,7 @@ export function FareAlertForm({ destination, city }: { destination: string; city
             required
             autoComplete="email"
             placeholder="you@example.com"
-            className="h-12 w-full rounded-full border border-[var(--line-strong)] px-5 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lake-600"
+            className="h-12 w-full rounded-[2px] border border-[var(--line-strong)] px-5 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lake-600"
           />
         </label>
         <Button type="submit" variant="accent" disabled={pending} className="h-12">

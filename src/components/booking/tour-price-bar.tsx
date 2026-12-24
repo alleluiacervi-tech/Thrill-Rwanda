@@ -68,7 +68,7 @@ export function TourPriceBar({
     <div
       inert={!shown}
       className={cn(
-        "fixed bottom-5 left-3 right-[5.25rem] z-40 flex items-center gap-3 rounded-full bg-forest-950/92 py-1.5 pl-5 pr-1.5 text-white shadow-[0_12px_32px_-8px_rgb(4_14_10/0.55)] ring-1 ring-white/10 backdrop-blur-xl transition-[transform,opacity] duration-500 [transition-timing-function:var(--ease-out-expo)] sm:bottom-6 sm:left-6 sm:right-[6.5rem] lg:hidden",
+        "fixed bottom-5 left-3 right-[5.25rem] z-40 flex items-center gap-3 rounded-[2px] bg-forest-950/92 py-1.5 pl-5 pr-1.5 text-white shadow-[0_12px_32px_-8px_rgb(4_14_10/0.55)] ring-1 ring-white/10 backdrop-blur-xl transition-[transform,opacity] duration-500 [transition-timing-function:var(--ease-out-expo)] sm:bottom-6 sm:left-6 sm:right-[6.5rem] lg:hidden",
         shown ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[140%] opacity-0",
       )}
     >
@@ -80,7 +80,7 @@ export function TourPriceBar({
         href={`#${target}`}
         data-service="TRIP"
         data-placement="TOUR_BAR"
-        className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-sun-500 px-5 text-sm font-semibold text-forest-950 transition-colors active:bg-sun-300"
+        className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-[2px] bg-sun-500 px-5 text-sm font-semibold text-forest-950 transition-colors active:bg-sun-300"
       >
         {action}
         <ArrowDown className="size-4" aria-hidden />

@@ -170,11 +170,11 @@ export function LiveMap({
           data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [originPoint, originPoint] } },
         });
         m.addLayer(
-          { id: "thread-case", type: "line", source: "thread", layout: threadPaint, paint: { "line-color": "#0f3a2c", "line-width": 5, "line-opacity": 0.28 } },
+          { id: "thread-case", type: "line", source: "thread", layout: threadPaint, paint: { "line-color": "#102820", "line-width": 5, "line-opacity": 0.28 } },
           firstSymbol,
         );
         m.addLayer(
-          { id: "thread-gold", type: "line", source: "thread-gold", layout: threadPaint, paint: { "line-color": "#f8c300", "line-width": 2.5, "line-opacity": 0 } },
+          { id: "thread-gold", type: "line", source: "thread-gold", layout: threadPaint, paint: { "line-color": "#b99a61", "line-width": 2.5, "line-opacity": 0 } },
           firstSymbol,
         );
         markers.current = stops.map((stop) =>

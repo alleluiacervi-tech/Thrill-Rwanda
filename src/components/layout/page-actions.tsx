@@ -36,7 +36,7 @@ export function ClosingBand() {
   const offer = usePageOffer();
   const site = useSite();
   return (
-    <div className="relative border-t border-bone-300 bg-white text-bone-900">
+    <div className="relative border-t border-bone-300 bg-bone-50 text-bone-800">
       <Container wide className="relative grid gap-6 py-10 sm:py-12 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-16">
         <div>
           <p className="display-italic font-display text-2xl text-lake-700 sm:text-3xl" lang="rw">

@@ -167,7 +167,7 @@ export function FilmHero({
       ref={heroRef}
       data-film-hero
       className={cn(
-        "on-dark relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#06140f] text-white",
+        "on-dark relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#0c1f19] text-white",
         className,
       )}
     >

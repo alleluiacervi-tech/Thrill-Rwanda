@@ -9,7 +9,7 @@ export function ChooseRoomButton({ roomId, roomName }: { roomId: string; roomNam
       type="button"
       onClick={() => window.dispatchEvent(new CustomEvent(SELECT_ROOM_EVENT, { detail: roomId }))}
       aria-label={`Choose ${roomName}`}
-      className="mt-3 inline-flex items-center rounded-full border border-[var(--line-strong)] px-4 py-1.5 text-2xs font-medium transition-colors hover:border-forest-800 hover:bg-forest-800 hover:text-bone-50"
+      className="mt-3 inline-flex items-center rounded-[2px] border border-[var(--line-strong)] px-4 py-1.5 text-2xs font-medium transition-colors hover:border-forest-800 hover:bg-forest-800 hover:text-bone-50"
     >
       Choose this room
     </button>

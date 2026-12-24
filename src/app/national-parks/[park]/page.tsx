@@ -96,7 +96,7 @@ export default async function ParkPage({ params }: { params: Promise<{ park: str
 
       <section className="pt-20 sm:pt-28">
         <Container wide className="grid gap-8 lg:grid-cols-2 lg:gap-20">
-          <h2 className="max-w-[14ch] font-display text-[clamp(2.25rem,1.4rem+3vw,4.25rem)] font-light leading-[1] tracking-[-0.03em]">{opening.heading}</h2>
+          <h2 className="max-w-[14ch] font-display text-[clamp(2.25rem,1.4rem+3vw,4.25rem)] font-light leading-[1] tracking-[-0.015em]">{opening.heading}</h2>
           <div className="max-w-xl space-y-5 text-[1.125rem] leading-relaxed text-[var(--ink-muted)]">
             {opening.paragraphs.map((text) => (
               <p key={text.slice(0, 32)}>{text}</p>
@@ -156,7 +156,7 @@ export default async function ParkPage({ params }: { params: Promise<{ park: str
 
       <section className="py-20 sm:py-28">
         <Container wide className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
-          <h2 className="font-display text-[clamp(2.375rem,1.5rem+2.9vw,4rem)] font-light leading-[1] tracking-[-0.03em]">Before you go</h2>
+          <h2 className="font-display text-[clamp(2.375rem,1.5rem+2.9vw,4rem)] font-light leading-[1] tracking-[-0.015em]">Before you go</h2>
           <ul className="border-t border-[var(--line-strong)]">
             {park.goodToKnow.map((item) => (
               <li key={item} className="border-b border-[var(--line-strong)] py-5 text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">{item}</li>
@@ -193,7 +193,7 @@ export default async function ParkPage({ params }: { params: Promise<{ park: str
 
       <section className="border-t border-[var(--line)] pt-16 sm:pt-20">
         <Container wide>
-          <h2 className="font-display text-[clamp(2rem,1.5rem+1.6vw,3rem)] font-light leading-[1] tracking-[-0.03em]">The other parks</h2>
+          <h2 className="font-display text-[clamp(2rem,1.5rem+1.6vw,3rem)] font-light leading-[1] tracking-[-0.015em]">The other parks</h2>
         </Container>
         <FlushTiles
           className="mt-8"

@@ -38,7 +38,7 @@ export function ProductBar({ trip, flight }: { trip: string | null; flight: stri
       aria-label="Book with Thrill Rwanda"
       inert={!shown}
       className={cn(
-        "fixed bottom-5 left-3 right-[5.25rem] z-40 flex gap-2 rounded-full bg-forest-950/90 p-1.5 shadow-[0_12px_32px_-8px_rgb(4_14_10/0.55)] ring-1 ring-white/10 backdrop-blur-xl transition-[transform,opacity] duration-500 [transition-timing-function:var(--ease-out-expo)] sm:bottom-6 sm:left-6 sm:right-[6.5rem] lg:hidden",
+        "fixed bottom-5 left-3 right-[5.25rem] z-40 flex gap-2 rounded-[2px] bg-forest-950/90 p-1.5 shadow-[0_12px_32px_-8px_rgb(4_14_10/0.55)] ring-1 ring-white/10 backdrop-blur-xl transition-[transform,opacity] duration-500 [transition-timing-function:var(--ease-out-expo)] sm:bottom-6 sm:left-6 sm:right-[6.5rem] lg:hidden",
         shown ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[140%] opacity-0",
       )}
     >
@@ -47,7 +47,7 @@ export function ProductBar({ trip, flight }: { trip: string | null; flight: stri
           href="/experiences"
           data-service="TRIP"
           data-placement="HOME_BAR"
-          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-sun-500 text-sm font-semibold text-forest-950 transition-colors active:bg-sun-300"
+          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[2px] bg-sun-500 text-sm font-semibold text-forest-950 transition-colors active:bg-sun-300"
         >
           <Compass className="size-4" aria-hidden />
           {trip}
@@ -59,7 +59,7 @@ export function ProductBar({ trip, flight }: { trip: string | null; flight: stri
           data-service="FLIGHT"
           data-placement="HOME_BAR"
           className={cn(
-            "inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors",
+            "inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[2px] text-sm font-semibold transition-colors",
             trip ? "bg-white/10 text-white ring-1 ring-white/20 active:bg-white/20" : "bg-sun-500 text-forest-950",
           )}
         >
