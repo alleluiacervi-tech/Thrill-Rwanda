@@ -55,7 +55,7 @@ const photographs: Record<string, string> = {
   "lake-kivu-rwanda": "/media/photos/lake-kivu-karongi.jpg",
   "is-rwanda-safe-to-visit": "/media/photos/kigali-evening.jpg",
   "rwanda-gorilla-permit-price": "/media/photos/gorilla-infant.jpg",
-  "rwanda-visa-on-arrival": "/media/photos/rwandair-airborne.jpg",
+  "rwanda-visa-on-arrival": "/media/photos/rwandair-wing.jpg",
   "what-to-wear-in-rwanda": "/media/photos/volcanoes-bamboo-trek.jpg",
   "things-to-do-in-kigali": "/media/photos/kigali-centre-night.jpg",
   "how-to-book-a-gorilla-permit-in-rwanda": "/media/photos/gorilla-bamboo.jpg",

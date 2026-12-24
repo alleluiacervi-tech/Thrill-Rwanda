@@ -424,7 +424,7 @@ export const signatureTrips: TripSeed[] = [
       "Four slow days for two on Lake Kivu: a lakeside room, a private boat to the islands, a sunset coffee cruise and dinner on the shore.",
     pickupInfo: "Pickup in Kigali or at the airport.",
     activities: ["Private boat trip", "Coffee cruise", "Lakeside stay"],
-    images: [P("lake-kivu-karongi.jpg"), P("lake-kivu-kayak.jpg"), P("lake-kivu-evening.jpg")],
+    images: [P("lake-kivu-karongi.jpg"), P("lake-kivu-kayak.jpg"), P("lake-kivu-evening.jpg"), P("lake-kivu-hills.jpg")],
     itinerary: [
       "Kigali to the lake along the Congo-Nile road. Lakeside lodge, sunset on the terrace.",
       "Private boat to the islands, a swim and a picnic.",
@@ -506,7 +506,7 @@ export const temberaEditions: TripSeed[] = [
     prices: [720_000, 720_000, 720_000],
     description: "Five days across Rwanda for annual leave or a visit home: the savannah of Akagera, the volcanoes of Musanze and the shore of Lake Kivu.",
     activities: ["Game drives", "Twin lakes", "Lake Kivu", "Cultural village"],
-    images: [P("akagera-game-drive.jpg"), P("mount-sabyinyo.jpg"), P("lake-kivu-karongi.jpg"), P("akagera-hippo.jpg")],
+    images: [P("akagera-game-drive.jpg"), P("mount-sabyinyo.jpg"), P("lake-kivu-hills.jpg"), P("akagera-hippo.jpg")],
     itinerary: [
       "Day 1: Kigali to Akagera, afternoon game drive and boat trip.",
       "Day 2: morning game drive, then across the country to Musanze.",

@@ -28,7 +28,7 @@ export const places: Place[] = [
     image: "/media/photos/lake-kivu-karongi.jpg",
     imagePosition: "70% center",
     imageAlt: "Islands on Lake Kivu from the air",
-    detail: { src: "/media/photos/lake-kivu-evening.jpg", alt: "Hills and Lake Kivu at dusk" },
+    detail: { src: "/media/photos/lake-kivu-islands-wide.jpg", alt: "Green hills and islands along Lake Kivu from the air" },
     doing: [
       { title: "Go out on the water", line: "A boat to the islands, or a kayak along the shore.", image: "/media/photos/lake-kivu-kayak.jpg", alt: "Kayaks passing an island on Lake Kivu" },
       { title: "Listen for the fishermen", line: "Off Karongi they sing as they paddle out, at dawn and at dusk.", image: "/media/photos/lake-kivu-fishermen.jpg", alt: "A fishing boat beside a wooded island on Lake Kivu" },

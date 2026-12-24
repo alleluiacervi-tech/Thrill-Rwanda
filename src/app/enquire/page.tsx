@@ -21,7 +21,7 @@ export const metadata: Metadata = withSharing({
 const photographs: Record<string, { image: string; imagePosition?: string }> = {
   GENERAL: { image: "/media/photos/rwanda-sunrise.jpg" },
   TRIP: { image: "/media/photos/gorilla-bamboo.jpg" },
-  STAY: { image: "/media/photos/lake-kivu-evening.jpg" },
+  STAY: { image: "/media/photos/lake-kivu-islands-wide.jpg" },
   TRANSPORT: { image: "/media/photos/nyungwe-road.jpg" },
   GROUP: { image: "/media/photos/nyungwe-canopy-friends.jpg" },
   EVENT: { image: "/media/photos/kigali-convention-centre.jpg" },

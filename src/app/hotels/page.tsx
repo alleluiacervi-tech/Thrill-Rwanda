@@ -137,7 +137,7 @@ export default async function HotelsPage({
           title="Somewhere good to stay"
           lede="Tell us where and when. We ask the lodges and hotels themselves and send you the choices and prices in writing."
           crumbs={[{ label: "Hotels & stays" }]}
-          image="/media/photos/lake-kivu-evening.jpg"
+          image="/media/photos/lake-kivu-islands-wide.jpg"
         >
           <PageActions onDark second={false} className="mt-8" />
         </PageHero>

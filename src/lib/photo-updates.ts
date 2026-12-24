@@ -20,7 +20,7 @@ const REPLACED: Record<string, string> = {
   "film-kigali-dance.jpg": "kigali-centre-night.jpg",
   "film-kigali-roundabout.jpg": "kigali-convention-centre.jpg",
   "film-kivu-boat.jpg": "lake-kivu-kayak.jpg",
-  "film-kivu-road.jpg": "lake-kivu-karongi.jpg",
+  "film-kivu-road.jpg": "lake-kivu-hills.jpg",
   "film-lions-akagera.jpg": "akagera-lion.jpg",
   "film-nyungwe-canopy.jpg": "nyungwe-canopy-walkway.jpg",
   "film-sabyinyo-tea.jpg": "mount-sabyinyo.jpg",

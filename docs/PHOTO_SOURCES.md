@@ -127,6 +127,7 @@ whether its model releases cover our use.
 | `volcanoes-bamboo-trek.jpg` * | Trekkers in bamboo | `Moses-Pictures_122` |
 | `rwanda-lookout.jpg` | Two people, from behind, over a valley | `Moses-Pictures_114` |
 | `lake-kivu-karongi.jpg` | Islands off Karongi | `Karongi` |
+| `lake-kivu-islands-wide.jpg` | Islands and hills from the air | `2021/06/Lake-Kivu` |
 | `lake-kivu-kayak.jpg` | Kayaks by an island | `KJ-Lake-Kivu-Kayak-76` (Kingfisher Journeys may hold the rights) |
 | `lake-kivu-evening.jpg` | Islands at dusk | `Rwanda-Lake-Kivu-1` |
 | `lake-kivu-hills.jpg` * | Two travellers above the lake | `Canon-EOS-5D-Mark-III882-1` |
@@ -145,7 +146,7 @@ the new photograph wherever an old one is stored, so keep the old files.
 
 The licence asks for the photographer's name, a link to the original and a link
 to the licence. Both are on the page: `src/lib/photo-credits.ts` feeds the list
-at the foot of `/experiences/gallery`, linked as "Photo credits" in every
+at the foot of `/about`, linked as "Photo credits" in every
 footer, and the lion section carries its own line. Share-alike applies to an
 altered picture, so only resize or crop these.
 
@@ -155,6 +156,7 @@ altered picture, so only resize or crop these.
 | `golden-monkey.jpg` | [A golden monkey, Virunga mountains](https://commons.wikimedia.org/wiki/File:GOLDEN_MONKEY.jpg) | Wood Wildlife Photography | CC BY-SA 4.0 |
 | `mount-sabyinyo.jpg` | [Mount Sabyinyo](https://commons.wikimedia.org/wiki/File:Mountain_Sabyinyo.jpg) | Lionpock | CC BY-SA 4.0 |
 | `intore-leap.jpg` | [Intore dancers](https://commons.wikimedia.org/wiki/File:Ababyinnyi.jpg), filed under Rwanda | Muhirehussein12 | CC BY-SA 4.0 |
+| `rwandair-wing.jpg` | [Kilimanjaro from a RwandAir window](https://commons.wikimedia.org/wiki/File:View_of_Mount_Kilimanjaro_from_Window_of_RwandAir_Jet_-_Tanzania_(8928661388).jpg), flights pages. Taken over Tanzania | Adam Jones | CC BY-SA 2.0 |
 | `virunga-mist.jpg` | [Cloud over the Virungas](https://commons.wikimedia.org/wiki/File:Mist_over_Gorilla_Mountain_Rwanda_by_Bill_Hallier.jpg), Kinoni | Bill Hallier, Channel City Camera Club | CC BY 2.0 |
 
 ## Unsplash, taken in Rwanda

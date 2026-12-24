@@ -34,7 +34,7 @@ export const TEMBERA = {
 export const journeyImages = {
   privateLuxury: "/media/photos/rwanda-lookout.jpg",
   // Hills and the lake at dusk. There is no owned photograph of a lodge interior.
-  lodge: "/media/photos/lake-kivu-evening.jpg",
+  lodge: "/media/photos/lake-kivu-islands-wide.jpg",
   honeymoon: "/media/photos/lake-kivu-kayak.jpg",
   cityTour: "/media/photos/kigali-evening.jpg",
   cityCentre: "/media/photos/kigali-convention-centre.jpg",
