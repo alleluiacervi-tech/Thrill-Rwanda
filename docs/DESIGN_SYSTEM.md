@@ -10,24 +10,35 @@ The palette comes from the logo, which uses Rwanda's flag colours.
 |---|---|---|---|
 | Ground | `forest-800` / `900` / `950` | `#1c5c45` `#154a38` `#0f3a2c` | Dark sections, primary buttons, active tabs |
 | Action | `sun-500` (hover `sun-300`) | `#f8c300` | The money button on each view, badges, map pins. Gold means "act" |
-| Accent | `sun-100` (`--accent-soft`) | `#fff3c4` | The italic accent phrase in a heading on dark ground or over a photo |
 | Night | `--night` | `#0b221a` | Cinematic bands: films, the flight globe |
-| Wayfinding | `lake-600` / `700` | `#086dbb` `#07599a` | Section labels on light ground, links, focus rings, numerals |
+| Wayfinding | `lake-600` / `700` | `#086dbb` `#07599a` | Links, focus rings, the footer welcome |
 | Earth | `clay-*` | `#8b4513` … | The airport-transfers band (Rwanda's red soil); sparingly |
-| Paper | `bone-*` | `#f7f3ec` … | Tinted section grounds, borders, muted text |
+| Mist | `bone-*` | `#f0f4f1` … | A cool grey-green for tinted grounds, borders and muted text (it was beige until Dec 2026). Pages are white |
 
 Contrast rules:
 
-- Gold never appears as text on a light background, because it fails contrast. On light grounds it is a fill only (buttons, badges, the rule in a section label). Text on gold is always `forest-950` (7.7:1).
+- Gold never appears as text on a light background, because it fails contrast. On light grounds it is a fill only (buttons, badges). Text on gold is always `forest-950` (7.7:1).
 - `lake-600` and darker pass 4.5:1 on white.
 - Focus rings use `--focus`, which is blue on light grounds and gold inside `.on-dark`.
 
 ## Type
 
-- **Display:** Fraunces, `SOFT 30`, `opsz 60`, weight 400, tracking −0.02em. The roman is straight. `<em>` inside a heading switches to the soft, wonky italic, and that italic is the brand's voice: one accent phrase per heading, at most, and ideally one per page. On dark ground it is `text-sun-100`, never the action gold.
+- **Display:** Fraunces in a light weight, set large and tight. Headings are plain roman sentences: no italic or coloured accent word.
 - **Body and UI:** Karla, 16/1.6.
-- **Section label (`Eyebrow`):** a 24px gold rule followed by bold capitals tracked at 0.2em, echoing the "— RWANDA —" line in the logo.
+- **No section labels.** No small label above a heading, no tracked capitals, no "A · B · C" lines, no arrow on every button (24 Dec 2026).
 - **Scale:** `text-display-lg` is the homepage hero only. `text-display` is for page banners and detail titles. `text-display-sm` is for section headings.
+
+## Page patterns
+
+Every public page is built from these (`src/components/journey/sections.tsx`, `src/components/layout/page-shell.tsx`):
+
+- **`PageHero`:** with a photograph, the picture leads and the words sit at its foot. Without one, a quiet title on white (do not pass `overHero`). `size="short"` when a list follows.
+- **`FormPage`:** a page whose job is a form. The photograph stays on the left while the form is filled in on the right.
+- **`Answers`:** the question on the left, a plain answer on the right. Use it instead of icon cards.
+- **`Half`:** a photograph on one half of the screen, words on the other; alternate with `flip`.
+- **`FlushTiles`:** photographs side by side, edge to edge, for choosing a place or a service.
+- **Numbers** only where the order matters (the steps of a request, days of a trip).
+- **Copy:** the traveller's side, short, active. No office language ("reconcile", "approved itineraries", "applicable conditions").
 
 ## Photography
 
@@ -53,8 +64,6 @@ Studied from wildernessdestinations.com (a photograph opening slowly through the
 
 These are what make the brand recognisably Rwandan. Keep them consistent.
 
-- **Imigongo lattice** (`.imigongo`, `.imigongo-light`; the old `.contours` names point to the same pattern). Nested diamonds from the Imigongo relief art of Nyakarambi, used as a hairline texture at 3–9% opacity behind dark or tinted sections. Never put it over photographs.
 - **Imigongo band** (`.imigongo-band`). A 12px strip of gold peaks on green, used as a seam between major bands. Today it appears only between the footer's welcome and its directory.
 - **Flag ribbon** (`.flag-ribbon`). A 4px strip in sky blue, sun gold and green, in the flag's proportions. It sits at the top of every public and auth page and closes the footer.
-- **Thousand-hills edge** (`<HillsEdge />` in `page-shell.tsx`). Layered ridgelines with a gold crest line close every page banner. Set `--edge` on the banner when the section below isn't white.
 - **Murakaza neza.** The footer opens with the Kinyarwanda welcome. Mark any Kinyarwanda text with `lang="rw"`.

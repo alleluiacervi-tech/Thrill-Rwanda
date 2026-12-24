@@ -21,8 +21,6 @@ export type Park = {
   detail?: { src: string; alt: string };
   /** Two more frames, pinned beside the main photograph like prints on a wall. */
   gallery: { src: string; alt: string }[];
-  /** The line on the ticket stub. */
-  stub: string;
   pins: { x: number; y: number }[];
   links: { href: string; label: string }[];
   /** The park's own page: the longer story, in our words. */
@@ -68,7 +66,7 @@ export const parks: Park[] = [
   {
     id: "volcanoes",
     name: "Volcanoes National Park",
-    region: "Northern Rwanda · the Virunga volcanoes",
+    region: "Northern Rwanda, in the Virunga volcanoes",
     title: "Where the mountain gorillas live",
     intro: "A chain of extinct and dormant volcanoes on the borders with Uganda and the DR Congo, cloaked in bamboo and montane forest.",
     body: "This is the park that put Rwanda on the map: families of habituated mountain gorillas live on these slopes, and a morning trek to spend an hour with one is the trip most visitors come for. The same forests hold golden monkeys, and the trails lead to crater lakes and to the site of the research centre Dian Fossey founded. Treks start at the park headquarters in Kinigi.",
@@ -81,7 +79,6 @@ export const parks: Park[] = [
       { src: "/media/photos/film-gorilla-mother.jpg", alt: "A mother gorilla with her young" },
       { src: "/media/photos/volcanoes-summit-mist.jpeg", alt: "A ranger above the clouds in the Virungas" },
     ],
-    stub: "Gorillas · golden monkeys · crater lakes",
     pins: [{ x: 33.7, y: 24.3 }],
     links: [
       { href: "/tours", label: "Gorilla trips" },
@@ -139,7 +136,7 @@ export const parks: Park[] = [
   {
     id: "akagera",
     name: "Akagera National Park",
-    region: "Eastern Rwanda · on the Tanzanian border",
+    region: "Eastern Rwanda, on the Tanzanian border",
     title: "Rwanda's savannah, and its Big Five",
     intro: "Warm, low-lying plains of grassland, woodland and wetland, threaded with lakes along the Akagera river.",
     body: "Akagera is Rwanda's safari park. Lions and rhinos have been brought back, so a game drive here can mean the Big Five, along with giraffes, zebras, hippos and a huge variety of birds. Boat trips on Lake Ihema bring you close to hippos and crocodiles, and the park is near enough to Kigali for a day trip.",
@@ -152,7 +149,6 @@ export const parks: Park[] = [
       { src: "/media/photos/film-lions-akagera.jpg", alt: "Lions in Akagera National Park" },
       { src: "/media/photos/film-hippo-akagera.jpg", alt: "A hippo in Lake Ihema" },
     ],
-    stub: "Big Five · giraffes · Lake Ihema",
     pins: [{ x: 85.1, y: 39.7 }],
     links: [
       { href: "/tours", label: "Akagera trips" },
@@ -205,7 +201,7 @@ export const parks: Park[] = [
   {
     id: "nyungwe",
     name: "Nyungwe National Park",
-    region: "South-western Rwanda · near Lake Kivu",
+    region: "South-western Rwanda, near Lake Kivu",
     title: "An ancient rainforest, from above",
     intro: "One of the oldest rainforests in Africa, covering steep mountains in the south-west.",
     body: "Nyungwe is Rwanda's primate forest. Chimpanzees live here alongside many other monkeys, including large troops of colobus, and the forest is famous for its birds and orchids. The canopy walkway, a suspension bridge strung between the treetops, gives a view few rainforests offer. Tea estates line the roads at its edge.",
@@ -218,7 +214,6 @@ export const parks: Park[] = [
       { src: "/media/photos/nyungwe-colobus.jpg", alt: "Colobus monkeys in Nyungwe" },
       { src: "/media/photos/nyungwe-canopy-walk-2.jpeg", alt: "A traveller on the Nyungwe canopy walkway" },
     ],
-    stub: "Chimpanzees · canopy walk · colobus",
     pins: [{ x: 20.1, y: 77.3 }],
     links: [
       { href: "/tours", label: "Nyungwe trips" },
@@ -273,14 +268,13 @@ export const parks: Park[] = [
   {
     id: "gishwati-mukura",
     name: "Gishwati-Mukura National Park",
-    region: "Western Rwanda · two forests",
+    region: "Western Rwanda",
     title: "Rwanda's newest park, two forests in one",
     intro: "Rwanda's fourth national park joins two separate forests: the larger Gishwati and the smaller Mukura.",
     body: "Gishwati-Mukura is quiet and little visited, which is its charm. The forests are home to a small group of chimpanzees, golden, blue and L'Hoest's monkeys, and many forest birds, and local community guides lead the walks. It sits between Lake Kivu and the volcanoes, so it fits into a trip along the western side of the country.",
     highlights: ["Chimpanzees", "Golden, blue and L'Hoest's monkeys", "Birdwatching", "Community-led walks"],
     bestFor: "Quiet forest walks off the usual route.",
     gallery: [],
-    stub: "Quiet forest · chimpanzees · birds",
     pins: [
       { x: 27.3, y: 42.3 },
       { x: 35.1, y: 54.1 },

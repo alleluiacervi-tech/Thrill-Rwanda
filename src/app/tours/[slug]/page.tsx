@@ -14,7 +14,6 @@ import { TourCard } from "@/components/cards/listing-cards";
 import {
   Badge,
   Container,
-  Eyebrow,
   Rating,
   SectionHead,
 } from "@/components/ui/primitives";
@@ -240,9 +239,9 @@ export default async function TourDetailPage({
                       >
                         <span className="font-semibold">
                           {/* Editions of one campaign are told apart by name; one trip's versions by length and style. */}
-                          {named ? `${t.name.split(": ").at(-1)} · ` : ""}
+                          {named ? `${t.name.split(": ").at(-1)}, ` : ""}
                           {t.durationDays} {t.durationDays === 1 ? "day" : "days"}
-                          {t.tier ? ` · ${t.tier}` : ""}
+                          {t.tier ? `, ${t.tier}` : ""}
                         </span>
                         <span className={cn("text-xs", current ? "text-white/75" : "text-[var(--ink-faint)]")}>
                           from <ResidencyPrice rates={t} currency={t.currency} fallback={tembera ? "CITIZEN" : undefined} />
@@ -265,26 +264,18 @@ export default async function TourDetailPage({
             </p>
           ) : null}
 
-          <ul className="mt-8 flex flex-wrap gap-2">
-            {tour.activities.map((a) => (
-              <li
-                key={a}
-                className="rounded-full border border-[var(--line-strong)] px-4 py-1.5 text-sm text-[var(--ink-muted)]"
-              >
-                {a}
-              </li>
-            ))}
-          </ul>
+          {tour.activities.length ? (
+            <p className="mt-6 leading-relaxed"><span className="font-semibold">On this trip:</span> {tour.activities.join(", ")}.</p>
+          ) : null}
 
           {clip ? (
             <section className="mt-14 flex flex-col-reverse gap-6 border-y border-[var(--line)] py-8 sm:flex-row sm:items-center sm:gap-10">
               <TripClip reel={clip} />
               <div>
-                <Eyebrow>Filmed on our trips</Eyebrow>
-                <h2 className="mt-3 text-3xl sm:text-4xl">{clip.title}</h2>
+                <h2 className="text-display-sm sm:text-4xl">{clip.title}</h2>
                 <p className="mt-2 text-sm text-[var(--ink-faint)]">{clip.place}</p>
                 <p className="mt-4 max-w-sm text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">
-                  Real footage from a Thrill Rwanda trip, not stock: what you will see on this one.
+                  We filmed this on one of our own trips.
                 </p>
               </div>
             </section>
@@ -292,8 +283,7 @@ export default async function TourDetailPage({
 
           {tembera ? (
             <section className="mt-16">
-              <Eyebrow>Tembera i Wacu</Eyebrow>
-              <h2 className="mt-5 text-3xl">One fixed price, <Money minor={tour.priceMinor} currency={tour.currency} /> per person</h2>
+              <h2 className="text-display-sm">One fixed price, <Money minor={tour.priceMinor} currency={tour.currency} /> per person</h2>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)]">
                 Everything on the plan is included. This trip is for {TEMBERA_WHO}: bring your national ID or residence permit,
                 which the guide checks on the day. Visiting from abroad?{" "}
@@ -306,13 +296,12 @@ export default async function TourDetailPage({
           {/* Rates show in quote mode too, as guide prices: a client decides on a price, not a promise of one. */}
           {hasTieredPricing(tour) ? (
             <section className="mt-16">
-              <Eyebrow>Rates</Eyebrow>
-              <h2 className="mt-5 text-3xl">
+              <h2 className="text-display-sm">
                 {bookable ? "What it costs, per person" : "Guide price, per person"}
               </h2>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)]">
                 Park fees differ by residency, so the price does too. Bring an ID or passport that
-                matches — the operator checks it on the day.
+                matches: the operator checks it on the day.
                 {bookable ? null : " Your written quote confirms the final price for your dates."}
               </p>
               <dl className="mt-8 grid gap-px overflow-hidden rounded-[var(--radius-card)] bg-[var(--line)] ring-1 ring-[var(--line)] sm:grid-cols-3">
@@ -353,30 +342,20 @@ export default async function TourDetailPage({
             </section>
           ) : null}
 
-          <section className="mt-10"><h2 className="text-2xl">Who this trip suits</h2><p className="mt-3 whitespace-pre-wrap">{tour.suitability}</p></section>
+          <section className="mt-10"><h2 className="text-display-sm">Who this trip suits</h2><p className="mt-3 whitespace-pre-wrap">{tour.suitability}</p></section>
           {itinerary.length ? (
             <section className="mt-16">
-              <Eyebrow>Itinerary</Eyebrow>
-              <h2 className="mt-5 text-3xl">Day by day</h2>
+              <h2 className="text-display-sm">Day by day</h2>
               <ol className="mt-8 space-y-0">
-                {itinerary.map((day, i) => (
+                {itinerary.map((day) => (
                   <li
                     key={day.day}
-                    className="relative flex gap-6 pb-10 last:pb-0"
+                    className="flex gap-4 border-t border-[var(--line-strong)] py-6 last:border-b"
                   >
-                    {/* connector line */}
-                    {i < itinerary.length - 1 && (
-                      <span
-                        aria-hidden
-                        className="absolute left-[1.4375rem] top-12 h-[calc(100%-2.5rem)] w-px bg-[var(--line-strong)]"
-                      />
-                    )}
-                    <span className="tnum relative z-10 grid size-12 shrink-0 place-items-center rounded-full border border-[var(--line-strong)] bg-[var(--paper-raised)] font-display text-lg font-semibold">
-                      {day.day}
-                    </span>
+                    <span className="tnum w-20 shrink-0 pt-1.5 text-[var(--ink-muted)] sm:w-28">Day {day.day}</span>
                     <div className="min-w-0 pt-1.5">
-                      <h3 className="text-xl">{day.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
+                      {/^day \d+$/i.test(day.title) ? null : <h3 className="text-[1.5rem] font-light leading-[1.15]">{day.title}</h3>}
+                      <p className="mt-2 leading-relaxed text-[var(--ink-muted)]">
                         {day.body}
                       </p>
                     </div>
@@ -417,7 +396,7 @@ export default async function TourDetailPage({
               Operated by {tour.provider}
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
-              Your written quote identifies the operator, applicable conditions and payment schedule. Availability and confirmation follow the checks for your arrangement.
+              Your written quote names the operator again, with the conditions and when each payment is due.
             </p>
           </section>
 
@@ -503,9 +482,8 @@ export default async function TourDetailPage({
       {/* --------------------------------------------------------- Related */}
       <section className="border-t border-[var(--line)] py-20">
         <Container wide>
-          <SectionHead
-            eyebrow="You might also like"
-            title="Other departures"
+          <SectionHead 
+            title="Other trips"
           />
           <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((t) => (

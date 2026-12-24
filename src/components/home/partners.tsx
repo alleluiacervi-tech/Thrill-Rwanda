@@ -14,7 +14,7 @@ export function Partners({ className }: { className?: string }) {
 
   return (
     <section aria-labelledby="partners-title" className={cn("border-t border-[var(--line)] py-12 sm:py-14", className)}>
-      <h2 id="partners-title" className="text-center text-2xs font-semibold uppercase tracking-[0.18em] text-[var(--ink-faint)]">
+      <h2 id="partners-title" className="text-center text-sm font-semibold text-[var(--ink-faint)]">
         Our partners
       </h2>
       <div

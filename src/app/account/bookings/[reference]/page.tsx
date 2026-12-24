@@ -198,7 +198,7 @@ export default async function BookingDetailPage({
           <dl className="divide-y divide-[var(--line)] overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)]">
             {rows.map((r) => (
               <div key={r.label} className="flex items-center gap-6 px-6 py-4">
-                <dt className="flex w-40 shrink-0 items-center gap-2 text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+                <dt className="flex w-40 shrink-0 items-center gap-2 text-sm font-semibold text-[var(--ink-faint)]">
                   <r.icon className="size-3.5 text-clay-600" />
                   {r.label}
                 </dt>
@@ -210,7 +210,7 @@ export default async function BookingDetailPage({
           {/* Car hire: licence and ID copies, replaceable while the booking is live. */}
           {booking.serviceType === "VEHICLE" ? (
             <div className="space-y-3 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
-              <h2 className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+              <h2 className="text-sm font-semibold text-[var(--ink-faint)]">
                 Your documents
               </h2>
               {requiredDocuments(booking.details).map((kind) => {
@@ -242,7 +242,7 @@ export default async function BookingDetailPage({
 
           {booking.customerNotes ? (
             <div className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
-              <h2 className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+              <h2 className="text-sm font-semibold text-[var(--ink-faint)]">
                 Your notes
               </h2>
               <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[var(--ink-muted)]">

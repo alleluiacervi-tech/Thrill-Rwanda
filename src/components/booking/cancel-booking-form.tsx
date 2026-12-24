@@ -57,7 +57,7 @@ export function CancelBookingForm({ reference }: { reference: string }) {
       ) : null}
 
       <label className="mt-4 flex flex-col gap-1.5">
-        <span className="text-2xs font-semibold uppercase tracking-[0.14em] text-red-900/70">
+        <span className="text-sm font-semibold text-red-900/70">
           Reason (optional)
         </span>
         <textarea

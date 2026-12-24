@@ -5,9 +5,8 @@ import { cn } from "@/lib/utils";
 import { FareAlertForm } from "@/components/booking/fare-alert-form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Car, Plane } from "lucide-react";
-import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
-import { Container, Eyebrow, SectionHead } from "@/components/ui/primitives";
+import { PageHero, PageShell } from "@/components/layout/page-shell";
+import { Container, SectionHead } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { QuickAsk } from "@/components/booking/quick-ask";
 import { TrustStrip } from "@/components/booking/trust-strip";
@@ -120,7 +119,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
   const facts: [string, string][] = stats?.checks
     ? [
         ...(stats.lowest30?.rwf
-          ? ([["Lowest fare, last 30 days", `${rwf(stats.lowest30.rwf)} · ${stats.lowest30.airline} · ${dayLabel(stats.lowest30.checkedAt)}`]] as [string, string][])
+          ? ([["Lowest fare, last 30 days", `${rwf(stats.lowest30.rwf)} with ${stats.lowest30.airline}, found ${dayLabel(stats.lowest30.checkedAt)}`]] as [string, string][])
           : []),
         ...(stats.direct
           ? ([[
@@ -141,32 +140,22 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
     : [];
 
   return (
-    <PageShell>
-      <section className="on-dark relative overflow-hidden bg-[#061a13] py-14 sm:py-20">
-        <div
-          aria-hidden
-          className="absolute inset-0"
-          style={{ background: "radial-gradient(50% 70% at 85% 30%, rgb(47 128 96 / 0.35), transparent 70%)" }}
-        />
-        <Container wide className="relative">
-          <Breadcrumbs items={[{ label: "Flights", href: "/flights" }, { label: `Kigali to ${place.city}` }]} className="mb-6 text-white/80" />
-          <Eyebrow className="text-sun-300">Air tickets · Kigali travel desk</Eyebrow>
-          <h1 className="mt-3 max-w-[22ch] text-display text-white">
-            Flights from Kigali to <em className="text-sun-100">{place.city}</em>
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/85">
-            {copy && stats?.checks
-              ? copy.summary
-              : `Flights between Kigali (KGL) and ${place.city} (${place.code}), ${countryName(place.country)}. Our desk compares the airlines for your dates and handles any change after you book.`}
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button href={search} rel="nofollow" variant="accent" size="lg" data-service="FLIGHT" data-placement="SERVICE_REQUEST">
-              <Plane className="size-4" aria-hidden />
-              Search fares to {place.city}
-            </Button>
-          </div>
-        </Container>
-      </section>
+    <PageShell overHero>
+      <PageHero
+        title={`Flights from Kigali to ${place.city}`}
+        lede={
+          copy && stats?.checks
+            ? copy.summary
+            : `Kigali (KGL) to ${place.city} (${place.code}), ${countryName(place.country)}. Our desk compares the airlines for your dates and handles any change after you book.`
+        }
+        crumbs={[{ label: "Flights", href: "/flights" }, { label: place.city }]}
+        image="/media/photos/rwandair-takeoff.jpg"
+        imagePosition="center 60%"
+      >
+        <Button href={search} rel="nofollow" variant="accent" size="lg" className="mt-8" data-service="FLIGHT" data-placement="SERVICE_REQUEST">
+          Search fares to {place.city}
+        </Button>
+      </PageHero>
 
       <Container wide className="grid gap-12 py-14 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
         <div className="min-w-0">
@@ -186,9 +175,8 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
           ) : null}
 
           <section className="mt-12">
-            <Eyebrow>{fares.length ? "Fares you can search now" : "Fares"}</Eyebrow>
-            <h2 className="mt-3 text-display-sm">
-              {fares.length ? <>What it costs <em>now</em></> : <>Fares checked <em>for your dates</em></>}
+            <h2 className="text-display-sm">
+              {fares.length ? "Fares you can search now" : "Fares for your dates"}
             </h2>
             {fares.length ? (
               <>
@@ -205,14 +193,11 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
                         <span>
                           <span className="block font-semibold">{dayLabel(new Date(`${f.date}T12:00:00Z`))}</span>
                           <span className="text-sm text-[var(--ink-faint)]">
-                            {f.airline}
-                            {` · ${fareStopsCell(f.stops)}`}
-                            {f.note ? ` · ${f.note}` : ""}
+                            {[f.airline, fareStopsCell(f.stops), f.note].filter(Boolean).join(", ")}
                           </span>
                         </span>
                         <span className="flex items-center gap-3">
                           <span className="tnum font-display text-xl text-forest-800">{f.price}</span>
-                          <ArrowRight className="size-4 text-forest-700 transition-transform group-hover:translate-x-1" aria-hidden />
                         </span>
                       </Link>
                     </li>
@@ -243,10 +228,10 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
 
           {stats && stats.byMonth.length ? (
             <section className="mt-12" aria-labelledby="by-month">
-              <h2 id="by-month" className="text-xl">Fares by month of travel</h2>
+              <h2 id="by-month" className="text-display-sm">Fares by month of travel</h2>
               <CurrencyNote charge="RWF" className="mt-1 text-[var(--ink-muted)]" />
               {cheapestMonth ? (
-                <p className="mt-3 rounded-[var(--radius-inset)] border border-forest-200 bg-forest-100/60 px-4 py-3 text-sm leading-relaxed text-forest-950">
+                <p className="mt-3 bg-forest-100/60 px-4 py-3 text-sm leading-relaxed text-forest-950">
                   <b>{monthLabel(cheapestMonth.month)}</b> has had the lowest fare we found for the months ahead:{" "}
                   <b className="tnum"><LocalPrice amount={cheapestMonth.lowestRwf} currency="RWF" label={rwf(cheapestMonth.lowestRwf)} /></b> one way.{" "}
                   <Link href={`/flights?from=KGL&to=${place.code}&depart=${departFor(cheapestMonth.month)}#flight-request`} className="font-semibold underline underline-offset-4">
@@ -287,7 +272,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
 
           {stats && stats.airlines.length ? (
             <section className="mt-12" aria-labelledby="airlines">
-              <h2 id="airlines" className="text-xl">Airlines on this route in our results</h2>
+              <h2 id="airlines" className="text-display-sm">Airlines on this route in our results</h2>
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
@@ -314,29 +299,27 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
           ) : null}
 
           <section className="mt-12" aria-labelledby="how-booking-works">
-            <h2 id="how-booking-works" className="text-xl">{online ? "How booking works" : "How it works"}</h2>
-            <ol className="mt-5 grid gap-4 sm:grid-cols-2">
+            <h2 id="how-booking-works" className="text-display-sm">{online ? "How booking works" : "How it works"}</h2>
+            <ol className="mt-5 border-t border-[var(--line-strong)]">
               {steps(online).map(([title, body], i) => (
-                <li key={title} className="rounded-2xl border border-[var(--line)] p-5">
-                  <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">Step {i + 1}</p>
-                  <p className="mt-1 font-semibold">{title}</p>
-                  <p className="mt-1 text-sm text-[var(--ink-muted)]">{body}</p>
+                <li key={title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] border-b border-[var(--line)] py-4">
+                  <span aria-hidden className="tnum font-display text-2xl font-light leading-none text-forest-700">{i + 1}</span>
+                  <div>
+                    <p className="font-semibold">{title}</p>
+                    <p className="mt-1 text-[var(--ink-muted)]">{body}</p>
+                  </div>
                 </li>
               ))}
             </ol>
             <TrustStrip flights className="mt-8" />
           </section>
 
-          <section className="mt-12 rounded-2xl border border-[var(--line)] p-6">
-            <h2 className="flex items-center gap-2 text-xl">
-              <Car className="size-5 text-forest-700" aria-hidden /> Getting to Kigali airport
-            </h2>
-            <p className="mt-2 text-[var(--ink-muted)]">
-              Book a car to Kigali International Airport (KGL) for your departure, or a pickup when you fly home.
+          <section className="mt-12 border-t border-[var(--line-strong)] pt-8">
+            <h2 className="text-display-sm">Getting to Kigali airport</h2>
+            <p className="mt-3 leading-relaxed text-[var(--ink-muted)]">
+              We can send a car for your departure, or meet you when you fly home.{" "}
+              <Link href="/transfers" className="font-semibold text-forest-800 underline underline-offset-4">Arrange a transfer</Link>
             </p>
-            <Link href="/transfers" className="mt-3 inline-flex items-center gap-1 font-semibold text-forest-800 underline underline-offset-4">
-              Kigali airport transfers <ArrowRight className="size-4" aria-hidden />
-            </Link>
           </section>
 
           <p className="mt-10 text-sm text-[var(--ink-faint)]">
@@ -346,7 +329,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
           </p>
         </div>
 
-        <aside className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6 shadow-[var(--shadow-lift)] lg:sticky lg:top-28 lg:self-start">
+        <aside className="bg-bone-100 p-6 sm:p-8 lg:sticky lg:top-28 lg:self-start">
           <QuickAsk
             service="FLIGHT"
             journey="FLIGHT"
@@ -358,16 +341,11 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
       </Container>
 
       {trips.length ? (
-        <section className="border-t border-[var(--line)] bg-bone-100 py-16">
+        <section className="border-t border-[var(--line)] py-20 sm:py-28">
           <Container wide>
             <SectionHead
-              eyebrow="While you are in Rwanda"
-              title={
-                <>
-                  Make the trip <em>worth the flight</em>
-                </>
-              }
-              lede="Gorillas, the Big Five and Lake Kivu, planned around your flights by the same desk."
+              title="While you are in Rwanda"
+              lede="Trips planned around your flights by the same desk."
             />
             <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {trips.map((t) => (
@@ -378,37 +356,24 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
         </section>
       ) : null}
 
-      <Container wide className="py-14">
-        <h2 className="text-xl">Related routes from Kigali</h2>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {near.map((d) => (
-            <li key={d.code}>
-              <Link href={routePath(d)} className="block rounded-2xl border border-[var(--line)] p-4 hover:border-forest-700">
-                <span className="block font-semibold">Kigali to {d.city}</span>
-                <span className="text-sm text-[var(--ink-faint)]">{countryName(d.country)} · {d.code}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-8 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">All routes from Kigali</p>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {others.map((d) => (
-            <li key={d.code}>
-              <Link
-                href={routePath(d)}
-                className="inline-flex rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm hover:border-forest-700"
-              >
-                {d.city}
-              </Link>
-            </li>
-          ))}
-          <li>
-            <Link href="/flights/cheap-flights-from-kigali" className="inline-flex rounded-full bg-forest-800 px-4 py-2 text-sm text-white">
-              Cheapest fares this month
+      <section className="border-t border-[var(--line)] py-16 sm:py-20">
+        <Container wide className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
+          <div>
+            <h2 className="text-display-sm">Other cities from Kigali</h2>
+            <Link href="/flights/cheap-flights-from-kigali" className="mt-4 inline-block font-semibold text-forest-800 underline underline-offset-4">
+              Lowest fares this month
             </Link>
-          </li>
-        </ul>
-      </Container>
+          </div>
+          {/* The nearest cities first. */}
+          <ul className="grid grid-cols-2 gap-x-8 border-t border-[var(--line-strong)] sm:grid-cols-3">
+            {[...near, ...others].map((d) => (
+              <li key={d.code} className="border-b border-[var(--line)]">
+                <Link href={routePath(d)} className="block py-3 underline-offset-4 hover:underline">{d.city}</Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
     </PageShell>
   );
 }

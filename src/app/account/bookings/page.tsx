@@ -70,7 +70,7 @@ export default async function MyBookingsPage({
                     <Badge tone={STATUS_TONE[b.status]}>
                       {STATUS_LABEL[b.status]}
                     </Badge>
-                    <span className="tnum text-2xs uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+                    <span className="tnum text-sm text-[var(--ink-faint)]">
                       {b.reference}
                     </span>
                   </div>

@@ -130,7 +130,7 @@ function QuotePanel({
         {priceMinor > 0 ? (
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-[var(--line)] pb-5">
             <p className="leading-tight">
-              <span className="block text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">Guide price from</span>
+              <span className="block text-sm font-semibold text-[var(--ink-faint)]">Guide price from</span>
               {rates ? (
                 <ResidencyPrice rates={rates} currency={currency} fallback={residencyFallback} className="font-display text-3xl text-[var(--ink)]" />
               ) : (
@@ -150,7 +150,7 @@ function QuotePanel({
 
         {departures?.length ? (
           <div className="mb-5">
-            <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+            <p className="text-sm font-semibold text-[var(--ink-faint)]">
               Scheduled dates
             </p>
             <ul className="mt-2 divide-y divide-[var(--line)] border-y border-[var(--line)]">
@@ -416,7 +416,7 @@ function DirectBookingPanel({
 
         {rooms && rooms.length > 0 ? (
           <label className="flex flex-col gap-1.5">
-            <span className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">Room</span>
+            <span className="text-sm font-semibold text-[var(--ink-faint)]">Room</span>
             <select
               value={roomId}
               onChange={(e) => chooseRoom(e.target.value)}
@@ -424,7 +424,7 @@ function DirectBookingPanel({
             >
               {rooms.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.name} · sleeps {r.capacity} · {price(r.pricePerNight)}
+                  {r.name}, sleeps {r.capacity}, {price(r.pricePerNight)}
                 </option>
               ))}
             </select>
@@ -433,7 +433,7 @@ function DirectBookingPanel({
 
         {departures ? (
           <fieldset className="space-y-2">
-            <legend className="mb-2 flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+            <legend className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[var(--ink-faint)]">
               <CalendarDays className="size-3 text-clay-600" />
               Choose your date
             </legend>
@@ -486,7 +486,7 @@ function DirectBookingPanel({
         ) : (
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1.5">
-              <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-[var(--ink-faint)]">
                 <CalendarDays className="size-3 text-clay-600" />
                 {mode === "VEHICLE" ? "Pickup" : "Start"}
               </span>
@@ -499,7 +499,7 @@ function DirectBookingPanel({
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-[var(--ink-faint)]">
                 <CalendarDays className="size-3 text-clay-600" />
                 {mode === "VEHICLE" ? "Return" : "End"}
               </span>
@@ -541,7 +541,7 @@ function DirectBookingPanel({
 
         {mode === "TOUR" && rates ? (
           <fieldset className="space-y-2">
-            <legend className="mb-2 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+            <legend className="mb-2 text-sm font-semibold text-[var(--ink-faint)]">
               Residency
             </legend>
             {RESIDENCIES.map((option) => {
@@ -588,7 +588,7 @@ function DirectBookingPanel({
 
         {mode === "VEHICLE" && driverPerDay ? (
           <fieldset className="space-y-2">
-            <legend className="mb-2 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+            <legend className="mb-2 text-sm font-semibold text-[var(--ink-faint)]">
               Driver
             </legend>
             {[
@@ -689,7 +689,7 @@ function DirectBookingPanel({
         {/* Guests book without an account: these three make one for them at the last step. */}
         {guest ? (
           <fieldset className="space-y-3 rounded-[var(--radius-inset)] border border-[var(--line)] p-3">
-            <legend className="px-1 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+            <legend className="px-1 text-sm font-semibold text-[var(--ink-faint)]">
               Your details
             </legend>
             {(
@@ -722,7 +722,7 @@ function DirectBookingPanel({
         ) : null}
 
         <details className="rounded-[var(--radius-inset)] border border-[var(--line)]">
-          <summary className="flex min-h-11 cursor-pointer items-center px-3 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+          <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold text-[var(--ink-faint)]">
             Travelling details (optional)
           </summary>
           <div className="space-y-3 px-3 pb-3">
@@ -799,7 +799,7 @@ function DirectBookingPanel({
               "noopener,noreferrer",
             );
           }}
-          className="w-full border-[#25D366] text-[#128C4A] hover:bg-[#25D366]/10"
+          className="w-full border-[#25D366] text-[#0f7a40] hover:bg-[#25D366]/10"
         >
           <WhatsAppIcon className="size-5 fill-current" />
           Book on WhatsApp

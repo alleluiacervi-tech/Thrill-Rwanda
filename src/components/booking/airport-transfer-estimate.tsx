@@ -221,7 +221,7 @@ export function AirportTransferEstimate({
                   <div className="border-t border-[var(--line)] text-sm sm:border-l sm:border-t-0 sm:pl-4">
                     <p className="flex items-center gap-1.5 pt-2 sm:pt-0">
                       <ArrowDown className="size-3.5 text-forest-700" aria-hidden />
-                      {(result.fare.distanceMeters / 1000).toFixed(1)} km · about {result.fare.durationMinutes} min driving
+                      {(result.fare.distanceMeters / 1000).toFixed(1)} km, about {result.fare.durationMinutes} min driving
                     </p>
                     <GoogleAttribution />
                   </div>

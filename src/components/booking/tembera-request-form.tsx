@@ -71,7 +71,7 @@ export function TemberaRequestForm({ submissionKey, today, context }: { submissi
     <section className={s.card} role="status">
       <div className={s.received}>
         <p className={s.kicker}>You are on the list</p>
-        <h2 ref={done} tabIndex={-1}><span lang="rw">Murakoze</span>, <em>see you on the road</em></h2>
+        <h2 ref={done} tabIndex={-1}><span lang="rw">Murakoze</span>, see you on the road</h2>
         <p className={s.receivedLede}>{kind === "PRIVATE" ? `A private date for ${party}` : `${party} ${party === 1 ? "place" : "places"}`} · {location}</p>
         <p className={s.receivedBody}>
           {kind === "PRIVATE"
@@ -99,7 +99,7 @@ export function TemberaRequestForm({ submissionKey, today, context }: { submissi
       <div hidden aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label></div>
 
       <div className={s.body}>
-        <h2 className={s.stepTitle} lang="rw">Tembera <em>i Wacu</em></h2>
+        <h2 className={s.stepTitle} lang="rw">Tembera i Wacu</h2>
         <div className={s.fields}>
           <fieldset className={s.group}>
             <legend>What should we tell you about?</legend>

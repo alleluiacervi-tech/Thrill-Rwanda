@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 const idle: TicketingActionState = { status: "idle" };
 const input = "mt-1 w-full rounded-lg border border-[var(--line-strong)] bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1";
-const small = "text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ink-muted)]";
+const small = "text-xs font-semibold text-[var(--ink-muted)]";
 
 function Notice({ state }: { state: TicketingActionState }) {
   // Successes are announced page-wide (see flash.tsx); errors stay with the form.

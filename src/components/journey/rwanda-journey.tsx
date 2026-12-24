@@ -3,7 +3,6 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { journeyThread, RELIEF_MAP, type JourneyStop } from "@/lib/rwanda-journey";
 import { cn } from "@/lib/utils";
@@ -239,32 +238,19 @@ function MapFilm({
   );
 }
 
-function Story({ stop, index, total }: { stop: JourneyStop; index: number; total: number }) {
+function Story({ stop }: { stop: JourneyStop }) {
   return (
     <article>
-      <p className="flex items-center gap-2 text-2xs font-semibold uppercase tracking-[0.16em] text-forest-700">
-        <span className="tnum shrink-0 whitespace-nowrap">
-          {String(index + 1).padStart(2, "0")}
-          <span className="text-[var(--ink-faint)]"> / {String(total).padStart(2, "0")}</span>
-        </span>
-        <span aria-hidden className="h-px w-6 shrink-0 bg-current" />
-        <span className="min-w-0">{stop.place} · {stop.region}</span>
-      </p>
-      <h3 className="mt-3 text-display-sm">{stop.title}</h3>
-      <div className="relative mt-5 aspect-[16/10] overflow-hidden rounded-[var(--radius-card)] bg-forest-950">
+      <h3 className="font-display text-[clamp(2rem,1.4rem+1.8vw,3rem)] font-light leading-[1.02] tracking-[-0.025em]">{stop.title}</h3>
+      <p className="mt-2 text-[var(--ink-muted)]">{stop.place}, {stop.region}</p>
+      <div className="relative mt-6 aspect-[16/10] overflow-hidden bg-bone-200">
         <Image src={stop.image} alt={stop.imageAlt} fill sizes="(min-width: 1024px) 24rem, 100vw" className="object-cover" />
       </div>
       <p className="mt-5 max-w-lg text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">{stop.body}</p>
-      <ul className="mt-4 flex flex-wrap gap-2">
-        {stop.highlights.map((h) => (
-          <li key={h} className="rounded-full border border-[var(--line-strong)] px-3 py-1 text-sm">
-            {h}
-          </li>
-        ))}
-      </ul>
+      <p className="mt-3 max-w-lg leading-relaxed">{stop.highlights.join(", ")}.</p>
       {stop.link ? (
-        <Link href={stop.link.href} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-forest-800 underline underline-offset-4">
-          {stop.link.label} <ArrowRight className="size-4" aria-hidden />
+        <Link href={stop.link.href} className="mt-4 inline-block font-semibold text-forest-800 underline underline-offset-4">
+          {stop.link.label}
         </Link>
       ) : null}
     </article>
@@ -527,7 +513,7 @@ export function RwandaJourney({ stops, cta = true }: { stops: JourneyStop[]; cta
             data-step={i + 1}
             className={cn(beat, active === i + 1 ? "opacity-100" : "opacity-90 [&_img]:opacity-50")}
           >
-            <Story stop={stop} index={i} total={places.length} />
+            <Story stop={stop} />
           </li>
         ))}
         {cta ? (

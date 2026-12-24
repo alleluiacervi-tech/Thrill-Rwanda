@@ -148,14 +148,12 @@ export default async function ToursPage({
   return (
     <PageShell overHero>
       <PageHero
-        eyebrow="Tours & Safaris"
-        title="Guided by people who live there"
-        lede="Explore approved itineraries and request a checked quotation for your dates, group and travel preferences."
+        size="short"
+        title="Trips and safaris"
+        lede="Set plans with a guide price. Choose one, tell us your dates, and we confirm everything in writing."
         crumbs={[{ label: "Tours & Safaris" }]}
         image="/media/film/tours-poster.jpg"
         imagePosition="center 45%"
-        edge={false}
-        className="pb-6 pt-[6.5rem] sm:pb-8 lg:pt-32"
       />
 
       <Suspense fallback={<div className="h-16" />}>
@@ -183,7 +181,7 @@ export default async function ToursPage({
               <CurrencyNote charge={catalogue[0]?.currency ?? "USD"} className="mr-auto text-[var(--ink-muted)]" />
               <ResidencySwitch />
             </div>
-            <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
               {results.map((tour, i) => (
                 <TourCard key={tour.slug} tour={tour} versions={tour.versions} priority={i < 3} />
               ))}
@@ -202,7 +200,6 @@ export default async function ToursPage({
 function EmptyState({ unlisted }: { unlisted: boolean }) {
   return (
     <div className="mx-auto max-w-md py-20 text-center">
-      <p className="font-display text-6xl text-clay-300">—</p>
       <h2 className="mt-6 text-2xl">{unlisted ? "No tours are listed yet" : "Nothing matches those filters"}</h2>
       <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
         {unlisted

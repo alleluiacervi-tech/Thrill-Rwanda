@@ -355,7 +355,7 @@ export function SignUpWizard() {
         />
         <Field label="Address" name="address" autoComplete="street-address" />
 
-        <label className="flex flex-col gap-1.5 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+        <label className="flex flex-col gap-1.5 text-sm font-semibold text-[var(--ink-faint)]">
           {type === "CAR" ? "Describe your fleet" : "Describe your property"}
           <textarea
             name="description"

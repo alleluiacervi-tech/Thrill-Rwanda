@@ -1,20 +1,16 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ParkCollage } from "@/components/journey/park-cards";
+import { ParkMap } from "@/components/journey/park-map";
+import { Answers, Half } from "@/components/journey/sections";
 import { Button } from "@/components/ui/button";
-import { Container, Eyebrow } from "@/components/ui/primitives";
 import { listTours } from "@/lib/catalogue";
 import { fact, factDate, factValue } from "@/lib/facts";
-import { parkPath, parks, PARKS_PATH, tripsInPark, type Park } from "@/lib/national-parks";
+import { parkPath, parks, PARKS_PATH, tripsInPark } from "@/lib/national-parks";
 import { requirePublicService } from "@/lib/publication";
-import { RELIEF_MAP } from "@/lib/rwanda-journey";
 import { withSharing } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = withSharing(
   {
@@ -26,32 +22,8 @@ export const metadata: Metadata = withSharing(
   "volcanoes",
 );
 
-/** Where the park sits in Rwanda: our relief map with its pin. */
-function ParkMap({ park, large = false }: { park: Park; large?: boolean }) {
-  return (
-    <div
-      className={cn("relative overflow-hidden rounded-[var(--radius-card)] bg-[#e9e5d8]", large ? "aspect-[4/3]" : "aspect-[1602/1414] w-40 sm:w-48")}
-      aria-label={`Map of Rwanda showing where ${park.name} is`}
-      role="img"
-    >
-      <div className="absolute inset-0 m-auto aspect-[1602/1414] max-h-full max-w-full">
-        <Image src={RELIEF_MAP.src} alt="" fill sizes={large ? "(min-width: 1024px) 45vw, 100vw" : "200px"} className="object-contain" />
-        {park.pins.map((pin) => (
-          <span
-            key={`${pin.x}-${pin.y}`}
-            className="absolute -translate-x-1/2 -translate-y-1/2"
-            style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-          >
-            <span className="block size-3 rounded-full bg-sun-400 shadow-[0_0_0_3px_rgb(255_255_255/0.9),0_4px_12px_rgb(4_14_10/0.5)]" />
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default async function NationalParksPage() {
-  const mode = await requirePublicService("TRIP");
+  await requirePublicService("TRIP");
   const tours = await listTours();
   const ld = {
     "@context": "https://schema.org",
@@ -75,105 +47,62 @@ export default async function NationalParksPage() {
     <PageShell overHero>
       <JsonLd data={ld} />
       <PageHero
-        eyebrow="Where to go"
         title="Rwanda's national parks"
-        lede="Four parks, each unlike the others: gorillas on the volcanoes, the Big Five on the savannah, chimpanzees in an ancient rainforest, and a quiet forest few visitors see."
-        crumbs={[{ label: "Tours & Experiences", href: "/experiences" }, { label: "National parks" }]}
+        lede="Gorillas on the volcanoes, the Big Five on the savannah, chimpanzees in an old rainforest, and a quiet forest few visitors see."
+        crumbs={[{ label: "Experiences", href: "/experiences" }, { label: "National parks" }]}
         image="/media/photos/virunga-volcano.jpg"
         imagePosition="center 40%"
-        edge={false}
       />
 
-      {/* Jump links: the four parks at a glance. */}
-      <nav aria-label="The parks" className="border-b border-[var(--line)] bg-[var(--paper)]">
-        <Container wide>
-          <ul className="no-bar -mx-5 flex gap-2 overflow-x-auto px-5 py-4 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
-            {parks.map((park) => (
-              <li key={park.id} className="shrink-0">
-                <a
-                  href={`#${park.id}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm font-medium transition-colors hover:border-forest-700 hover:text-forest-800"
-                >
-                  <MapPin className="size-3.5 text-forest-700" aria-hidden />
-                  {park.name.replace(" National Park", "")}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </nav>
-
-      {parks.map((park, i) => (
-        <section
-          key={park.id}
-          id={park.id}
-          aria-labelledby={`${park.id}-title`}
-          className={cn("scroll-mt-28 py-16 sm:py-24", i % 2 === 1 && "bg-bone-100")}
-        >
-          <Container wide className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            <div className={cn(i % 2 === 1 && "lg:order-2")}>
-              <ParkCollage park={park} priority={i === 0} />
-            </div>
-
-            <div>
-              <Eyebrow>{park.region}</Eyebrow>
-              <h2 id={`${park.id}-title`} className="mt-4 text-display-sm">
-                {park.name}
-              </h2>
-              <p className="mt-2 font-display text-xl italic text-forest-800">{park.title}</p>
-              <p className="mt-5 text-[1.0625rem] leading-relaxed">{park.intro}</p>
-              <p className="mt-4 leading-relaxed text-[var(--ink-muted)]">{park.body}</p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link href={parkPath(park)} className="inline-flex items-center gap-1 font-semibold text-forest-800 underline underline-offset-4">
-                  Read the full story <ArrowRight className="size-4" aria-hidden />
-                </Link>
-                <TripsLink park={park} count={tripsInPark(park.id, tours).length} direct={mode === "DIRECT"} />
-              </div>
-              <ul className="mt-6 flex flex-wrap gap-2">
-                {park.highlights.map((h) => (
-                  <li key={h} className="rounded-full border border-[var(--line-strong)] px-3 py-1 text-sm">
-                    {h}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-7 flex items-center gap-5">
-                {park.image ? <ParkMap park={park} /> : null}
-                <div>
-                  <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">Best for</p>
-                  <p className="mt-1 font-medium">{park.bestFor}</p>
-                  <ul className="mt-3 space-y-1.5">
-                    {park.links.map((link) => (
-                      <li key={link.href + link.label}>
-                        <Link href={link.href} className="inline-flex items-center gap-1 text-sm font-semibold text-forest-800 underline underline-offset-4">
-                          {link.label} <ArrowRight className="size-3.5" aria-hidden />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+      {parks.map((park, i) => {
+        const trips = tripsInPark(park.id, tours).length;
+        return (
+          <Half
+            key={park.id}
+            id={park.id}
+            title={park.name.replace(" National Park", "")}
+            image={park.image}
+            imageAlt={park.imageAlt}
+            media={<ParkMap park={park} className="absolute inset-0" />}
+            flip={i % 2 === 1}
+          >
+            <p className="mt-3 text-[var(--ink-muted)]">{park.region}</p>
+            <p className="mt-6 max-w-xl text-[1.125rem] leading-relaxed">{park.intro}</p>
+            <dl className="mt-8 max-w-xl border-t border-[var(--line-strong)]">
+              {[
+                ["What you see and do", park.highlights.map((h, n) => (n && !/^(Dian|Lake)/.test(h) ? h.charAt(0).toLowerCase() + h.slice(1) : h)).join(", ")],
+                ["Good for", park.bestFor],
+              ].map(([term, text]) => (
+                <div key={term} className="grid gap-1 border-b border-[var(--line-strong)] py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
+                  <dt className="font-semibold">{term}</dt>
+                  <dd className="text-[var(--ink-muted)]">{text}</dd>
                 </div>
-              </div>
+              ))}
+            </dl>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Button href={parkPath(park)} variant="outline">About {park.name.replace(" National Park", "")}</Button>
+              {trips ? (
+                <Link href={`${parkPath(park)}#trips`} className="font-semibold underline underline-offset-4">
+                  {trips === 1 ? "1 trip goes here" : `${trips} trips go here`}
+                </Link>
+              ) : null}
             </div>
-          </Container>
-        </section>
-      ))}
+          </Half>
+        );
+      })}
 
       <ParkCosts />
 
-      <section className="border-t border-[var(--line)] py-16 sm:py-20">
-        <Container className="max-w-3xl text-center">
-          <h2 className="text-display-sm">See more than one park</h2>
-          <p className="mx-auto mt-4 max-w-xl text-[var(--ink-muted)]">
-            Rwanda is small enough to link the parks in one trip: gorillas and the savannah, or the volcanoes, the lake and the
-            forest. Our Kigali desk plans the route, the drives and the stays.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button href="/experiences">Plan a trip</Button>
-            <Button href="/tours" variant="outline">
-              See ready-made trips
-            </Button>
-          </div>
-        </Container>
-      </section>
+      <Half title="See more than one" image="/media/photos/lake-kivu-islands.jpeg" imageAlt="Islands on Lake Kivu">
+        <p className="mt-6 max-w-lg text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
+          Rwanda is small. Gorillas and the savannah fit in one trip, or the volcanoes, the lake and the forest. We plan the route, the
+          drives and where you sleep.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button href="/enquire" variant="accent">Plan a trip</Button>
+          <Button href="/tours" variant="outline">See the trips</Button>
+        </div>
+      </Half>
     </PageShell>
   );
 }
@@ -217,45 +146,25 @@ function ParkCosts() {
   ].flatMap((line) => (line ? [line] : []));
   if (!lines.length) return null;
   return (
-    <section className="border-t border-[var(--line)] py-16 sm:py-20">
-      <Container className="max-w-3xl">
-        <h2 className="text-display-sm">What the parks charge</h2>
-        <p className="mt-4 text-[var(--ink-muted)]">
-          Park fees are set by the Rwanda Development Board and the parks, and are the same whoever you travel with.
-          {checked ? ` Checked ${factDate(checked)} against their own price lists.` : ""}
-        </p>
-        <dl className="mt-8 space-y-6">
-          {lines.map((line) => (
-            <div key={line.park}>
-              <dt className="font-display text-xl">{line.park}</dt>
-              <dd className="mt-1 text-[var(--ink-muted)]">
-                {line.text}{" "}
-                <Link href={line.href} className="font-semibold text-forest-800 underline underline-offset-4">
-                  {line.label}
-                </Link>
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-8 text-sm text-[var(--ink-muted)]">
-          Planning when to go?{" "}
-          <Link href="/guides/best-time-to-visit-rwanda" className="underline underline-offset-4">Best time to visit Rwanda</Link> and{" "}
-          <Link href="/guides/how-many-days-in-rwanda" className="underline underline-offset-4">How many days in Rwanda</Link>.
-        </p>
-      </Container>
-    </section>
-  );
-}
-
-/** How many trips go to this park, linking straight to them. */
-function TripsLink({ park, count, direct }: { park: Park; count: number; direct: boolean }) {
-  if (!count) return null;
-  return (
-    <Link
-      href={`${parkPath(park)}#trips`}
-      className="inline-flex items-center gap-2 rounded-full bg-sun-500 px-4 py-2 text-sm font-semibold text-forest-950 transition-colors hover:bg-sun-300"
+    <Answers
+      tone="mist"
+      title="What the parks charge"
+      lede={`The Rwanda Development Board and the parks set the fees. They are the same whoever you travel with.${checked ? ` We last checked them on ${factDate(checked)}.` : ""}`}
+      items={lines.map((line) => ({
+        title: line.park,
+        body: (
+          <>
+            {line.text}{" "}
+            <Link href={line.href} className="underline underline-offset-4">{line.label}</Link>
+          </>
+        ),
+      }))}
     >
-      {count === 1 ? "1 trip" : `${count} trips`} to {direct ? "book" : "plan"} <ArrowRight className="size-4" aria-hidden />
-    </Link>
+      <p className="mt-8 text-[var(--ink-muted)]">
+        Still choosing dates? Read{" "}
+        <Link href="/guides/best-time-to-visit-rwanda" className="underline underline-offset-4">the best time to visit</Link> and{" "}
+        <Link href="/guides/how-many-days-in-rwanda" className="underline underline-offset-4">how many days you need</Link>.
+      </p>
+    </Answers>
   );
 }

@@ -308,10 +308,6 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
                 </Link>
                 <Button href={lead.href} variant="accent" size="sm" data-service={lead.service} data-placement="HEADER" className="group font-semibold">
                   {lead.label}
-                  <ArrowRight
-                    aria-hidden
-                    className="hidden size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 sm:block"
-                  />
                 </Button>
                 {/* Phones: one tap to call (brief §4.1). WhatsApp is the floating button on every page. */}
                 {site.contact.phoneHref ? (
@@ -360,7 +356,7 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
 
 /* --------------------------------------------- Tours & Experiences panel */
 
-const panelLabel = "px-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-bone-500";
+const panelLabel = "px-2 text-sm font-semibold text-bone-500";
 const panelRow =
   "group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-bone-100 focus-visible:bg-bone-100";
 
@@ -504,7 +500,7 @@ function ExperiencesPanel({
               className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
             />
             <span aria-hidden className="scrim-b absolute inset-0" />
-            <span className="relative text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-sun-300">
+            <span className="relative text-sm font-semibold text-sun-300">
               All-inclusive editions
             </span>
             <span className="on-media relative mt-1.5 font-display text-[1.45rem] leading-[1.1]" lang="rw">
@@ -618,7 +614,6 @@ function PhoneMenu({
         open ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-2 opacity-0",
       )}
     >
-      <div aria-hidden className="contours pointer-events-none absolute inset-0 opacity-[0.07]" />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
@@ -678,7 +673,7 @@ function PhoneMenu({
 
           {site.publications.TRIP !== "HIDDEN" ? (
             <section className="mt-7">
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-forest-300">
+              <p className="text-sm font-semibold text-forest-300">
                 Ways to travel
               </p>
               {/* Its own sideways rail; the menu itself never scrolls sideways. */}
@@ -702,7 +697,7 @@ function PhoneMenu({
 
           {extras.length ? (
             <section className="mt-6">
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-forest-300">
+              <p className="text-sm font-semibold text-forest-300">
                 Travel essentials
               </p>
               <div className="mt-3 flex flex-wrap gap-2">

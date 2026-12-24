@@ -53,7 +53,7 @@ export function ReviewForm({ reference }: { reference: string }) {
       )}
 
       <fieldset className="mt-5">
-        <legend className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+        <legend className="text-sm font-semibold text-[var(--ink-faint)]">
           Rating
         </legend>
         <div
@@ -96,7 +96,7 @@ export function ReviewForm({ reference }: { reference: string }) {
       </fieldset>
 
       <label className="mt-5 flex flex-col gap-1.5">
-        <span className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+        <span className="text-sm font-semibold text-[var(--ink-faint)]">
           Comment (optional)
         </span>
         <textarea

@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 export function TrustStrip({ flights = false, className }: { flights?: boolean; className?: string }) {
   const site = useSite();
   const lines = [
-    site.trust.licence ? { icon: BadgeCheck, text: `Licensed tour operator · ${site.trust.licence}` } : null,
+    site.trust.licence ? { icon: BadgeCheck, text: `Licensed tour operator, ${site.trust.licence}` } : null,
     flights && site.trust.ticketing ? { icon: Plane, text: `Air tickets issued through ${site.trust.ticketing}` } : null,
     { icon: Building2, text: `${site.legalName}, ${site.contact.address}` },
     site.contact.whatsappNumber ? { icon: MessageCircle, text: `A person answers on WhatsApp: ${site.contact.whatsappNumber}` } : null,

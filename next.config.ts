@@ -127,15 +127,13 @@ const nextConfig: NextConfig = {
       // Placeholder photography; comes out at launch. See src/lib/images.ts.
       { protocol: "https", hostname: "images.unsplash.com" },
       // Our own cloud only, not all of res.cloudinary.com.
-      ...(process.env.CLOUDINARY_CLOUD_NAME
-        ? [
-            {
-              protocol: "https" as const,
-              hostname: "res.cloudinary.com",
-              pathname: `/${process.env.CLOUDINARY_CLOUD_NAME}/**`,
-            },
-          ]
-        : []),
+      // The image is built in CI, where the variable is not set, so the live cloud is named here: without it every
+      // uploaded photo is refused with a 400. It is public, being part of every photo's address.
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: `/${process.env.CLOUDINARY_CLOUD_NAME || "z3ql2bbb"}/**`,
+      },
       ...(process.env.R2_PUBLIC_URL
         ? [
             {

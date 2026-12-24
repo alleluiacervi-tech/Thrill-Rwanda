@@ -122,7 +122,7 @@ export function Panel({ title, lede, children, action }: { title: string; lede?:
 export function Stat({ label: name, value, hint, tone: t }: { label: string; value: string | number; hint?: string; tone?: "alert" }) {
   return (
     <div className={cn("rounded-xl border p-4", t === "alert" && Number(value) > 0 ? "border-[#9b2c1f] bg-[#fdf0ee]" : "border-[var(--line)] bg-[var(--paper-raised)]")}>
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">{name}</p>
+      <p className="text-xs font-semibold text-[var(--ink-muted)]">{name}</p>
       <p className="mt-1 font-display text-3xl tabular-nums">{value}</p>
       {hint && <p className="mt-1 text-xs text-[var(--ink-muted)]">{hint}</p>}
     </div>

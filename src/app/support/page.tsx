@@ -3,7 +3,8 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { getSite } from "@/lib/settings";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
-import { Container } from "@/components/ui/primitives";
+import { Answers } from "@/components/journey/sections";
+import { Button } from "@/components/ui/button";
 import { withSharing } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = withSharing({
@@ -17,66 +18,50 @@ export default async function Page() {
     getSite(),
     db.operationsPolicy.findUnique({ where: { id: 1 } }),
   ]);
+  const hours = policy?.supportHours ?? site.contact.hours;
   return (
     <PageShell>
       <PageHero
-        eyebrow="Here for your next step"
-        title="Support for your travel plans"
-        lede="Include your enquiry or booking reference and a short description of what you need. Avoid sending identity documents or payment credentials through public messages."
+        title="Help with a trip or ticket"
+        lede="Have your booking or request reference ready and tell us what has changed. Please do not send passport or card details in a message."
         crumbs={[{ label: "Support" }]}
+      >
+        <div className="mt-10 flex flex-wrap gap-3">
+          <Button href={site.contact.whatsapp} variant="accent" size="lg">WhatsApp the desk</Button>
+          <Button href={site.contact.phoneHref} variant="outline" size="lg">Call {site.contact.phone}</Button>
+          <Button href={`mailto:${site.contact.email}`} variant="outline" size="lg">{site.contact.email}</Button>
+        </div>
+      </PageHero>
+      <Answers
+        title="What to expect"
+        items={[
+          ...(hours ? [{ title: "When we answer", body: hours }] : []),
+          {
+            title: "Changing your plans",
+            body: "Tell us the new dates or names. We ask the airline, hotel or operator, and send you any extra cost before anything is changed.",
+          },
+          {
+            title: "Cancelling",
+            body: (
+              <>
+                What you get back depends on the terms in the quote you accepted. We tell you the amount before you decide. The
+                general rules are in our{" "}
+                <Link className="underline underline-offset-4" href="/legal/cancellation">cancellation policy</Link>.
+              </>
+            ),
+          },
+          {
+            title: "Something has gone wrong",
+            body: policy?.escalation ?? "Call or WhatsApp first if you are travelling now or leave soon, and say so in your first line.",
+          },
+          {
+            title: "In an emergency",
+            body:
+              policy?.emergencyNotice ??
+              "We are not an emergency service. If someone is in danger or needs a doctor, call the local emergency services and your insurer first, then us.",
+          },
+        ]}
       />
-      <Container className="max-w-3xl space-y-7 py-14">
-        <section>
-          <h2 className="text-2xl">Reach the travel desk</h2>
-          <ul className="mt-4 space-y-3">
-            <li>
-              <a href={`mailto:${site.contact.email}`} className="underline">
-                {site.contact.email}
-              </a>
-            </li>
-            <li>
-              <a href={site.contact.phoneHref} className="underline">
-                {site.contact.phone}
-              </a>
-            </li>
-            <li>
-              <a href={site.contact.whatsapp} className="underline">
-                WhatsApp the desk
-              </a>
-            </li>
-          </ul>
-          <p className="mt-4">
-            {policy?.supportHours ??
-              site.contact.hours ??
-              "Ask the desk about current staffed hours. A response time has not been published."}
-          </p>
-        </section>
-        <section>
-          <h2 className="text-2xl">
-            Changes, cancellations and service issues
-          </h2>
-          <p className="mt-3">
-            The team records a responsible owner, next action and outcome.
-            Changes remain subject to availability and the supplier terms in
-            your accepted quotation. A request to cancel does not establish
-            refund eligibility or mean a payout has been made.
-          </p>
-        </section>
-        <section>
-          <h2 className="text-2xl">Escalation and urgent help</h2>
-          <p className="mt-3">
-            {policy?.escalation ??
-              "Contact the desk using the channels above and identify any time-sensitive departure or service issue."}
-          </p>
-          <p className="mt-3">
-            {policy?.emergencyNotice ??
-              "This desk is not an emergency service. For immediate danger or a medical emergency, use local emergency assistance and your insurer's emergency contact. Out-of-hours coverage has not been confirmed."}
-          </p>
-        </section>
-        <Link className="underline" href="/legal/cancellation">
-          Read the cancellation notice
-        </Link>
-      </Container>
     </PageShell>
   );
 }

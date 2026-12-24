@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarHeart, Check, Landmark, UsersRound } from "lucide-react";
+import { ArrowRight, CalendarHeart, Check, Landmark, UsersRound } from "lucide-react";
 import { VENUE_STYLES } from "@/lib/journey-requests";
 import { prefillWedding, venueKinds } from "@/lib/wedding-request";
 import { Calendar, DropField, itineraryDate, latestDate } from "./flight-search-controls";
@@ -60,20 +60,28 @@ export function WeddingDateChecker({ today }: { today: string }) {
 /** The four kinds of venue; choosing one starts the request with it. */
 export function VenueKinds() {
   return (
-    <ul className={s.kinds}>
-      {venueKinds.map((kind, i) => (
-        <li key={kind.style}>
-          <button type="button" className={s.kind} onClick={() => prefillWedding({ venueStyle: kind.style })}
-            aria-label={`${kind.name}: ask about this kind of venue`}>
-            <Image src={kind.image} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-              className={s.kindImage} style={kind.imagePosition ? { objectPosition: kind.imagePosition } : undefined} />
-            <span className={s.kindScrim} aria-hidden />
-            <span className={s.kindNumber} aria-hidden>{String(i + 1).padStart(2, "0")}</span>
-            <span className={s.kindArrow} aria-hidden><ArrowUpRight size={17} /></span>
-            <span className={s.kindText}>
-              <b>{kind.name}</b>
-              <span>{kind.body}</span>
-              <small>{kind.suits}</small>
+    <ul className="grid grid-cols-2 gap-x-px lg:grid-cols-4">
+      {venueKinds.map((kind) => (
+        <li key={kind.style} className="row-span-2 grid grid-rows-subgrid">
+          <button
+            type="button"
+            onClick={() => prefillWedding({ venueStyle: kind.style })}
+            aria-label={`${kind.name}: ask about this kind of venue`}
+            className="group row-span-2 grid cursor-pointer grid-rows-subgrid text-left"
+          >
+            <span className="block self-end px-4 pb-4 pt-6 sm:px-8 sm:pb-5 lg:px-10">
+              <span className="block font-display text-[1.5rem] font-light leading-[1.02] tracking-[-0.02em] underline-offset-[0.18em] group-hover:underline sm:text-[2rem]">{kind.name}</span>
+              <span className="mt-2 block text-sm leading-snug text-[var(--ink-muted)]">{kind.body}</span>
+            </span>
+            <span className="relative block aspect-[4/5] overflow-hidden bg-bone-200">
+              <Image
+                src={kind.image}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 25vw, 50vw"
+                className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-[1.04]"
+                style={kind.imagePosition ? { objectPosition: kind.imagePosition } : undefined}
+              />
             </span>
           </button>
         </li>

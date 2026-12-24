@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { CalendarClock, CarFront, Luggage, Plane, ReceiptText, UsersRound } from "lucide-react";
 import Image from "next/image";
 
 type Offer = {
-  icon: typeof Plane;
   title: string;
   body: string;
   links: { href: string; label: string }[];
@@ -12,12 +10,12 @@ type Offer = {
 /** What the flight desk does besides selling the seat. Each one is a service the site really offers. */
 function offers(formId: string): Offer[] {
   return [
-    { icon: Plane, title: "Tickets", body: "One way, return or multi-city.", links: [{ href: `#${formId}`, label: "Search flights" }] },
-    { icon: CalendarClock, title: "Date changes", body: "Priced first, then reissued.", links: [{ href: "/account/enquiries", label: "Your trips" }] },
-    { icon: ReceiptText, title: "Refunds and name fixes", body: "Taken up with the airline for you.", links: [] },
-    { icon: Luggage, title: "Bags and seats", body: "Extra bags, seats and assistance.", links: [] },
-    { icon: UsersRound, title: "Groups and companies", body: "Class trips, delegations, team travel.", links: [{ href: "/groups", label: "Groups" }, { href: "/corporate", label: "Companies" }] },
-    { icon: CarFront, title: "Airport pickup", body: "A driver waiting in Kigali.", links: [{ href: "/transfers", label: "Transfers" }] },
+    { title: "Tickets", body: "One way, return or multi-city.", links: [{ href: `#${formId}`, label: "Search flights" }] },
+    { title: "Date changes", body: "Priced first, then reissued.", links: [{ href: "/account/enquiries", label: "Your trips" }] },
+    { title: "Refunds and name fixes", body: "Taken up with the airline for you.", links: [] },
+    { title: "Bags and seats", body: "Extra bags, seats and assistance.", links: [] },
+    { title: "Groups and companies", body: "Class trips, delegations, team travel.", links: [{ href: "/groups", label: "Groups" }, { href: "/corporate", label: "Companies" }] },
+    { title: "Airport pickup", body: "A driver waiting in Kigali.", links: [{ href: "/transfers", label: "Transfers" }] },
   ];
 }
 
@@ -40,11 +38,10 @@ export function FlightOffer({ formId }: { formId: string }) {
         </h2>
         <p className="mt-4 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">One desk in Kigali, before you fly and after.</p>
         <ul className="mt-10 grid border-t border-[var(--line)] sm:grid-cols-2">
-          {offers(formId).map(({ icon: Icon, title, body, links }) => (
-            <li key={title} className="flex gap-4 border-b border-[var(--line)] py-5 sm:odd:pr-6 sm:even:border-l sm:even:pl-6">
-              <Icon className="mt-0.5 size-5 shrink-0 text-forest-700" aria-hidden />
+          {offers(formId).map(({ title, body, links }) => (
+            <li key={title} className="border-b border-[var(--line)] py-5 sm:odd:pr-6 sm:even:border-l sm:even:pl-6">
               <div>
-                <h3 className="text-lg leading-tight">{title}</h3>
+                <h3 className="text-[1.375rem] font-light leading-tight">{title}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-[var(--ink-muted)]">{body}</p>
                 {links.length > 0 ? (
                   <p className="mt-2 flex gap-4 text-sm font-semibold">

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageShell, Breadcrumbs } from "@/components/layout/page-shell";
+import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
@@ -69,7 +69,7 @@ export default async function VenuesPage() {
   const top = venues[0];
 
   return (
-    <PageShell>
+    <PageShell overHero>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -83,17 +83,16 @@ export default async function VenuesPage() {
           })),
         }}
       />
+      <PageHero
+        title="Kigali venues and how many they hold"
+        lede={`${spaces} meeting rooms, halls, ballrooms and gardens at ${venues.length} venues.${top?.largest ? ` The largest is ${top.largest.name} at ${top.venue.name}, for up to ${number.format(roomMaximum(top.largest))} people.` : ""} Every figure is the venue's own, with a link to it.`}
+        crumbs={[{ label: "Events and business", href: "/events-business" }, { label: "Venues" }]}
+        image="/media/photos/intare-conference-arena.jpg"
+        size="short"
+      />
       <Container wide className="py-12 sm:py-16">
-        <Breadcrumbs items={[{ label: "Events and business", href: "/events-business" }, { label: "Venues" }]} className="mb-6" />
-        <h1 className="text-display">Kigali conference venues and their capacities</h1>
-        <p className="mt-4 max-w-3xl text-lg text-[var(--ink-muted)]">
-          {spaces} meeting rooms, halls, ballrooms and outdoor spaces at {venues.length} Kigali venues, with the capacity each
-          operator publishes for every layout.
-          {top?.largest ? ` The largest single space is ${top.largest.name} at ${top.venue.name}, for up to ${number.format(roomMaximum(top.largest))} people.` : ""}{" "}
-          Every figure links to the operator&apos;s own page.
-        </p>
         {mice ? (
-          <p className="mt-4 max-w-3xl text-sm text-[var(--ink-muted)]">
+          <p className="max-w-3xl text-sm text-[var(--ink-muted)]">
             Rwanda&apos;s meetings and events sector earned {factValue(mice)} in 2025
             {events ? <>, from {String(events.value)} international and regional events</> : null}, according to the{" "}
             <a href={mice.sourceUrl} rel="noopener" className="underline underline-offset-4">Rwanda Development Board</a>{" "}
@@ -123,7 +122,7 @@ export default async function VenuesPage() {
                   <td className="py-3 pr-4">{venue.kind}</td>
                   <td className="py-3 pr-4">{venue.address?.text ?? "Kigali"}</td>
                   <td className="tnum py-3 pr-4 text-right">{rooms.length}</td>
-                  <td className="tnum py-3 pr-4 text-right">{largest ? `${number.format(roomMaximum(largest))} · ${largest.name}` : "—"}</td>
+                  <td className="tnum py-3 pr-4 text-right">{largest ? `${number.format(roomMaximum(largest))} in ${largest.name}` : "—"}</td>
                   <td className="py-3">
                     <a href={venueSource(venue)!} rel="noopener" className="underline underline-offset-4">Operator</a>
                   </td>
@@ -135,12 +134,12 @@ export default async function VenuesPage() {
 
         {comparisons.length ? (
           <section className="mt-12">
-            <h2 className="text-xl">Compare by size and setting</h2>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+            <h2 className="text-display-sm">Compare by size and setting</h2>
+            <ul className="mt-6 border-t border-[var(--line-strong)]">
               {comparisons.map(({ comparison, rows }) => (
                 <li key={comparison.slug}>
-                  <Link href={venuePath(comparison.slug)} className="block rounded-2xl border border-[var(--line)] p-5 hover:border-forest-700">
-                    <span className="block font-semibold">{comparison.title}</span>
+                  <Link href={venuePath(comparison.slug)} className="group flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 border-b border-[var(--line-strong)] py-5">
+                    <span className="font-display text-[1.5rem] font-light leading-tight underline-offset-4 group-hover:underline">{comparison.title}</span>
                     <span className="text-sm text-[var(--ink-faint)]">
                       {rows.length} spaces at {comparisonVenueCount(rows)} venues
                     </span>

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { PageShell } from "@/components/layout/page-shell";
 import { QuickAskCard } from "@/components/booking/quick-ask";
 import {
-  Arranges,
+  Answers,
   FaqSection,
   JourneyHero,
   PairWith,
@@ -51,9 +51,7 @@ export default async function CollectionPage({ params }: { params: Params }) {
   return (
     <PageShell overHero>
       <JourneyHero
-        eyebrow={collection.eyebrow}
         title={collection.title}
-        titleEm={collection.titleEm}
         lede={collection.lede}
         image={collection.image}
         imagePosition={collection.imagePosition}
@@ -61,44 +59,32 @@ export default async function CollectionPage({ params }: { params: Params }) {
           { label: "Tours & Experiences", href: "/experiences" },
           { label: collection.name },
         ]}
-        facts={collection.facts}
         primary={{ href: "#request", label: "Start your request", service: "TRIP" }}
         secondary={{ href: "/how-it-works", label: "How it works" }}
       />
 
       <Story
-        eyebrow="The idea"
-        heading={collection.story.heading}
-        headingEm={collection.story.headingEm}
+        title={collection.story.title}
         body={collection.story.body}
-        list={collection.story.list}
         image={collection.story.image}
         imageAlt={collection.story.imageAlt}
         imagePosition={collection.story.imagePosition}
-        caption={collection.story.caption}
       />
 
-      <Arranges
-        eyebrow="What we arrange"
-        title={
-          <>
-            Every detail, <em>checked for your dates</em>
-          </>
-        }
-        lede="Each part below is requested from the supplier, confirmed in writing and listed on your quote before you commit."
-        points={collection.arranges}
+      <Answers
+        title="What we arrange"
+        lede="Asked for from each supplier, confirmed in writing and listed on your quote before you commit."
+        items={collection.arranges}
+        image={collection.arrangesImage.src}
+        imageAlt={collection.arrangesImage.alt}
+        imagePosition={collection.arrangesImage.position}
       />
 
       {offers.length > 0 ? (
         <section className="py-20 sm:py-28">
           <Container wide>
             <SectionHead
-              eyebrow="Ready-made"
-              title={
-                <>
-                  A place to <em>start</em>
-                </>
-              }
+              title="A trip to start from"
               lede="Use one of these as it stands, or as the outline for something of your own."
             />
             <div className="no-bar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:mt-14 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
@@ -112,11 +98,7 @@ export default async function CollectionPage({ params }: { params: Params }) {
       ) : null}
 
       <RequestSection
-        title={
-          <>
-            Tell us what <em>you have in mind</em>
-          </>
-        }
+        title="Tell us what you have in mind"
         lede="A request starts the conversation. It does not reserve anything or take a payment."
       >
         <QuickAskCard journey={collection.journey} subject={collection.name} />

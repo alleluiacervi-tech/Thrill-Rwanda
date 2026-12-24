@@ -27,7 +27,7 @@ export function Field({
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={id}
-        className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]"
+        className="text-sm font-semibold text-[var(--ink-faint)]"
       >
         {label}
       </label>
@@ -74,7 +74,7 @@ export function PasswordField({
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={id}
-        className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]"
+        className="text-sm font-semibold text-[var(--ink-faint)]"
       >
         {label}
       </label>

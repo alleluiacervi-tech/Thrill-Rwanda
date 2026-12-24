@@ -83,7 +83,7 @@ export function QuickAsk({
     "h-12 w-full rounded-xl border px-3.5 text-[0.9375rem] outline-none transition focus:ring-2 focus:ring-sun-400",
     dark ? "border-white/20 bg-white/10 text-white placeholder:text-white/50" : "border-[var(--line-strong)] bg-white text-[var(--ink)]",
   );
-  const label = cn("mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em]", dark ? "text-white/70" : "text-[var(--ink-faint)]");
+  const label = cn("mb-1.5 block text-xs font-semibold", dark ? "text-white/70" : "text-[var(--ink-faint)]");
 
   if (state.status === "success") {
     const text = `Hi ${site.name}, this is about my request ${state.reference} (${subject}).`;

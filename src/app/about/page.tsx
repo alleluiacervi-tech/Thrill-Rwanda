@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { getSite } from "@/lib/settings";
 import { withSharing } from "@/lib/seo";
 import { company } from "@/lib/site";
+import { FlushTiles } from "@/components/journey/flush-tiles";
+import { Answers, Half } from "@/components/journey/sections";
 import { Partners } from "@/components/home/partners";
 
 const registeredYear = company.registeredOn.slice(0, 4);
@@ -16,6 +17,8 @@ export const metadata: Metadata = withSharing({
   alternates: { canonical: "/about" },
 }, "kigali");
 
+const link = "underline underline-offset-4";
+
 /**
  * Who we are (brief §9.7): the registered company, what the desk does, how it
  * is paid and how to reach it. The licence and ticketing lines appear once
@@ -24,118 +27,76 @@ export const metadata: Metadata = withSharing({
 export default async function Page() {
   const site = await getSite();
   return (
-    <PageShell>
+    <PageShell overHero>
       <PageHero
-        eyebrow={`About ${site.name}`}
         title="Rwanda's own travel desk, in Kigali"
-        lede="Air tickets priced in francs, trips across Rwanda, events and group travel. One desk, written prices, real people on WhatsApp."
+        lede="Trips across Rwanda, air tickets priced in francs, events and group travel. One desk, written prices, real people on WhatsApp."
         crumbs={[{ label: "About" }]}
+        image="/media/photos/kigali-skyline.jpg"
       />
-      <Container className="max-w-3xl space-y-10 py-16">
-        <section>
-          <h2 className="text-2xl">Who we are</h2>
-          <p className="mt-4">
-            {company.registeredName} is a Rwandan company, registered with the Office of the Registrar General in {registeredYear}{" "}
-            (company code {company.companyCode}). Our desk in Kigali plans trips across the country, sells air tickets from Kigali,
-            and organises conferences, weddings and group travel.
+
+      <section className="py-20 sm:py-28">
+        <Container wide>
+          <p className="max-w-[26ch] font-display text-[clamp(1.875rem,1.2rem+2.6vw,3.5rem)] font-light leading-[1.12] tracking-[-0.025em] sm:max-w-[30ch]">
+            We live here. We plan your trip, price your ticket and stay on the phone until you are home.
           </p>
-          {site.trust.licence || site.trust.ticketing ? (
-            <ul className="mt-4 space-y-1">
-              {site.trust.licence ? <li>RDB Tourism Operating Licence {site.trust.licence}</li> : null}
-              {site.trust.ticketing ? <li>Air tickets issued through {site.trust.ticketing}</li> : null}
-            </ul>
-          ) : null}
-        </section>
+          <div className="mt-10 grid max-w-4xl gap-x-16 gap-y-6 leading-relaxed text-[var(--ink-muted)] sm:grid-cols-2">
+            <p>
+              {company.registeredName} is a Rwandan company, registered with the Office of the Registrar General in{" "}
+              {registeredYear} (company code {company.companyCode}).
+            </p>
+            {site.trust.licence || site.trust.ticketing ? (
+              <ul className="space-y-1">
+                {site.trust.licence ? <li>RDB Tourism Operating Licence {site.trust.licence}</li> : null}
+                {site.trust.ticketing ? <li>Air tickets issued through {site.trust.ticketing}</li> : null}
+              </ul>
+            ) : (
+              <p>Our desk is in Kigali. You can call it, write to it or message it on WhatsApp, and a person answers.</p>
+            )}
+          </div>
+        </Container>
+      </section>
 
-        <section>
-          <h2 className="text-2xl">What we do</h2>
-          <ul className="mt-4 space-y-2">
-            <li>
-              <Link href="/experiences" className="font-semibold underline underline-offset-4">Trips across Rwanda</Link>: gorillas,
-              Akagera, Nyungwe and Lake Kivu, planned around your dates.
-            </li>
-            <li>
-              <Link href="/tembera-iwacu" className="font-semibold underline underline-offset-4">Tembera i Wacu</Link>: all-inclusive
-              editions for people who live in Rwanda and East Africa.
-            </li>
-            <li>
-              <Link href="/flights" className="font-semibold underline underline-offset-4">Air tickets from Kigali</Link>, with our
-              own daily fare checks on{" "}
-              <Link href="/flights/cheap-flights-from-kigali" className="underline underline-offset-4">every route we sell</Link>.
-            </li>
-            <li>
-              <Link href="/venues" className="font-semibold underline underline-offset-4">Conferences and events</Link>, with a
-              directory of Kigali venues and their capacities, and{" "}
-              <Link href="/groups" className="underline underline-offset-4">group and school travel</Link>.
-            </li>
-          </ul>
-        </section>
+      <FlushTiles
+        tiles={[
+          { title: "Trips", label: "Gorillas, savannah, forest and lake", href: "/experiences", image: "/media/photos/gorilla-bamboo.jpg" },
+          { title: "Air tickets", label: "From Kigali, checked every day", href: "/flights", image: "/media/photos/rwandair-takeoff.jpg" },
+          { title: "Tembera i Wacu", label: "Group trips for people who live here", href: "/tembera-iwacu", image: "/media/photos/intore-dancers.jpg" },
+          { title: "Events", label: "Conferences, weddings and groups", href: "/events-business", image: "/media/photos/kigali-convention-centre-day.jpg" },
+        ]}
+      />
 
-        <section>
-          <h2 className="text-2xl">Who does what</h2>
-          <p className="mt-4">
-            We plan, quote and look after your request from Kigali. Others deliver the parts they run, and we say who before you pay.
-          </p>
-          <ul className="mt-4 space-y-2">
-            <li>
-              <span className="font-semibold">Trips and tours:</span> a named operator runs each trip. The trip page and your written
-              quote say who.
-            </li>
-            <li>
-              <span className="font-semibold">Air tickets:</span> we price and sell the ticket; the airline flies you.
-            </li>
-            <li>
-              <span className="font-semibold">Stays, car hire and transfers:</span> arranged with the hotels, lodges and drivers, who
-              confirm their part in writing.
-            </li>
-            <li>
-              <span className="font-semibold">Events, weddings and groups:</span> our desk coordinates; venues and suppliers deliver
-              their part.
-            </li>
-          </ul>
-        </section>
+      <Answers
+        title="Who does what"
+        lede="We plan, quote and look after your request. Others deliver the parts they run, and we say who before you pay."
+        items={[
+          { title: "Trips and tours", body: "A named operator runs each trip. The trip page and your written quote say who." },
+          { title: "Air tickets", body: "We price and sell the ticket; the airline flies you. Our service fee is included in the fare you see before you pay." },
+          { title: "Stays, cars and transfers", body: "Arranged with the hotels, lodges and drivers, who confirm their part in writing." },
+          { title: "Events, weddings and groups", body: "Our desk coordinates; venues and suppliers deliver their part." },
+          { title: "What you pay", body: "The written quote is the price. It lists what is included and what is not, and nothing is charged until you accept it." },
+        ]}
+      />
 
-        <section>
-          <h2 className="text-2xl">How we work</h2>
-          <p className="mt-4">
-            Share your plans with the desk. We check supplier options and send the scope, price and conditions in writing before you
-            decide; nothing is charged until you accept. Your reference connects the request, the accepted quote, the payment and the
-            supplier confirmations, so anyone on the desk can pick up where a colleague left off.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-2xl">How we are paid</h2>
-          <p className="mt-4">
-            On air tickets, our service fee is included in the fare you see before you pay. For trips and events, the written quote
-            is the price: it lists what is included and what is not.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-2xl">Find us</h2>
-          <ul className="mt-4 space-y-1">
-            <li>{site.contact.address}</li>
-            <li>
-              <a href={site.contact.phoneHref} className="underline underline-offset-4">{site.contact.phone}</a> (phone and{" "}
-              <a href={site.contact.whatsapp} className="underline underline-offset-4">WhatsApp</a>)
-            </li>
-            <li>
-              <a href={`mailto:${site.contact.email}`} className="underline underline-offset-4">{site.contact.email}</a>
-            </li>
-            {site.contact.hours ? <li>{site.contact.hours}</li> : null}
-          </ul>
-        </section>
-
-        <Partners className="border-t-0" />
-
-        <div className="flex flex-wrap gap-4">
-          <Button href="/enquire">Share your plans</Button>
-          <Button href="/how-it-works" variant="outline">
-            How it works
-          </Button>
+      <Half title="Talk to us" image="/media/photos/film-kigali-roundabout.jpg" imageAlt="A roundabout in Kigali seen from above">
+        <ul className="mt-6 space-y-2 text-[1.125rem] leading-relaxed">
+          <li>
+            <a href={site.contact.phoneHref} className={link}>{site.contact.phone}</a>, by phone or on{" "}
+            <a href={site.contact.whatsapp} className={link}>WhatsApp</a>
+          </li>
+          <li>
+            <a href={`mailto:${site.contact.email}`} className={link}>{site.contact.email}</a>
+          </li>
+          <li className="text-[var(--ink-muted)]">{site.contact.address}</li>
+          {site.contact.hours ? <li className="text-[var(--ink-muted)]">{site.contact.hours}</li> : null}
+        </ul>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button href="/enquire" variant="accent">Plan a trip</Button>
+          <Button href="/how-it-works" variant="outline">How it works</Button>
         </div>
-      </Container>
+      </Half>
+
+      <Partners className="border-t-0" />
     </PageShell>
   );
 }

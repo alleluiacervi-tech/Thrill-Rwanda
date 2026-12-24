@@ -181,7 +181,7 @@ export default async function CheckoutPage({
           />
 
           <aside className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6 sm:p-7">
-            <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+            <p className="text-sm font-semibold text-[var(--ink-faint)]">
               Order summary
             </p>
             <div className="mt-5 flex gap-4">
@@ -238,7 +238,7 @@ export default async function CheckoutPage({
 
             {extras.includes.length ? (
               <>
-                <p className="mt-6 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+                <p className="mt-6 text-sm font-semibold text-[var(--ink-faint)]">
                   What&rsquo;s included
                 </p>
                 <ul className="mt-3 space-y-2">

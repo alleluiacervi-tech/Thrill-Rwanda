@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Clock3, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Clock3, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ImigongoSeam } from "@/components/brand/imigongo";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
@@ -62,7 +62,6 @@ export async function SiteFooter() {
           <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
             <Button href="/enquire" variant="accent" size="lg">
               Plan a trip
-              <ArrowRight className="size-4" />
             </Button>
             {site.contact.whatsapp ? (
               <Button
@@ -128,7 +127,7 @@ export async function SiteFooter() {
           <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4">
             {Object.entries(footerNav).map(([heading, links]) => (
               <nav key={heading} aria-label={heading}>
-                <h3 className="font-sans text-xs font-bold uppercase tracking-[0.18em] text-sun-300">
+                <h3 className="font-sans text-xs font-bold text-sun-300">
                   {heading}
                 </h3>
                 <ul className="mt-5 space-y-3">

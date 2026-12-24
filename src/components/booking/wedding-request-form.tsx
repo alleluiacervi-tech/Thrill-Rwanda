@@ -167,9 +167,9 @@ export function WeddingRequestForm({
     <section className={s.card} role="status">
       <div className={s.received}>
         <p className={s.kicker}>Request received</p>
-        <h2 ref={done} tabIndex={-1}>We are checking <em>your date</em></h2>
+        <h2 ref={done} tabIndex={-1}>We are checking your date</h2>
         <p className={s.receivedLede}>
-          {occasion} · {when} · {values.partySize} guests{values.location ? ` · ${values.location}` : ""}
+          {occasion}, {when}, {values.partySize} guests{values.location ? `, ${values.location}` : ""}
         </p>
         <p className={s.receivedBody}>
           Our desk will look for venues that are free and reply by {values.replyChannel === "EMAIL" ? "email" : values.replyChannel === "PHONE" ? "phone" : "WhatsApp"} with what each includes, the cost and the terms, in writing. Nothing is reserved or charged until you accept.
@@ -226,7 +226,7 @@ export function WeddingRequestForm({
 
         <div className={s.body}>
           <h2 ref={heading} tabIndex={-1} className={s.stepTitle}>
-            {step === 0 ? <>When is <em>the day?</em></> : step === 1 ? <>Where do you <em>picture it?</em></> : <>Where should we <em>reply?</em></>}
+            {step === 0 ? <>When is the day?</> : step === 1 ? <>Where do you picture it?</> : <>Where should we reply?</>}
           </h2>
 
           {state.status === "error" ? (

@@ -233,8 +233,6 @@
   padding: 0.55rem 0.7rem 0.35rem;
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--color-bone-600);
   cursor: default;
 }
@@ -529,8 +527,6 @@
   padding: 0.35rem 0 0.15rem;
   font-size: 0.8rem;
   font-weight: 750;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--color-forest-800);
 }
 .legHeading span {
@@ -643,8 +639,6 @@
   background: var(--color-forest-100);
   font-size: 0.75rem;
   font-weight: 750;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--color-forest-900);
 }
 .passStub, .issuedStub {
@@ -675,8 +669,6 @@
 .passStub dt, .issuedStub p {
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--color-sun-300);
 }
 .passStub dd { margin-top: 0.2rem; font-size: 1rem; font-weight: 650; }
@@ -706,8 +698,6 @@
 .stepLabel {
   font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--label);
 }
 .contactTitle { margin-top: 0.35rem; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.1; }

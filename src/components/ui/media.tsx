@@ -107,7 +107,7 @@ export function Media({
           under a white sky left the eyebrow and stat line barely readable
           with a lighter gradient. Concentrated in the bottom third, where
           captions sit, so the photograph above it stays open. */}
-      <div aria-hidden className="scrim-b absolute inset-0" />
+      {children ? <div aria-hidden className="scrim-b absolute inset-0" /> : null}
       {children}
     </div>
   );

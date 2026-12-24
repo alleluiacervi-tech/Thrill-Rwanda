@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { FlushTiles } from "@/components/journey/flush-tiles";
-import { ArrowRight } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { QuickAskCard } from "@/components/booking/quick-ask";
 import { TourCard } from "@/components/cards/listing-cards";
@@ -68,9 +67,7 @@ export default async function ExperiencesPage() {
   return (
     <PageShell overHero>
       <JourneyHero
-        eyebrow="Tours & Experiences"
-        title="Every way to see"
-        titleEm="the thousand hills."
+        title="Every way to see the thousand hills"
         lede="Travel privately, celebrate a marriage, spend a day in Kigali or go looking for gorillas. Choose how you want to travel and we shape the journey around it."
         image={journeyImages.volcano}
         imagePosition="center 80%"
@@ -82,17 +79,7 @@ export default async function ExperiencesPage() {
       {/* ------------------------------------------------------------ Ways */}
       <section id="ways" className="scroll-mt-24 py-20 sm:py-28">
         <Container wide>
-          <SectionHead
-            eyebrow="Ways to travel"
-            title={
-              <>
-                Choose the journey <em>that fits you</em>
-              </>
-            }
-            lede="Four ways in. Each one is planned for your dates and confirmed in a written quote."
-          />
-
-
+          <SectionHead title="How do you want to travel?" lede="Each one is planned for your dates and confirmed in a written quote." />
         </Container>
         <FlushTiles className="mt-12 lg:mt-14" tiles={ways.map((w) => ({ label: w.blurb, title: w.name, href: w.href, image: w.image, position: w.position }))} />
       </section>
@@ -102,17 +89,11 @@ export default async function ExperiencesPage() {
         <section className="relative overflow-hidden bg-white py-20 sm:py-28">
           <Container wide className="relative">
             <SectionHead
-              eyebrow="Ready-made itineraries"
-              title={
-                <>
-                  A place to <em>start the conversation</em>
-                </>
-              }
+              title="Trips to start from"
               lede="Review an itinerary, then ask for a quote for your dates."
               action={
                 <Button href="/tours" variant="primary">
                   Browse all
-                  <ArrowRight className="size-4" aria-hidden />
                 </Button>
               }
             />
@@ -131,13 +112,11 @@ export default async function ExperiencesPage() {
       <section className="py-20 sm:py-28">
         <Container wide>
           <SectionHead
-            eyebrow="Where to go"
             title="Rwanda's parks and places"
             lede="Small enough to cross in a day, varied enough to fill a fortnight."
             action={
               <Button href="/tours" variant="outline">
                 All tours & safaris
-                <ArrowRight className="size-4" aria-hidden />
               </Button>
             }
           />
@@ -148,11 +127,7 @@ export default async function ExperiencesPage() {
       </section>
 
       <RequestSection
-        title={
-          <>
-            Not sure yet? <em>Tell us the outline.</em>
-          </>
-        }
+        title="Not sure yet? Tell us the outline"
         lede="When, how many, and how to reach you are enough to begin. A request does not reserve anything or take a payment."
       >
         <QuickAskCard journey="SAFARI" subject="A trip in Rwanda" />

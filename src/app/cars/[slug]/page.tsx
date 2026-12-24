@@ -8,7 +8,6 @@ import { VehicleCard } from "@/components/cards/listing-cards";
 import {
   Badge,
   Container,
-  Eyebrow,
   Rating,
   SectionHead,
 } from "@/components/ui/primitives";
@@ -111,7 +110,7 @@ export default async function VehicleDetailPage({
                 key={s.label}
                 className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-5"
               >
-                <dt className="flex items-center gap-2 text-2xs uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+                <dt className="flex items-center gap-2 text-sm text-[var(--ink-faint)]">
                   <s.icon className="size-3.5 text-clay-600" />
                   {s.label}
                 </dt>
@@ -123,7 +122,7 @@ export default async function VehicleDetailPage({
           </dl>
 
           <section className="mt-14">
-            <Eyebrow>What the hire price includes</Eyebrow>
+            <h2 className="text-display-sm">What the hire price includes</h2>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {vehicle.features.map((f) => (
                 <li
@@ -156,7 +155,7 @@ export default async function VehicleDetailPage({
           </section>
 
           <section className="mt-14">
-            <Eyebrow>Before you drive</Eyebrow>
+            <h2 className="text-display-sm">Before you drive</h2>
             <ul className="mt-6 space-y-3 text-sm leading-relaxed text-[var(--ink-muted)]">
               <li>
                 Valid driving licence held for at least two years, plus a
@@ -210,7 +209,7 @@ export default async function VehicleDetailPage({
 
       <section className="border-t border-[var(--line)] py-20">
         <Container wide>
-          <SectionHead eyebrow="Also available" title="Other vehicles" />
+          <SectionHead  title="Other vehicles" />
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((v) => (
               <VehicleCard key={v.slug} vehicle={v} />

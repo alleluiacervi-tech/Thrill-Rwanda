@@ -4,8 +4,7 @@ import { JOURNEY_SERVICE, isJourneyKey } from "@/lib/journey-requests";
 import { notFound } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
-import { PageShell, PageHero } from "@/components/layout/page-shell";
-import { Container } from "@/components/ui/primitives";
+import { FormPage, PageShell } from "@/components/layout/page-shell";
 import { ServiceEnquiryForm } from "@/components/booking/service-enquiry-form";
 import { withSharing } from "@/lib/seo";
 export const dynamic = "force-dynamic";
@@ -15,6 +14,16 @@ export const metadata: Metadata = withSharing({
     "Tell our Kigali desk your dates, group and interests. We check with suppliers and reply with a written quote for trips, stays, transport and groups.",
   alternates: { canonical: "/enquire" },
 }, "film");
+/** The photograph follows what the visitor came to ask about. */
+const photographs: Record<string, { image: string; imagePosition?: string }> = {
+  GENERAL: { image: "/media/photos/rwanda-sunrise.jpg" },
+  TRIP: { image: "/media/photos/gorilla-bamboo.jpg" },
+  STAY: { image: "/media/photos/lake-kivu-dusk.jpg" },
+  TRANSPORT: { image: "/media/photos/nyungwe-road.jpg" },
+  GROUP: { image: "/media/photos/volcanoes-trek.jpeg" },
+  EVENT: { image: "/media/photos/kigali-convention-centre-day.jpg" },
+};
+
 export default async function Page({
   searchParams,
 }: {
@@ -35,24 +44,19 @@ export default async function Page({
   if (selected && (await getPublications())[selected] === "HIDDEN") notFound();
   return (
     <PageShell>
-      <PageHero
-        eyebrow="Travel enquiries"
+      <FormPage
         title="What can we plan for you?"
-        lede="Share your plans and preferences. This request does not confirm availability or create a booking."
+        lede="Tell us the outline. We check it with the people who run each part and reply with a written quote. This is a request, not a booking."
         crumbs={[{ label: "Plan a trip" }]}
-      />
-      <Container className="max-w-3xl py-12">
+        {...photographs[service]}
+      >
         <ServiceEnquiryForm
           submissionKey={randomUUID()}
           initialService={service}
           journey={journey}
-          context={
-            typeof params.subject === "string"
-              ? params.subject.slice(0, 1000)
-              : ""
-          }
+          context={typeof params.subject === "string" ? params.subject.slice(0, 1000) : ""}
         />
-      </Container>
+      </FormPage>
     </PageShell>
   );
 }

@@ -34,25 +34,20 @@ export default async function GalleryPage({ searchParams }: { searchParams: Sear
   const own = libraryItems.filter((i) => i.source === "own").length;
 
   return (
-    <PageShell overHero>
+    <PageShell>
       {/* Our own reels, as video objects on the page that shows them. */}
       <JsonLd data={{ "@context": "https://schema.org", "@graph": reels.map((reel) => reelJsonLd(reel, site.url)) }} />
 
       <PageHero
-        eyebrow="Photos & films"
-        title={
-          <>
-            See it before <em className="text-sun-100">you go.</em>
-          </>
-        }
-        lede="The forests, parks, lake and city our trips go to. Pictures marked “Our trip” were taken on Thrill Rwanda trips; the rest are credited to their source."
-        crumbs={[{ label: "Tours & Experiences", href: "/experiences" }, { label: "Photos & films" }]}
-        className="pb-24 sm:pb-32"
-      >
-        <div className="mt-10 sm:mt-14">
+        title="See it before you go"
+        lede="The parks, the lake and the city. Pictures marked “Our trip” are ours; the rest name their source."
+        crumbs={[{ label: "Experiences", href: "/experiences" }, { label: "Photos & films" }]}
+      />
+      <section className="on-dark bg-forest-950 py-12 text-white sm:py-16">
+        <Container wide>
           <FeaturedFilm film={featuredFilm} sdSrc={rwandaFilm.video.sd} chapters={rwandaFilm.chapters} />
-        </div>
-      </PageHero>
+        </Container>
+      </section>
 
       <section id="library" className="scroll-mt-24 py-14 sm:py-20">
         <Container wide>
@@ -68,7 +63,6 @@ export default async function GalleryPage({ searchParams }: { searchParams: Sear
       </section>
 
       <section className="on-dark relative overflow-hidden bg-forest-950 py-16 sm:py-20">
-        <div aria-hidden className="contours-light absolute inset-0 opacity-[0.05]" />
         <Container className="relative flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
           <div className="max-w-xl">
             <h2 className="text-display-sm text-white">Seen somewhere you want to stand?</h2>
