@@ -54,6 +54,7 @@ export default async function AdminLayout({
         { label: "Wedding venues", href: "/admin/venues", icon: "listings" },
         { label: "Business venues", href: "/admin/business-venues", icon: "listings" },
         { label: "Photos & films", href: "/admin/library", icon: "listings" },
+        { label: "Art Gallery", href: "/admin/art", icon: "listings" },
       ],
     },
     {

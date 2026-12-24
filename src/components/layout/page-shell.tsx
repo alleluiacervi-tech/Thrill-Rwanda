@@ -38,19 +38,16 @@ export function HillsEdge({ className }: { className?: string }) {
 export function PageShell({
   children,
   overHero = false,
-  welcome = "compact",
 }: {
   children: React.ReactNode;
   overHero?: boolean;
-  /** The footer's closing band: full on the homepage, slim elsewhere. */
-  welcome?: "full" | "compact";
 }) {
   return (
     <>
       <AnnouncementBar />
       <SiteHeader overHero={overHero} />
       <main id="main">{children}</main>
-      <SiteFooter welcome={welcome} />
+      <SiteFooter />
       <WhatsAppButton />
       <Analytics />
     </>

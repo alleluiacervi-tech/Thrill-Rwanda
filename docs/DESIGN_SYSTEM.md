@@ -33,10 +33,20 @@ Contrast rules:
 
 Text over photos uses the neutral `.scrim-b` and `.scrim-t` overlays plus `.on-media`, never a green wash.
 
+## Motion on scroll
+
+Studied from wildernessdestinations.com (a photograph opening slowly through the brand's mark, place names as the menu) and abercrombiekent.com (one statement, questions as headings), and made from our own material.
+
+- **The set piece:** RWANDA opens into a photograph and becomes the four places (`src/components/home/rwanda-opening.tsx`). Homepage only, once.
+- **The statement:** lights up word by word (`lit-statement.tsx`); unlit words stay readable.
+- **`.photo-open`:** a photograph opens to its full frame as it is scrolled up. Photographs only, never text or listings, and never from invisible.
+- **Imigongo is an accent, not a backdrop** (owner, 24 Dec 2026). One panel in relief (`src/components/brand/imigongo-relief.tsx`), hung modestly on clear space and lit from one side, plus the thin seam. Never a full-width wall or a section background.
+- Everything is complete without JavaScript and with reduced motion. The hero film stays.
+
 ## Restraint
 
 - No ornament over a photograph or film (the homepage corner brackets were removed, Dec 2026). Let the picture carry it.
-- The footer's closing band is full on the homepage only (`PageShell welcome="full"`); other pages get the slim version.
+- The footer's closing band is the same slim one on every page.
 - Prices show in the visitor's own currency, one figure (`LocalPrice`, `Money` in `src/components/currency/`), detected from the IP country, then the browser language, then US$; the header switch overrides it. A `CurrencyNote` beside the prices says what checkout charges. Checkout and payment show the exact charged amount first, with "(about US$…)" after it.
 
 ## Signature elements

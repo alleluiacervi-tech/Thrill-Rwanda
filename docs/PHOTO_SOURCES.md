@@ -100,6 +100,27 @@ Three things to confirm with Visit Rwanda before launch:
   whether a model release covers this use.
 - Whether a credit line is wanted, and its wording.
 
+## Unsplash, taken in Rwanda
+
+Downloaded on 24 December 2026 at 2,880 px from the photographers' own pages,
+each marked "Free to use under the [Unsplash License](https://unsplash.com/license)"
+(commercial use allowed, no credit required) and located in Rwanda on that page.
+None shows a recognisable person, brand or private property. They are not
+Thrill Rwanda's trips, so never caption them "our trip" or "filmed on our trips".
+
+| File | Shows | Photographer and page |
+|---|---|---|
+| `rwanda-sunrise.jpg` | Acacias in mist at sunrise | [@niyomax](https://unsplash.com/photos/z-lNmXoXt-k) |
+| `gorilla-bamboo.jpg` | A mountain gorilla eating in the bamboo | [@magdalenakulamanchee](https://unsplash.com/photos/-FezT2WMZr4) |
+| `nyungwe-road.jpg` | The road through Nyungwe forest | [@tfaustin](https://unsplash.com/photos/cryqKSeLX74) |
+| `akagera-giraffe.jpg` | A giraffe in tall grass, Akagera | [@christian2205](https://unsplash.com/photos/yyndnnjmS-c) |
+
+## Drawn by the site
+
+`imigongo-panel.jpg` is a still of the site's own Imigongo relief
+(`src/components/brand/imigongo-relief.tsx`), not a photograph of an artist's
+work. It shows where the live version cannot run. Take it again if the pattern changes.
+
 ## Still stand-ins
 
 Built with `photo()` in `src/lib/images.ts` from Unsplash. They are free to

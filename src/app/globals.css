@@ -466,7 +466,44 @@
    a large share of listing cards stuck at opacity 0 for real users. On a
    booking site the inventory is the product, so motion is confined to the
    hero load and to hover/focus states — neither of which can ever leave
-   content invisible. Do not reintroduce opacity-0-by-default reveals. */
+   content invisible. Do not reintroduce opacity-0-by-default reveals.
+
+   .photo-open is the exception that keeps the rule: it never hides anything.
+   A photograph (never text, never a listing) enters slightly closed, with
+   most of it already showing, and opens to its full frame as it is scrolled
+   up. The browser ties it to the scroll position, so it cannot get stuck, and
+   where scroll timelines or motion are not available the frame is just open. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .photo-open {
+      animation: photo-open linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+    .photo-open > img,
+    .photo-open > svg {
+      animation: photo-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 60%;
+    }
+  }
+}
+@keyframes photo-open {
+  from {
+    clip-path: inset(9% 7% 9% 7%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes photo-settle {
+  from {
+    scale: 1.14;
+  }
+  to {
+    scale: 1;
+  }
+}
 
 /* ============================================================
    COMPONENT-LEVEL FLOURISHES

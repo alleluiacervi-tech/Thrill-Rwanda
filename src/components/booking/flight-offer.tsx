@@ -25,10 +25,10 @@ function offers(formId: string): Offer[] {
 export function FlightOffer({ formId }: { formId: string }) {
   return (
     <section className="grid bg-white lg:grid-cols-[1fr_1.1fr]" aria-labelledby="flight-offer-title">
-      <div className="relative min-h-[20rem] sm:min-h-[28rem]">
+      <div className="photo-open relative min-h-[20rem] overflow-hidden sm:min-h-[28rem]">
         <Image
           src="/media/photos/rwandair-business-class.jpg"
-          alt="Business class cabin on a RwandAir aircraft"
+          alt="A traveller in a RwandAir business class seat"
           fill
           sizes="(min-width: 1024px) 48vw, 100vw"
           className="object-cover"

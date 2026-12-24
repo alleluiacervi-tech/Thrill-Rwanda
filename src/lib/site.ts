@@ -62,6 +62,8 @@ export const primaryNav = [
   { label: "Flights", href: "/flights", blurb: "Air tickets, fares checked by our Kigali desk" },
   { label: "Thrill Events & Business", href: "/events-business", blurb: "Retreats, conferences and delegation travel" },
   { label: "Groups & Schools", href: "/groups", blurb: "School trips, teams and associations" },
+  // Shows once a piece is published (listings.art).
+  { label: "Art Gallery", href: "/art-gallery", blurb: "Imigongo, imitako and other Rwandan work" },
 ] as const;
 
 /** Four short columns: trips first, then flights and events, then help, then the company. */
@@ -91,6 +93,7 @@ export const footerNav = {
   ],
   Company: [
     { label: "About Us", href: "/about" },
+    { label: "Thrill Art Gallery", href: "/art-gallery" },
     { label: "Contact", href: "/contact" },
     { label: "Reviews", href: "/reviews" },
     { label: "Become a Provider", href: "/partner" },
