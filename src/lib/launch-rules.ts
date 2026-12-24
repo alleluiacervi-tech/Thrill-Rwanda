@@ -25,6 +25,7 @@ export function serviceFor(value: string): PublicService | null {
     "/corporate": "GROUP",
     "/experiences": "TRIP",
     "/national-parks": "TRIP",
+    "/destinations": "TRIP",
     "/tembera-iwacu": "TRIP",
     "/weddings": "EVENT",
     "/events-business": "EVENT",

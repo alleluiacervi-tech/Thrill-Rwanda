@@ -205,7 +205,7 @@ async function sync(now: Date, trigger: "catalogue" | "schedule"): Promise<Searc
   const { purgeEdge } = await import("@/lib/cloudflare-purge");
   const stalePaths = [
     ...touched.map((u) => new URL(u).pathname),
-    ...(trigger === "catalogue" ? ["/", "/tours", "/experiences", "/tembera-iwacu", "/national-parks"] : []),
+    ...(trigger === "catalogue" ? ["/", "/tours", "/experiences", "/tembera-iwacu", "/national-parks", "/destinations"] : []),
   ];
   const edge = stalePaths.length ? await purgeEdge(stalePaths) : "nothing";
 

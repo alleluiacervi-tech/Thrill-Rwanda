@@ -14,7 +14,7 @@ const direct = { publications: all("DIRECT"), flightsOnline: true };
 
 const PATHS = [
   "/", "/tours", "/tours/gorilla-trek", "/experiences", "/experiences/gallery", "/experiences/private-luxury", "/experiences/honeymoon",
-  "/experiences/kigali-city-tour", "/national-parks", "/national-parks/volcanoes", "/tembera-iwacu", "/flights", "/flights/kigali-to-dubai",
+  "/experiences/kigali-city-tour", "/national-parks", "/destinations", "/destinations/lake-kivu", "/national-parks/volcanoes", "/tembera-iwacu", "/flights", "/flights/kigali-to-dubai",
   "/flights/cheap-flights-from-kigali", "/data/kigali-airfare-index", "/weddings", "/events-business", "/venues", "/venues/onomo-kigali",
   "/venues/kigali-venues-500-plus", "/groups", "/corporate", "/hotels", "/hotels/x", "/cars", "/cars/x", "/transfers", "/art-gallery",
   "/art-gallery/x", "/guides", "/updates", "/about", "/how-it-works", "/reviews", "/contact", "/partner", "/enquire", "/legal/terms",

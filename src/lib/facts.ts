@@ -106,6 +106,13 @@ const EMBASSY_VISA = official("Embassy of the Republic of Rwanda in Türkiye (go
 const KGM_VISIT = official("Kigali Genocide Memorial, visit", "https://kgm.rw/visit/");
 const KIGALI_CITY = official("City of Kigali, what to visit in Kigali", "https://www.kigalicity.gov.rw/1/city-guide/what-to-visit-in-kigali");
 
+const VR_KINGS_PALACE = official("Visit Rwanda, King's Palace", "https://visitrwanda.com/interests/kings-palace/");
+const RCHA_MUSEUMS = official(
+  "Rwanda Cultural Heritage Academy, museums",
+  "https://www.rwandaheritage.gov.rw/ishami-rishinzwe-guteza-imbere-inganda-zubuhanzi-na-ndangamuco",
+);
+const RCHA_VISIT = official("Rwanda Cultural Heritage Academy, visiting the museums", "https://www.rwandaheritage.gov.rw/default-title/gusura-ingoro-ndangamurage");
+
 const READ = "2026-12-10";
 /** Fees and travel advice tied to the calendar year: re-read before the year ends. */
 const YEAR_END = "2026-12-31";
@@ -1295,6 +1302,42 @@ export const FACTS: Fact[] = [
     quote:
       "Visitors from the following countries can be granted 90-day visas at no cost upon arrival in Rwanda: Angola, Benin, Central African Republic, Chad, Cote d’Ivoire, The Federation of Saint Christopher and Nevis, Ghana, Guinea, Indonesia, Haiti, Mauritius, Philippines, Senegal, Seychelles, Sierra Leone, Sao Tome and Principe, Singapore and the State of Qatar.",
   }),
+
+  /* ---- Nyanza (read on 24 December 2026; the heritage academy's pages are in Kinyarwanda) ---- */
+  {
+    ...read(VR_KINGS_PALACE, MID_2027, false, {
+      key: "nyanza-kings-palace",
+      label: "The King's Palace, Nyanza",
+      value: "A reconstruction of the traditional royal residence",
+      unit: "place",
+      audience: "all",
+      quote: "A reconstruction of the traditional royal residence, the King's Palace is a beautifully-crafted thatched dwelling shaped like a beehive.",
+    }),
+    verifiedAt: "2026-12-24",
+  },
+  {
+    ...read(RCHA_MUSEUMS, MID_2027, false, {
+      key: "kigali-nyanza-distance",
+      label: "Distance from Kigali to the King's Palace",
+      value: 88,
+      unit: "km",
+      audience: "all",
+      quote: "kuri kirometero 88 uvuye mu Murwa mukuru Kigali",
+    }),
+    verifiedAt: "2026-12-24",
+  },
+  {
+    ...read(RCHA_VISIT, MID_2027, false, {
+      key: "national-museums-hours",
+      label: "National museums, opening hours",
+      value: "9:00am to 5:00pm every day",
+      unit: "time",
+      audience: "all",
+      quote: "Ingoro zose zifungura buri munsi kuva saa tatu za mu gitondo (9H00') kugeza saa kumi n'imwe z'umugoroba (17H00').",
+      note: "They open at noon on the last Saturday of the month (Umuganda) and close on 7 April, 25 December and 1 January.",
+    }),
+    verifiedAt: "2026-12-24",
+  },
 
   /* ---- Kigali (the memorial's and the city's own pages) ---- */
   read(KGM_VISIT, MID_2027, false, {

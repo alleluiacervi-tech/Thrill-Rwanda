@@ -125,6 +125,10 @@ export function pageOffer(pathname: string, { publications, flightsOnline }: Con
       };
     }
 
+    case "destinations":
+      if (!o.trips) return lead;
+      return { href: "/tours", label: "See the trips", short: "See trips", service: "TRIP", second: privateTrip, line: "One place or all of them. We plan the route between.", ask: slug ? `a trip to ${parkName(slug).replace("-", " ")}` : "where to go in Rwanda" };
+
     case "national-parks":
       if (!o.trips) return lead;
       if (slug) return parkOffer(parkName(slug), `${parkName(slug)} National Park`, 1);
