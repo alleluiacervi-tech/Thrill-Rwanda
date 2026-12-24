@@ -20,10 +20,10 @@ export const temberaIncludes = [
 export function TemberaBand({ children }: { children?: React.ReactNode }) {
   return (
     <section className="on-dark grid grid-cols-[minmax(0,1fr)] bg-[#3b1c10] lg:grid-cols-2">
-      <div className="px-6 py-20 sm:px-14 sm:py-24 lg:px-20 lg:py-28">
+      <div className="px-5 py-14 sm:px-8 sm:py-16 lg:px-16 lg:py-20 xl:px-24">
           <h2
             lang="rw"
-            className="font-display text-[clamp(3rem,1.6rem+6vw,6.5rem)] leading-[0.98] tracking-[-0.015em] text-white"
+            className="font-display text-display text-white"
           >
             Tembera
             <span className="block">i Wacu</span>
@@ -65,7 +65,7 @@ export function TemberaBand({ children }: { children?: React.ReactNode }) {
         </div>
 
       {/* One photograph, flush to the edge: the Intore dancers of Nyanza. */}
-      <div className="photo-open relative min-h-[22rem] overflow-hidden sm:min-h-[30rem]">
+      <div className="relative min-h-[22rem] overflow-hidden sm:min-h-[30rem]">
         <Image src={journeyImages.tembera} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
       </div>
     </section>

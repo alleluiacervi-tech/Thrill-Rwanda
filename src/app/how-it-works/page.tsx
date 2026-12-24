@@ -36,7 +36,7 @@ export default function Page() {
               className="grid gap-x-10 gap-y-3 border-t border-[var(--line-strong)] py-8 last:border-b sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,4fr)_minmax(0,5fr)] lg:items-baseline"
             >
               <span aria-hidden className="tnum font-display text-5xl font-light leading-none text-forest-700 lg:text-7xl">{i + 1}</span>
-              <h2 className="font-display text-[clamp(1.75rem,1.3rem+1.4vw,2.75rem)] font-light leading-[1.05] tracking-[-0.015em]">{title}</h2>
+              <h2 className="font-display text-subtitle">{title}</h2>
               <p className="max-w-xl text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">{body}</p>
             </li>
           ))}

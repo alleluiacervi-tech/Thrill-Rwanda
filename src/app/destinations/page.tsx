@@ -13,7 +13,6 @@ import { requirePublicService } from "@/lib/publication";
 import { withSharing } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { groupTourVersions } from "@/lib/tour-versions";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = withSharing(
   {
@@ -23,14 +22,6 @@ export const metadata: Metadata = withSharing(
   },
   "film",
 );
-
-/** Widths repeat every four places, so two photographs never sit side by side at the same size. */
-const SHAPE = [
-  { span: "lg:col-span-7", ratio: "lg:aspect-[7/5]" },
-  { span: "lg:col-span-5", ratio: "lg:aspect-[1/1]" },
-  { span: "lg:col-span-5", ratio: "lg:aspect-[1/1]" },
-  { span: "lg:col-span-7", ratio: "lg:aspect-[7/5]" },
-];
 
 export default async function DestinationsPage() {
   await requirePublicService("TRIP");
@@ -57,15 +48,14 @@ export default async function DestinationsPage() {
         <PageActions onDark className="mt-8" />
       </PageHero>
 
-      <section className="py-20 sm:py-32">
+      <section className="py-16 sm:py-20 lg:py-24">
         <Container wide>
-          <ul className="grid gap-x-6 gap-y-16 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-24">
-            {shown.map((d, i) => {
-              const shape = SHAPE[i % SHAPE.length];
+          <ul className="grid gap-x-6 gap-y-12 md:grid-cols-2 lg:gap-y-16">
+            {shown.map((d) => {
               const trips = groupTourVersions(tripsTo(d.id, tours)).length;
               return (
-                <li key={d.id} className={cn("group relative", shape.span)}>
-                  <div className={cn("photo-open relative aspect-[4/3] overflow-hidden bg-bone-200", shape.ratio)}>
+                <li key={d.id} className="group relative">
+                  <div className="relative aspect-[3/2] overflow-hidden bg-bone-200">
                     <Image
                       src={d.image!}
                       alt={d.imageAlt ?? ""}
@@ -75,17 +65,17 @@ export default async function DestinationsPage() {
                       style={d.position ? { objectPosition: d.position } : undefined}
                     />
                   </div>
-                  <div className="mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] sm:gap-8">
+                  <div className="mt-5 grid gap-2">
                     <div>
-                      <h2 className="text-[clamp(2.25rem,1.6rem+1.8vw,3.25rem)] leading-[1]">
+                      <h2 className="text-title">
                         <Link href={d.href} className="underline-offset-[0.16em] after:absolute after:inset-0 focus-visible:underline focus-visible:outline-none group-hover:underline">
                           {d.name}
                         </Link>
                       </h2>
-                      <p className="mt-2 text-sm text-[var(--ink-muted)]">{d.region}</p>
+                      <p className="mt-1 text-sm text-[var(--ink-muted)]">{d.region}</p>
                     </div>
                     <div className="leading-relaxed text-[var(--ink-muted)]">
-                      <p className="max-w-md">{d.intro}</p>
+                      <p className="max-w-xl">{d.intro}</p>
                       {trips ? <p className="mt-3 text-sm font-semibold text-[var(--ink)]">{trips === 1 ? "1 trip goes here" : `${trips} trips go here`}</p> : null}
                     </div>
                   </div>
@@ -100,7 +90,7 @@ export default async function DestinationsPage() {
       <section className="group relative bg-bone-100 lg:grid lg:grid-cols-2">
         <ParkMap park={gishwati} className="lg:min-h-[34rem]" />
         <div className="flex flex-col justify-center px-5 py-14 sm:px-8 lg:px-16 xl:px-24">
-          <h2 className="text-[clamp(2.25rem,1.5rem+2.4vw,3.75rem)] leading-[1.02]">
+          <h2 className="text-title">
             <Link href="/national-parks/gishwati-mukura" className="underline-offset-[0.16em] after:absolute after:inset-0 group-hover:underline">
               Gishwati-Mukura
             </Link>
@@ -109,9 +99,9 @@ export default async function DestinationsPage() {
         </div>
       </section>
 
-      <section className="py-20 sm:py-28">
+      <section className="py-16 sm:py-20 lg:py-24">
         <Container wide className="flex flex-wrap items-end justify-between gap-8">
-          <p className="max-w-[24ch] font-display text-[clamp(2.25rem,1.5rem+2.4vw,3.75rem)] leading-[1.04]">Not sure how they fit together?</p>
+          <p className="max-w-[24ch] font-display text-title">Not sure how they fit together?</p>
           <p className="max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
             Read <Link href="/guides/how-many-days-in-rwanda" className="text-[var(--ink)] underline underline-offset-4">how many days you need</Link> and{" "}
             <Link href="/guides/best-time-to-visit-rwanda" className="text-[var(--ink)] underline underline-offset-4">the best time to visit</Link>, or compare{" "}

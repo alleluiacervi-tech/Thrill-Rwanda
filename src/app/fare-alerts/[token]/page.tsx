@@ -25,7 +25,7 @@ export default async function FareAlertPage({
   const mode = stop === "1" || alert.confirmedAt ? "stop" : "confirm";
   return (
     <PageShell>
-      <section className="py-20 sm:py-28">
+      <section className="py-16 sm:py-20 lg:py-24">
         <Container className="max-w-xl">
           <h1 className="text-display-sm">Fare alert: Kigali to {place?.city ?? alert.destination}</h1>
           <FareAlertManage token={token} mode={alert.stoppedAt ? "stopped" : mode} />

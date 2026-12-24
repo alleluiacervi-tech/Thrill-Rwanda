@@ -94,10 +94,10 @@ const daysOf = (tour: CatalogueTour) => `${tour.durationDays} ${tour.durationDay
 export function TourLead({ tour, className }: { tour: CatalogueTour; className?: string }) {
   return (
     <article className={cn("group relative flex flex-col", className)}>
-      <div className="photo-open relative min-h-[26rem] flex-1 overflow-hidden bg-bone-200">
+      <div className="relative min-h-[26rem] flex-1 overflow-hidden bg-bone-200">
         {tour.image ? <Image src={tour.image} alt={`${tour.name} in ${tour.destination}`} fill sizes="(min-width: 1024px) 56vw, 100vw" className="object-cover" /> : null}
       </div>
-      <h3 className="mt-6 font-display text-[clamp(2rem,1.4rem+1.6vw,3rem)] font-light leading-[1] tracking-[-0.015em]">
+      <h3 className="mt-6 font-display text-title">
         <Link href={`/tours/${tour.slug}`} className="underline-offset-[0.16em] after:absolute after:inset-0 group-hover:underline focus-visible:outline-none focus-visible:underline">
           {tour.name}
         </Link>
@@ -120,7 +120,7 @@ export function TourSpread({ tour, versions = [], className }: { tour: Catalogue
         {tour.image ? <Image src={tour.image} alt={`${tour.name} in ${tour.destination}`} fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-[1.03]" /> : null}
       </div>
       <div>
-        <h3 className="text-[clamp(2.25rem,1.6rem+2.2vw,3.75rem)] leading-[1]">
+        <h3 className="text-title">
           <Link href={`/tours/${tour.slug}`} className="underline-offset-[0.16em] after:absolute after:inset-0 group-hover:underline focus-visible:outline-none focus-visible:underline">
             {tour.name}
           </Link>

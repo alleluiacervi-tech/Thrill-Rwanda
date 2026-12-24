@@ -181,7 +181,7 @@ export function NextEdition({ edition }: { edition: Edition }) {
         <span className="block text-sm font-semibold text-sun-300">
           Next edition
         </span>
-        <span className="block truncate font-display text-xl leading-tight text-white">
+        <span className="block text-pretty font-display text-xl leading-tight text-white">
           {tour.name}
         </span>
         <span className="tnum block text-sm text-forest-100/80">

@@ -60,29 +60,27 @@ export function WeddingDateChecker({ today }: { today: string }) {
 /** The four kinds of venue; choosing one starts the request with it. */
 export function VenueKinds() {
   return (
-    <ul className="grid grid-cols-2 gap-x-px lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
       {venueKinds.map((kind) => (
-        <li key={kind.style} className="row-span-2 grid grid-rows-subgrid">
+        <li key={kind.style} className="min-w-0">
           <button
             type="button"
             onClick={() => prefillWedding({ venueStyle: kind.style })}
             aria-label={`${kind.name}: ask about this kind of venue`}
-            className="group row-span-2 grid cursor-pointer grid-rows-subgrid text-left"
+            className="group block w-full cursor-pointer text-left"
           >
-            <span className="block self-end px-4 pb-4 pt-6 sm:px-8 sm:pb-5 lg:px-10">
-              <span className="block font-display text-[1.5rem] font-light leading-[1.02] tracking-[-0.02em] underline-offset-[0.18em] group-hover:underline sm:text-[2rem]">{kind.name}</span>
-              <span className="mt-2 block text-sm leading-snug text-[var(--ink-muted)]">{kind.body}</span>
-            </span>
             <span className="relative block aspect-[4/5] overflow-hidden bg-bone-200">
               <Image
                 src={kind.image}
                 alt=""
                 fill
                 sizes="(min-width: 1024px) 25vw, 50vw"
-                className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-[1.04]"
+                className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]"
                 style={kind.imagePosition ? { objectPosition: kind.imagePosition } : undefined}
               />
             </span>
+            <span className="mt-4 block break-words font-display text-subtitle underline-offset-[0.18em] group-hover:underline">{kind.name}</span>
+            <span className="mt-1 block text-sm text-[var(--ink-muted)]">{kind.body}</span>
           </button>
         </li>
       ))}

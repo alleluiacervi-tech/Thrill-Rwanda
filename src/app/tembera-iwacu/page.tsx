@@ -85,7 +85,7 @@ export default async function TemberaPage() {
       }
     >
       {/* ------------------------------------------------------------ Hero */}
-      <section className="on-dark relative -mt-[4.5rem] overflow-hidden bg-[#2a130b] pb-24 pt-[8.5rem] sm:pb-32 lg:-mt-24 lg:pt-48">
+      <section className="on-dark relative -mt-[4.5rem] overflow-hidden bg-[#2a130b] pb-14 pt-[7rem] sm:pb-16 lg:-mt-24 lg:pt-36">
         <Image
           src="/media/photos/mount-sabyinyo.jpg"
           alt=""
@@ -113,7 +113,7 @@ export default async function TemberaPage() {
           />
           <h1
             lang="rw"
-            className="on-media mt-4 font-display text-[clamp(3.5rem,1.4rem+9vw,9.5rem)] leading-[0.9] tracking-[-0.015em] text-white"
+            className="on-media font-display text-hero text-white"
           >
             <span className="reveal-line">
               <span className="pb-[0.08em]">Tembera</span>
@@ -124,7 +124,7 @@ export default async function TemberaPage() {
               </em>
             </span>
           </h1>
-          <p className="on-media anim-rise mt-6 max-w-xl text-lg leading-relaxed text-white/90 [animation-delay:380ms] sm:text-xl">
+          <p className="on-media anim-rise mt-5 max-w-xl text-lg leading-relaxed text-white/90 [animation-delay:380ms]">
             &ldquo;{TEMBERA.meaning}.&rdquo; Three group trips across the country,
             3, 5 or 10 days, with transport, meals, stays and a guide for one
             fixed price. You bring yourself; the rest is done.
@@ -148,7 +148,7 @@ export default async function TemberaPage() {
                 </span>
               </div>
               <div className="flex gap-4 p-5">
-                <div className="w-16 shrink-0 overflow-hidden rounded-xl text-center ring-1 ring-[var(--line)]">
+                <div className="w-16 shrink-0 overflow-hidden text-center ring-1 ring-[var(--line)]">
                   <p className="bg-[#3b1c10] py-0.5 text-sm font-bold text-white">{dateParts(next.departure.startsOn).month}</p>
                   <p className="tnum pt-1 font-display text-3xl leading-none">{dateParts(next.departure.startsOn).day}</p>
                   <p className="pb-1.5 text-2xs font-semibold text-bone-600">{dateParts(next.departure.startsOn).weekday}</p>
@@ -162,13 +162,13 @@ export default async function TemberaPage() {
                   </p>
                 </div>
               </div>
-              <div className="relative flex items-center justify-between border-t-2 border-dashed border-bone-300 px-5 py-4">
+              <div className="relative flex items-center justify-between gap-4 border-t-2 border-dashed border-bone-300 px-5 py-4">
                 <span>
-                  <span className="block text-sm font-semibold text-bone-600">Per person, all-inclusive</span>
-                  <Money minor={next.tour.priceMinor} currency={next.tour.currency} className="tnum font-display text-2xl leading-none" />
+                  <span className="block text-sm font-semibold text-bone-600">Per person</span>
+                  <Money minor={next.tour.priceMinor} currency={next.tour.currency} className="tnum whitespace-nowrap font-display text-2xl leading-none" />
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-[2px] bg-forest-900 px-4 py-2.5 text-sm font-bold text-white transition-colors group-hover:bg-forest-800">
-                  {nextDirect ? "Book" : "Request a place"}
+                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[2px] bg-forest-900 px-3.5 py-2.5 text-sm font-bold text-white transition-colors group-hover:bg-forest-800">
+                  {nextDirect ? "Book" : "Request"}
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </span>
               </div>
@@ -178,10 +178,10 @@ export default async function TemberaPage() {
       </section>
 
       {/* ------------------------------------------------------- The trips */}
-      <section id="editions" className="scroll-mt-24 py-20 sm:py-28">
+      <section id="editions" className="scroll-mt-24 py-16 sm:py-20 lg:py-24">
         <Container wide>
           <div className="max-w-4xl">
-            <h2 className="text-[clamp(2.75rem,1.6rem+4vw,5.25rem)] leading-[0.98]">
+            <h2 className="text-title">
               Three days, five or ten. One price each.
             </h2>
           </div>
@@ -226,7 +226,7 @@ export default async function TemberaPage() {
       />
 
       {/* ------------------------------------------------- How a trip runs */}
-      <section className="py-20 sm:py-28">
+      <section className="py-16 sm:py-20 lg:py-24">
         <Container wide>
           <SectionHead title="From your booking to the road home" />
           <ol className="mt-12 grid gap-x-8 gap-y-8 border-t border-[var(--ink)] sm:grid-cols-2 lg:mt-16 lg:grid-cols-5">

@@ -97,7 +97,7 @@ export default async function ArtPiecePage({ params }: Params) {
           </ul>
 
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <h1 className="text-[clamp(2.25rem,1.5rem+2.4vw,3.75rem)] leading-[1]">{piece.title}</h1>
+            <h1 className="text-title">{piece.title}</h1>
             <ArtPrice piece={piece} className="mt-5 block text-xl font-semibold" />
             {sold ? null : <CurrencyNote charge="RWF" atCheckout={false} className="mt-1.5 text-[var(--ink-muted)]" />}
             <p className="mt-7 whitespace-pre-line text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">{piece.story}</p>
@@ -127,7 +127,7 @@ export default async function ArtPiecePage({ params }: Params) {
 
         {others.length ? (
           <section aria-labelledby="more-art" className="mt-24 sm:mt-32">
-            <h2 id="more-art" className="text-[clamp(2rem,1.5rem+1.6vw,3rem)] leading-tight">
+            <h2 id="more-art" className="text-title leading-tight">
               Also in the gallery
             </h2>
             <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 lg:grid-cols-4">

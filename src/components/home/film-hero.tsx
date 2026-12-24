@@ -221,7 +221,7 @@ export function FilmHero({
         className={cn(
           "relative flex flex-1",
           layout === "editorial"
-            ? "items-end justify-start px-6 pb-28 pt-[clamp(8rem,20vh,12rem)] sm:px-14 sm:pb-32 lg:px-24 lg:pb-36"
+            ? "mx-auto w-full max-w-[110rem] items-end justify-start px-5 pb-28 pt-[clamp(6.5rem,16vh,12rem)] sm:px-8 sm:pb-28 lg:pb-32"
             : "items-center justify-center px-8 pb-32 pt-[clamp(8rem,17vh,11rem)] sm:px-16 sm:pb-36",
         )}
       >
@@ -229,7 +229,7 @@ export function FilmHero({
       </div>
 
       {/* ------------------------------------- Foot: sound, place, cue */}
-      <div className="absolute inset-x-0 bottom-0 grid grid-cols-[1fr_auto_1fr] items-end gap-4 px-9 pb-10 sm:px-14 sm:pb-12 lg:px-24 lg:pb-16">
+      <div className="absolute inset-x-0 bottom-0 mx-auto grid max-w-[110rem] grid-cols-[1fr_auto_1fr] items-end gap-4 px-5 pb-10 sm:px-8">
         {/* Sound and place on the left: the right-hand corner belongs to the WhatsApp button. */}
         <div className="flex min-w-0 items-center gap-3">
           {live ? (

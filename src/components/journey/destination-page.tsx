@@ -84,10 +84,10 @@ export async function DestinationPage({
         <PageActions onDark={Boolean(place.image)} className="mt-8" />
       </PageHero>
 
-      <section className="pt-20 sm:pt-32">
-        <Container wide className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20">
-          <h2 className="max-w-[16ch] text-[clamp(2.5rem,1.5rem+3.4vw,4.75rem)] leading-[1.02]">{opening.heading}</h2>
-          <div className="max-w-xl space-y-5 text-[1.125rem] leading-relaxed text-[var(--ink-muted)]">
+      <section className="pt-16 sm:pt-20 lg:pt-24">
+        <Container wide className="grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
+          <h2 className="max-w-[16ch] text-title">{opening.heading}</h2>
+          <div className="max-w-xl space-y-5 text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
             {opening.paragraphs.map((text) => (
               <p key={text.slice(0, 32)}>{text}</p>
             ))}
@@ -97,11 +97,11 @@ export async function DestinationPage({
           </div>
         </Container>
         {place.detail ? (
-          <div className="photo-open relative mt-14 aspect-[4/3] overflow-hidden bg-bone-200 sm:mt-20 sm:aspect-[21/9]">
+          <div className="relative mt-12 aspect-[4/3] overflow-hidden bg-bone-200 sm:mt-14 sm:aspect-[21/9]">
             <Image src={place.detail.src} alt={place.detail.alt} fill sizes="100vw" className="object-cover" />
           </div>
         ) : (
-          <ParkMap park={place} className="mt-14 sm:mt-20" />
+          <ParkMap park={place} className="mt-12 sm:mt-14" />
         )}
       </section>
 
@@ -130,7 +130,7 @@ export async function DestinationPage({
       ) : null}
 
       {/* The trips that come here. */}
-      <section id="trips" className="scroll-mt-16 py-20 sm:py-28">
+      <section id="trips" className="scroll-mt-16 py-16 sm:py-20 lg:py-24">
         <Container wide>
           <SectionHead
             title={trips.length ? `Trips to ${short}` : `Plan a trip to ${short}`}
@@ -201,9 +201,9 @@ export async function DestinationPage({
         ]}
       />
 
-      <section className="pt-4 sm:pt-8">
+      <section className="pb-16 pt-4 sm:pb-20 sm:pt-8 lg:pb-24">
         <Container wide>
-          <h2 className="text-[clamp(2.25rem,1.5rem+2.4vw,3.75rem)] leading-[1.02]">Where next</h2>
+          <h2 className="text-title">Where next</h2>
         </Container>
         <FlushTiles
           className="mt-8"
@@ -214,48 +214,38 @@ export async function DestinationPage({
   );
 }
 
-/**
- * What you do here. The first photograph is large and the others sit lower
- * beside it, so the page never reads as a row of equal cards; the things we
- * have no photograph of follow as text.
- */
+/** What you do here: one line of photographs of one shape. The things we have no photograph of follow as text. */
 function ThingsToDo({ items, chapters }: { items: Park["doing"]; chapters: Park["story"] }) {
+  const columns = Math.min(items.length, 3);
   return (
-    <section className="py-20 sm:py-32">
+    <section className="py-16 sm:py-20 lg:py-24">
       {items.length ? (
-        <Container wide className="grid gap-x-6 gap-y-14 md:grid-cols-12 lg:gap-x-10">
-          {items.map((item, i) => (
-            <figure
-              key={item.title}
-              className={cn(
-                i === 0 && (items.length === 1 ? "md:col-span-12" : "md:col-span-7"),
-                i === 1 && "md:col-span-5 md:mt-40",
-                i === 2 && "md:col-span-6 md:col-start-2 md:-mt-24",
-              )}
-            >
-              <div className={cn("photo-open relative overflow-hidden bg-bone-200", items.length === 1 ? "aspect-[4/3] sm:aspect-[21/9]" : i === 1 ? "aspect-[4/5]" : "aspect-[4/3]")}>
+        <Container wide className={cn("grid gap-x-6 gap-y-10", columns === 2 && "md:grid-cols-2", columns === 3 && "md:grid-cols-3")}>
+          {items.map((item) => (
+            <figure key={item.title}>
+              <div className={cn("relative overflow-hidden bg-bone-200", columns === 1 ? "aspect-[4/3] sm:aspect-[21/9]" : columns === 2 ? "aspect-[3/2]" : "aspect-[4/3] md:aspect-[4/5] lg:aspect-square")}>
                 <Image
                   src={item.image}
                   alt={item.alt}
                   fill
-                  sizes={items.length === 1 ? "100vw" : "(min-width: 768px) 55vw, 100vw"}
+                  sizes={columns === 1 ? "100vw" : "(min-width: 768px) 45vw, 100vw"}
                   className="object-cover"
                   style={item.position ? { objectPosition: item.position } : undefined}
                 />
               </div>
-              <figcaption className="mt-5 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:gap-8">
-                <h3 className="text-[1.75rem] leading-[1.08]">{item.title}</h3>
-                <p className="max-w-md leading-relaxed text-[var(--ink-muted)]">{item.line}</p>
+              <figcaption className="mt-4">
+                <h3 className="text-subtitle">{item.title}</h3>
+                <p className="mt-1.5 max-w-md leading-relaxed text-[var(--ink-muted)]">{item.line}</p>
               </figcaption>
             </figure>
           ))}
         </Container>
       ) : null}
       {chapters.length ? (
-        <Container wide className={cn(items.length && "mt-20 sm:mt-28")}>
+        <Container wide className={cn(items.length > 0 && "mt-14 sm:mt-16")}>
           {chapters.map((section) => (
-            <div key={section.heading} className="grid gap-4 border-t border-[var(--line-strong)] py-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20 lg:py-14">
-              <h2 className="max-w-md text-[clamp(1.875rem,1.4rem+1.4vw,2.75rem)] leading-[1.06]">{section.heading}</h2>
+            <div key={section.heading} className="grid gap-4 border-t border-[var(--line-strong)] py-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20 lg:py-10">
+              <h2 className="max-w-md text-subtitle">{section.heading}</h2>
               <div className="max-w-xl space-y-4 text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
                 {section.paragraphs.map((text) => (
                   <p key={text.slice(0, 32)}>{text}</p>

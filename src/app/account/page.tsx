@@ -107,7 +107,7 @@ export default async function AccountOverviewPage({
             <p className="text-bone-50/85">
               {days > 1 ? `Your next trip starts in ${days} days` : days === 1 ? "Your next trip starts tomorrow" : days === 0 ? "Your trip starts today" : "You're on this trip now"}
             </p>
-            <h2 id="next-trip" className="mt-3 text-[clamp(1.875rem,1.4rem+1.6vw,2.75rem)] leading-[1.04] text-bone-50">
+            <h2 id="next-trip" className="mt-3 text-subtitle text-bone-50">
               {subject?.title ?? "Your booking"}
             </h2>
             <p className="tnum mt-4 leading-relaxed">

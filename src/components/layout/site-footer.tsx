@@ -18,7 +18,7 @@ import { stayLink } from "@/lib/stays";
  * Three bands, top to bottom:
  *  1. A welcome in Kinyarwanda and what this page sells (ClosingBand).
  *  2. An Imigongo seam, then the directory: brand and contacts, five link columns.
- *  3. Legal line, payment marks and the flag ribbon closing the page.
+ *  3. Legal line, and payment marks.
  */
 export async function SiteFooter() {
   const [site, listings] = await Promise.all([getSite(), publicListings()]);
@@ -53,21 +53,19 @@ export async function SiteFooter() {
 
       {/* ----------------------------------------------------- Directory */}
       <Container wide className="relative">
-        <div className="grid gap-10 pb-12 pt-16 sm:pt-20 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+        <div className="grid gap-12 pb-10 pt-12 sm:pt-14 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-16">
           <div>
-            <Logo tone="dark" className="h-14 lg:h-16" />
-            <p className="mt-7 max-w-[34ch] font-display text-[1.625rem] leading-[1.2] text-bone-50">{site.description}</p>
-          </div>
-          <div className="lg:justify-self-end">
+            <Logo tone="dark" className="h-12 lg:h-14" />
+            <p className="mt-7 max-w-[46ch] text-base leading-relaxed text-forest-100">{site.description}</p>
             {contacts.length ? (
-              <ul className="space-y-1 text-[0.9375rem]">
+              <ul className="mt-5 text-[0.9375rem]">
                 {contacts.map((c) => (
                   <li key={c.label} className="flex items-center gap-3">
                     <c.icon className="size-4 shrink-0 text-sun-400" aria-hidden />
                     {c.href ? (
-                      <a href={c.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{c.label}</a>
+                      <a href={c.href} className="inline-flex min-h-9 items-center max-sm:min-h-11 underline-offset-4 hover:underline">{c.label}</a>
                     ) : (
-                      <span className="inline-flex min-h-11 items-center">{c.label}</span>
+                      <span className="inline-flex min-h-9 items-center max-sm:min-h-11">{c.label}</span>
                     )}
                   </li>
                 ))}
@@ -78,7 +76,7 @@ export async function SiteFooter() {
               <ul className="mt-3 flex flex-wrap gap-x-6" aria-label="Social media">
                 {site.socials.map((link) => (
                   <li key={link.key}>
-                    <a href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[0.9375rem] underline underline-offset-4 hover:text-sun-300">
+                    <a href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center max-sm:min-h-11 text-[0.9375rem] underline underline-offset-4 hover:text-sun-300">
                       {link.label}
                     </a>
                   </li>
@@ -86,16 +84,15 @@ export async function SiteFooter() {
               </ul>
             ) : null}
           </div>
-        </div>
 
-        <div className="grid grid-cols-2 gap-x-6 gap-y-12 border-t border-white/15 py-12 sm:grid-cols-3 lg:grid-cols-5 lg:py-14">
+        <div className="grid grid-cols-2 content-start gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
           {Object.entries(footerNav).map(([heading, links]) => (
-            <nav key={heading} aria-label={heading}>
-              <h2 className="text-[1.375rem] leading-tight">{heading}</h2>
-              <ul className="mt-4 space-y-1">
+            <nav key={heading} aria-label={heading} className="max-sm:last:col-span-2">
+              <h2 className="font-sans text-base font-semibold tracking-normal text-white">{heading}</h2>
+              <ul className="mt-3 space-y-1 in-[nav:last-child]:max-sm:grid in-[nav:last-child]:max-sm:grid-cols-2 in-[nav:last-child]:max-sm:gap-x-6">
                 {links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="inline-flex min-h-8 items-center text-[0.9375rem] text-forest-100 underline-offset-4 hover:text-white hover:underline max-sm:min-h-10">
+                    <Link href={link.href} className="inline-flex min-h-8 items-center text-[0.9375rem] text-forest-100 underline-offset-4 hover:text-white hover:underline max-sm:min-h-9">
                       {link.label}
                     </Link>
                   </li>
@@ -104,12 +101,13 @@ export async function SiteFooter() {
             </nav>
           ))}
         </div>
+        </div>
 
         {/* The methods the checkout really runs (src/lib/urubuto-pay.ts). */}
-        <div className="border-t border-white/10 py-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/10 py-5">
           <h2 className="font-sans text-sm font-medium tracking-normal text-white">We accept</h2>
-          <AcceptedPayments className="mt-3" />
-          <p className="mt-3 text-sm text-forest-300">Payments by UrubutoPay, Bank of Kigali Group</p>
+          <AcceptedPayments />
+          <p className="text-sm text-forest-300">Payments by UrubutoPay, Bank of Kigali Group</p>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-white/10 py-7 pb-24 text-xs text-forest-300 sm:flex-row sm:items-center sm:justify-between sm:pb-8">
@@ -128,7 +126,6 @@ export async function SiteFooter() {
           <CurrencyPicker credit={RATES_CREDIT} className="text-forest-200" />
         </div>
       </Container>
-      <div aria-hidden className="flag-ribbon" />
     </footer>
   );
 }

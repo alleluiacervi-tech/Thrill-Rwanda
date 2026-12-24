@@ -142,7 +142,7 @@ export default async function HotelsPage({
           <PageActions onDark second={false} className="mt-8" />
         </PageHero>
 
-        <section className="pt-20 sm:pt-28">
+        <section className="py-16 sm:py-20 lg:py-24">
           <Container wide>
             <SectionHead title="Where do you want to wake up?" lede="Choose a place and tell us your dates." />
           </Container>

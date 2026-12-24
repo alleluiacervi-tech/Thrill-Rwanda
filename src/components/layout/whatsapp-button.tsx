@@ -58,11 +58,10 @@ export function WhatsAppButton() {
     let frame = 0;
     const check = () => {
       frame = 0;
-      if (window.innerWidth >= 640) return setOverForm(false);
       const zoneTop = window.innerHeight - 96;
-      const hit = Array.from(document.querySelectorAll("main form")).some((form) => {
+      const hit = Array.from(document.querySelectorAll("main form, footer")).some((form) => {
         const r = form.getBoundingClientRect();
-        return r.bottom > zoneTop && r.top < window.innerHeight && r.width > 0;
+        return r.bottom > zoneTop && r.top < window.innerHeight && r.right > window.innerWidth - 96;
       });
       setOverForm(hit);
     };
@@ -109,11 +108,11 @@ export function WhatsAppButton() {
         onBlur={() => setExpanded(false)}
         // Above the footer and clear of the iOS home bar; z-40 stays under the header's menus.
         className={cn(
-          "fixed bottom-5 right-4 z-40 inline-flex h-14 items-center rounded-full bg-[#25D366] px-3 text-white shadow-[0_6px_20px_rgb(0,0,0,0.22)] transition-colors duration-300 ease-out-expo hover:bg-[#1fb855] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:bottom-6 sm:right-6",
-          (FORM_PAGES.test(pathname) || typingOn === pathname || overForm) && "max-sm:hidden",
+          "fixed bottom-5 right-4 z-40 inline-flex h-12 items-center rounded-full bg-[#25D366] px-2.5 text-white shadow-[0_6px_20px_rgb(0,0,0,0.22)] transition-colors duration-300 ease-out-expo hover:bg-[#1fb855] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:bottom-6 sm:right-6",
+          overForm ? "hidden" : (FORM_PAGES.test(pathname) || typingOn === pathname) && "max-sm:hidden",
         )}
       >
-        <WhatsAppIcon className="size-8 shrink-0 fill-current" />
+        <WhatsAppIcon className="size-7 shrink-0 fill-current" />
         {/* Width, not display: an animated max-width slides the label out instead of popping it in. */}
         <span
           className={`overflow-hidden whitespace-nowrap text-[0.9375rem] font-semibold transition-all duration-300 ease-out-expo ${

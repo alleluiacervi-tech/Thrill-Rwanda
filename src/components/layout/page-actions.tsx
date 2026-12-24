@@ -45,8 +45,8 @@ export function ClosingBand() {
     const plan = offer.service === "TRIP" ? { href: "/enquire", label: "Plan your journey", service: "TRIP" } : offer;
     return (
       <div className="bg-forest-800">
-        <Container wide className="grid gap-10 py-24 sm:py-32 lg:grid-cols-[1.6fr_1fr] lg:items-end">
-          <p className="max-w-[14ch] font-display text-[clamp(3rem,1.6rem+5.4vw,6.5rem)] leading-[0.98] text-bone-50">Your Rwanda journey starts here.</p>
+        <Container wide className="grid gap-8 py-16 sm:py-20 lg:py-24 lg:grid-cols-[1.6fr_1fr] lg:items-end">
+          <p className="max-w-[14ch] font-display text-display text-bone-50">Your Rwanda journey starts here.</p>
           <div className="lg:justify-self-end">
             <p className="max-w-sm text-[1.0625rem] leading-relaxed text-forest-100">Tell us your dates and who is coming. We answer with a plan and a price in writing.</p>
             <div className="mt-8 flex flex-wrap gap-3">

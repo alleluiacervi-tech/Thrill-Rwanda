@@ -73,7 +73,7 @@ export function SectionHead({
     >
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h2 className={cn("text-[clamp(2.375rem,1.5rem+2.9vw,4rem)] leading-[1]", eyebrow && "mt-3")}>{title}</h2>
+        <h2 className={cn("text-title", eyebrow && "mt-3")}>{title}</h2>
         {lede ? (
           <p className={cn("mt-5 max-w-xl text-base leading-relaxed text-[var(--ink-muted)] sm:text-[1.0625rem]", align === "center" && "mx-auto")}>
             {lede}

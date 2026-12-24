@@ -125,7 +125,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
   return (
     <PageShell overHero>
       {/* ------------------------------------------------------------ hero */}
-      <section className="on-dark relative -mt-[4.5rem] bg-[#102820] pb-16 pt-[7.5rem] sm:pb-20 lg:-mt-24 lg:pb-20 lg:pt-44">
+      <section className="on-dark relative -mt-[4.5rem] bg-[#102820] pb-12 pt-[6.5rem] sm:pb-14 lg:-mt-24 lg:pt-32">
         {/* On narrow screens the photograph stays in the top band, so it is not blown up behind the whole form. */}
         <div aria-hidden className="absolute inset-x-0 top-0 h-[34rem] overflow-hidden sm:h-[42rem] lg:inset-0 lg:h-auto">
           <FlightHeroBackdrop />
@@ -141,34 +141,34 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
         </div>
 
         <Container wide className="relative">
-          <Breadcrumbs items={[{ label: "Flights" }]} className="on-media mb-7 text-white/90" />
+          <Breadcrumbs items={[{ label: "Flights" }]} className="on-media mb-5 text-white/90" />
           {online ? (
             <>
-              <h1 className="on-media max-w-[18ch] text-display text-white">
+              <h1 className="on-media max-w-[26ch] text-title lg:text-[3.25rem] text-white">
                 Flights from Kigali, with a desk behind you
               </h1>
-              <p className="on-media mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
+              <p className="on-media mt-3 max-w-2xl text-base leading-relaxed text-white/90">
                 Search live fares, pay in francs and get your e-ticket by email. Our Kigali desk stays with your booking until you land.
               </p>
             </>
           ) : (
             <>
-              <h1 className="on-media max-w-[18ch] text-display text-white">
+              <h1 className="on-media max-w-[26ch] text-title lg:text-[3.25rem] text-white">
                 Flights from Kigali, checked by a person
               </h1>
-              <p className="on-media mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
+              <p className="on-media mt-3 max-w-2xl text-base leading-relaxed text-white/90">
                 Tell us where you are flying. Our desk in Kigali compares airlines for your dates and sends you the fares in writing.
               </p>
             </>
           )}
 
-          <div id={FORM_ID} className="mx-auto mt-8 max-w-[64rem] scroll-mt-24 sm:mt-10">
+          <div id={FORM_ID} className="mt-7 max-w-[76rem] scroll-mt-24">
             <AirportDirectoryProvider>
               <FlightEnquiryForm submissionKey={randomUUID()} today={todayInRwanda()} bookOnline={online} prefill={prefillFrom(query)} />
             </AirportDirectoryProvider>
           </div>
 
-          <ul className="mt-10 grid gap-x-8 gap-y-5 border-t border-white/25 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid gap-x-8 gap-y-5 border-t border-white/25 pt-6 sm:grid-cols-2 lg:grid-cols-4">
             {promises.map(({ title, body }) => (
               <li key={title} className="on-media">
                 <span className="block font-semibold leading-snug text-white">{title}</span>
@@ -180,7 +180,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       </section>
 
       {/* ------------------------------------------------- departures + globe */}
-      <section className="on-dark relative overflow-hidden border-t border-white/[0.08] bg-[#102820] py-20 sm:py-28">
+      <section className="on-dark relative overflow-hidden border-t border-white/[0.08] bg-[#102820] py-16 sm:py-20 lg:py-24">
         <div
           aria-hidden
           className="absolute inset-0"
@@ -205,10 +205,10 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       </section>
 
       {/* Every route has its own page: recent fares, a fare alert and trips to add. */}
-      <section id="routes" className="scroll-mt-24 py-20 sm:py-28">
+      <section id="routes" className="scroll-mt-24 py-16 sm:py-20 lg:py-24">
         <Container wide className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
           <div>
-            <h2 className="text-[clamp(2.375rem,1.5rem+2.9vw,4rem)] leading-[1]">Every route from Kigali</h2>
+            <h2 className="text-title">Every route from Kigali</h2>
             <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
               Each city has its own page, with the fares we found and the airlines that fly there.
             </p>
@@ -230,9 +230,9 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       <FlightOffer formId={FORM_ID} />
 
       {/* ---------------------------------------------------- how it works */}
-      <section className="bg-bone-100 py-20 sm:py-28">
+      <section className="bg-bone-100 py-16 sm:py-20 lg:py-24">
         <Container wide>
-          <h2 className="text-[clamp(2.375rem,1.5rem+2.9vw,4rem)] leading-[1]">From your route to your boarding pass</h2>
+          <h2 className="text-title">From your route to your boarding pass</h2>
           <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
             {(online ? onlineSteps : steps).map((step, i) => (
               <li key={step.title} className="border-t border-[var(--line-strong)] pt-5">

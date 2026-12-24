@@ -66,7 +66,7 @@ export default async function GroupsPage() {
       />
 
       {/* ------------------------------------------------------- Audiences */}
-      <section className="pt-20 sm:pt-28">
+      <section className="py-16 sm:py-20 lg:py-24">
         <Container wide>
           <SectionHead title="Who is travelling?" />
         </Container>

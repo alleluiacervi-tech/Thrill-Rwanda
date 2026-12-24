@@ -21,7 +21,7 @@ import { JsonLd } from "@/components/seo/json-ld";
  * section is, and a row says what it holds.
  */
 
-const heading = "font-display text-[clamp(2.25rem,1.5rem+2.4vw,3.75rem)] font-light leading-[1] tracking-[-0.015em]";
+const heading = "font-display text-title";
 
 /* -------------------------------------------------------------------- Hero */
 
@@ -100,10 +100,10 @@ export function Answers({
   if (image) {
     return (
       <section id={id} className={cn("scroll-mt-16 lg:grid lg:grid-cols-2", ground)}>
-        <div className="photo-open relative aspect-[4/3] overflow-hidden bg-bone-200 lg:aspect-auto lg:min-h-[44rem]">
+        <div className="relative aspect-[4/3] overflow-hidden bg-bone-200 lg:aspect-auto lg:min-h-[36rem]">
           <Image src={image} alt={imageAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" style={imagePosition ? { objectPosition: imagePosition } : undefined} />
         </div>
-        <div className="flex flex-col justify-center px-5 py-14 sm:px-8 lg:px-16 lg:py-24 xl:px-24">
+        <div className="flex flex-col justify-center px-5 py-14 sm:px-8 lg:px-16 lg:py-16 xl:px-24">
           <h2 className={heading}>{title}</h2>
           {lede ? <p className="mt-5 max-w-lg text-[1.0625rem] leading-relaxed opacity-80">{lede}</p> : null}
           <div className="mt-10">
@@ -115,7 +115,7 @@ export function Answers({
     );
   }
   return (
-    <section id={id} className={cn("scroll-mt-16 py-20 sm:py-28", ground)}>
+    <section id={id} className={cn("scroll-mt-16 py-16 sm:py-20 lg:py-24", ground)}>
       <Container wide className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <h2 className={heading}>{title}</h2>
@@ -149,17 +149,17 @@ export function Story({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="pt-20 sm:pt-28">
+    <section className="pt-16 sm:pt-20 lg:pt-24">
       <Container wide className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
-        <h2 className="max-w-[13ch] font-display text-[clamp(2.5rem,1.5rem+3.6vw,5rem)] font-light leading-[0.98] tracking-[-0.015em]">{title}</h2>
-        <div className="max-w-xl space-y-5 text-[1.125rem] leading-relaxed text-[var(--ink-muted)] lg:pt-2">
+        <h2 className="max-w-[13ch] font-display text-title">{title}</h2>
+        <div className="max-w-xl space-y-5 text-[1.0625rem] leading-relaxed text-[var(--ink-muted)] lg:pt-2">
           {body.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
           {children}
         </div>
       </Container>
-      <div className="photo-open relative mt-14 aspect-[4/3] overflow-hidden bg-bone-200 sm:mt-20 sm:aspect-[21/9]">
+      <div className="relative mt-14 aspect-[4/3] overflow-hidden bg-bone-200 sm:mt-20 sm:aspect-[21/9]">
         <Image src={image} alt={imageAlt} fill sizes="100vw" className="object-cover" style={imagePosition ? { objectPosition: imagePosition } : undefined} />
       </div>
     </section>
@@ -192,7 +192,7 @@ export function Half({
 }) {
   return (
     <section id={id} className="scroll-mt-16 lg:grid lg:grid-cols-2">
-      <div className={cn("relative aspect-[4/3] overflow-hidden bg-bone-200 lg:aspect-auto lg:min-h-[38rem]", flip && "lg:order-2")}>
+      <div className={cn("relative aspect-[4/3] overflow-hidden bg-bone-200 lg:aspect-auto lg:min-h-[34rem]", flip && "lg:order-2")}>
         {image ? (
           <Image src={image} alt={imageAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" style={imagePosition ? { objectPosition: imagePosition } : undefined} />
         ) : (
@@ -225,12 +225,12 @@ export function PairWith({
   if (shown.length === 0) return null;
 
   return (
-    <section className="border-t border-[var(--line)] pt-20 sm:pt-28">
+    <section className="border-t border-[var(--line)] py-16 sm:py-20 lg:py-24">
       <Container wide>
         <h2 className={heading}>{title}</h2>
       </Container>
       <FlushTiles
-        className="mt-8 sm:mt-12"
+        className="mt-8 sm:mt-10"
         tiles={shown.map((pair) => ({ title: pair.title, label: pair.cta, href: pair.href, image: pair.image, service: pair.service }))}
       />
     </section>
@@ -285,7 +285,7 @@ export function FaqSection({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="py-20 sm:py-28">
+    <section className="py-16 sm:py-20 lg:py-24">
       <Container wide className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
         <div>
           <h2 className={heading}>{title}</h2>
@@ -320,7 +320,7 @@ export function RequestSection({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-16 bg-bone-100 py-20 sm:py-28">
+    <section id={id} className="scroll-mt-16 bg-bone-100 py-16 sm:py-20 lg:py-24">
       <Container wide className="grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <h2 className={heading}>{title}</h2>

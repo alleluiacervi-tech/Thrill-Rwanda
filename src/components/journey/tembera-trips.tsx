@@ -42,10 +42,10 @@ export function TemberaTrips({ trips, bookable }: { trips: TemberaTrip[]; bookab
 
               <div className="lg:col-span-6">
                 <div className="flex items-end gap-5 border-b border-[#3b1c10] pb-5 text-[#6b2a16]">
-                  <span className="font-display text-[clamp(5rem,3rem+7vw,9rem)] leading-[0.7]">{trip.durationDays}</span>
+                  <span className="font-display text-display">{trip.durationDays}</span>
                   <span className="font-display text-3xl leading-none">days</span>
                 </div>
-                <h3 className="mt-7 text-[clamp(2rem,1.5rem+1.6vw,3rem)] leading-[1.02]">
+                <h3 className="mt-7 text-title">
                   <Link href={`/tours/${trip.slug}`} className="underline-offset-[0.16em] hover:underline">
                     {tripName(trip.name)}
                   </Link>

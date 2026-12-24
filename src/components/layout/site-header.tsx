@@ -165,7 +165,7 @@ export function SiteHeader({ overHero = false, menus: allMenus }: { overHero?: b
       {/* The page steps back while a menu is open. */}
       <div
         aria-hidden
-        className={cn("pointer-events-none fixed inset-0 z-40 hidden bg-forest-950/35 transition-opacity duration-300 xl:block", menu ? "opacity-100" : "opacity-0")}
+        className={cn("pointer-events-none fixed inset-0 z-40 hidden bg-forest-950/35 transition-opacity duration-300 nav:block", menu ? "opacity-100" : "opacity-0")}
       />
 
       <header
@@ -189,7 +189,7 @@ export function SiteHeader({ overHero = false, menus: allMenus }: { overHero?: b
               <Logo tone={clear ? "dark" : "light"} className={cn("transition-[height] duration-500", tall ? "h-9 lg:h-11" : "h-8 lg:h-10")} />
             </Link>
 
-            <nav aria-label="Primary" className="hidden h-full items-stretch xl:flex">
+            <nav aria-label="Primary" className="hidden h-full items-stretch nav:flex">
               {[...nav, ...(site.listings.art ? [artNav] : [])].map((item) => {
                 const active = isActive(pathname, item.href);
                 const key = item.href in menus ? (item.href as MenuKey) : null;
@@ -206,8 +206,8 @@ export function SiteHeader({ overHero = false, menus: allMenus }: { overHero?: b
                       onClick={closeNow}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative inline-flex h-11 items-center whitespace-nowrap px-2.5 text-[0.875rem] font-medium transition-colors duration-300 min-[90rem]:px-3.5",
-                        "after:absolute after:inset-x-2.5 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:scale-x-100 min-[90rem]:after:inset-x-3.5",
+                        "relative inline-flex h-11 items-center whitespace-nowrap px-2 text-[0.9375rem] font-medium min-[80rem]:px-2.5 transition-colors duration-300 min-[90rem]:px-3.5",
+                        "after:absolute after:inset-x-2 min-[80rem]:after:inset-x-2.5 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:scale-x-100 min-[90rem]:after:inset-x-3.5",
                         clear ? "text-white/90 hover:text-white" : "text-bone-800 hover:text-forest-900",
                         (active || isOpen) && "after:scale-x-100",
                         key && "pr-1 after:right-1 min-[90rem]:pr-1 min-[90rem]:after:right-1",
@@ -237,7 +237,7 @@ export function SiteHeader({ overHero = false, menus: allMenus }: { overHero?: b
             </nav>
 
             <div className="flex items-center gap-1 sm:gap-2">
-              <HeaderCurrency className={cn("hidden md:inline-flex xl:px-2", clear ? "text-white/90" : "text-bone-800")} />
+              <HeaderCurrency className={cn("hidden md:inline-flex nav:px-2", clear ? "text-white/90" : "text-bone-800")} />
               {/* `isPending` keeps the link from flickering between the signed-out and signed-in label on first paint. */}
               <Link
                 href={accountHref}
@@ -248,13 +248,13 @@ export function SiteHeader({ overHero = false, menus: allMenus }: { overHero?: b
                 )}
               >
                 <UserRound aria-hidden className="size-[1.125rem]" />
-                <span className="xl:sr-only min-[90rem]:not-sr-only">{session ? (firstName ?? "Account") : "Sign in"}</span>
+                <span className="nav:sr-only min-[90rem]:not-sr-only">{session ? (firstName ?? "Account") : "Sign in"}</span>
               </Link>
               <Button href={lead.href} variant="accent" size="sm" data-service={lead.service ?? "OTHER"} data-placement="HEADER" className="font-semibold max-sm:px-3.5">
                 {lead.short ? (
                   <>
-                    <span className="sm:hidden xl:inline min-[90rem]:hidden">{lead.short}</span>
-                    <span className="hidden sm:inline xl:hidden min-[90rem]:inline">{lead.label}</span>
+                    <span className="sm:hidden nav:inline min-[90rem]:hidden">{lead.short}</span>
+                    <span className="hidden sm:inline nav:hidden min-[90rem]:inline">{lead.label}</span>
                   </>
                 ) : (
                   lead.label
@@ -276,7 +276,7 @@ export function SiteHeader({ overHero = false, menus: allMenus }: { overHero?: b
                 aria-label="Open menu"
                 aria-expanded={open}
                 aria-controls="site-menu"
-                className={cn("-mr-2 grid size-11 place-items-center xl:hidden", clear ? "text-bone-50" : "text-forest-900")}
+                className={cn("-mr-2 grid size-11 place-items-center nav:hidden", clear ? "text-bone-50" : "text-forest-900")}
               >
                 <MenuIcon className="size-5" aria-hidden />
               </button>
@@ -331,7 +331,7 @@ function WideMenu({ id, menu, open, onNavigate, onEnter }: { id: string; menu: M
       inert={!open}
       onPointerEnter={onEnter}
       className={cn(
-        "absolute inset-x-0 top-full hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] transition-[opacity,visibility] duration-300 xl:block",
+        "absolute inset-x-0 top-full hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] transition-[opacity,visibility] duration-300 nav:block",
         open ? "visible opacity-100" : "invisible opacity-0",
       )}
     >
@@ -480,7 +480,7 @@ function PhoneMenu({
       aria-hidden={!open}
       inert={!open}
       className={cn(
-        "on-dark fixed inset-0 z-[70] flex flex-col overflow-hidden bg-forest-950 text-bone-50 transition-[opacity,visibility] duration-200 ease-out xl:hidden",
+        "on-dark fixed inset-0 z-[70] flex flex-col overflow-hidden bg-forest-950 text-bone-50 transition-[opacity,visibility] duration-200 ease-out nav:hidden",
         open ? "visible opacity-100" : "pointer-events-none invisible opacity-0",
       )}
     >
