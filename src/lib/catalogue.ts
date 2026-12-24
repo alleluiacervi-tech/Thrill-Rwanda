@@ -25,6 +25,11 @@ export type CatalogueTour = {
   suitability: string;
   inclusions: string[];
   exclusions: string[];
+  /** Optional parts of the trip page; null leaves the section off (src/lib/tour-details.ts). */
+  accommodation: string | null;
+  transport: string | null;
+  requirements: string | null;
+  questions: string | null;
   /** National parks the trip visits (src/lib/national-parks.ts ids). */
   parks: string[];
   id: string;
@@ -171,6 +176,7 @@ function mapTour(t: TourRow, tallies: Map<string, Tally>): CatalogueTour {
     enquiryOnly: t.enquiryOnly,
     fixedDepartures: t.fixedDepartures,
     itinerary: t.itinerary, suitability: t.suitability, inclusions: t.inclusions, exclusions: t.exclusions, parks: t.parks,
+    accommodation: t.accommodation, transport: t.transport, requirements: t.requirements, questions: t.questions,
     id: t.id,
     slug: t.slug,
     name: t.name,

@@ -74,7 +74,7 @@ export function FilterBar({
   return (
     <div
       className={cn(
-        "sticky top-[4.5rem] z-30 border-y border-[var(--line)] bg-[color-mix(in_oklab,white_92%,transparent)] backdrop-blur-xl",
+        "sticky top-[4.5rem] z-30 border-y border-[var(--line)] bg-[var(--paper)]",
         className,
       )}
     >

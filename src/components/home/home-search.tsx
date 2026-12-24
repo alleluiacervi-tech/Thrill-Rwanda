@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 export type SearchPlace = { code: string; city: string; country: string };
 
-const PLACES = ["Volcanoes National Park", "Nyungwe National Park", "Akagera National Park", "Lake Kivu", "Kigali"] as const;
+const PLACES = ["Volcanoes National Park", "Nyungwe National Park", "Akagera National Park", "Lake Kivu", "Kigali", "Nyanza"] as const;
 const LENGTHS = [
   { value: "", label: "Any length" },
   { value: "day", label: "A day" },

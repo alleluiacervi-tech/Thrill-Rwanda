@@ -258,6 +258,12 @@ model Tour {
   suitability String @default("")
   inclusions String[] @default([])
   exclusions String[] @default([])
+  /// Optional parts of the trip page (src/lib/tour-details.ts). Blank leaves the section off.
+  accommodation String?
+  transport     String?
+  requirements  String?
+  /// One per line: "Question? Answer."
+  questions     String?
   /// National parks the trip visits (src/lib/national-parks.ts ids): it is listed on those park pages.
   parks String[] @default([])
   offerApproval String? @map("offer_approval")
