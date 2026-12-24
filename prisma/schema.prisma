@@ -1459,6 +1459,17 @@ model InteractionDaily {
   @@map("interaction_daily")
 }
 
+/// The same button presses by kind of page (src/lib/page-groups.ts), never by address or visitor.
+model InteractionPageDaily {
+  day DateTime @db.Date
+  page String
+  service String
+  placement String
+  clicks Int @default(0)
+  @@id([day, page, service, placement])
+  @@map("interaction_page_daily")
+}
+
 /// Access and lifecycle evidence; never stores document bytes, names or reset tokens.
 model OperationsAudit {
   id String @id @default(uuid()) @db.Uuid

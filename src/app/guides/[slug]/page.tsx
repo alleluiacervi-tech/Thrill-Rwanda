@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageActions } from "@/components/layout/page-actions";
 import { GuideSections, GuideText } from "@/components/guides/guide-blocks";
-import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
+import { GuideNext } from "@/components/guides/guide-next";
+import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Container } from "@/components/ui/primitives";
 import { AUDIENCE_LABELS, factDate, factValue, type Fact } from "@/lib/facts";
+import { flightsSoldOnline } from "@/lib/flight-shop";
+import { guideOffer } from "@/lib/guide-offer";
 import { GUIDES, guideBySlug, guidePath, guideSources, plainText, resolveGuide } from "@/lib/guides";
 import { ogImagePath, pageMetadata } from "@/lib/seo";
 import { getSite } from "@/lib/settings";
@@ -44,6 +48,24 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
+/** The photograph each guide opens on, of the place it is about. */
+const photographs: Record<string, string> = {
+  "akagera-national-park-entrance-fees": "/media/photos/film-elephant-akagera.jpg",
+  "best-time-to-visit-rwanda": "/media/photos/film-tea-fields.jpg",
+  "lake-kivu-rwanda": "/media/photos/lake-kivu-dusk.jpg",
+  "is-rwanda-safe-to-visit": "/media/photos/kigali-skyline.jpg",
+  "rwanda-gorilla-permit-price": "/media/photos/film-gorilla-mother.jpg",
+  "rwanda-visa-on-arrival": "/media/photos/rwandair-takeoff.jpg",
+  "what-to-wear-in-rwanda": "/media/photos/volcanoes-trek.jpeg",
+  "things-to-do-in-kigali": "/media/photos/film-kigali-roundabout.jpg",
+  "how-to-book-a-gorilla-permit-in-rwanda": "/media/photos/gorilla-bamboo.jpg",
+  "rwanda-trip-cost": "/media/photos/film-kivu-road.jpg",
+  "arriving-at-kigali-airport": "/media/photos/kigali-city-centre-aerial.png",
+  "nyungwe-canopy-walk-and-chimpanzee-trekking-prices": "/media/photos/nyungwe-canopy-walk.jpeg",
+  "how-many-days-in-rwanda": "/media/photos/nyungwe-road.jpg",
+  "rwanda-or-uganda-for-gorilla-trekking": "/media/photos/virunga-volcano.jpg",
+};
+
 function FactsTable({ facts }: { facts: Fact[] }) {
   return (
     <div className="mt-8 overflow-x-auto">
@@ -51,8 +73,8 @@ function FactsTable({ facts }: { facts: Fact[] }) {
         <thead>
           <tr className="border-b border-[var(--line-strong)]">
             <th scope="col" className="py-2 pr-4 font-semibold">Who</th>
+            <th scope="col" className="py-2 pr-4 font-semibold">Fee</th>
             <th scope="col" className="py-2 pr-4 font-semibold">What</th>
-            <th scope="col" className="py-2 pr-4 text-right font-semibold">Fee</th>
             <th scope="col" className="py-2 font-semibold">Source</th>
           </tr>
         </thead>
@@ -60,12 +82,12 @@ function FactsTable({ facts }: { facts: Fact[] }) {
           {facts.map((f) => (
             <tr key={f.key} className="border-b border-[var(--line)] align-top">
               <th scope="row" className="py-3 pr-4 font-normal">{AUDIENCE_LABELS[f.audience]}</th>
+              <td className="tnum py-3 pr-4 font-semibold">{factValue(f)}</td>
               <td className="py-3 pr-4">
                 {f.label}
                 {f.validTo ? <span className="block text-xs text-[var(--ink-faint)]">Until {factDate(f.validTo)}</span> : null}
                 {f.note ? <span className="block text-xs text-[var(--ink-faint)]">{f.note}</span> : null}
               </td>
-              <td className="tnum py-3 pr-4 text-right font-semibold">{factValue(f)}</td>
               <td className="py-3">
                 <a href={f.sourceUrl} rel="noopener" className="underline underline-offset-4">{f.sourceName}</a>
                 <span className="block text-xs text-[var(--ink-faint)]">Checked {factDate(f.verifiedAt)}</span>
@@ -85,7 +107,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const now = new Date();
   const resolved = resolveGuide(guide, now);
   const { facts } = resolved;
-  const site = await getSite();
+  const [site, flightsOnline] = await Promise.all([getSite(), flightsSoldOnline()]);
+  const offer = guideOffer(guide.slug, site.publications, flightsOnline);
   const pageUrl = new URL(guidePath(guide), siteMeta.url).toString();
   const sources = guideSources(facts);
   const tableFacts = (guide.tableKeys ?? []).flatMap((key) => facts.filter((f) => f.key === key));
@@ -126,22 +149,26 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     : null;
 
   return (
-    <PageShell>
+    <PageShell overHero offer={offer}>
       <JsonLd data={article} />
       {faq ? <JsonLd data={faq} /> : null}
+      <PageHero
+        size="short"
+        title={guide.title}
+        crumbs={[{ label: "Travel guides", href: "/guides" }, { label: guide.title }]}
+        image={photographs[guide.slug] ?? "/media/photos/rwanda-sunrise.jpg"}
+      >
+        <PageActions onDark second={false} className="mt-8" />
+      </PageHero>
       <Container className="max-w-3xl py-12 sm:py-16">
-        <Breadcrumbs items={[{ label: "Guides", href: "/guides" }, { label: guide.title }]} className="mb-6" />
-        <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">{guide.kicker}</p>
-        <h1 className="mt-2 text-display">{guide.title}</h1>
-        <div className="mt-5 text-lg leading-relaxed text-[var(--ink-muted)]">
-          <p><GuideText text={guide.answer} facts={facts} /></p>
-        </div>
+        <p className="text-[1.25rem] leading-relaxed"><GuideText text={guide.answer} facts={facts} /></p>
         {tableFacts.length ? <FactsTable facts={tableFacts} /> : null}
         {resolved.withheld.length ? (
-          <p className="mt-6 rounded-2xl border border-[var(--line)] p-4 text-sm">
+          <p className="mt-6 border-l-2 border-[var(--line-strong)] pl-4 text-sm">
             Some figures are being re-checked against their source and are not shown until they are confirmed.
           </p>
         ) : null}
+        {offer ? <GuideNext slug={guide.slug} /> : null}
         <div className="leading-relaxed">
           <GuideSections sections={guide.sections} facts={facts} />
           {questions.length ? (
@@ -158,7 +185,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </section>
           ) : null}
         </div>
-        <section className="mt-12 rounded-2xl border border-[var(--line)] p-6">
+        <section className="mt-14 bg-bone-100 p-6 sm:p-8">
           <h2 className="text-xl">Plan it with our Kigali desk</h2>
           <ul className="mt-3 space-y-2">
             {guide.bookable.map((link) => (

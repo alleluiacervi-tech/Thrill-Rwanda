@@ -54,7 +54,7 @@ function Field({
         className,
       )}
     >
-      <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.1em] text-bone-600">
+      <span className="flex items-center gap-1.5 text-sm font-semibold text-bone-600">
         <Icon className="size-3.5 text-forest-600" />
         {label}
       </span>

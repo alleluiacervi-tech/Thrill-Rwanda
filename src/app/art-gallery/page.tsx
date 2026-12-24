@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { PageActions } from "@/components/layout/page-actions";
 import { ArtWall } from "@/components/art/art-wall";
 import { ImigongoRelief } from "@/components/brand/imigongo-relief";
 import { CurrencyNote } from "@/components/currency/currency-note";
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
-import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { ART_NAME, ART_PATH, type ArtPieceView } from "@/lib/art";
 import { listArt } from "@/lib/art-store";
@@ -39,9 +39,7 @@ export default async function ArtGalleryPage() {
                 <p className="mt-7 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
                   Imigongo, imitako, baskets and other Rwandan work will hang here soon. Looking for something now? Tell us what you have in mind and we will look for it.
                 </p>
-                <Button href="/enquire?subject=Art%20Gallery%3A%20a%20piece%20I%20am%20looking%20for" variant="accent" size="lg" className="mt-9">
-                  Ask for a piece
-                </Button>
+                <PageActions className="mt-9" />
               </>
             ) : null}
           </div>

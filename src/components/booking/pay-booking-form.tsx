@@ -79,23 +79,22 @@ export function PayBookingForm({
       )}
 
       {!blocked && balanceAfter ? (
-        <p className="mt-3 text-center text-2xs text-[var(--ink-muted)]">
+        <p className="mt-3 text-center text-xs text-[var(--ink-muted)]">
           The remaining {balanceAfter} is paid later from this page.
         </p>
       ) : null}
 
-      <p className="mt-3 flex items-start gap-2 text-2xs leading-relaxed text-[var(--ink-muted)]">
+      <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-[var(--ink-muted)]">
         {blocked ? (
           <span>
-            Quote your reference{" "}
-            <span className="tnum font-semibold">{reference}</span> and we will
-            share approved payment instructions.
+            Give your reference, <span className="tnum font-semibold">{reference}</span>, and we&rsquo;ll send you
+            payment instructions.
           </span>
         ) : (
           <>
             <Lock className="mt-px size-3.5 shrink-0 text-forest-700" />
             <span>
-              Review verified payments and available payment methods in checkout.
+              The next page shows your payments so far and the ways to pay.
             </span>
           </>
         )}

@@ -54,6 +54,8 @@ export function Button(props: ButtonProps | AnchorProps) {
 
   if (typeof rest === "object" && "href" in rest && rest.href) {
     const { href, ...anchorRest } = rest as AnchorProps;
+    // A place on this page: the browser's own link scrolls there every time, also when the address already ends in it.
+    if (href.startsWith("#")) return <a href={href} data-btn={dataBtn} className={classes} {...(anchorRest as React.ComponentPropsWithoutRef<"a">)} />;
     return <Link href={href} data-btn={dataBtn} className={classes} {...anchorRest} />;
   }
   return <button data-btn={dataBtn} className={classes} {...(rest as ButtonProps)} />;

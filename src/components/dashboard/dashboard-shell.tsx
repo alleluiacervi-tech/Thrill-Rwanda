@@ -9,6 +9,7 @@ import type { NavGroup, NavItem } from "@/components/dashboard/nav-types";
 import { WorkspaceSwitch, type Workspace } from "@/components/dashboard/workspace-switch";
 import { Badge, Container } from "@/components/ui/primitives";
 import { FlashNotice } from "@/components/dashboard/flash";
+import { cn } from "@/lib/utils";
 
 export type { NavItem, NavGroup };
 
@@ -21,6 +22,7 @@ function TopBar({
   userName,
   notifications,
   workspaces,
+  traveller = false,
   children,
 }: {
   role: string;
@@ -28,6 +30,7 @@ function TopBar({
   userName: string;
   notifications?: Notifications;
   workspaces?: Workspace[];
+  traveller?: boolean;
   children?: React.ReactNode;
 }) {
   return (
@@ -40,7 +43,8 @@ function TopBar({
         <div className="flex items-center gap-3">
           {workspaces ? <WorkspaceSwitch workspaces={workspaces} className="hidden sm:flex" /> : null}
           {notifications ? <NotificationBell href={notifications.href} unread={notifications.unread} /> : null}
-          <Badge tone={role === "ADMIN" ? "sun" : "forest"}>{roleLabel}</Badge>
+          {/* A traveller knows they are the customer; the badge tells staff which hat they are wearing. */}
+          {traveller && role === "CUSTOMER" ? null : <Badge tone={role === "ADMIN" ? "sun" : "forest"}>{roleLabel}</Badge>}
           <span className="hidden text-sm text-[var(--ink-muted)] sm:block">
             {userName}
           </span>
@@ -61,6 +65,7 @@ export function DashboardShell({
   userName,
   notifications,
   workspaces,
+  traveller = false,
   children,
 }: {
   nav?: NavItem[];
@@ -71,6 +76,8 @@ export function DashboardShell({
   notifications?: Notifications;
   /** The other dashboards this person may open. Fewer than two renders nothing. */
   workspaces?: Workspace[];
+  /** My account: the public site's white page instead of the grey working surface. */
+  traveller?: boolean;
   children: React.ReactNode;
 }) {
   const roleLabel =
@@ -91,16 +98,17 @@ export function DashboardShell({
   }
 
   return (
-    <div className="dash-surface flex min-h-svh flex-col bg-[var(--paper)]">
+    <div data-traveller={traveller || undefined} className={cn("flex min-h-svh flex-col bg-[var(--paper)]", !traveller && "dash-surface")}>
       <TopBar
         role={role}
         roleLabel={roleLabel}
         userName={userName}
         notifications={notifications}
         workspaces={workspaces}
+        traveller={traveller}
       >
         <Container wide>
-          <DashboardTabs nav={nav ?? []} label={`${roleLabel} sections`} />
+          <DashboardTabs nav={nav ?? []} label={traveller ? "My account" : `${roleLabel} sections`} />
           {workspaces ? (
             <WorkspaceSwitch workspaces={workspaces} className="mb-3 w-fit sm:hidden" />
           ) : null}
@@ -108,7 +116,7 @@ export function DashboardShell({
       </TopBar>
 
       <main id="main" className="flex-1">
-        <Container wide className="py-10">
+        <Container wide className={traveller ? "pb-24 pt-10 lg:pt-14" : "py-10"}>
           {children}
         </Container>
       </main>
@@ -174,8 +182,7 @@ export function EmptyPanel({
       data-empty-panel
       className="rounded-[var(--radius-card)] border border-dashed border-[var(--line-strong)] px-8 py-16 text-center"
     >
-      <p className="font-display text-5xl text-clay-300">—</p>
-      <h2 className="mt-5 text-xl">{title}</h2>
+      <h2 className="text-xl">{title}</h2>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[var(--ink-muted)]">
         {body}
       </p>

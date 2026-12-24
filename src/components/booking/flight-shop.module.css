@@ -183,7 +183,7 @@
 .sortTab[aria-checked="true"] { background: var(--color-forest-950); color: #fff; }
 .sortTab[aria-checked="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--color-sun-500); }
 .sortTab:focus-visible { outline: 2px solid var(--color-sun-500); outline-offset: -2px; }
-.sortLabel { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-forest-700); }
+.sortLabel { font-size: 0.8rem; font-weight: 800;  color: var(--color-forest-700); }
 .sortTab[aria-checked="true"] .sortLabel { color: var(--color-sun-400); }
 .sortPrice { font-family: var(--font-display); font-size: 1.35rem; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .sortMeta { font-size: 0.8rem; color: var(--color-bone-600); }
@@ -222,7 +222,7 @@
 
 .fareHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .badge {
-  padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800; 
   background: var(--color-sun-100); color: var(--color-sun-900); box-shadow: inset 0 0 0 1px var(--color-sun-300);
 }
 .more {
@@ -262,7 +262,7 @@ a.stripDay:focus-visible { outline: 2px solid var(--color-sun-500); outline-offs
 .stripDate { white-space: nowrap; font-size: 0.78rem; font-weight: 700; color: var(--color-bone-700); }
 .stripPrice { white-space: nowrap; font-size: 0.92rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--color-forest-950); }
 .stripDay[data-lowest] .stripPrice { color: var(--color-forest-700); }
-.stripTag { justify-self: center; padding: 0.05rem 0.45rem; border-radius: 999px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; background: var(--color-forest-700); color: #fff; }
+.stripTag { justify-self: center; padding: 0.05rem 0.45rem; border-radius: 999px; font-size: 0.66rem; font-weight: 800;  background: var(--color-forest-700); color: #fff; }
 .stripLoading { min-height: 4.6rem; border-left: 1px solid var(--color-bone-200); background: linear-gradient(90deg, var(--color-bone-100), var(--color-bone-50), var(--color-bone-100)); background-size: 200% 100%; animation: strip-shine 1.2s linear infinite; }
 @keyframes strip-shine { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .stripLoading { animation: none; } }
@@ -338,7 +338,7 @@ a.stripDay:focus-visible { outline: 2px solid var(--color-sun-500); outline-offs
   display: grid; justify-items: center; gap: 0.9rem; margin: 1rem auto 2rem; padding: 2.25rem 1.5rem 2rem; max-width: 40rem;
   border-radius: 1.25rem; background: var(--color-forest-950); color: #fff; text-align: center;
 }
-.waitingEyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-sun-300, #ffd970); }
+.waitingEyebrow { font-size: 0.75rem; font-weight: 800;  color: var(--color-sun-300, #ffd970); }
 .waitingRoute { display: grid; grid-template-columns: auto minmax(6rem, 16rem) auto; align-items: center; gap: 1rem; }
 .waitingRoute b { font-family: var(--font-display); font-size: clamp(2.2rem, 7vw, 3.4rem); line-height: 1; letter-spacing: 0.02em; }
 .waitingTrack { position: relative; height: 1.5rem; border-top: 2px dashed rgb(255 255 255 / 0.35); margin-top: 0.75rem; }

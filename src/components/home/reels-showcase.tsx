@@ -289,7 +289,7 @@ function ReelCard({
 
         {/* Bottom: place and title. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4 sm:p-5">
-          <p className="on-media flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-sun-300">
+          <p className="on-media flex items-center gap-1.5 text-sm font-semibold text-sun-300">
             <MapPin className="size-3 shrink-0" aria-hidden />
             {reel.place}
           </p>
@@ -515,7 +515,7 @@ function ReelViewer({
 
         {/* Bottom: what you are watching, and where it leads. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
-          <p key={reel.src} className="anim-fade flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-sun-300">
+          <p key={reel.src} className="anim-fade flex items-center gap-1.5 text-sm font-semibold text-sun-300">
             <MapPin className="size-3 shrink-0" aria-hidden />
             {reel.place}
           </p>

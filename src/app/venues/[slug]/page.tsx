@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { Building2, ExternalLink, MapPin } from "lucide-react";
+import { ExternalLink, MapPin } from "lucide-react";
+import { PageActions } from "@/components/layout/page-actions";
 import { PageShell, Breadcrumbs } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ServiceEnquiryForm } from "@/components/booking/service-enquiry-form";
@@ -86,7 +87,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 function CapacityTable({ rooms, caption }: { rooms: MeetingSpace[]; caption: string }) {
   const shown = layoutsWithFigures(rooms);
   return (
-    <div className="mt-6 overflow-x-auto">
+    <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Capacities by layout">
       <table className="w-full min-w-[36rem] text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -158,6 +159,7 @@ export default async function VenuePage({
             {comparison.lede} {rows.length} spaces at {comparisonVenueCount(rows)} venues qualify; the largest is{" "}
             {rows[0]!.space.name} at {rows[0]!.venue.name}, for up to {number.format(roomMaximum(rows[0]!.space))} people.
           </p>
+          <PageActions second={false} className="mt-7" />
           <h2 className="mt-10 text-xl">The spaces, largest first</h2>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[34rem] text-left text-sm">
@@ -188,8 +190,8 @@ export default async function VenuePage({
             </table>
           </div>
           <p className="mt-8 text-sm text-[var(--ink-faint)]">
-            Figures are each operator&apos;s published maximum for the space, in any layout. Thrill checks dates and the layout you need before a proposal.{" "}
-            <Link href={VENUES_PATH} className="underline underline-offset-4">All Kigali venues</Link> ·{" "}
+            Figures are each operator&apos;s published maximum for the space, in any layout. We check your dates and layout with the venue before we send a proposal.{" "}
+            <Link href={VENUES_PATH} className="underline underline-offset-4">All Kigali venues</Link>,{" "}
             <Link href="/events-business#request" className="underline underline-offset-4">Ask for a proposal</Link>
           </p>
         </Container>
@@ -235,15 +237,16 @@ export default async function VenuePage({
         <Breadcrumbs items={[{ label: "Venues", href: VENUES_PATH }, { label: venue.name }]} className="mb-6" />
         <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
           <div>
-            <p className="flex items-center gap-2 text-sm text-[var(--ink-faint)]">
-              <Building2 className="size-4" aria-hidden /> {venue.kind} · Kigali
+            <p className="text-[var(--ink-muted)]">
+              {venue.kind} in Kigali
             </p>
-            <h1 className="mt-2 text-display">{venue.name}</h1>
+            <h1 className="mt-3 text-display">{venue.name}</h1>
             <p className="mt-4 max-w-2xl text-lg text-[var(--ink-muted)]">
               {source && largest
                 ? `${venue.name} has ${rooms.length} event ${rooms.length === 1 ? "space" : "spaces"} in our directory; ${figures.length} publish a capacity, and the largest, ${largest.name}, takes up to ${number.format(roomMaximum(largest))} people. ${venue.description}`
                 : venue.description}
             </p>
+            <PageActions second={false} className="mt-7" />
             <dl className="mt-6 space-y-2 text-sm">
               {venue.address ? (
                 <div className="flex gap-2">
@@ -261,14 +264,14 @@ export default async function VenuePage({
                   <ExternalLink className="mt-0.5 size-4 shrink-0" aria-hidden />
                   <dd>
                     <a href={source} rel="noopener" className="underline underline-offset-4">Operator&apos;s meetings page</a>
-                    {venue.capacitiesCheckedAt ? <> · capacities checked {factDate(venue.capacitiesCheckedAt)}</> : null}
+                    {venue.capacitiesCheckedAt ? <>, capacities checked {factDate(venue.capacitiesCheckedAt)}</> : null}
                   </dd>
                 </div>
               ) : null}
             </dl>
           </div>
           {photoOk ? (
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)]">
+            <div className="relative aspect-[4/3] overflow-hidden">
               <Image src={venue.image!} alt={venue.imageAlt ?? venue.name} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
             </div>
           ) : null}
@@ -287,7 +290,7 @@ export default async function VenuePage({
           <Link href={VENUES_PATH} className="underline underline-offset-4">All Kigali venues</Link>
           {venueComparisons.map((c) => (
             <span key={c.slug}>
-              {" · "}
+              {", "}
               <Link href={venuePath(c.slug)} className="underline underline-offset-4">{c.title}</Link>
             </span>
           ))}
@@ -296,7 +299,7 @@ export default async function VenuePage({
 
       <Container wide id="request" className="grid scroll-mt-28 gap-10 border-t border-[var(--line)] py-16 lg:grid-cols-2">
         <div>
-          <SectionHead title={<>Check a date at <em>{venue.name}</em></>} />
+          <SectionHead title={`Check a date at ${venue.name}`} />
           <p className="mt-4">
             Send your dates, headcount and layout. We check the venue and supplier options, then send a written proposal with the scope, costs and terms.
           </p>

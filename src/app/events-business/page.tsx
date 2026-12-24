@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BriefcaseBusiness, Mountain, Users } from "lucide-react";
+import { PageActions } from "@/components/layout/page-actions";
 import { MeetingDirectory } from "@/components/booking/meeting-directory";
 import { ServiceEnquiryForm } from "@/components/booking/service-enquiry-form";
+import { Answers } from "@/components/journey/sections";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
-import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
 import { layouts } from "@/lib/meeting-directory";
 import { publicBusinessVenueCatalogue } from "@/lib/business-venue-catalogue";
@@ -36,24 +36,6 @@ export async function generateMetadata({
   });
 }
 
-const services = [
-  {
-    title: "Retreats & offsites",
-    description: "Bring your team together with meeting space, overnight stays, meals and time to explore Rwanda.",
-    icon: Mountain,
-  },
-  {
-    title: "Meetings & conferences",
-    description: "Source a venue for your agenda, with breakout space, catering and accommodation where needed.",
-    icon: Users,
-  },
-  {
-    title: "Delegation travel",
-    description: "Coordinate flight requests, room blocks, airport arrivals and scheduled transfers around your programme.",
-    icon: BriefcaseBusiness,
-  },
-];
-
 export default async function EventsBusinessPage({
   searchParams,
 }: {
@@ -73,42 +55,42 @@ export default async function EventsBusinessPage({
     : selectedVenue.name);
 
   return (
-    <PageShell>
+    <PageShell overHero>
       <PageHero
-        title="Thrill Events & Business"
-        lede="From Kigali conferences to lakeside retreats, one local team coordinates your venue, stays, transport and experiences."
-        image="/media/photos/kigali-convention-centre-day.jpg"
-        imagePosition="65% 35%"
-        crumbs={[{ label: "Thrill Events & Business" }]}
-      />
-      <Container wide className="py-12 sm:py-16">
-        <div className="flex flex-wrap gap-3">
-          <Button href="/venues">Compare Kigali venues</Button>
-          <Button href="#request" variant="outline">Request an event proposal</Button>
-        </div>
-        <ul className="mt-8 grid gap-5 md:grid-cols-3">
-          {services.map(({ title, description, icon: Icon }) => (
-            <li key={title} className="rounded-2xl border border-[var(--line)] p-6">
-              <Icon aria-hidden className="mb-4 size-6 text-forest-700" />
-              <h2 className="text-2xl">{title}</h2>
-              <p className="mt-3">{description}</p>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-8 flex flex-wrap gap-x-7 gap-y-3">
-          <Link href="/weddings" className="underline underline-offset-4">Planning a wedding?</Link>
-          {publications.GROUP !== "HIDDEN" && (
-            <Link href="/corporate" className="underline underline-offset-4">Arrange recurring business travel</Link>
-          )}
-        </div>
-      </Container>
+        title="Conferences and events in Kigali"
+        lede="The venue, the rooms, the transfers and the evening out, planned by one team in Kigali."
+        image="/media/photos/kigali-convention-centre-night.jpeg"
+        crumbs={[{ label: "Events and business" }]}
+      >
+        <PageActions onDark className="mt-8" />
+      </PageHero>
+      <Answers
+        title="What we arrange"
+        image="/media/photos/kigali-serena-auditorium.jpg"
+        imageAlt="The auditorium at the Kigali Serena Hotel"
+        items={[
+          { title: "Conferences and meetings", body: "A venue that fits your programme, with breakout rooms, catering and beds for people who travel in." },
+          { title: "Retreats", body: "Meeting space, meals and nights away, with time to see some of Rwanda." },
+          { title: "Delegations", body: "Flights, rooms held together, airport arrivals and cars timed to your schedule." },
+        ]}
+      >
+        <p className="mt-8 leading-relaxed text-[var(--ink-muted)]">
+          Something else? <Link href="/weddings" className="underline underline-offset-4">Plan a wedding</Link>
+          {publications.GROUP !== "HIDDEN" ? (
+            <>
+              {" "}or <Link href="/corporate" className="underline underline-offset-4">arrange company travel</Link>
+            </>
+          ) : null}
+          .
+        </p>
+      </Answers>
       <MeetingDirectory search={search} catalogue={catalogue} />
       <Container wide id="request" className="grid scroll-mt-28 gap-10 pb-16 lg:grid-cols-2">
         <div>
           <SectionHead title="Tell us what you’re planning" />
           <p className="mt-4">
-            Share your dates, headcount and requirements. We check supplier options
-            before sending a written proposal with the scope, costs and terms.
+            Your dates, how many people and what the day needs. We check with the venues and suppliers, then send a written
+            proposal with what is included and what it costs.
           </p>
           {preference && (
             <div className="mt-5">

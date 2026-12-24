@@ -7,38 +7,33 @@ export const venueKinds: {
   style: VenueStyle;
   name: string;
   body: string;
-  suits: string;
   image: string;
   imagePosition?: string;
 }[] = [
   {
     style: "Garden or lakeshore",
-    name: "Gardens & lakeshores",
+    name: "Gardens and lakeshores",
     body: "Open-air ceremonies with water or hills behind you.",
-    suits: "Ceremonies and sunset receptions",
     image: "/media/photos/lake-kivu-islands.jpeg",
     imagePosition: "center 55%",
   },
   {
     style: "Hall or ballroom",
-    name: "Halls & ballrooms",
+    name: "Halls and ballrooms",
     body: "Covered, catered spaces built for a full guest list.",
-    suits: "Large receptions, any season",
     image: "/media/photos/kigali-marriott-ballroom.jpg",
     imagePosition: "75% center",
   },
   {
     style: "Lodge or hilltop",
-    name: "Lodges & hilltops",
+    name: "Lodges and hilltops",
     body: "A whole lodge to yourselves, with rooms for the people closest to you.",
-    suits: "Intimate weddings and weekends",
     image: "/media/photos/virunga-volcano.jpg",
   },
   {
     style: "City venue in Kigali",
     name: "City venues in Kigali",
     body: "Hotels and event spaces close to the airport and your guests.",
-    suits: "Guests flying in",
     image: "/media/photos/kigali-convention-centre-day.jpg",
   },
 ];

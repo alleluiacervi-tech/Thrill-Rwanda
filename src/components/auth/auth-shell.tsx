@@ -59,11 +59,10 @@ export async function AuthShell({
         </div>
 
         <p className="shrink-0 text-2xs text-[var(--ink-faint)]">
-          © {new Date().getFullYear()} {site.legalName} ·{" "}
+          © {new Date().getFullYear()} {site.legalName}{" "}
           <Link href="/legal/privacy" className="link-draw">
             Privacy
           </Link>{" "}
-          ·{" "}
           <Link href="/legal/terms" className="link-draw">
             Terms
           </Link>
@@ -94,8 +93,7 @@ export async function AuthShell({
         <Container className="relative flex h-full flex-col justify-end pb-16">
           {/* What the service actually does. No invented testimonial, trip counts or unverified claims (brief §2). */}
           <p className="max-w-md font-display text-4xl leading-[1.1] text-white">
-            Flights, tours, weddings and group travel, <em className="text-sun-100">planned with one team</em> in
-            Kigali.
+            Your trips, tickets and quotes, in one place.
           </p>
 
           <ul className="mt-12 grid gap-6 border-t border-white/20 pt-8 sm:grid-cols-3">

@@ -245,7 +245,7 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
 
   function validate() {
     for (const [i, leg] of legs.entries()) {
-      const name = multi ? `Flight ${i + 1} · ` : "";
+      const name = multi ? `Flight ${i + 1}: ` : "";
       if (!leg.departureDate) {
         setPanel(i === 0 ? "dep" : `leg-${additional[i - 1].id}`);
         return `${name}Choose a departure date.`;
@@ -290,8 +290,8 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
           ) : null}
         </div>
         <p className={s.issuedMeta}>
-          {tripLabel} · {travellers} · {cabin}{nonstop && " · Nonstop only"}{flexible && " · Flexible dates"}
-          {preferredAirline ? ` · Prefers ${airlines[preferredAirline]}` : ""}
+          {tripLabel}, {travellers}, {cabin}{nonstop && ", nonstop only"}{flexible && ", flexible dates"}
+          {preferredAirline ? `, prefers ${airlines[preferredAirline]}` : ""}
         </p>
       </div>
       <div className={s.issuedStub}>
@@ -486,14 +486,14 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
           {legs.map((leg, i) => (
             <div key={i} className={s.passLeg}>
               <Endpoint value={leg.origin} />
-              <Path label={`${multi ? `Flight ${i + 1} · ` : ""}${itineraryDate(leg.departureDate)}`} />
+              <Path label={`${multi ? `Flight ${i + 1}: ` : ""}${itineraryDate(leg.departureDate)}`} />
               <Endpoint value={leg.destination} end />
             </div>
           ))}
           {tripType === "RETURN" ? (
             <div className={s.passLeg}>
               <Endpoint value={route.destination} />
-              <Path label={`Return · ${itineraryDate(route.returnDate)}`} />
+              <Path label={`Return, ${itineraryDate(route.returnDate)}`} />
               <Endpoint value={route.origin} end />
             </div>
           ) : null}

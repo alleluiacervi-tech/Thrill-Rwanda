@@ -2,22 +2,22 @@ import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, CalendarCheck, MapPin, ReceiptText, ShieldCheck, Users, UsersRound } from "lucide-react";
-import { Breadcrumbs, HillsEdge, PageShell } from "@/components/layout/page-shell";
+import { ArrowRight, MapPin, Users } from "lucide-react";
+import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
 import { VenueKinds, WeddingDateChecker } from "@/components/booking/wedding-date-checker";
 import { WeddingRequestForm } from "@/components/booking/wedding-request-form";
 import {
-  Arranges,
+  Answers,
   FaqSection,
   PairWith,
   RequestSection,
-  Story,
+  Half,
 } from "@/components/journey/sections";
 import { Button } from "@/components/ui/button";
 import { Media } from "@/components/ui/media";
-import { Badge, Container, Eyebrow } from "@/components/ui/primitives";
+import { Badge, Container } from "@/components/ui/primitives";
 import { todayInRwanda } from "@/lib/flight-enquiry-schema";
-import { journeyImages, type Faq, type Point } from "@/lib/journeys";
+import { journeyImages, type Faq } from "@/lib/journeys";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
 import { capacityLabel, venueContext } from "@/lib/venue-rules";
@@ -34,29 +34,13 @@ export const metadata: Metadata = withSharing({
   alternates: { canonical: "/weddings" },
 }, "film");
 
-/** Under the date checker: what a request sets in motion. */
-const assurances = [
-  { icon: CalendarCheck, title: "Your date, checked", body: "With venues that are free that day" },
-  { icon: UsersRound, title: "Every guest looked after", body: "Transport and rooms around the day" },
-  { icon: ReceiptText, title: "One written quote", body: "Costs, inclusions and venue terms" },
-  { icon: ShieldCheck, title: "Nothing reserved or charged", body: "Until you accept" },
-];
-
-const arranges: Point[] = [
-  { icon: "calendar", title: "The venue, for your date", body: "We check the date with the venue and confirm the reservation and its terms in writing." },
-  { icon: "users", title: "Space for your guest list", body: "Capacity, layout and timings checked against the number of people you are expecting." },
-  { icon: "utensils", title: "Catering and décor", body: "Coordinated with the venue and its suppliers, and itemised on your quote." },
-  { icon: "bus", title: "Guest transport", body: "Coaches and cars timed around the ceremony, the reception and the airport." },
-  { icon: "bed", title: "Rooms for your guests", body: "Rooms requested near the venue for the family and friends travelling in." },
-  { icon: "heart", title: "The honeymoon", body: "Planned alongside the wedding, so the day after is already taken care of." },
-];
-
-const occasions = [
-  "Weddings",
-  "Introductions & engagements",
-  "Anniversaries",
-  "Family celebrations",
-  "Receptions & gala dinners",
+const arranges = [
+  { title: "The venue, for your date", body: "We check the date with the venue and confirm the reservation and its terms in writing." },
+  { title: "Space for your guest list", body: "Capacity, layout and timings checked against the number of people you are expecting." },
+  { title: "Catering and décor", body: "Coordinated with the venue and its suppliers, and itemised on your quote." },
+  { title: "Guest transport", body: "Coaches and cars timed around the ceremony, the reception and the airport." },
+  { title: "Rooms for your guests", body: "Rooms requested near the venue for the family and friends travelling in." },
+  { title: "The honeymoon", body: "Planned alongside the wedding, so the day after is already taken care of." },
 ];
 
 const faqs: Faq[] = [
@@ -100,9 +84,8 @@ export default async function WeddingsPage({
 
         <Container wide className="relative">
           <Breadcrumbs items={[{ label: "Weddings & Events" }]} className="on-media mb-7 text-white/90" />
-          <Eyebrow className="on-media text-sun-300">Weddings & events</Eyebrow>
           <h1 className="on-media mt-3 max-w-[14ch] text-display text-white">
-            Your wedding, <em className="text-sun-100">held in the hills.</em>
+            Your wedding, held in the hills
           </h1>
           <p className="on-media mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
             Tell us the date and the day you imagine. We reserve the venue, bring your guests to it and look after them, through to the honeymoon.
@@ -112,21 +95,10 @@ export default async function WeddingsPage({
             <WeddingDateChecker today={todayInRwanda()} />
           </div>
 
-          <ul className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
-            {assurances.map(({ icon: Icon, title, body }) => (
-              <li key={title} className="flex items-start gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-sun-400 ring-1 ring-white/15">
-                  <Icon className="size-[1.1rem]" aria-hidden />
-                </span>
-                <span className="on-media pt-0.5">
-                  <span className="block text-[0.95rem] font-semibold leading-snug text-white">{title}</span>
-                  <span className="mt-0.5 block text-sm leading-snug text-white/75">{body}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <p className="on-media mt-6 text-sm text-white/85">
+            We check which venues are free and reply with one written quote. Nothing is reserved or charged until you accept it.
+          </p>
         </Container>
-        <HillsEdge />
       </section>
 
       {/* ---------------------------------------------------------- Venues */}
@@ -134,9 +106,8 @@ export default async function WeddingsPage({
         <Container wide>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
             <div className="max-w-2xl">
-              <Eyebrow>Kinds of venue</Eyebrow>
-              <h2 className="mt-3 text-display-sm">
-                Find the setting <em>that feels like you</em>
+              <h2 className="text-display-sm">
+                Find the setting that feels like you
               </h2>
               <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
                 Choose the kind of place you picture and we start your request
@@ -144,15 +115,14 @@ export default async function WeddingsPage({
               </p>
             </div>
             <Button href="#request" variant="outline" className="shrink-0">
-              Check a date
-              <ArrowRight className="size-4" aria-hidden />
+              Check my date
             </Button>
           </div>
 
-          <div className="mt-12 lg:mt-16">
-            <VenueKinds />
-          </div>
         </Container>
+        <div className="mt-8 sm:mt-12">
+          <VenueKinds />
+        </div>
       </section>
 
       {/* ------------------------------------------------------ Catalogue */}
@@ -166,12 +136,10 @@ export default async function WeddingsPage({
                 "radial-gradient(50% 70% at 88% 0%, rgb(47 128 96 / 0.5), transparent 70%)",
             }}
           />
-          <div aria-hidden className="contours-light absolute inset-0 opacity-[0.05]" />
           <Container wide className="relative">
             <div className="max-w-2xl">
-              <Eyebrow>Venues</Eyebrow>
               <h2 className="mt-3 text-display-sm text-white">
-                Places we can <em className="text-sun-100">reserve for you</em>
+                Places we can reserve for you
               </h2>
               <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-forest-100/80">
                 Choose one to ask about. We check your date with the venue and
@@ -248,69 +216,42 @@ export default async function WeddingsPage({
         </section>
       ) : null}
 
-      <Arranges
-        eyebrow="What we arrange"
-        title={
-          <>
-            The venue, and <em>everyone coming to it</em>
-          </>
-        }
-        lede="A wedding is a venue and a hundred journeys. We handle both, and put every part on one written quote."
-        points={arranges}
+      <Answers
+        tone="mist"
+        title="The venue, and everyone coming to it"
+        lede="We handle both, and put every part on one written quote."
+        items={arranges}
       />
 
-      <Story
-        eyebrow="And afterwards"
-        heading="From the vows"
-        headingEm="to the honeymoon."
-        body={[
-          "The same desk that reserves your venue can plan the days that follow: a lakeshore room on Kivu, a lodge above the forest, a morning with the gorillas.",
-          "Because we already know your dates and your guests' flights, the honeymoon is one more line on a plan that is already in hand.",
-        ]}
-        list={[
-          "One request for the wedding and the honeymoon",
-          "Guest flights, transfers and rooms on the same quote",
-          "One person to call, before and after the day",
-        ]}
+      <Half
+        title="From the vows to the honeymoon"
         image="/media/photos/lake-kivu-fishermen.jpg"
         imageAlt="A fishing boat beside an island on Lake Kivu"
         imagePosition="center 55%"
-        caption="Lake Kivu"
         flip
       >
+        <p className="mt-6 max-w-lg text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
+          The desk that reserves your venue can plan the days that follow: a lakeshore room on Kivu, a lodge above the forest, a
+          morning with the gorillas. We already know your dates, so it goes on the same quote.
+        </p>
         {publications.TRIP !== "HIDDEN" ? (
-          <Button href="/experiences/honeymoon" variant="primary" className="mt-8">
+          <Button href="/experiences/honeymoon" variant="primary" className="mt-8 self-start">
             See honeymoons
-            <ArrowRight className="size-4" aria-hidden />
           </Button>
         ) : null}
-      </Story>
+      </Half>
 
       {/* ------------------------------------------------------- Occasions */}
       <section className="border-y border-[var(--line)] py-12">
         <Container wide className="flex flex-col gap-5 lg:flex-row lg:items-center lg:gap-10">
-          <p className="shrink-0 font-display text-2xl leading-tight">
-            Not only weddings.
+          <p className="font-display text-[1.75rem] font-light leading-snug">
+            We also plan introductions, engagements, anniversaries, family celebrations and gala dinners.
           </p>
-          <ul className="flex flex-wrap gap-2.5">
-            {occasions.map((occasion) => (
-              <li
-                key={occasion}
-                className="rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm"
-              >
-                {occasion}
-              </li>
-            ))}
-          </ul>
         </Container>
       </section>
 
       <RequestSection
-        title={
-          <>
-            Tell us the date, <em>and the day you imagine</em>
-          </>
-        }
+        title="Tell us the date, and the day you imagine"
         lede="Your preferred date, the number of guests and the kind of venue are enough to begin. A request does not reserve a venue or take a payment."
         steps={[
           ["Send your date and guest list", "Add one or two alternative dates if you can."],

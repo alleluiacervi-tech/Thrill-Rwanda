@@ -1,8 +1,6 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { JourneyIcon } from "@/components/journey/icons";
 import { Button } from "@/components/ui/button";
-import { Eyebrow } from "@/components/ui/primitives";
 import { TEMBERA, journeyImages } from "@/lib/journeys";
 
 /** What one Tembera booking covers. Shared by the band and the campaign page. */
@@ -23,10 +21,9 @@ export function TemberaBand({ children }: { children?: React.ReactNode }) {
   return (
     <section className="on-dark grid bg-forest-950 lg:grid-cols-[1fr_1fr]">
       <div className="px-6 py-20 sm:px-14 sm:py-24 lg:px-20 lg:py-28">
-          <Eyebrow>All-inclusive editions</Eyebrow>
           <h2
             lang="rw"
-            className="mt-4 font-display text-[clamp(3rem,1.6rem+6vw,6.5rem)] leading-[0.92] tracking-[-0.03em] text-white"
+            className="font-display text-[clamp(3rem,1.6rem+6vw,6.5rem)] leading-[0.92] tracking-[-0.03em] text-white"
           >
             Tembera
             <span className="block">i Wacu</span>
@@ -39,15 +36,12 @@ export function TemberaBand({ children }: { children?: React.ReactNode }) {
 
           <ul className="mt-9 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
             {temberaIncludes.map((item) => (
-              <li key={item.label} className="flex items-start gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-sun-400 ring-1 ring-white/15">
-                  <JourneyIcon name={item.icon} className="size-[1.125rem]" />
-                </span>
+              <li key={item.label}>
                 <span>
                   <span className="block text-sm font-semibold text-white">
                     {item.label}
                   </span>
-                  <span className="block text-xs leading-snug text-forest-200/75">
+                  <span className="block text-sm leading-snug text-forest-200/80">
                     {item.body}
                   </span>
                 </span>

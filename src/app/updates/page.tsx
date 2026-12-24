@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
+import { PageActions } from "@/components/layout/page-actions";
+import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
 import { FACT_CHANGES, factDate } from "@/lib/facts";
 import { pageMetadata } from "@/lib/seo";
@@ -25,13 +26,15 @@ export default function UpdatesPage() {
   const entries = [...FACT_CHANGES].sort((a, b) => b.date.localeCompare(a.date));
   return (
     <PageShell>
+      <PageHero
+        title="What changed"
+        lede="When a fee, a rule or a figure on this site changes at its source, we correct the page and note it here."
+        crumbs={[{ label: "Travel guides", href: "/guides" }, { label: "What changed" }]}
+      >
+        <PageActions className="mt-10" />
+      </PageHero>
       <Container className="max-w-3xl py-12 sm:py-16">
-        <Breadcrumbs items={[{ label: "Guides", href: "/guides" }, { label: "What changed" }]} className="mb-6" />
-        <h1 className="text-display">What changed in Rwanda travel</h1>
-        <p className="mt-4 text-lg text-[var(--ink-muted)]">
-          Every time a fee, rule or figure we publish changes at its source, we update the page that states it and log it here.
-        </p>
-        <ol className="mt-10 space-y-8 border-l border-[var(--line-strong)] pl-6">
+        <ol className="space-y-8 border-l border-[var(--line-strong)] pl-6">
           {entries.map((entry) => (
             <li key={`${entry.date}-${entry.title}`}>
               <p className="text-sm text-[var(--ink-faint)]">

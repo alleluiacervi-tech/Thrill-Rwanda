@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PAGE_GROUPS } from "@/lib/page-groups";
 export const PUBLIC_SERVICES = [
   "FLIGHT",
   "TRIP",
@@ -142,11 +143,19 @@ export const INTERACTION_PLACEMENTS = [
   "HOME_FARES",
   "QUICK_ASK",
   "TRIP_WHATSAPP",
+  "HOME_SEARCH",
+  "TOUR_BAR",
+  "PAGE_BAR",
+  "CLOSING",
+  "WHATSAPP",
 ] as const;
 export const interactionSchema = z
   .object({
-    service: z.enum(PUBLIC_SERVICES),
+    /** OTHER is for pages that sell something outside the six services, such as the Art Gallery. */
+    service: z.enum([...PUBLIC_SERVICES, "OTHER"]),
     placement: z.enum(INTERACTION_PLACEMENTS),
+    /** The kind of page, never its address. Optional, so a page opened before this was added still counts. */
+    page: z.enum(PAGE_GROUPS).default("OTHER"),
   })
   .strict();
 /** Quote every field; a leading apostrophe prevents formulas even after whitespace/control prefixes. */

@@ -59,16 +59,16 @@
   --color-lake-100: #d9ebf8;
   --color-lake-50: #eef6fc;
 
-  /* ---- Paper / neutrals (warm, never cold grey) ---- */
-  --color-bone-50: #fdfbf7;
-  --color-bone-100: #f7f3ec;
-  --color-bone-200: #efe8dc;
-  --color-bone-300: #e2d8c7;
-  --color-bone-400: #c4b7a1;
-  --color-bone-500: #9c8d75;
-  --color-bone-600: #6f6252;
-  --color-bone-700: #4a4136;
-  --color-bone-800: #2b2620;
+  /* ---- Neutrals: the mist over the Virungas, a grey that leans to the forest green ---- */
+  --color-bone-50: #fbfdfc;
+  --color-bone-100: #f0f4f1;
+  --color-bone-200: #e5ebe7;
+  --color-bone-300: #d6ded9;
+  --color-bone-400: #b3beb7;
+  --color-bone-500: #84918a;
+  --color-bone-600: #54605a;
+  --color-bone-700: #39433e;
+  --color-bone-800: #222926;
   --color-bone-900: #1a1a1a; /* BRAND Black */
 
   /* ---- Typography ---- */
@@ -112,7 +112,7 @@
   --ink: var(--color-bone-900);
   --ink-muted: var(--color-bone-600);
   /* Darker than bone-500 so small grey text passes 4.5:1 on white and bone. */
-  --ink-faint: #7a6c57;
+  --ink-faint: #5c6762;
   --line: var(--color-bone-300);
   --line-strong: var(--color-bone-400);
   /* Gold means "act": the one primary button per view, the selected state. */
@@ -166,7 +166,7 @@
   --paper: #ffffff;
   --ink: var(--color-bone-900);
   --ink-muted: var(--color-bone-600);
-  --ink-faint: #7a6c57;
+  --ink-faint: #5c6762;
   --line: var(--color-bone-300);
   --line-strong: var(--color-bone-400);
   --label: var(--color-lake-700);
@@ -786,6 +786,31 @@
   padding: 1.5rem var(--dash-pad);
   background-color: var(--paper-raised);
   border-bottom: 1px solid var(--line);
+}
+
+/* My account: headings shared with the desk's screens (notifications, the hire
+   agreement) take the public site's size. */
+[data-traveller] [data-dash-head] {
+  margin-bottom: 3rem;
+}
+[data-traveller] [data-dash-head] h1 {
+  font-size: var(--text-display-sm);
+  line-height: var(--text-display-sm--line-height);
+}
+[data-traveller] [data-dash-head] h1 + p {
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+}
+
+[data-traveller] [data-empty-panel] {
+  padding: 2rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  text-align: left;
+}
+[data-traveller] [data-empty-panel] p {
+  margin-inline: 0;
 }
 
 .dash-compact [data-empty-panel] {

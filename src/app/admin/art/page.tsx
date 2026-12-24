@@ -73,10 +73,10 @@ export default async function AdminArtPage() {
                 <ActionButton action={moveArtPiece} fields={{ id: p.id, direction: "down" }} variant="ghost" className={i === pieces.length - 1 ? "invisible" : undefined}>
                   <ArrowDown className="size-4" aria-label="Move down" />
                 </ActionButton>
-                <ActionButton action={setArtPublished} fields={{ id: p.id, publish: String(!p.isPublished) }} variant={p.isPublished ? "ghost" : "primary"}>
+                <ActionButton action={setArtPublished} fields={{ id: p.id, publish: String(!p.isPublished) }} variant={p.isPublished ? "outline" : "primary"}>
                   {p.isPublished ? "Hide" : "Show"}
                 </ActionButton>
-                <ActionButton action={deleteArtPiece} fields={{ id: p.id }} variant="ghost" confirm="Remove for good">
+                <ActionButton action={deleteArtPiece} fields={{ id: p.id }} variant="outline" confirm="Remove for good">
                   Remove
                 </ActionButton>
               </div>

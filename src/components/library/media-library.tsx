@@ -205,7 +205,7 @@ function Tile({ item, onOpen }: { item: LibraryItem; onOpen: () => void }) {
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[rgb(8_20_15/0.45)] via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         />
         {item.source === "own" ? (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-forest-950/70 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-sun-300 ring-1 ring-white/15 backdrop-blur-md sm:text-[0.6875rem]">
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-forest-950/70 px-2.5 py-1 text-sm font-semibold text-sun-300 ring-1 ring-white/15 backdrop-blur-md sm:text-[0.6875rem]">
             Our trip
           </span>
         ) : null}
@@ -495,7 +495,7 @@ export function FeaturedFilm({
 
       {/* Chapters: jump to a place in the film. */}
       <div className="min-w-0">
-        <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-sun-300">
+        <p className="flex items-center gap-2 text-sm font-semibold text-sun-300">
           <Images className="size-3.5" aria-hidden />
           In this film
         </p>

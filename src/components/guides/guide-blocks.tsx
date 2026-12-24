@@ -55,7 +55,7 @@ function Block({ block, facts }: { block: GuideBlock; facts: Fact[] }) {
     const rows = block.table.rows.filter((row) => row.every((cell) => shown(cell, facts)));
     if (!rows.length) return null;
     return (
-      <div className="mt-6 overflow-x-auto">
+      <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label={block.table.head.join(", ")}>
         <table className={`w-full text-left text-sm ${TABLE_MIN_WIDTH[block.table.head.length] ?? "min-w-[32rem]"}`}>
           <thead>
             <tr className="border-b border-[var(--line-strong)]">

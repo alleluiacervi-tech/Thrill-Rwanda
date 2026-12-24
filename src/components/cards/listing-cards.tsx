@@ -1,11 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Clock, Mountain, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { Media } from "@/components/ui/media";
 import { Rating } from "@/components/ui/primitives";
 import type { CatalogueHotel, CatalogueTour, CatalogueVehicle } from "@/lib/catalogue";
-import type { Destination } from "@/lib/content";
-import { destinationFocus, destinationImages } from "@/lib/images";
 import { ResidencyPrice } from "@/components/booking/residency-price";
 import { LocalPrice } from "@/components/currency/local-price";
 import { toMajor } from "@/lib/currency/display";
@@ -46,8 +44,8 @@ export function ListingRating({ rating, reviews }: { rating: number | null; revi
  * stays calm.
  */
 
-const tileTitle = "font-display text-[1.1875rem] leading-snug text-[var(--ink)] transition-colors group-hover:text-forest-800";
-const tileMeta = "mt-0.5 truncate text-sm text-[var(--ink-muted)]";
+const tileTitle = "font-display text-[1.625rem] font-light leading-[1.1] tracking-[-0.015em] text-[var(--ink)] underline-offset-[0.16em] group-hover:underline";
+const tileMeta = "mt-1.5 text-sm text-[var(--ink-muted)]";
 const tilePill = "tnum rounded-full bg-white/95 px-2.5 py-1 text-2xs font-semibold text-forest-950 shadow-[0_1px_2px_rgb(8_20_15/0.18)]";
 
 function TilePhoto({
@@ -72,7 +70,7 @@ function TilePhoto({
       alt={alt}
       priority={priority}
       sizes={sizes ?? "(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"}
-      className="aspect-[4/3] rounded-[1.125rem] ring-1 ring-black/5 group-has-[a:focus-visible]:ring-2 group-has-[a:focus-visible]:ring-forest-700"
+      className="aspect-[4/3] group-has-[a:focus-visible]:ring-2 group-has-[a:focus-visible]:ring-forest-700"
     >
       {children}
     </Media>
@@ -153,22 +151,7 @@ export function TourCard({
   const styled = versions.length > 1;
   return (
     <article className={cn("group relative", className)}>
-      <TilePhoto seed={tour.slug} src={tour.image} alt={`${tour.name} in ${tour.destination}`} priority={priority}>
-        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-          <span className={tilePill}>
-            {tour.durationDays} {tour.durationDays === 1 ? "day" : "days"}
-          </span>
-          {styled ? (
-            <span className="rounded-full bg-forest-950/80 px-2.5 py-1 text-2xs font-semibold text-sun-300 backdrop-blur">
-              {versions.length} styles
-            </span>
-          ) : tour.tier === "Premium" ? (
-            <span className="rounded-full bg-forest-950/80 px-2.5 py-1 text-2xs font-semibold text-sun-300 backdrop-blur">
-              Premium
-            </span>
-          ) : null}
-        </div>
-      </TilePhoto>
+      <TilePhoto seed={tour.slug} src={tour.image} alt={`${tour.name} in ${tour.destination}`} priority={priority} />
       <div className="mt-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className={tileTitle}>
@@ -176,7 +159,10 @@ export function TourCard({
               {tour.name}
             </Link>
           </h3>
-          <p className={tileMeta}>{tour.destination}</p>
+          <p className={tileMeta}>
+            {daysOf(tour)} in {tour.destination}
+            {styled ? `, in ${versions.length} styles` : tour.tier === "Premium" ? ", premium" : ""}
+          </p>
         </div>
         <ListingRating rating={tour.rating} reviews={tour.reviews} />
       </div>
@@ -270,82 +256,3 @@ export function VehicleCard({
     </article>
   );
 }
-
-/* ------------------------------------------------------- Destination panel */
-
-/**
- * A tall photographic panel for the homepage rail. On desktop the rail's CSS
- * (.dest-rail) widens whichever panel is under the pointer, and the container
- * queries below reveal the blurb once a panel is wide enough to hold it — so
- * the text never wraps into a column it has no room in. On phones the panels
- * are a swipe rail and always show everything.
- */
-export function DestinationPanel({
-  destination,
-  index,
-  className,
-}: {
-  destination: Destination;
-  index: number;
-  className?: string;
-}) {
-  const hasCounts = destination.stays + destination.tours > 0;
-  return (
-    <Link
-      href="/tours"
-      className={cn(
-        "group @container relative block min-w-0 overflow-hidden rounded-[var(--radius-card)] bg-forest-950 focus-visible:outline-offset-4",
-        className,
-      )}
-    >
-      <Media
-        seed={destination.slug}
-        src={destinationImages[destination.slug]}
-        position={destinationFocus[destination.slug]}
-        alt={`${destination.name}, ${destination.region}`}
-        sizes="(max-width: 1024px) 80vw, 40vw"
-        className="absolute inset-0"
-      />
-      <div aria-hidden className="scrim-t absolute inset-x-0 top-0 h-28" />
-
-      <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-4 text-white sm:p-5">
-        <span className="tnum text-xs font-semibold opacity-80">{String(index + 1).padStart(2, "0")}</span>
-        {destination.elevation ? (
-          <span className="tnum inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/14 px-2.5 py-1 text-2xs font-semibold backdrop-blur-md ring-1 ring-white/25">
-            <Mountain className="size-3" aria-hidden />
-            <span className="sr-only">Altitude: </span>
-            {destination.elevation}
-          </span>
-        ) : null}
-      </div>
-
-      <div className="on-media absolute inset-x-0 bottom-0 p-4 text-white sm:p-5">
-        <p className="hidden text-2xs font-semibold uppercase tracking-[0.12em] text-sun-300 @[12rem]:block">{destination.region}</p>
-        <h3 className="mt-1.5 text-[1.625rem] leading-[1.05] @[17rem]:text-4xl">{destination.name}</h3>
-        <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-500 [transition-timing-function:var(--ease-out-expo)] @[17rem]:grid-rows-[1fr] @[17rem]:opacity-100">
-          <div className="overflow-hidden">
-            <p className="mt-3 max-w-sm text-[0.9375rem] leading-relaxed text-white/85">{destination.blurb}</p>
-            <p className="mt-4 flex items-center gap-3 text-sm font-semibold">
-              <span className="inline-flex items-center gap-1.5">
-                Explore
-                <ArrowUpRight className="size-4 text-sun-400" aria-hidden />
-              </span>
-              {hasCounts ? (
-                <span className="tnum font-normal text-white/70">
-                  {[
-                    destination.tours > 0 ? `${destination.tours} ${destination.tours === 1 ? "tour" : "tours"}` : null,
-                    destination.stays > 0 ? `${destination.stays} ${destination.stays === 1 ? "stay" : "stays"}` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              ) : null}
-            </p>
-          </div>
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-export { Clock };

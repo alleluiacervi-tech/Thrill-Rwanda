@@ -150,9 +150,8 @@ export default async function LegalPage({
   const saved = await getLegalDoc(slug);
 
   return (
-    <PageShell overHero>
+    <PageShell>
       <PageHero
-        eyebrow="Legal"
         title={saved?.title ?? doc.title}
         lede={doc.summary}
         crumbs={[{ label: saved?.title ?? doc.title }]}
@@ -161,7 +160,7 @@ export default async function LegalPage({
       <Container className="py-16">
         {saved ? (
           <p className="mb-12 text-2xs text-[var(--ink-faint)]">
-            Version {saved.version} ·{" "}
+            Version {saved.version},{" "}
             {saved.updatedAt
               ? new Intl.DateTimeFormat("en-GB", {
                   dateStyle: "long",
@@ -174,7 +173,7 @@ export default async function LegalPage({
             <AlertTriangle className="mt-0.5 size-5 shrink-0" />
             <span>
               <strong className="font-semibold">
-                Draft — not yet reviewed.
+                Draft, not yet reviewed.
               </strong>{" "}
               This document is a working draft written to get the structure in
               place. It is not legal advice and must be reviewed by a Rwandan

@@ -2,10 +2,11 @@ import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { allDestinations, routePath } from "@/lib/flight-destinations";
-import { Headset, Plane, ReceiptText, ShieldCheck, Smartphone, Ticket } from "lucide-react";
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
-import { Container, Eyebrow } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/button";
+import { Container } from "@/components/ui/primitives";
 import { FaqSection, PairWith } from "@/components/journey/sections";
+import { CountryFlag } from "@/components/booking/flight-marks";
 import { FlightOffer } from "@/components/booking/flight-offer";
 import { FlightHeroBackdrop } from "@/components/booking/flight-hero-backdrop";
 import { FlightAirlines } from "@/components/booking/flight-airlines";
@@ -63,18 +64,18 @@ function prefillFrom(query: Record<string, string | string[] | undefined>): Flig
 }
 
 const assurances = [
-  { icon: ReceiptText, title: "Fares in writing", body: "Each with how long the price holds" },
-  { icon: Plane, title: "Any airline, any route", body: "Compared for your dates and cabin" },
-  { icon: Headset, title: "One desk, start to finish", body: "Changes, name fixes and refunds" },
-  { icon: ShieldCheck, title: "Nothing charged", body: "Until you accept a fare" },
+  { title: "Fares in writing", body: "Each with how long the price holds" },
+  { title: "Any airline, any route", body: "Compared for your dates and cabin" },
+  { title: "One desk, start to finish", body: "Changes, name fixes and refunds" },
+  { title: "Nothing charged", body: "Until you accept a fare" },
 ];
 
 /** The same promises, once fares can be booked and paid for on the site. */
 const onlineAssurances = [
-  { icon: Plane, title: "Live fares, many airlines", body: "Search and compare for your dates" },
-  { icon: Smartphone, title: "Pay in francs", body: "MoMo, Airtel Money or card" },
-  { icon: Ticket, title: "E-ticket by email", body: "Issued once your payment clears" },
-  { icon: Headset, title: "One desk after you book", body: "Changes, name fixes and refunds" },
+  { title: "Live fares, many airlines", body: "Search and compare for your dates" },
+  { title: "Pay in francs", body: "MoMo, Airtel Money or card" },
+  { title: "E-ticket by email", body: "Issued once your payment clears" },
+  { title: "One desk after you book", body: "Changes, name fixes and refunds" },
 ];
 
 const onlineSteps = [
@@ -141,11 +142,10 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
 
         <Container wide className="relative">
           <Breadcrumbs items={[{ label: "Flights" }]} className="on-media mb-7 text-white/90" />
-          <Eyebrow className="on-media text-sun-300">Air tickets · Kigali travel desk</Eyebrow>
           {online ? (
             <>
-              <h1 className="on-media mt-3 max-w-[15ch] text-display text-white">
-                Book your flight, <em className="text-sun-100">with a desk behind it.</em>
+              <h1 className="on-media max-w-[18ch] text-display text-white">
+                Flights from Kigali, with a desk behind you
               </h1>
               <p className="on-media mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
                 Search live fares, pay in francs and get your e-ticket by email. Our Kigali desk stays with your booking until you land.
@@ -153,8 +153,8 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
             </>
           ) : (
             <>
-              <h1 className="on-media mt-3 max-w-[15ch] text-display text-white">
-                Every fare, <em className="text-sun-100">checked by a person.</em>
+              <h1 className="on-media max-w-[18ch] text-display text-white">
+                Flights from Kigali, checked by a person
               </h1>
               <p className="on-media mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
                 Tell us where you are flying. Our desk in Kigali compares airlines for your dates and sends you the fares in writing.
@@ -168,16 +168,11 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
             </AirportDirectoryProvider>
           </div>
 
-          <ul className="mt-8 grid gap-x-6 gap-y-4 sm:grid-cols-2 sm:gap-y-5 lg:grid-cols-4">
-            {promises.map(({ icon: Icon, title, body }) => (
-              <li key={title} className="flex items-start gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-sun-400 ring-1 ring-white/15 backdrop-blur-md">
-                  <Icon className="size-[1.1rem]" aria-hidden />
-                </span>
-                <span className="on-media pt-0.5">
-                  <span className="block text-[0.95rem] font-semibold leading-snug text-white">{title}</span>
-                  <span className="mt-0.5 block text-sm leading-snug text-white/75">{body}</span>
-                </span>
+          <ul className="mt-10 grid gap-x-8 gap-y-5 border-t border-white/25 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+            {promises.map(({ title, body }) => (
+              <li key={title} className="on-media">
+                <span className="block font-semibold leading-snug text-white">{title}</span>
+                <span className="mt-0.5 block text-sm leading-snug text-white/80">{body}</span>
               </li>
             ))}
           </ul>
@@ -194,16 +189,15 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
         <Container wide className="relative">
           <FlightRoutes formId={FORM_ID} fares={fares} bookOnline={online}>
             <div className="mb-8 max-w-xl">
-              <Eyebrow>{priced ? "Fares from Kigali" : "Departures from Kigali"}</Eyebrow>
-              <h2 className="mt-3 text-display-sm text-white">
-                {priced ? <>What it costs <em className="text-sun-100">to fly from here</em></> : <>Where people <em className="text-sun-100">fly from here</em></>}
+              <h2 className="text-display-sm text-white">
+                {priced ? "What it costs to fly from Kigali" : "Where people fly from Kigali"}
               </h2>
               <p className="mt-5 text-[1.0625rem] leading-relaxed text-forest-100/80">
                 {priced && online
-                  ? "Recent fares from Kigali, found by our daily fare check. Choose one to see today's live fares for that day and book."
+                  ? "Fares our daily check found. Choose one to see today's price for that day."
                   : priced
-                  ? "Recent fares from Kigali, checked by our desk or our daily fare check. Choose one and we fill in the search above with the city and date; the desk then checks it for you."
-                  : "The routes our desk is asked for most. Choose a city on the board or the globe and we fill in the search above; pick your dates and we do the rest."}
+                  ? "Fares we found recently. Choose one, send us the dates and we check today's price for you."
+                  : "The routes we are asked for most. Choose a city, then add your dates."}
               </p>
             </div>
           </FlightRoutes>
@@ -211,25 +205,21 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       </section>
 
       {/* Every route has its own page: recent fares, a fare alert and trips to add. */}
-      <section id="routes" className="scroll-mt-24 border-b border-[var(--line)] py-12">
-        <Container wide>
-          <p className="text-sm font-semibold text-[var(--ink-muted)]">Routes from Kigali</p>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            <li>
-              <Link
-                href="/flights/cheap-flights-from-kigali"
-                className="inline-flex rounded-full bg-forest-800 px-4 py-2 text-sm text-white transition-colors hover:bg-forest-700"
-              >
-                Cheapest fares this month
-              </Link>
-            </li>
+      <section id="routes" className="scroll-mt-24 py-20 sm:py-28">
+        <Container wide className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
+          <div>
+            <h2 className="text-[clamp(2.375rem,1.5rem+2.9vw,4rem)] leading-[1]">Every route from Kigali</h2>
+            <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
+              Each city has its own page, with the fares we found and the airlines that fly there.
+            </p>
+            <Button href="/flights/cheap-flights-from-kigali" variant="outline" className="mt-7">Lowest fares this month</Button>
+          </div>
+          <ul className="grid grid-cols-2 gap-x-8 border-t border-[var(--line-strong)] sm:grid-cols-3">
             {allDestinations.map((d) => (
-              <li key={d.code}>
-                <Link
-                  href={routePath(d)}
-                  className="inline-flex rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm transition-colors hover:border-forest-700 hover:text-forest-800"
-                >
-                  {d.city}
+              <li key={d.code} className="border-b border-[var(--line)]">
+                <Link href={routePath(d)} className="group flex items-center gap-3 py-3.5 font-display text-[1.25rem] font-light leading-tight">
+                  <CountryFlag country={d.country} />
+                  <span className="min-w-0 underline-offset-4 group-hover:underline">{d.city}</span>
                 </Link>
               </li>
             ))}
@@ -240,31 +230,15 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       <FlightOffer formId={FORM_ID} />
 
       {/* ---------------------------------------------------- how it works */}
-      <section className="relative overflow-hidden border-y border-[var(--line)] bg-white py-20 sm:py-28">
-        <Container wide className="relative">
-          <div className="max-w-2xl">
-            <Eyebrow>How it works</Eyebrow>
-            <h2 className="mt-3 text-display-sm">
-              From your route <em>to your boarding pass</em>
-            </h2>
-          </div>
-          <ol className="relative mt-12 grid gap-10 lg:mt-16 lg:grid-cols-4 lg:gap-8">
-            {/* The flight path the steps sit on. */}
-            <span aria-hidden className="absolute bottom-6 left-[1.4rem] top-6 border-l-2 border-dashed border-forest-300 lg:inset-x-6 lg:bottom-auto lg:top-[1.4rem] lg:border-l-0 lg:border-t-2" />
-            {(online ? onlineSteps : steps).map((step, i, list) => (
-              <li key={step.title} className="relative flex gap-5 lg:block">
-                <span
-                  aria-hidden
-                  className={`tnum grid size-11 shrink-0 place-items-center rounded-full font-display text-lg ring-4 ring-bone-100 ${
-                    i === list.length - 1 ? "bg-sun-500 text-forest-950" : "bg-forest-900 text-white"
-                  }`}
-                >
-                  {i === list.length - 1 ? <Plane className="size-5 rotate-45" /> : i + 1}
-                </span>
-                <div className="lg:mt-6">
-                  <h3 className="text-[1.375rem] leading-[1.15]">{step.title}</h3>
-                  <p className="mt-2.5 max-w-sm text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">{step.body}</p>
-                </div>
+      <section className="bg-bone-100 py-20 sm:py-28">
+        <Container wide>
+          <h2 className="text-[clamp(2.375rem,1.5rem+2.9vw,4rem)] leading-[1]">From your route to your boarding pass</h2>
+          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+            {(online ? onlineSteps : steps).map((step, i) => (
+              <li key={step.title} className="border-t border-[var(--line-strong)] pt-5">
+                <span aria-hidden className="tnum font-display text-4xl font-light leading-none text-forest-700">{i + 1}</span>
+                <h3 className="mt-5 text-[1.5rem] font-light leading-[1.12]">{step.title}</h3>
+                <p className="mt-2.5 max-w-sm leading-relaxed text-[var(--ink-muted)]">{step.body}</p>
               </li>
             ))}
           </ol>
@@ -274,19 +248,9 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       <FlightAirlines online={online} />
 
 
-      <FaqSection items={online ? onlineFaqs : faqs} title={<>Flights, <em>answered</em></>} />
+      <FaqSection items={online ? onlineFaqs : faqs} title="Questions about flights" />
 
-      <PairWith
-        keys={["transport", "stays", "cityTour"]}
-        publications={publications}
-        eyebrow="When you land"
-        title={<>Arrive to <em className="text-sun-100">everything ready</em></>}
-        lede={
-          online
-            ? "Add an airport pickup, a room or a day in Kigali. Ask the desk, or use the links, and they can sit with the same booking."
-            : "Add an airport pickup, a room or a day in Kigali to the same request. One desk, one written quote."
-        }
-      />
+      <PairWith keys={["transport", "stays", "cityTour"]} publications={publications} title="For when you land" />
     </PageShell>
   );
 }

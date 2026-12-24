@@ -8,22 +8,16 @@ export default async function ProviderApplyPage() {
   return (
     <>
       <DashboardHead
-        title="Apply to list"
-        lede="You're signed in, but this account isn't linked to a provider yet."
+        title="List your business with us"
+        lede="This account isn't linked to a business yet. The desk sets that up for you."
       />
-      <div className="max-w-xl rounded-[var(--radius-card)] border border-dashed border-[var(--line-strong)] p-8">
-        <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
-          The self-service provider application form arrives with the provider
-          dashboard module (Step 12). Until then, send us your business name,
-          what you operate and where, and we&rsquo;ll set the account up and
-          verify it manually.
+      <div className="max-w-xl">
+        <p className="leading-relaxed">
+          Send us your business name, what you offer and where. We&rsquo;ll check your papers and prices with you, agree terms
+          in writing, then open your provider portal on this account.
         </p>
-        <Button
-          href="/contact?subject=Provider%20application"
-          variant="accent"
-          className="mt-7"
-        >
-          Send your details
+        <Button href="/contact?subject=Provider%20application" variant="accent" className="mt-7">
+          Tell us about your business
         </Button>
       </div>
     </>

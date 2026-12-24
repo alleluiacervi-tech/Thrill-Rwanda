@@ -65,7 +65,7 @@ export function ListingGallery({
         alt={alt}
         priority
         sizes={framed ? "(max-width: 1024px) 100vw, 60vw" : "100vw"}
-        className={cn(className, framed && "rounded-[var(--radius-card)] border border-[var(--line)]")}
+        className={cn(className, framed && "border border-[var(--line)]")}
       >
         {children}
       </Media>
@@ -85,7 +85,7 @@ export function ListingGallery({
       <div
         className={cn(
           "relative overflow-hidden",
-          framed && "rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-sunken)]",
+          framed && "border border-[var(--line)] bg-[var(--paper-sunken)]",
           className,
         )}
         role="group"
@@ -215,7 +215,7 @@ function BentoGallery({ images, alt, className }: { images: string[]; alt: strin
   );
   return (
     <>
-      <div className={cn("relative grid gap-1 overflow-hidden rounded-[var(--radius-card)] sm:grid-cols-[2fr_1fr] sm:grid-rows-2", className)}>
+      <div className={cn("relative grid gap-1 overflow-hidden sm:grid-cols-[2fr_1fr] sm:grid-rows-2", className)}>
         {tile(0, "(min-width: 640px) 66vw, 100vw", "sm:row-span-2")}
         {tile(1, "33vw", "max-sm:hidden")}
         {tile(2, "33vw", "max-sm:hidden")}

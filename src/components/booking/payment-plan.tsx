@@ -31,9 +31,9 @@ export function PaymentPlan({
   // What will have been paid once each line is paid, to strike through the ones already done.
   const cumulative = plan.map((_, i) => plan.slice(0, i + 1).reduce((sum, p) => sum + p.amountMinor, 0));
   return (
-    <div className="mt-5 rounded-[var(--radius-inset)] border border-forest-300 bg-forest-100/60 p-4">
-      <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-forest-800">Pay in parts</p>
-      <ol className="mt-2 divide-y divide-forest-200 text-sm">
+    <div className="mt-6 border-t border-[var(--line-strong)] pt-5">
+      <p className="font-semibold">Pay in parts</p>
+      <ol className="mt-1 divide-y divide-[var(--line)] text-sm">
         {plan.map((p, i) => {
           const done = paidMinor >= (cumulative.at(i) ?? Infinity);
           return (
@@ -51,7 +51,7 @@ export function PaymentPlan({
           );
         })}
       </ol>
-      <p className="mt-2 text-2xs leading-relaxed text-forest-800">
+      <p className="mt-2 text-xs leading-relaxed text-[var(--ink-muted)]">
         Pay each part by mobile money or card from your booking page. We remind you a few days before each date.
       </p>
     </div>

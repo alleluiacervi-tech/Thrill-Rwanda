@@ -15,7 +15,7 @@ export function ProofBand({ site }: { site: Pick<SiteInfo, "legalName" | "trust"
   const facts = [
     site.trust.licence
       ? { title: "Licensed tour operator", body: `RDB licence ${site.trust.licence}` }
-      : { title: `Registered in Kigali since ${year}`, body: `${site.legalName} · RDB company code ${company.companyCode}` },
+      : { title: `Registered in Kigali since ${year}`, body: `${site.legalName}, RDB company code ${company.companyCode}` },
     { title: "A written plan before you pay", body: "Prices, dates and conditions in writing. Asking costs nothing." },
     { title: "Mobile money or card", body: "MTN MoMo, Airtel Money, Visa or Mastercard, through UrubutoPay." },
     site.contact.whatsappNumber
@@ -41,7 +41,7 @@ export function ProofBand({ site }: { site: Pick<SiteInfo, "legalName" | "trust"
           <Link href="/about" className="font-semibold text-forest-800 underline underline-offset-4">
             Who we are
           </Link>
-          {" · "}
+          <span className="inline-block w-6" />
           <Link href="/how-it-works" className="font-semibold text-forest-800 underline underline-offset-4">
             How a request becomes a trip
           </Link>

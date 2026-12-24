@@ -47,7 +47,7 @@ export default async function ProviderOverviewPage() {
             key={s.label}
             className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6"
           >
-            <dt className="flex items-center gap-2 text-2xs uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+            <dt className="flex items-center gap-2 text-sm text-[var(--ink-faint)]">
               <s.icon className="size-3.5 text-clay-600" />
               {s.label}
             </dt>

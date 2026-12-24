@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useActionState } from "react";
-import { AlertTriangle } from "lucide-react";
 import { submitCancellation, type CancelState } from "@/app/actions/booking";
 import { Button } from "@/components/ui/button";
 
@@ -18,16 +17,16 @@ export function CancelBookingForm({ reference }: { reference: string }) {
 
   if (!confirming) {
     return (
-      <div className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-sunken)] p-6">
-        <h2 className="text-lg">Need to cancel?</h2>
-        <p className="mt-2 text-2xs leading-relaxed text-[var(--ink-muted)]">
+      <div className="border-t border-[var(--line-strong)] pt-6">
+        <h2 className="text-2xl">Need to cancel?</h2>
+        <p className="mt-2 leading-relaxed text-[var(--ink-muted)]">
           Free up to 72 hours before the start date. After that the standard
           cancellation policy applies.
         </p>
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="mt-4 text-sm font-medium text-clay-700 underline underline-offset-4 hover:text-clay-900"
+          className="mt-3 inline-flex min-h-11 items-center font-medium underline underline-offset-4 hover:no-underline"
         >
           Cancel this booking
         </button>
@@ -38,15 +37,14 @@ export function CancelBookingForm({ reference }: { reference: string }) {
   return (
     <form
       action={action}
-      className="rounded-[var(--radius-card)] border border-red-200 bg-red-50 p-6"
+      className="border-l-4 border-red-700 bg-red-50 p-6"
     >
       <input type="hidden" name="reference" value={reference} />
 
-      <h2 className="flex items-center gap-2 text-lg text-red-900">
-        <AlertTriangle className="size-5" />
+      <h2 className="text-2xl text-red-900">
         Cancel this booking?
       </h2>
-      <p className="mt-2 text-2xs leading-relaxed text-red-900/80">
+      <p className="mt-2 text-sm leading-relaxed text-red-900">
         This releases your place immediately and can&rsquo;t be undone.
       </p>
 
@@ -57,7 +55,7 @@ export function CancelBookingForm({ reference }: { reference: string }) {
       ) : null}
 
       <label className="mt-4 flex flex-col gap-1.5">
-        <span className="text-2xs font-semibold uppercase tracking-[0.14em] text-red-900/70">
+        <span className="text-sm font-semibold text-red-900">
           Reason (optional)
         </span>
         <textarea
@@ -70,7 +68,7 @@ export function CancelBookingForm({ reference }: { reference: string }) {
 
       <div className="mt-4 flex flex-wrap gap-2">
         <Button type="submit" variant="primary" size="sm" disabled={pending}>
-          {pending ? "Cancelling…" : "Yes, cancel it"}
+          {pending ? "Cancelling…" : "Cancel booking"}
         </Button>
         <Button
           type="button"

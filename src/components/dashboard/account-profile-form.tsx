@@ -13,7 +13,7 @@ const initial: AccountState = { status: "idle" };
 const field =
   "w-full rounded-[var(--radius-inset)] border border-[var(--line-strong)] bg-[var(--paper-raised)] px-4 py-3 text-sm outline-none transition-colors focus-visible:border-lake-600";
 const label =
-  "flex flex-col gap-1.5 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]";
+  "flex flex-col gap-1.5 text-sm font-semibold";
 
 export function AccountProfileForm({
   user,
@@ -32,7 +32,7 @@ export function AccountProfileForm({
   }, [state, router]);
 
   return (
-    <form action={action} className="space-y-5 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
+    <form action={action} className="space-y-6">
       {state.status === "error" && state.message ? (
         <p role="alert" className="flex items-start gap-2.5 rounded-[var(--radius-inset)] border border-red-200 bg-red-50 p-3.5 text-2xs text-red-900">
           <AlertTriangle className="mt-px size-4 shrink-0" />
@@ -54,7 +54,7 @@ export function AccountProfileForm({
       <label className={label}>
         Phone / WhatsApp
         <input name="phone" type="tel" defaultValue={user.phone ?? ""} placeholder="+250…" autoComplete="tel" className={field} />
-        <span className="font-normal normal-case tracking-normal text-[var(--ink-faint)]">
+        <span className="font-normal text-[var(--ink-muted)]">
           {phoneHint}
         </span>
       </label>

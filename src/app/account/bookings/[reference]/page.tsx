@@ -1,26 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  BadgeCheck,
-  CalendarDays,
-  Clock3,
-  Car,
-  CreditCard,
-  FileSignature,
-  MapPin,
-  Phone,
-  Plane,
-  Route,
-  UserRound,
-  Users,
-} from "lucide-react";
 import { AddDriver } from "@/components/booking/add-driver";
 import { DocumentUpload } from "@/components/booking/document-upload";
 import { CancelBookingForm } from "@/components/booking/cancel-booking-form";
 import { PayBookingForm } from "@/components/booking/pay-booking-form";
 import { ReviewForm } from "@/components/booking/review-form";
-import { DashboardHead } from "@/components/dashboard/dashboard-shell";
+import { AccountHead, AccountSection, BOOKING_NOTE, Facts, SubjectPhoto } from "@/components/dashboard/account-ui";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/primitives";
 import { STATUS_LABEL, STATUS_TONE, dayCount, isCancellable } from "@/lib/booking";
@@ -33,8 +19,8 @@ import { PaymentPlan } from "@/components/booking/payment-plan";
 import { CHECKOUT_STATUSES } from "@/lib/payments";
 import { bookingPaymentAvailability } from "@/lib/collections/checkout";
 import { requireUser } from "@/lib/session";
-import { getSiteSettings } from "@/lib/settings";
-import { getSite } from "@/lib/settings";
+import { getSite, getSiteSettings } from "@/lib/settings";
+import { longDate } from "@/lib/account-rows";
 import { formatDateRange, formatMoney, toDateInput } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -50,12 +36,12 @@ const RETURN_NOTE: Record<
   pending: {
     tone: "warn",
     title: "Payment still processing",
-    body: "Check the verified totals below or contact the desk to trace a previous payment.",
+    body: "The totals below update once it's verified. If they don't, contact the desk and we'll trace it.",
   },
   failed: {
     tone: "bad",
     title: "That payment didn't go through",
-    body: "Contact the desk if funds left your account.",
+    body: "If money left your account, contact the desk and we'll trace it.",
   },
   unknown: {
     tone: "warn",
@@ -69,17 +55,6 @@ const NOTE_CLS = {
   warn: "border-clay-300 bg-clay-100 text-clay-900",
   bad: "border-red-200 bg-red-50 text-red-900",
 } as const;
-
-const EXTRA_ICON = {
-  route: Route,
-  pickupTime: Clock3,
-  flight: Plane,
-  vehicle: Car,
-  residency: BadgeCheck,
-  driver: Car,
-  traveller: UserRound,
-  phone: Phone,
-};
 
 export default async function BookingDetailPage({
   params,
@@ -146,73 +121,71 @@ export default async function BookingDetailPage({
   const hireDays = dayCount(booking.startDate, booking.endDate);
   const note = paymentOutcome ? RETURN_NOTE[paymentOutcome] : undefined;
 
+  const people = isTransfer ? ["passenger", "passengers"] : ["guest", "guests"];
   const rows = [
     {
-      icon: CalendarDays,
       // A transfer is one trip on one day; its time is listed with the route.
       label: isTransfer ? "Date" : "Dates",
-      value: isTransfer
-        ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(booking.startDate)
-        : formatDateRange(booking.startDate, booking.endDate),
+      value: isTransfer ? longDate(booking.startDate, "UTC") : formatDateRange(booking.startDate, booking.endDate),
     },
-    {
-      icon: Users,
-      label: isTransfer ? "Passengers" : "Guests",
-      value: isTransfer
-        ? `${booking.guests} ${booking.guests === 1 ? "passenger" : "passengers"}`
-        : `${booking.guests} ${booking.guests === 1 ? "guest" : "guests"}`,
-    },
-    { icon: MapPin, label: "Provider", value: booking.provider.businessName },
+    { label: isTransfer ? "Passengers" : "Guests", value: `${booking.guests} ${booking.guests === 1 ? people[0] : people[1]}` },
+    ...(subject?.place ? [{ label: "Where", value: subject.place }] : []),
+    { label: "Provider", value: booking.provider.businessName },
     // What they chose when booking: residency, driver, who is travelling.
-    ...bookingExtras(booking.details).map((e) => ({
-      icon: EXTRA_ICON[e.key],
-      label: e.label,
-      value: e.value,
-    })),
-    {
-      icon: CreditCard,
-      label: "Total",
-      value: formatMoney(booking.totalMinor, booking.currency),
-    },
+    ...bookingExtras(booking.details).map((e) => ({ label: e.label, value: e.value })),
+    { label: "Booked on", value: longDate(booking.createdAt) },
+    { label: "Reference", value: booking.reference },
   ];
 
   return (
     <>
-      <DashboardHead
+      <AccountHead
+        back={{ href: "/account/bookings", label: "All bookings" }}
         title={subject?.title ?? "Booking"}
-        lede={`Reference ${booking.reference} · ${subject?.kind ?? ""}`}
-        action={<Badge tone={STATUS_TONE[booking.status]}>{STATUS_LABEL[booking.status]}</Badge>}
+        lede={!termsAgreed && booking.status === "AWAITING_PAYMENT" ? "You haven't finished this booking. Your dates are held for a short time." : BOOKING_NOTE[booking.status]}
+        action={
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Badge tone={STATUS_TONE[booking.status]}>{STATUS_LABEL[booking.status]}</Badge>
+            {/* On a phone the payment box sits below the details, so it is one tap away from here. */}
+            {outstanding > 0 && payable ? (
+              <a href="#payment" className="tnum inline-flex min-h-11 items-center font-medium underline underline-offset-4 lg:hidden">
+                {formatMoney(outstanding, booking.currency)} still to pay
+              </a>
+            ) : null}
+          </div>
+        }
       />
 
       {note ? (
-        <div
-          className={`mb-6 rounded-[var(--radius-card)] border p-5 ${NOTE_CLS[note.tone]}`}
-        >
-          <h2 className="text-sm font-semibold">{note.title}</h2>
-          <p className="mt-1.5 text-2xs leading-relaxed opacity-80">{note.body}</p>
+        <div role="status" className={`mb-8 border-l-4 p-5 ${NOTE_CLS[note.tone]}`}>
+          <h2 className="font-sans text-base font-semibold tracking-normal">{note.title}</h2>
+          <p className="mt-1 leading-relaxed">{note.body}</p>
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <div className="min-w-0 space-y-6">
-          <dl className="divide-y divide-[var(--line)] overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)]">
-            {rows.map((r) => (
-              <div key={r.label} className="flex items-center gap-6 px-6 py-4">
-                <dt className="flex w-40 shrink-0 items-center gap-2 text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">
-                  <r.icon className="size-3.5 text-clay-600" />
-                  {r.label}
-                </dt>
-                <dd className="tnum min-w-0 truncate text-sm">{r.value}</dd>
-              </div>
-            ))}
-          </dl>
+      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start">
+        <div className="min-w-0">
+          {subject?.image ? (
+            <SubjectPhoto image={subject.image} sizes="(min-width: 1024px) 56vw, 100vw" priority className="mb-10 aspect-[3/2] sm:aspect-[16/9]" />
+          ) : null}
+
+          <AccountSection
+            title="Your booking"
+            action={
+              subject?.href ? (
+                <Link href={subject.href} className="link-draw text-sm font-medium">
+                  {booking.serviceType === "TOUR" ? "See the trip" : booking.serviceType === "ROOM" ? "See the hotel" : booking.serviceType === "VEHICLE" ? "See the car" : "About transfers"}
+                </Link>
+              ) : undefined
+            }
+          >
+            <Facts rows={rows} />
+          </AccountSection>
 
           {/* Car hire: licence and ID copies, replaceable while the booking is live. */}
           {booking.serviceType === "VEHICLE" ? (
-            <div className="space-y-3 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
-              <h2 className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">
-                Your documents
-              </h2>
+            <AccountSection title="Your documents">
+              <div className="space-y-4 pt-5">
               {requiredDocuments(booking.details).map((kind) => {
                 const have = booking.documents.find((d) => d.kind === kind);
                 return payable ? (
@@ -237,31 +210,21 @@ export default async function BookingDetailPage({
                   </p>
                 );
               })}
-            </div>
+              </div>
+            </AccountSection>
           ) : null}
 
           {booking.customerNotes ? (
-            <div className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
-              <h2 className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">
-                Your notes
-              </h2>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[var(--ink-muted)]">
-                {booking.customerNotes}
-              </p>
-            </div>
-          ) : null}
-
-          {subject?.href ? (
-            <Button href={subject.href} variant="quiet">
-              View the listing
-            </Button>
+            <AccountSection title="What you told us">
+              <p className="max-w-prose whitespace-pre-wrap break-words pt-5 leading-relaxed">{booking.customerNotes}</p>
+            </AccountSection>
           ) : null}
         </div>
 
-        <aside className="space-y-6">
-          <div className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
-            <h2 className="text-lg">Payment</h2>
-            <dl className="mt-4 space-y-2 text-sm">
+        <aside className="min-w-0 space-y-10">
+          <div id="payment" className="scroll-mt-6 bg-[var(--paper-sunken)] p-6 sm:p-8">
+            <h2 className="text-2xl sm:text-[1.75rem]">Payment</h2>
+            <dl className="mt-5 space-y-2.5">
               <div className="flex justify-between">
                 <dt className="text-[var(--ink-muted)]">Total</dt>
                 <dd className="tnum">{formatMoney(booking.totalMinor, booking.currency)}</dd>
@@ -270,8 +233,8 @@ export default async function BookingDetailPage({
                 <dt className="text-[var(--ink-muted)]">Paid</dt>
                 <dd className="tnum">{formatMoney(paid, booking.currency)}</dd>
               </div>
-              <div className="flex justify-between border-t border-[var(--line)] pt-2 font-semibold">
-                <dt>Outstanding</dt>
+              <div className="flex justify-between border-t border-[var(--line-strong)] pt-3 text-lg font-semibold">
+                <dt>Still to pay</dt>
                 <dd className="tnum">{formatMoney(outstanding, booking.currency)}</dd>
               </div>
             </dl>
@@ -292,9 +255,9 @@ export default async function BookingDetailPage({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 flex items-center justify-center gap-2 rounded-full border border-[var(--line-strong)] px-4 py-2.5 text-sm font-semibold transition-colors hover:border-[#25D366]"
+                className="mt-5 inline-block text-sm font-medium underline underline-offset-4 hover:no-underline"
               >
-                Share each person&rsquo;s cost ({formatMoney(Math.ceil(booking.totalMinor / booking.guests), booking.currency)}) on WhatsApp
+                Send each person their share, {formatMoney(Math.ceil(booking.totalMinor / booking.guests), booking.currency)}, on WhatsApp
               </a>
             ) : null}
 
@@ -305,10 +268,10 @@ export default async function BookingDetailPage({
               // Held but never taken through checkout: finish there, where the terms are agreed.
               !termsAgreed ? (
                 <Button href={`/checkout/${booking.reference}`} variant="accent" className="mt-5 w-full">
-                  Complete booking
+                  Finish booking
                 </Button>
               ) : payAtProperty ? (
-                <p className="mt-5 rounded-[var(--radius-inset)] border border-forest-300 bg-forest-100 p-4 text-2xs leading-relaxed text-forest-900">
+                <p className="mt-5 text-sm leading-relaxed">
                   Pay {formatMoney(outstanding, booking.currency)} at the property when you arrive.
                   Nothing is paid online for a hotel stay.
                 </p>
@@ -324,20 +287,21 @@ export default async function BookingDetailPage({
                   }
                 />
               ) : (
-                <p className="mt-5 rounded-[var(--radius-inset)] border border-clay-300 bg-clay-100 p-4 text-2xs leading-relaxed text-clay-900">
-                  Contact {site.contact.phone} for payment instructions. Quote{" "}
-                  <span className="tnum font-semibold">{booking.reference}</span>.
+                <p className="mt-5 text-sm leading-relaxed">
+                  Call or WhatsApp{" "}
+                  <a href={site.contact.phoneHref} className="tnum whitespace-nowrap font-semibold underline underline-offset-4">{site.contact.phone}</a>{" "}
+                  for payment instructions, and give your reference,{" "}
+                  <span className="tnum whitespace-nowrap font-semibold">{booking.reference}</span>.
                 </p>
               )
             ) : null}
 
             {booking.serviceType === "VEHICLE" ? (
-              <div className="mt-5 rounded-[var(--radius-inset)] border border-[var(--line)] bg-[var(--paper-sunken)] p-4">
-                <p className="flex items-start gap-2.5 text-sm">
-                  <FileSignature className="mt-px size-4 shrink-0 text-clay-700" />
+              <div className="mt-6 border-t border-[var(--line-strong)] pt-6">
+                <p>
                   <span>
-                    <span className="block font-medium">Hire agreement</span>
-                    <span className="mt-0.5 block text-2xs leading-relaxed text-[var(--ink-muted)]">
+                    <span className="block font-semibold">Hire agreement</span>
+                    <span className="mt-1 block text-sm leading-relaxed text-[var(--ink-muted)]">
                       {booking.agreement
                         ? `Signed by ${booking.agreement.signedName} on ${new Intl.DateTimeFormat(
                             "en-GB",
@@ -370,16 +334,16 @@ export default async function BookingDetailPage({
             ) : null}
 
             {outstanding === 0 ? (
-              <p className="mt-5 rounded-[var(--radius-inset)] border border-forest-300 bg-forest-100 p-4 text-2xs leading-relaxed text-forest-900">
-                Settled in full. Nothing further to pay.
+              <p className="mt-5 text-sm leading-relaxed">
+                Paid in full. Nothing more to pay.
               </p>
             ) : null}
 
             {outstanding > 0 && !payable ? (
-              <p className="mt-5 rounded-[var(--radius-inset)] border border-[var(--line)] bg-[var(--paper-sunken)] p-4 text-2xs leading-relaxed text-[var(--ink-muted)]">
-                This booking can no longer be paid online. Call{" "}
-                {site.contact.phone} quoting{" "}
-                <span className="tnum font-semibold">{booking.reference}</span>.
+              <p className="mt-5 text-sm leading-relaxed text-[var(--ink-muted)]">
+                This booking can&rsquo;t be paid online any more. If you still owe something, call{" "}
+                <a href={site.contact.phoneHref} className="tnum whitespace-nowrap font-semibold underline underline-offset-4">{site.contact.phone}</a>{" "}
+                and give your reference, <span className="tnum whitespace-nowrap font-semibold">{booking.reference}</span>.
               </p>
             ) : null}
           </div>
@@ -390,23 +354,23 @@ export default async function BookingDetailPage({
           ) : null}
 
           {booking.review ? (
-            <p className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-sunken)] p-6 text-2xs leading-relaxed text-[var(--ink-muted)]">
-              You rated this {booking.review.rating}/5.{" "}
+            <p className="leading-relaxed text-[var(--ink-muted)]">
+              You gave this {booking.review.rating} out of 5.{" "}
               {booking.review.status === "PUBLISHED"
                 ? "Your review is live on the listing."
-                : "It is with our team for approval."}
+                : "We read every review before it goes on the listing."}
             </p>
           ) : null}
 
           {isCancellable(booking.status) ? (
             <CancelBookingForm reference={booking.reference} />
           ) : (
-            <p className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-sunken)] p-6 text-2xs leading-relaxed text-[var(--ink-muted)]">
-              This booking can no longer be cancelled online.{" "}
-              <Link href="/contact" className="link-draw text-clay-700">
+            <p className="leading-relaxed text-[var(--ink-muted)]">
+              This booking can&rsquo;t be cancelled online any more.{" "}
+              <Link href="/contact" className="link-draw font-medium text-[var(--ink)]">
                 Contact us
               </Link>{" "}
-              if you need to change it.
+              if something needs to change.
             </p>
           )}
         </aside>

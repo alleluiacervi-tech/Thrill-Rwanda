@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
+import { PageActions } from "@/components/layout/page-actions";
+import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
@@ -70,21 +71,20 @@ export default async function AirfareIndexPage() {
   return (
     <PageShell>
       {routes.length ? <JsonLd data={dataset} /> : null}
-      <Container className="max-w-4xl py-12 sm:py-16">
-        <Breadcrumbs items={[{ label: "Flights", href: "/flights" }, { label: "Kigali Airfare Index" }]} className="mb-6" />
-        <h1 className="text-display">Kigali Airfare Index</h1>
-        <p className="mt-4 text-lg text-[var(--ink-muted)]">
-          What one-way flights from Kigali cost, route by route and month by month, in Rwandan francs. Every figure comes from our own
-          daily fare checks{updated ? `; the latest was on ${dayLabel(updated)}` : ""}.
-          {coverage ? ` It covers travel from ${monthLabel(coverage.from)} to ${monthLabel(coverage.to)} on ${routes.length} routes.` : ""}
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          {routes.length ? <Button href={`${PATH}.csv`} variant="outline">Download the data (CSV)</Button> : null}
-          <Button href="/flights/cheap-flights-from-kigali">This month&apos;s lowest fares</Button>
+      <PageHero
+        title="Kigali Airfare Index"
+        lede={`What one-way flights from Kigali cost, by route and month, in Rwandan francs. Every figure comes from our own daily fare checks${updated ? `, the latest on ${dayLabel(updated)}` : ""}.${coverage ? ` It covers travel from ${monthLabel(coverage.from)} to ${monthLabel(coverage.to)} on ${routes.length} routes.` : ""}`}
+        crumbs={[{ label: "Flights", href: "/flights" }, { label: "Kigali Airfare Index" }]}
+      >
+        <div className="mt-8 flex flex-wrap gap-3">
+          <PageActions second={false} />
+          <Button href="/flights/cheap-flights-from-kigali" variant="outline" size="lg">This month&apos;s lowest fares</Button>
+          {routes.length ? <Button href={`${PATH}.csv`} variant="ghost" size="lg">Download the data (CSV)</Button> : null}
         </div>
-
+      </PageHero>
+      <Container className="max-w-4xl py-12 sm:py-16">
         {routes.length ? (
-          <div className="mt-10 overflow-x-auto">
+          <div className="overflow-x-auto">
             <table className="w-full min-w-[34rem] text-left text-sm">
               <caption className="sr-only">Lowest and median one-way fare from Kigali, by route and month of travel</caption>
               <thead>

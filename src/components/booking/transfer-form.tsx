@@ -57,7 +57,7 @@ function BarField({
         className,
       )}
     >
-      <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.1em] text-bone-600">
+      <span className="flex items-center gap-1.5 text-sm font-semibold text-bone-600">
         <Icon className="size-3.5 text-forest-600" />
         {label}
       </span>
@@ -330,7 +330,7 @@ export function TransferForm({
                 </h3>
                 <p className="text-sm text-[var(--ink-muted)]">
                   {zone.name}
-                  {zone.distance ? ` · ${zone.distance}` : ""}
+                  {zone.distance ? `, ${zone.distance}` : ""}
                 </p>
               </div>
 
@@ -391,7 +391,7 @@ export function TransferForm({
                   <input type="hidden" name="vehicle" value={vehicle} />
                   <div className="space-y-4">
                     <h3 className="text-lg">Trip details</h3>
-                    <label className="flex flex-col gap-1.5 text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+                    <label className="flex flex-col gap-1.5 text-sm font-semibold text-[var(--ink-faint)]">
                       Flight / train number
                       <input
                         name="flight"
@@ -399,7 +399,7 @@ export function TransferForm({
                         className="rounded-[var(--radius-inset)] border border-[var(--line-strong)] bg-[var(--paper-raised)] px-4 py-3 text-sm normal-case tracking-normal text-[var(--ink)] outline-none focus-visible:border-lake-600"
                       />
                     </label>
-                    <label className="flex flex-col gap-1.5 text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+                    <label className="flex flex-col gap-1.5 text-sm font-semibold text-[var(--ink-faint)]">
                       Special requests
                       <textarea
                         name="notes"

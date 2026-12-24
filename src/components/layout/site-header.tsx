@@ -11,6 +11,7 @@ import { Container } from "@/components/ui/primitives";
 import { useSession } from "@/lib/auth-client";
 import { HeaderCurrency } from "@/components/currency/currency-picker";
 import { homeForRole } from "@/lib/session-routes";
+import { usePageOffer } from "@/components/layout/page-offer-context";
 import { useSite } from "@/components/layout/site-context";
 import { destinations } from "@/lib/content";
 import { destinationImages } from "@/lib/images";
@@ -25,7 +26,6 @@ import { TEMBERA, collections, journeyImages, visibleEssentials } from "@/lib/jo
 import { visiblePath, type Publications } from "@/lib/launch-rules";
 import { primaryNav as allPrimaryNav } from "@/lib/site";
 import { LIBRARY_PATH } from "@/lib/library";
-import { offer } from "@/lib/offer";
 import { cn } from "@/lib/utils";
 
 /**
@@ -92,7 +92,7 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
   const site = useSite();
   const pathname = usePathname();
   const primaryNav = allPrimaryNav.filter(n => visiblePath(n.href, site.publications) && (n.href !== "/art-gallery" || site.listings.art));
-  const lead = headerAction(site.publications, pathname, site.flightsOnline);
+  const lead = usePageOffer();
   const { scrolled, hidden } = useScrollState();
   const [open, setOpen] = React.useState(false);
   const [mega, setMega] = React.useState(false);
@@ -306,12 +306,15 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
                   </span>
                   {session ? (firstName ?? "Account") : "Sign in"}
                 </Link>
-                <Button href={lead.href} variant="accent" size="sm" data-service={lead.service} data-placement="HEADER" className="group font-semibold">
-                  {lead.label}
-                  <ArrowRight
-                    aria-hidden
-                    className="hidden size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 sm:block"
-                  />
+                <Button href={lead.href} variant="accent" size="sm" data-service={lead.service ?? "OTHER"} data-placement="HEADER" className="group font-semibold max-sm:px-3.5">
+                  {lead.short ? (
+                    <>
+                      <span className="sm:hidden xl:inline min-[90rem]:hidden">{lead.short}</span>
+                      <span className="hidden sm:inline xl:hidden min-[90rem]:inline">{lead.label}</span>
+                    </>
+                  ) : (
+                    lead.label
+                  )}
                 </Button>
                 {/* Phones: one tap to call (brief §4.1). WhatsApp is the floating button on every page. */}
                 {site.contact.phoneHref ? (
@@ -360,7 +363,7 @@ export function SiteHeader({ overHero = false }: { overHero?: boolean }) {
 
 /* --------------------------------------------- Tours & Experiences panel */
 
-const panelLabel = "px-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-bone-500";
+const panelLabel = "px-2 text-sm font-semibold text-bone-500";
 const panelRow =
   "group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-bone-100 focus-visible:bg-bone-100";
 
@@ -504,7 +507,7 @@ function ExperiencesPanel({
               className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
             />
             <span aria-hidden className="scrim-b absolute inset-0" />
-            <span className="relative text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-sun-300">
+            <span className="relative text-sm font-semibold text-sun-300">
               All-inclusive editions
             </span>
             <span className="on-media relative mt-1.5 font-display text-[1.45rem] leading-[1.1]" lang="rw">
@@ -590,7 +593,7 @@ function PhoneMenu({
     };
   }, [open, onClose]);
 
-  const lead = headerAction(site.publications, pathname, site.flightsOnline);
+  const lead = usePageOffer();
   // Tembera i Wacu sits under Tours & Experiences, early in the rail so it is on screen without scrolling.
   const chips = [
     { href: "/tours", label: "Tours & safaris", image: journeyImages.safari },
@@ -618,7 +621,6 @@ function PhoneMenu({
         open ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-2 opacity-0",
       )}
     >
-      <div aria-hidden className="contours pointer-events-none absolute inset-0 opacity-[0.07]" />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
@@ -678,7 +680,7 @@ function PhoneMenu({
 
           {site.publications.TRIP !== "HIDDEN" ? (
             <section className="mt-7">
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-forest-300">
+              <p className="text-sm font-semibold text-forest-300">
                 Ways to travel
               </p>
               {/* Its own sideways rail; the menu itself never scrolls sideways. */}
@@ -702,7 +704,7 @@ function PhoneMenu({
 
           {extras.length ? (
             <section className="mt-6">
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-forest-300">
+              <p className="text-sm font-semibold text-forest-300">
                 Travel essentials
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -738,11 +740,11 @@ function PhoneMenu({
               href={lead.href}
               variant="accent"
               onClick={onClose}
-              data-service={lead.service}
+              data-service={lead.service ?? "OTHER"}
               data-placement="HEADER"
               className="h-12 px-4"
             >
-              {lead.label}
+              {lead.short ?? lead.label}
             </Button>
           </div>
           {phone || whatsapp ? (
@@ -776,15 +778,4 @@ function PhoneMenu({
       </div>
     </div>
   );
-}
-
-/** The one gold action in the header: the lead product that is on sale (trips, then air tickets). On the flights page it is the flight form. */
-function headerAction(publications: Publications, pathname: string, flightsOnline: boolean) {
-  const o = offer(publications, { flightsOnline });
-  if (pathname.startsWith("/flights") && o.flight) {
-    return { href: "/flights#flight-request", label: o.flightShort, service: "FLIGHT" };
-  }
-  if (o.trips) return { href: "/experiences", label: o.tripShort, service: "TRIP" };
-  if (o.flight) return { href: "/flights", label: o.flightShort, service: "FLIGHT" };
-  return { href: "/enquire", label: "Enquire", service: undefined };
 }

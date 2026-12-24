@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { PageShell, PageHero } from "@/components/layout/page-shell";
-import { Container } from "@/components/ui/primitives";
-import { Button } from "@/components/ui/button";
+import { PageActions } from "@/components/layout/page-actions";
+import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
+import { Answers, Half } from "@/components/journey/sections";
 import { withSharing } from "@/lib/seo";
 export const metadata: Metadata = withSharing({
   title: "Work with the travel desk",
@@ -12,27 +12,22 @@ export const metadata: Metadata = withSharing({
 export default function Page() {
   return (
     <PageShell>
-      <PageHero
-        eyebrow="Supplier enquiries"
-        title="Let’s discuss what you offer"
-        lede="Operate accommodation, tours or transport? Share your business and service details for review."
-        crumbs={[{ label: "Suppliers" }]}
+      <Half as="h1" title="Work with us" image="/media/photos/film-game-drive.jpg" imageAlt="A guide's vehicle on a game drive in Akagera">
+        <Breadcrumbs items={[{ label: "Suppliers" }]} className="order-first mb-8" />
+        <p className="mt-6 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
+          Do you run a lodge, a vehicle, a trip or a workshop in Rwanda? Tell us what you offer and we will talk about sending
+          travellers your way.
+        </p>
+        <PageActions className="mt-8 self-start" />
+      </Half>
+      <Answers
+        title="How it works"
+        items={[
+          { title: "You apply", body: "Your business, what you offer and where. It takes a few minutes." },
+          { title: "We look at it together", body: "We check your papers, your prices and how you look after guests. Applying is not yet an agreement, and it does not promise bookings." },
+          { title: "We agree in writing", body: "Rates, availability, cancellations and who helps the guest. We use your name and photos only with your permission." },
+        ]}
       />
-      <Container className="max-w-3xl space-y-7 py-16">
-        <h2 className="text-2xl">Start with a review</h2>
-        <p>
-          Applications do not establish an approved partnership or guarantee
-          bookings. The team checks the service scope, applicable documentation,
-          conditions and commercial arrangements before approval.
-        </p>
-        <h2 className="text-2xl">Agree how we work together</h2>
-        <p>
-          Rates, availability, customer support, cancellation handling and
-          publication permissions need written agreement. Public use of your
-          name, branding or offers requires separate approval.
-        </p>
-        <Button href="/provider/apply">Submit supplier details</Button>
-      </Container>
     </PageShell>
   );
 }

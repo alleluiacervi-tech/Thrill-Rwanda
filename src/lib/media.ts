@@ -116,6 +116,7 @@ export const trailPhotos: TrailPhoto[] = [
  *  - 1080p (28 MB) for wide or dense screens
  *  - 720p (14 MB) for the rest
  *  - a 720x1280 portrait framing (12 MB) for phones held upright
+ *  - 360p cuts of both framings (under 3 MB each) for a 3G link
  * Chapters are in seconds of this cut and name the place on screen.
  */
 export type FilmChapter = { at: number; title: string; place: string };
@@ -126,6 +127,8 @@ export const rwandaFilm = {
     hd: "/media/film/hero-1080.mp4",
     sd: "/media/film/hero-720.mp4",
     portrait: "/media/film/hero-portrait.mp4",
+    light: "/media/film/hero-lite.mp4",
+    portraitLight: "/media/film/hero-portrait-lite.mp4",
   },
   alt: "A mountain gorilla looking out from the leaves in Volcanoes National Park",
   chapters: [

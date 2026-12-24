@@ -1,6 +1,7 @@
-import { DashboardHead } from "@/components/dashboard/dashboard-shell";
+import Link from "next/link";
+import { AccountHead, Facts } from "@/components/dashboard/account-ui";
 import { AccountProfileForm } from "@/components/dashboard/account-profile-form";
-import { Badge } from "@/components/ui/primitives";
+import { longDate } from "@/lib/account-rows";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 
@@ -9,35 +10,25 @@ export default async function ProfilePage() {
 
   const user = await db.user.findUniqueOrThrow({
     where: { id: sessionUser.id },
-    select: { fullName: true, email: true, phone: true, role: true, createdAt: true },
+    select: { fullName: true, email: true, phone: true, createdAt: true },
   });
 
   return (
     <>
-      <DashboardHead
-        title="Profile"
-        lede="The details we use to reach you about a booking."
-        action={<Badge tone="neutral">{user.role}</Badge>}
-      />
+      <AccountHead title="Profile" lede="How we address you and reach you about a trip." />
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,32rem)_1fr]">
-        <AccountProfileForm user={{ fullName: user.fullName, phone: user.phone }} />
-
-        <aside className="space-y-4">
-          <div className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-sunken)] p-6">
-            <h2 className="text-lg">Sign-in email</h2>
-            <p className="mt-2 text-sm text-[var(--ink)]">{user.email}</p>
-            <p className="mt-3 text-2xs leading-relaxed text-[var(--ink-muted)]">
-              Changing your email needs re-verification, so contact us and
-              we&rsquo;ll do it for you. To change your password, sign out and
-              use &ldquo;Forgot password&rdquo;.
-            </p>
-            <p className="tnum mt-4 text-2xs text-[var(--ink-faint)]">
-              Member since{" "}
-              {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(user.createdAt)}
-            </p>
-          </div>
-        </aside>
+      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start">
+        <div className="max-w-xl">
+          <AccountProfileForm user={{ fullName: user.fullName, phone: user.phone }} />
+        </div>
+        <section className="border-t border-[var(--line-strong)] pt-2">
+          <h2 className="sr-only">Your account</h2>
+          <Facts rows={[{ label: "Sign-in email", value: user.email }, { label: "Member since", value: longDate(user.createdAt) }]} />
+          <p className="mt-4 leading-relaxed text-[var(--ink-muted)]">
+            To change your email, <Link href="/contact" className="link-draw font-medium text-[var(--ink)]">contact us</Link>: we
+            check it&rsquo;s you first. To change your password, sign out and choose &ldquo;Forgot password&rdquo;.
+          </p>
+        </section>
       </div>
     </>
   );

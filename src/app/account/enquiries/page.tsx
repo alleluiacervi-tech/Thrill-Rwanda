@@ -1,66 +1,50 @@
 import Link from "next/link";
-import { requestProgress } from "@/lib/request-progress";
-import { requireUser } from "@/lib/session";
+import { AccountEmpty, AccountHead, RequestRows } from "@/components/dashboard/account-ui";
+import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/ui/pagination";
+import { requestRow } from "@/lib/account-rows";
+import { clientCases, clientScope } from "@/lib/client-portal";
 import { db } from "@/lib/db";
 import { paginate } from "@/lib/pagination";
-import { Pagination } from "@/components/ui/pagination";
-import { clientScope, clientCases } from "@/lib/client-portal";
-import { DashboardHead } from "@/components/dashboard/dashboard-shell";
+import { requireUser } from "@/lib/session";
+
 export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const user = await requireUser("/account/enquiries"),
-    params = await searchParams;
-  const page = paginate(
-    params,
-    await db.enquiry.count({ where: clientScope(user.id) }),
-  );
+  const user = await requireUser("/account/enquiries");
+  const params = await searchParams;
+  const page = paginate(params, await db.enquiry.count({ where: clientScope(user.id) }));
   const rows = await clientCases(user.id, page.skip, page.take);
+
   return (
     <>
-      <DashboardHead
-        title="My travel requests"
-        lede="Your verified request and quotation history. Guest requests appear only after the desk verifies identity and grants access; an email match does not link them automatically."
-      />
+      <AccountHead title="Requests" lede="What you've asked us to arrange, where each one stands, and your quotes." />
       {rows.length ? (
-        <ul className="space-y-4">
-          {rows.map((e) => (
-            <li
-              key={e.reference}
-              className="rounded-xl border border-[var(--line)] p-5"
-            >
-              <Link
-                className="underline"
-                href={`/account/enquiries/${e.reference}`}
-              >
-                {e.reference}
-              </Link>
-              <p>
-                {e.service} · {requestProgress(e.status).label} ·{" "}
-                {e.createdAt.toLocaleDateString("en-GB")}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="border-t border-[var(--line-strong)]">
+            <RequestRows rows={rows.map(requestRow)} />
+          </div>
+          <Pagination page={page} pathname="/account/enquiries" params={params} label="requests" quiet />
+          <p className="mt-10 max-w-xl leading-relaxed text-[var(--ink-muted)]">
+            Is one missing? We link a request to your account only after checking it&rsquo;s yours.{" "}
+            <Link href="/support" className="link-draw font-medium text-[var(--ink)]">Send us its reference</Link> and
+            we&rsquo;ll add it.
+          </p>
+        </>
       ) : (
-        <p>
-          No requests have been shared with this account yet. Contact the desk
-          with your saved reference to arrange identity verification.
-        </p>
+        <AccountEmpty
+          title="No requests here yet"
+          body="Already sent us one? We link it to your account only after checking it's yours, even when the email matches. Send us its reference and we'll add it."
+          action={
+            <>
+              <Button href="/enquire" variant="accent">Send a request</Button>
+              <Button href="/support" variant="outline">Contact the desk</Button>
+            </>
+          }
+        />
       )}
-      <Pagination
-        page={page}
-        pathname="/account/enquiries"
-        params={params}
-        label="travel requests"
-      />
-      <p className="mt-7">
-        <Link href="/support" className="underline">
-          Contact the travel desk
-        </Link>
-      </p>
     </>
   );
 }

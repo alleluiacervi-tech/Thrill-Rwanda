@@ -56,7 +56,7 @@ export function TemberaTrips({ trips, bookable }: { trips: TemberaTrip[]; bookab
                 {trip.summary ? <p className="mt-2 text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">{trip.summary}</p> : null}
 
                 <p className="mt-5 border-y border-dashed border-[var(--line-strong)] py-4">
-                  <span className="block text-2xs font-semibold uppercase tracking-[0.14em] text-bone-600">Fixed price, all-inclusive</span>
+                  <span className="block text-sm font-semibold text-bone-600">Fixed price, all-inclusive</span>
                   <Money minor={trip.priceMinor} currency={trip.currency} className="tnum mt-1 font-display text-3xl leading-none" />
                   <span className="mt-1 block text-sm text-[var(--ink-muted)]">per person, everything on the plan included</span>
                 </p>
@@ -76,7 +76,7 @@ export function TemberaTrips({ trips, bookable }: { trips: TemberaTrip[]; bookab
                 ) : null}
 
                 <div className="mt-5 flex-1">
-                  <p className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.14em] text-bone-600">
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-bone-600">
                     <CalendarDays className="size-3.5" aria-hidden />
                     {trip.departures.length ? "Next dates" : "Dates"}
                   </p>

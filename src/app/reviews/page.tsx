@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { PageActions } from "@/components/layout/page-actions";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
+import { Answers } from "@/components/journey/sections";
 import { Button } from "@/components/ui/button";
 import { Container, Rating, SectionHead } from "@/components/ui/primitives";
 import { platformRating, recentReviews } from "@/lib/reviews";
@@ -36,48 +38,32 @@ export default async function ReviewsPage() {
   // Nothing to show yet: say how reviews are collected, not that there are none.
   if (!hasReviews) {
     return (
-      <PageShell overHero>
+      <PageShell>
         <PageHero
-          eyebrow="Reviews"
           title="How we collect reviews"
-          lede="We publish only what travellers write after a trip with us, the poor reviews too."
+          lede="We publish what travellers write after a trip with us, the poor reviews too."
           crumbs={[{ label: "Reviews" }]}
         />
-        <Container className="max-w-3xl py-16">
-          <ol className="space-y-6">
-            {[
-              ["You travel with us", "Every review is tied to a booking that is marked complete."],
-              ["You are invited to write one", "Open your booking after the trip and the review form is there."],
-              ["Our team approves it", "We check it is genuine and publish it as written. We do not write or edit reviews ourselves."],
-            ].map(([title, body], i) => (
-              <li key={title} className="flex gap-4">
-                <span className="tnum grid size-8 shrink-0 place-items-center rounded-full bg-forest-800 text-sm font-semibold text-bone-50">
-                  {i + 1}
-                </span>
-                <div>
-                  <h2 className="text-lg">{title}</h2>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--ink-muted)]">{body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+        <Answers
+          title="Only from people who travelled"
+          items={[
+            { title: "You travel with us", body: "Every review is tied to a booking that is marked complete." },
+            { title: "You are invited to write", body: "Open your booking after the trip and the review form is there." },
+            { title: "We publish it as written", body: "We check it is genuine. We do not write or edit reviews ourselves." },
+          ]}
+        >
           <div className="mt-10 flex flex-wrap gap-3">
-            <Button href="/enquire" variant="accent" size="lg">
-              Plan a trip
-            </Button>
-            <Button href="/account/bookings" variant="outline" size="lg">
-              My bookings
-            </Button>
+            <PageActions second={false} />
+            <Button href="/account/bookings" variant="outline" size="lg">My bookings</Button>
           </div>
-        </Container>
+        </Answers>
       </PageShell>
     );
   }
 
   return (
-    <PageShell overHero>
+    <PageShell>
       <PageHero
-        eyebrow="Reviews"
         title={`${summary.value!.toFixed(1)} average, from ${summary.count} ${summary.count === 1 ? "trip" : "trips"}`}
         lede="Every review here comes from a completed booking made on this platform. We publish the poor ones too."
         crumbs={[{ label: "Reviews" }]}
@@ -141,7 +127,7 @@ export default async function ReviewsPage() {
                 ) : null}
                 <figcaption className="mt-5 border-t border-[var(--line)] pt-4">
                   <span className="block font-medium">{r.authorName}</span>
-                  <span className="tnum mt-0.5 block text-2xs uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+                  <span className="tnum mt-0.5 block text-sm text-[var(--ink-faint)]">
                     {new Intl.DateTimeFormat("en-GB", {
                       dateStyle: "medium",
                       timeZone: "UTC",
@@ -157,7 +143,6 @@ export default async function ReviewsPage() {
       <section className="border-t border-[var(--line)] py-20">
         <Container wide>
           <SectionHead
-            eyebrow="Travelled with us?"
             title="Leave a review"
             align="center"
             lede="Open your booking once the trip is marked complete and the review form is right there."

@@ -8,7 +8,6 @@ import { HotelCard } from "@/components/cards/listing-cards";
 import {
   Badge,
   Container,
-  Eyebrow,
   Rating,
   SectionHead,
 } from "@/components/ui/primitives";
@@ -137,7 +136,7 @@ export default async function HotelDetailPage({
           </p>
 
           <section className="mt-14">
-            <Eyebrow>Amenities</Eyebrow>
+            <h2 className="text-display-sm">Amenities</h2>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {hotel.amenities.map((a) => (
                 <li
@@ -151,9 +150,8 @@ export default async function HotelDetailPage({
           </section>
 
           {rooms.length > 0 ? (
-            <section className="mt-16">
-              <Eyebrow>Rooms</Eyebrow>
-              <h2 className="mt-5 text-3xl">Choose a room</h2>
+            <section id="rooms" className="mt-16">
+              <h2 className="text-3xl">Choose a room</h2>
               <div className="mt-8 space-y-4">
                 {rooms.map((room) => (
                   <div
@@ -162,7 +160,7 @@ export default async function HotelDetailPage({
                   >
                     <div className="min-w-0 flex-1">
                       <h3 className="text-xl">{room.name}</h3>
-                      <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+                      <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--ink-faint)]">
                         <span className="inline-flex items-center gap-1.5">
                           <Users className="size-3.5" />
                           Sleeps {room.capacity}
@@ -222,7 +220,7 @@ export default async function HotelDetailPage({
 
       <section className="border-t border-[var(--line)] py-20">
         <Container wide>
-          <SectionHead eyebrow="Nearby" title="Other places to stay" />
+          <SectionHead  title="Other places to stay" />
           <div className="mt-10 grid gap-5 lg:grid-cols-2">
             {related.map((h) => (
               <HotelCard key={h.slug} hotel={h} />

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
+import { usePageOffer, whatsappText } from "@/components/layout/page-offer-context";
 import { useSite } from "@/components/layout/site-context";
 import { cn } from "@/lib/utils";
 
@@ -9,37 +10,18 @@ import { cn } from "@/lib/utils";
  * Floating WhatsApp button on public pages.
  *
  * The message is prefilled with what the visitor is looking at, so whoever
- * answers isn't starting from "hi" with no context.
+ * answers isn't starting from "hi" with no context. A page about one thing
+ * (a trip, a venue, an art piece) is named by its own title.
  */
 
-const LABELS: { match: RegExp; text: (slug: string) => string }[] = [
-  { match: /^\/tours\/(.+)/, text: (s) => `the ${s.replace(/-/g, " ")} safari` },
-  { match: /^\/hotels\/(.+)/, text: (s) => `${s.replace(/-/g, " ")}` },
-  { match: /^\/cars\/(.+)/, text: (s) => `hiring the ${s.replace(/-/g, " ")}` },
-  { match: /^\/tours/, text: () => "your safaris" },
-  { match: /^\/hotels/, text: () => "your hotels" },
-  { match: /^\/cars/, text: () => "car hire" },
-  { match: /^\/transfers/, text: () => "an airport transfer" },
-  { match: /^\/partner/, text: () => "listing my business with you" },
-];
-
-function messageFor(pathname: string, siteName: string) {
-  // Left open so the visitor types their company name straight after it.
-  if (pathname.startsWith("/corporate")) return `Hi ${siteName}, I need a corporate rate card for `;
-  for (const { match, text } of LABELS) {
-    const found = pathname.match(match);
-    if (found) return `Hi ${siteName}, I'd like to ask about ${text(found[1] ?? "")}.`;
-  }
-  return `Hi ${siteName}, I'd like to ask about a trip.`;
+/** "Mountain Gorilla Trekking · Thrill Rwanda" → "Mountain Gorilla Trekking". */
+function subjectFromTitle(siteName: string) {
+  const title = document.title.split(/ [·|] /)[0]?.trim();
+  return title && title !== siteName ? title : null;
 }
 
-/** The page's own title reads better than its slug ("Mountain Gorilla Trekking", not "gorilla trekking volcanoes 2 day"). */
-function messageFromTitle(siteName: string) {
-  const title = document.title.split("·")[0]?.trim();
-  return title && title !== siteName
-    ? `Hi ${siteName}, I'd like to ask about ${title}.`
-    : null;
-}
+/** "/tours/gorilla-trek-2-day" → "gorilla trek 2 day": the link before the page's title can be read. */
+const subjectFromPath = (pathname: string) => pathname.split("/")[2]?.replace(/-/g, " ") || "a trip";
 
 /** Pages that are a form from top to bottom: on a phone the button would sit over the fields or the submit button. */
 const FORM_PAGES = /^\/(enquire|checkout|pay|flights\/book)(\/|$)/;
@@ -50,6 +32,7 @@ const isField = (el: EventTarget | null) =>
 export function WhatsAppButton() {
   const site = useSite();
   const pathname = usePathname();
+  const offer = usePageOffer();
   const [expanded, setExpanded] = React.useState(false);
   // The page where a form field has focus. Keyed by page so it clears itself on navigation.
   const [typingOn, setTypingOn] = React.useState<string | null>(null);
@@ -102,7 +85,7 @@ export function WhatsAppButton() {
   }
   if (!site.contact.whatsapp) return null;
 
-  const href = `${site.contact.whatsapp}?text=${encodeURIComponent(messageFor(pathname, site.name))}`;
+  const href = `${site.contact.whatsapp}?text=${encodeURIComponent(whatsappText(site.name, offer.ask ?? subjectFromPath(pathname)))}`;
 
   return (
     // A landmark, so the floating button is not content outside every region for screen-reader users.
@@ -111,11 +94,12 @@ export function WhatsAppButton() {
         href={href}
         // Swapped in just before the link opens: document.title isn't readable during the server render.
         onPointerDown={(e) => {
-          if (pathname.startsWith("/corporate")) return;
-          const better = messageFromTitle(site.name);
-          if (better) e.currentTarget.href = `${site.contact.whatsapp}?text=${encodeURIComponent(better)}`;
+          if (offer.ask) return;
+          const subject = subjectFromTitle(site.name);
+          if (subject) e.currentTarget.href = `${site.contact.whatsapp}?text=${encodeURIComponent(whatsappText(site.name, subject))}`;
         }}
-        data-placement="floating"
+        data-service={offer.service ?? "OTHER"}
+        data-placement="WHATSAPP"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp"
@@ -124,10 +108,8 @@ export function WhatsAppButton() {
         onFocus={() => setExpanded(true)}
         onBlur={() => setExpanded(false)}
         // Above the footer and clear of the iOS home bar; z-40 stays under the header's menus.
-        // On the flight form the swap control sits in this corner, so the button moves left on a phone.
         className={cn(
-          "fixed bottom-5 z-40 inline-flex h-14 items-center rounded-full bg-[#25D366] px-3 text-white shadow-[0_6px_20px_rgb(0,0,0,0.22)] transition-colors duration-300 ease-out-expo hover:bg-[#1fb855] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:bottom-6 sm:right-6",
-          pathname.startsWith("/flights") ? "left-4 right-auto sm:left-auto" : "right-4",
+          "fixed bottom-5 right-4 z-40 inline-flex h-14 items-center rounded-full bg-[#25D366] px-3 text-white shadow-[0_6px_20px_rgb(0,0,0,0.22)] transition-colors duration-300 ease-out-expo hover:bg-[#1fb855] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 sm:bottom-6 sm:right-6",
           (FORM_PAGES.test(pathname) || typingOn === pathname || overForm) && "max-sm:hidden",
         )}
       >
