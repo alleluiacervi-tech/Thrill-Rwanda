@@ -25,7 +25,7 @@ import { listEditions, listTemberaTrips } from "@/lib/departures";
 import { TEMBERA_WHO } from "@/lib/tembera";
 import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
-import { TEMBERA, journeyImages, type Faq } from "@/lib/journeys";
+import { TEMBERA, type Faq } from "@/lib/journeys";
 import { requirePublicService } from "@/lib/publication";
 import { robotsForCount } from "@/lib/search-visibility";
 import { getSite } from "@/lib/settings";
@@ -87,7 +87,7 @@ export default async function TemberaPage() {
       {/* ------------------------------------------------------------ Hero */}
       <section className="on-dark relative -mt-[4.5rem] overflow-hidden bg-[#2a130b] pb-24 pt-[8.5rem] sm:pb-32 lg:-mt-24 lg:pt-48">
         <Image
-          src={journeyImages.tembera}
+          src="/media/photos/mount-sabyinyo.jpg"
           alt=""
           fill
           priority
@@ -221,8 +221,8 @@ export default async function TemberaPage() {
         title="Everything you need, one price"
         lede="A Tembera booking is the whole journey: no second payment for the bus, nowhere to hunt for a meal, no room to find when you arrive. What is not included is stated before you pay."
         items={temberaIncludes.map((item) => ({ title: item.label, body: item.body }))}
-        image="/media/photos/film-kigali-dance.jpg"
-        imageAlt="Dancers in Kigali"
+        image="/media/photos/rwanda-lookout.jpg"
+        imageAlt="Two travellers looking out over the hills of Rwanda"
       />
 
       {/* ------------------------------------------------- How a trip runs */}

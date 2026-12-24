@@ -21,7 +21,7 @@ export function AuthPanelPhoto() {
   if (!show) return null;
   return (
     <Image
-      src="/media/photos/volcanoes-summit-mist.jpeg"
+      src="/media/photos/nyungwe-tea-road.jpg"
       alt=""
       fill
       sizes="45vw"

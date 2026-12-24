@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageActions } from "@/components/layout/page-actions";
 import { PageHero, PageShell } from "@/components/layout/page-shell";
 import { FeaturedFilm, MediaLibrary, type Kind } from "@/components/library/media-library";
@@ -54,7 +55,8 @@ export default async function GalleryPage({ searchParams }: { searchParams: Sear
             <h2 className="text-display-sm">The library</h2>
             <p className="mt-4 text-base leading-relaxed text-[var(--ink-muted)] sm:text-[1.0625rem]">
               {libraryItems.length} pictures and films, {own} of them from our own trips. Choose a place to see it, then open
-              any frame full screen.
+              any frame full screen. Photographers who ask for it are named in full under{" "}
+              <Link href="/about#photo-credits" className="underline underline-offset-4">Photo credits</Link>.
             </p>
           </div>
           <MediaLibrary items={libraryItems} initialKind={initialKind} initialPlace={initialPlace} />

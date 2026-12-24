@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { currentPhotos } from "@/lib/photo-updates";
 import type { ServiceType } from "@/generated/prisma/enums";
 
 /**
@@ -66,7 +67,7 @@ export async function resolveBookingSubjectDetails(
       href: `/tours/${t.slug}`,
       kind: "Trip",
       place: t.destination,
-      image: t.images[0],
+      image: currentPhotos(t.slug, t.images)[0],
     });
   }
   for (const r of rooms) {

@@ -146,7 +146,7 @@ export function PageHero({
     <section
       className={cn(
         "on-dark relative isolate -mt-[4.5rem] flex flex-col justify-end overflow-hidden bg-forest-950 pb-10 pt-32 sm:pb-14 lg:-mt-24 lg:pt-44",
-        size === "tall" ? "min-h-[36rem] lg:min-h-[min(88svh,52rem)]" : "min-h-[24rem] lg:min-h-[28rem]",
+        size === "tall" ? "min-h-[clamp(36rem,84svh,46rem)] lg:min-h-[min(88svh,52rem)]" : "min-h-[24rem] lg:min-h-[28rem]",
         className,
       )}
     >

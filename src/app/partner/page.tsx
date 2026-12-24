@@ -12,7 +12,7 @@ export const metadata: Metadata = withSharing({
 export default function Page() {
   return (
     <PageShell>
-      <Half as="h1" title="Work with us" image="/media/photos/film-game-drive.jpg" imageAlt="A guide's vehicle on a game drive in Akagera">
+      <Half as="h1" title="Work with us" image="/media/photos/akagera-game-drive.jpg" imageAlt="A safari vehicle and giraffes in Akagera">
         <Breadcrumbs items={[{ label: "Suppliers" }]} className="order-first mb-8" />
         <p className="mt-6 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
           Do you run a lodge, a vehicle, a trip or a workshop in Rwanda? Tell us what you offer and we will talk about sending

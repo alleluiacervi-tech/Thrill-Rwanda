@@ -9,6 +9,7 @@ import {
 } from "@/lib/departure-rules";
 import { getPublications } from "@/lib/publication";
 import { imageFor } from "@/lib/images";
+import { currentPhotos } from "@/lib/photo-updates";
 import { lowestRate } from "@/lib/residency";
 import { LIVE_PROVIDER } from "@/lib/provider-rules";
 import { TEMBERA_LENGTHS } from "@/lib/tembera";
@@ -153,7 +154,7 @@ function editionTour(tour: LiveTour): Edition["tour"] {
     destination: tour.destination,
     durationDays: tour.durationDays,
     summary: tour.description ?? "",
-    image: tour.images[0] ?? imageFor("tour", tour.slug),
+    image: currentPhotos(tour.slug, tour.images)[0] ?? imageFor("tour", tour.slug),
     priceMinor: tour.priceMinor,
     priceResidentMinor: tour.priceResidentMinor,
     priceNonResidentMinor: tour.priceNonResidentMinor,

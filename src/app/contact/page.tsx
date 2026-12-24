@@ -54,7 +54,7 @@ export default async function ContactPage() {
           </dl>
         }
         crumbs={[{ label: "Contact" }]}
-        image="/media/photos/film-tea-fields.jpg"
+        image="/media/photos/nyungwe-tea-road.jpg"
         imagePosition="60% center"
       >
         <h2 className="mb-8 font-display text-[clamp(2rem,1.5rem+1.6vw,3rem)] font-light leading-[1] tracking-[-0.015em]">Or send us the details</h2>

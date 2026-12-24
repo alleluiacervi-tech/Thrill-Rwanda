@@ -21,10 +21,10 @@ export const metadata: Metadata = withSharing({
 const photographs: Record<string, { image: string; imagePosition?: string }> = {
   GENERAL: { image: "/media/photos/rwanda-sunrise.jpg" },
   TRIP: { image: "/media/photos/gorilla-bamboo.jpg" },
-  STAY: { image: "/media/photos/lake-kivu-dusk.jpg" },
+  STAY: { image: "/media/photos/lake-kivu-islands-wide.jpg" },
   TRANSPORT: { image: "/media/photos/nyungwe-road.jpg" },
-  GROUP: { image: "/media/photos/volcanoes-trek.jpeg" },
-  EVENT: { image: "/media/photos/kigali-convention-centre-day.jpg" },
+  GROUP: { image: "/media/photos/nyungwe-canopy-friends.jpg" },
+  EVENT: { image: "/media/photos/kigali-convention-centre.jpg" },
 };
 
 /** The page's heading says what the visitor came to ask for. */
@@ -82,7 +82,7 @@ export default async function Page({
         title={title}
         lede={about === "art" ? ART_LEDE : LEDE}
         crumbs={[{ label: title }]}
-        {...(about === "art" ? { image: "/media/photos/film-basket-weaver.jpg" } : photographs[service])}
+        {...(about === "art" ? { image: "/media/photos/craft-market.jpg" } : photographs[service])}
       >
         <ServiceEnquiryForm
           submissionKey={randomUUID()}

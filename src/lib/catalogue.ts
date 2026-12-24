@@ -7,6 +7,7 @@ import { scheduleSearchSync } from "@/lib/search-sync";
 import { db } from "@/lib/db";
 import { destinations, type Destination } from "@/lib/content";
 import { imageFor } from "@/lib/images";
+import { currentPhotos } from "@/lib/photo-updates";
 import { isStockPhoto } from "@/lib/tour-gate";
 import { lowestRate } from "@/lib/residency";
 import type { ServiceType } from "@/generated/prisma/enums";
@@ -133,7 +134,7 @@ const shared = <T>(key: string, fn: () => Promise<T>) =>
 // through to our own frame when we have one. A real upload is kept. A listing
 // with neither keeps what was stored, so a card is never left blank.
 function photos(kind: "tour" | "hotel" | "vehicle", slug: string, stored: string[]) {
-  const own = stored.filter((src) => !isStockPhoto(src));
+  const own = currentPhotos(slug, stored).filter((src) => !isStockPhoto(src));
   if (own.length) return { image: own[0], images: own };
   const fallback = imageFor(kind, slug);
   if (fallback) return { image: fallback, images: [fallback] };

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ResidencySwitch } from "@/components/booking/residency-price";
 import { TourCard } from "@/components/cards/listing-cards";
 import { FlushTiles } from "@/components/journey/flush-tiles";
+import { LionBand } from "@/components/journey/lion-band";
 import { ParkMap } from "@/components/journey/park-map";
 import { Answers } from "@/components/journey/sections";
 import { PageActions } from "@/components/layout/page-actions";
@@ -105,6 +106,7 @@ export async function DestinationPage({
       </section>
 
       <ThingsToDo items={place.doing} chapters={chapters} />
+      {place.id === "akagera" ? <LionBand action={false} /> : null}
 
       {known.length ? (
         <Answers tone="mist" title={place.name.endsWith("Park") ? "The park in figures" : "Useful to know"} items={known}>

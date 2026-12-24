@@ -16,6 +16,7 @@
 import { TEMBERA } from "@/lib/journeys";
 import { reels, rwandaFilm, type Crop } from "@/lib/media";
 import { PARKS_PATH } from "@/lib/national-parks";
+import { photoCredits } from "@/lib/photo-credits";
 
 export const LIBRARY_PATH = "/experiences/gallery";
 
@@ -71,9 +72,12 @@ const photo = (
   alt: string,
 ): LibraryPhoto => ({ kind: "photo", src: `/media/photos/${file}`, width, height, source, place, where, title, alt });
 
-/** A film still is 1600 x 899. */
-const still = (file: string, place: LibraryPlace, where: string, title: string, alt: string) =>
-  photo(file, 1600, 899, "film", place, where, title, alt);
+/** One whose licence asks for the photographer's name (src/lib/photo-credits.ts). */
+const licensed = (...args: [string, number, number, LibraryPlace, string, string, string]): LibraryPhoto => {
+  const [file, width, height, place, where, title, alt] = args;
+  const credit = photoCredits.find((item) => item.src === `/media/photos/${file}`);
+  return { ...photo(file, width, height, "credited", place, where, title, alt), credit: credit ? `${credit.by}, ${credit.licence}` : undefined };
+};
 
 const reelPlace: Record<string, LibraryPlace> = {
   "/media/videos/mountain-gorilla.m4v": "volcanoes",
@@ -123,39 +127,40 @@ export const libraryItems: LibraryItem[] = [
   photo("volcanoes-trek.jpeg", 1215, 1215, "own", "volcanoes", "Volcanoes National Park", "On the trail to the gorillas", "Trekkers walking toward the Virunga volcanoes"),
   ownFilms[0]!,
   photo("nyungwe-canopy-walk.jpeg", 1440, 1440, "own", "nyungwe", "Nyungwe National Park", "The canopy walkway", "Suspended canopy walkway over Nyungwe forest"),
-  still("film-giraffes-akagera.jpg", "akagera", "Akagera National Park", "Giraffes on the savannah", "Giraffes in Akagera National Park"),
-  photo("lake-kivu-islands.jpeg", 1920, 1079, "visit-rwanda", "kivu", "Lake Kivu", "Islands on Lake Kivu", "Islands on Lake Kivu seen from the air"),
+  photo("akagera-zebras.jpg", 1920, 1280, "visit-rwanda", "akagera", "Akagera National Park", "Zebras and giraffes", "Zebras and giraffes on the plains of Akagera"),
+  photo("lake-kivu-karongi.jpg", 2560, 1439, "visit-rwanda", "kivu", "Karongi, Lake Kivu", "Islands on Lake Kivu", "Wooded islands on Lake Kivu seen from the air"),
   photo("volcanoes-summit-mist.jpeg", 1215, 1215, "own", "volcanoes", "Virunga mountains", "Above the clouds with our rangers", "A park ranger above the cloud line in the Virunga mountains"),
   photo("intore-dancers.jpg", 1500, 1000, "visit-rwanda", "culture", "Nyanza", "Intore dancers", "Intore dancers performing at Nyanza"),
   ownFilms[1]!,
   photo("silverback-bamboo.jpg", 1500, 1000, "visit-rwanda", "volcanoes", "Volcanoes National Park", "A silverback in the bamboo", "A silverback mountain gorilla in bamboo forest"),
   photo("kigali-convention-centre-night.jpeg", 1440, 1440, "own", "kigali", "Kigali", "Kigali after dark", "Kigali Convention Centre lit in the national colours at night"),
-  still("film-game-drive.jpg", "akagera", "Akagera National Park", "Out on a game drive", "A safari vehicle on a game drive in Akagera"),
+  photo("akagera-game-drive.jpg", 2048, 1365, "visit-rwanda", "akagera", "Akagera National Park", "Out on a game drive", "A safari vehicle on the plains of Akagera, with giraffes beyond"),
   photo("nyungwe-canopy-walk-2.jpeg", 1440, 1440, "own", "nyungwe", "Nyungwe National Park", "Walking among the treetops", "A traveller crossing the Nyungwe canopy walkway"),
   photo("lake-kivu-fishermen.jpg", 1500, 1000, "visit-rwanda", "kivu", "Lake Kivu", "Fishermen by an island", "A fishing boat beside an island on Lake Kivu"),
   ownFilms[2]!,
-  photo("akagera-lioness.jpg", 1280, 843, "visit-rwanda", "akagera", "Akagera National Park", "A lioness in a tree", "A lioness resting in a tree in Akagera"),
-  photo("kings-palace-nyanza.jpg", 1500, 1000, "visit-rwanda", "culture", "Nyanza", "The King's Palace", "The King's Palace in Nyanza"),
-  still("film-gorilla-mother.jpg", "volcanoes", "Volcanoes National Park", "A mother and her infant", "A mountain gorilla mother holding her infant"),
-  photo("kigali-skyline.jpg", 1280, 853, "visit-rwanda", "kigali", "Kigali", "The Kigali skyline", "The Kigali skyline toward the city centre"),
-  still("film-nyungwe-canopy.jpg", "nyungwe", "Nyungwe National Park", "The forest from above", "Rainforest canopy in Nyungwe"),
-  still("film-elephant-akagera.jpg", "akagera", "Akagera National Park", "An elephant at the water", "An elephant in Akagera National Park"),
+  licensed("akagera-lion-standing.jpg", 1366, 2048, "akagera", "Akagera National Park", "The king, head on", "A male lion walking toward the camera in Akagera"),
+  photo("nyanza-palace-gate.jpg", 2560, 1706, "visit-rwanda", "culture", "Nyanza", "The King's Palace", "The King's Palace in Nyanza seen through its reed gate"),
+  photo("gorilla-infant.jpg", 2560, 1920, "visit-rwanda", "volcanoes", "Volcanoes National Park", "A young gorilla", "A young mountain gorilla looking out through the leaves"),
+  photo("kigali-evening.jpg", 2560, 1668, "visit-rwanda", "kigali", "Kigali", "The city at dusk", "The towers of central Kigali at dusk"),
+  photo("nyungwe-tea-road.jpg", 2560, 1438, "visit-rwanda", "nyungwe", "Nyungwe", "The road past the tea", "A road between tea fields and the Nyungwe forest"),
+  photo("akagera-elephants.jpg", 2048, 1365, "visit-rwanda", "akagera", "Akagera National Park", "Right of way", "Two elephants on a track in Akagera National Park"),
   ownFilms[3]!,
-  still("film-kivu-boat.jpg", "kivu", "Lake Kivu", "Out on the lake", "A boat on Lake Kivu"),
-  still("film-choir.jpg", "culture", "Rwanda", "A choir in song", "A Rwandan choir singing"),
-  photo("virunga-volcano.jpg", 1500, 1000, "visit-rwanda", "volcanoes", "Virunga volcanoes", "Cloud over a volcano", "Cloud over a Virunga volcano"),
+  licensed("golden-monkey.jpg", 2560, 1707, "volcanoes", "Virunga mountains", "A golden monkey", "A golden monkey on a branch in the Virunga mountains"),
+  photo("lake-kivu-kayak.jpg", 2560, 1440, "visit-rwanda", "kivu", "Lake Kivu", "Kayaks by an island", "Kayaks passing an island on Lake Kivu"),
+  photo("nyungwe-canopy-friends.jpg", 2560, 1709, "visit-rwanda", "nyungwe", "Nyungwe National Park", "One for the album", "Friends taking a photograph on the Nyungwe canopy walkway"),
+  licensed("virunga-mist.jpg", 2560, 1572, "volcanoes", "Virunga volcanoes", "Cloud on the summit", "An aloe in flower with cloud over a Virunga volcano"),
   photo("akagera-safari-vehicle.jpg", 1500, 1000, "visit-rwanda", "akagera", "Akagera National Park", "The view from the vehicle", "Akagera's plains seen from a safari vehicle"),
-  still("film-waterfall.jpg", "nyungwe", "Nyungwe National Park", "A forest waterfall", "A waterfall in Nyungwe forest"),
-  photo("kigali-convention-centre-day.jpg", 1280, 853, "visit-rwanda", "kigali", "Kigali", "The convention centre and gardens", "Kigali Convention Centre and its gardens by day"),
-  still("film-lions-akagera.jpg", "akagera", "Akagera National Park", "Lions at rest", "Lions in Akagera National Park"),
-  still("film-intore-dancer.jpg", "culture", "Rwanda", "The dance of heroes", "An Intore dancer in traditional dress"),
-  photo("lake-kivu-dusk.jpg", 1280, 720, "visit-rwanda", "kivu", "Lake Kivu", "The hills at dusk", "Hills and Lake Kivu at dusk"),
-  still("film-sabyinyo-tea.jpg", "volcanoes", "Musanze", "Tea below the volcanoes", "Tea fields below the Virunga volcanoes"),
-  still("film-balloon-dawn.jpg", "akagera", "Akagera National Park", "A balloon at dawn", "A hot-air balloon over Akagera at dawn"),
-  still("film-kigali-dance.jpg", "kigali", "Kigali", "Dancing in the street", "Dancers on a Kigali street"),
-  still("film-kivu-road.jpg", "kivu", "Lake Kivu", "The road along the shore", "The road along the shore of Lake Kivu"),
-  still("film-basket-weaver.jpg", "culture", "Rwanda", "Weaving a basket", "A woman weaving a traditional basket"),
-  still("film-fish-eagle.jpg", "akagera", "Akagera National Park", "An African fish eagle", "An African fish eagle in Akagera"),
+  photo("nyungwe-waterfall.jpg", 2560, 1707, "visit-rwanda", "nyungwe", "Nyungwe National Park", "A forest waterfall", "A waterfall in Nyungwe forest"),
+  photo("kigali-convention-centre.jpg", 2560, 1438, "visit-rwanda", "kigali", "Kigali", "The convention centre and gardens", "Kigali Convention Centre and its gardens from the air"),
+  licensed("akagera-lion.jpg", 2048, 1365, "akagera", "Akagera National Park", "A lion in the shade", "The face of a male lion resting in the shade in Akagera"),
+  licensed("intore-leap.jpg", 2560, 1707, "culture", "Rwanda", "The dance of heroes", "Intore dancers leaping to the sound of drums"),
+  photo("lake-kivu-evening.jpg", 1500, 1124, "visit-rwanda", "kivu", "Lake Kivu", "The islands at dusk", "Islands on Lake Kivu at dusk"),
+  licensed("mount-sabyinyo.jpg", 2560, 1554, "volcanoes", "Virunga volcanoes", "Mount Sabyinyo", "Mount Sabyinyo above farmland"),
+  photo("akagera-lake.jpg", 2560, 1707, "visit-rwanda", "akagera", "Akagera National Park", "Lakes and savannah", "Lakes and savannah in Akagera from the air"),
+  photo("kigali-centre-night.jpg", 2560, 1707, "visit-rwanda", "kigali", "Kigali", "The centre at night", "The centre of Kigali at night, from above"),
+  photo("lake-kivu-hills.jpg", 2560, 1546, "visit-rwanda", "kivu", "Lake Kivu", "Above the lake", "Two travellers on a green hillside above Lake Kivu"),
+  photo("craft-market.jpg", 2560, 1706, "visit-rwanda", "culture", "Rwanda", "In a craft shop", "A traveller and a stallholder in a craft shop hung with baskets and printed cloth"),
+  photo("akagera-hippo.jpg", 1500, 1000, "visit-rwanda", "akagera", "Akagera National Park", "A hippo in the reeds", "A hippo at the water's edge in Akagera"),
 ];
 
 /** The credit line for one item: "filmed" for a film, "taken" for a photograph. */

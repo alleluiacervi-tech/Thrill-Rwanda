@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { licenceUrl, photoCredits } from "@/lib/photo-credits";
 import { PageActions } from "@/components/layout/page-actions";
 import { PageShell, PageHero } from "@/components/layout/page-shell";
 import { Container } from "@/components/ui/primitives";
@@ -33,7 +34,7 @@ export default async function Page() {
         title="Rwanda's own travel desk, in Kigali"
         lede="Trips across Rwanda, air tickets priced in francs, events and group travel. One desk, written prices, real people on WhatsApp."
         crumbs={[{ label: "About" }]}
-        image="/media/photos/kigali-skyline.jpg"
+        image="/media/photos/kigali-evening.jpg"
       />
 
       <section className="py-20 sm:py-28">
@@ -61,9 +62,9 @@ export default async function Page() {
       <FlushTiles
         tiles={[
           { title: "Trips", label: "Gorillas, savannah, forest and lake", href: "/experiences", image: "/media/photos/gorilla-bamboo.jpg" },
-          { title: "Air tickets", label: "From Kigali, checked every day", href: "/flights", image: "/media/photos/rwandair-takeoff.jpg" },
+          { title: "Air tickets", label: "From Kigali, checked every day", href: "/flights", image: "/media/photos/rwandair-airborne.jpg" },
           { title: "Tembera i Wacu", label: "Group trips for people who live here", href: "/tembera-iwacu", image: "/media/photos/intore-dancers.jpg" },
-          { title: "Events", label: "Conferences, weddings and groups", href: "/events-business", image: "/media/photos/kigali-convention-centre-day.jpg" },
+          { title: "Events", label: "Conferences, weddings and groups", href: "/events-business", image: "/media/photos/kigali-convention-centre.jpg" },
         ]}
       />
 
@@ -79,7 +80,7 @@ export default async function Page() {
         ]}
       />
 
-      <Half title="Talk to us" image="/media/photos/film-kigali-roundabout.jpg" imageAlt="A roundabout in Kigali seen from above">
+      <Half title="Talk to us" image="/media/photos/kigali-centre-night.jpg" imageAlt="The centre of Kigali at night, seen from above">
         <ul className="mt-6 space-y-2 text-[1.125rem] leading-relaxed">
           <li>
             <a href={site.contact.phoneHref} className={link}>{site.contact.phone}</a>, by phone or on{" "}
@@ -98,6 +99,27 @@ export default async function Page() {
       </Half>
 
       <Partners className="border-t-0" />
+
+      <section id="photo-credits" className="scroll-mt-24 border-t border-[var(--line)] py-14 sm:py-20">
+        <Container wide className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+          <div>
+            <h2 className="text-display-sm">Photo credits</h2>
+            <p className="mt-4 max-w-md leading-relaxed text-[var(--ink-muted)]">
+              These photographers share their work under a Creative Commons licence. We show it resized and cropped to fit the page.
+            </p>
+          </div>
+          <ul className="border-t border-[var(--line-strong)]">
+            {photoCredits.map((credit) => (
+              <li key={credit.src} className="grid gap-1 border-b border-[var(--line)] py-4 sm:grid-cols-2 sm:gap-6">
+                <a href={credit.page} rel="noopener" className="font-medium underline underline-offset-4">{credit.shows}</a>
+                <span className="text-[var(--ink-muted)]">
+                  {credit.by}, <a href={licenceUrl(credit)} rel="license noopener" className="underline underline-offset-4">{credit.licence}</a>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
     </PageShell>
   );
 }

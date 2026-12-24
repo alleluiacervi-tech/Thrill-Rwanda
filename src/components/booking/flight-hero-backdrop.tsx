@@ -11,8 +11,7 @@ import s from "./flight-hero-backdrop.module.css";
  */
 
 const SLIDES = [
-  { src: "/media/photos/rwandair-takeoff.jpg", position: "55% 78%", phone: "72% 50%" },
-  { src: "/media/photos/rwandair-economy-cabin.jpg", position: "55% 50%", phone: "60% 50%" },
+  { src: "/media/photos/rwandair-wing.jpg", position: "50% 38%", phone: "80% 40%" },
   { src: "/media/photos/rwandair-business-class.jpg", position: "70% 40%", phone: "62% 40%" },
 ];
 const HOLD_MS = 6500;

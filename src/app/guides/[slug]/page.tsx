@@ -50,20 +50,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 /** The photograph each guide opens on, of the place it is about. */
 const photographs: Record<string, string> = {
-  "akagera-national-park-entrance-fees": "/media/photos/film-elephant-akagera.jpg",
-  "best-time-to-visit-rwanda": "/media/photos/film-tea-fields.jpg",
-  "lake-kivu-rwanda": "/media/photos/lake-kivu-fishermen.jpg",
-  "is-rwanda-safe-to-visit": "/media/photos/kigali-skyline.jpg",
-  "rwanda-gorilla-permit-price": "/media/photos/film-gorilla-mother.jpg",
-  "rwanda-visa-on-arrival": "/media/photos/rwandair-takeoff.jpg",
-  "what-to-wear-in-rwanda": "/media/photos/volcanoes-trek.jpeg",
-  "things-to-do-in-kigali": "/media/photos/film-kigali-roundabout.jpg",
+  "akagera-national-park-entrance-fees": "/media/photos/akagera-elephants.jpg",
+  "best-time-to-visit-rwanda": "/media/photos/mount-sabyinyo.jpg",
+  "lake-kivu-rwanda": "/media/photos/lake-kivu-karongi.jpg",
+  "is-rwanda-safe-to-visit": "/media/photos/kigali-evening.jpg",
+  "rwanda-gorilla-permit-price": "/media/photos/gorilla-infant.jpg",
+  "rwanda-visa-on-arrival": "/media/photos/rwandair-wing.jpg",
+  "what-to-wear-in-rwanda": "/media/photos/volcanoes-bamboo-trek.jpg",
+  "things-to-do-in-kigali": "/media/photos/kigali-centre-night.jpg",
   "how-to-book-a-gorilla-permit-in-rwanda": "/media/photos/gorilla-bamboo.jpg",
-  "rwanda-trip-cost": "/media/photos/film-kivu-road.jpg",
-  "arriving-at-kigali-airport": "/media/photos/kigali-city-centre-aerial.png",
-  "nyungwe-canopy-walk-and-chimpanzee-trekking-prices": "/media/photos/nyungwe-canopy-walk.jpeg",
+  "rwanda-trip-cost": "/media/photos/nyungwe-tea-road.jpg",
+  "arriving-at-kigali-airport": "/media/photos/kigali-centre-night.jpg",
+  "nyungwe-canopy-walk-and-chimpanzee-trekking-prices": "/media/photos/nyungwe-canopy-friends.jpg",
   "how-many-days-in-rwanda": "/media/photos/nyungwe-road.jpg",
-  "rwanda-or-uganda-for-gorilla-trekking": "/media/photos/virunga-volcano.jpg",
+  "rwanda-or-uganda-for-gorilla-trekking": "/media/photos/virunga-mist.jpg",
 };
 
 function FactsTable({ facts }: { facts: Fact[] }) {

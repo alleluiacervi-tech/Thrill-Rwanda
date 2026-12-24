@@ -150,8 +150,8 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
             : `Kigali (KGL) to ${place.city} (${place.code}), ${countryName(place.country)}. Our desk compares the airlines for your dates and handles any change after you book.`
         }
         crumbs={[{ label: "Flights", href: "/flights" }, { label: place.city }]}
-        image="/media/photos/rwandair-takeoff.jpg"
-        imagePosition="center 60%"
+        image="/media/photos/rwandair-wing.jpg"
+        imagePosition="center 38%"
       >
         <PageActions onDark second={false} className="mt-8" />
       </PageHero>
