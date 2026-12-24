@@ -91,7 +91,7 @@ export async function SiteFooter() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-12 border-t border-white/15 py-12 sm:grid-cols-3 lg:grid-cols-5 lg:py-14">
           {Object.entries(footerNav).map(([heading, links]) => (
             <nav key={heading} aria-label={heading}>
-              <h3 className="text-[1.375rem] leading-tight">{heading}</h3>
+              <h2 className="text-[1.375rem] leading-tight">{heading}</h2>
               <ul className="mt-4 space-y-1">
                 {links.map((link) => (
                   <li key={link.href}>
@@ -107,7 +107,7 @@ export async function SiteFooter() {
 
         {/* The methods the checkout really runs (src/lib/urubuto-pay.ts). */}
         <div className="border-t border-white/10 py-6">
-          <h3 className="font-sans text-sm font-medium text-white">We accept</h3>
+          <h2 className="font-sans text-sm font-medium tracking-normal text-white">We accept</h2>
           <AcceptedPayments className="mt-3" />
           <p className="mt-3 text-sm text-forest-300">Payments by UrubutoPay, Bank of Kigali Group</p>
         </div>
