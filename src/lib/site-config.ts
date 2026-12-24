@@ -59,12 +59,19 @@ export const SITE_DEFAULTS = {
   whatsapp: "+250 786 261 104",
   email: "contact@thrillrwanda.com",
   address: "Kigali, Rwanda",
-  heroTitle: "Discover Rwanda",
-  heroSubtitle: "with people who call it home.",
+  heroTitle: "Rwanda,",
+  heroSubtitle: "Beyond the Expected.",
   holdMinutes: 60,
   maxPassengers: 6,
   minNoticeDays: 0,
 } as const;
+
+/**
+ * The headline the site used to ship with. Saving Admin → Settings stored it as
+ * if it had been typed, so a stored copy counts as "not set" and follows the
+ * default; a headline the owner wrote is never touched.
+ */
+const RETIRED_HERO = { title: "Discover Rwanda", subtitle: "with people who call it home." };
 
 /** The settings row, or the part of it this needs. */
 export type SiteSettingsRow = Partial<{
@@ -136,6 +143,7 @@ export function buildSite(row: SiteSettingsRow | null | undefined): SiteInfo {
   const phoneAlt = text(r.phoneAlt) ?? (text(r.phone) ? null : SITE_DEFAULTS.phoneAlt);
   const whatsapp = text(r.whatsapp) ?? text(r.phone) ?? SITE_DEFAULTS.whatsapp;
 
+  const oldHero = text(r.heroTitle) === RETIRED_HERO.title && text(r.heroSubtitle) === RETIRED_HERO.subtitle;
   return {
     publications: defaultPublications(),
     listings: { stays: false, reviews: false, art: false },
@@ -143,8 +151,8 @@ export function buildSite(row: SiteSettingsRow | null | undefined): SiteInfo {
     name: text(r.brandName) ?? SITE_DEFAULTS.name,
     legalName: text(r.legalName) ?? SITE_DEFAULTS.legalName,
     tagline: text(r.tagline) ?? SITE_DEFAULTS.tagline,
-    heroTitle: text(r.heroTitle) ?? SITE_DEFAULTS.heroTitle,
-    heroSubtitle: text(r.heroSubtitle) ?? SITE_DEFAULTS.heroSubtitle,
+    heroTitle: (oldHero ? null : text(r.heroTitle)) ?? SITE_DEFAULTS.heroTitle,
+    heroSubtitle: (oldHero ? null : text(r.heroSubtitle)) ?? SITE_DEFAULTS.heroSubtitle,
     heroText: text(r.heroText) ?? defaultHeroText(text(r.tagline) ?? SITE_DEFAULTS.tagline),
     description: describe(text(r.legalName) ?? SITE_DEFAULTS.legalName),
     contact: {

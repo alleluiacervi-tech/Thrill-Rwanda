@@ -20,6 +20,8 @@ import { ProofBand } from "@/components/home/proof-band";
 import { HomeSearch } from "@/components/home/home-search";
 import { LitStatement } from "@/components/home/lit-statement";
 import { RwandaOpening, type OpeningPlace } from "@/components/home/rwanda-opening";
+import { TemberaBand } from "@/components/journey/tembera-band";
+import { GUIDES, guidePath, resolveGuide } from "@/lib/guides";
 import { ImigongoRelief } from "@/components/brand/imigongo-relief";
 import { ArtTile } from "@/components/art/art-tile";
 import { ART_NAME, ART_PATH, type ArtPieceView } from "@/lib/art";
@@ -63,7 +65,8 @@ export default async function HomePage() {
 
   return (
     <PageShell overHero>
-      {/* The film, the two doors, the facts, a statement, RWANDA opening onto four places, trips, where people fly, and Rwandan art. */}
+      {/* The film and the search, the two doors, the facts, RWANDA opening onto six places, ways to travel,
+          trips with prices, Tembera i Wacu, what to read first, where people fly, and Rwandan art. */}
       <Hero
         title={site.heroTitle}
         subtitle={site.heroSubtitle}
@@ -80,7 +83,10 @@ export default async function HomePage() {
           <RwandaOpening places={PLACES} intro={{ image: "/media/photos/rwanda-sunrise.jpg", position: "62% center" }} />
         </>
       )}
+      {trips && <Experiences />}
       {trips && <FeaturedTours tours={tours} />}
+      {trips && <TemberaBand />}
+      <ReadFirst />
       {flight && <FlightFares board={fares} publications={publications} live={live} />}
       <ArtStory pieces={art} />
       <ProductBar publications={publications} live={live} />
@@ -93,7 +99,7 @@ export default async function HomePage() {
 /**
  * The hero is the Rwanda film in HD, full-bleed behind the type, framed by
  * Imigongo corners, with a sound button in the corner. Deliberately few
- * words: the headline, the two things we sell (trips in gold, air tickets
+ * words: the headline, one sentence, the search (trips first, air tickets
  * beside them), and the rating once there are enough reviews to mean
  * something.
  */
@@ -116,8 +122,8 @@ function Hero({
   const { flight, trips, flightAction } = offer(publications, live);
   return (
     <FilmHero video={video} next="services" layout="editorial" className="-mt-[4.5rem] lg:-mt-24">
-      <div className="max-w-5xl">
-        <h1 className="on-media font-display text-[clamp(3.25rem,1.6rem+7vw,8.25rem)] font-light leading-[0.98] tracking-[-0.015em] text-white">
+      <div className="max-w-7xl">
+        <h1 className="on-media font-display text-[clamp(3.25rem,1.8rem+5.6vw,7.25rem)] font-light leading-[0.96] tracking-[-0.015em] text-white">
           <span className="reveal-line">
             <span className="pb-[0.12em] [animation-delay:200ms]">{title}</span>
           </span>{" "}
@@ -126,8 +132,12 @@ function Hero({
           </span>
         </h1>
 
+        <p className="on-media anim-rise mt-4 max-w-xl text-base leading-normal text-white [animation-delay:460ms] sm:text-lg">
+          Discover extraordinary landscapes, remarkable wildlife and unforgettable experiences across the Land of a Thousand Hills.
+        </p>
+
         {/* The search, trips first, as travel and airline sites dock it in their hero. */}
-        <div className="anim-rise mt-9 [animation-delay:560ms] sm:mt-11">
+        <div className="anim-rise mt-7 [animation-delay:560ms] sm:mt-9">
           <HomeSearch
             trips={trips}
             flights={flight}
@@ -382,7 +392,7 @@ function FeaturedTours({ tours }: { tours: CatalogueTour[] }) {
       <Container wide>
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
           <h2 className="font-display text-[clamp(2.5rem,1.6rem+3vw,4.25rem)] font-light leading-[0.98] tracking-[-0.015em]">
-            Trips to start from
+            Signature journeys
           </h2>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between lg:justify-end lg:gap-8">
             <p className="max-w-sm text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
@@ -430,7 +440,7 @@ function ProductBar({ publications, live }: { publications: Publications; live: 
 
 /* ================================================================== Places */
 
-/** The four answers to "Where do you want to go?" (RwandaOpening). Each opens the place's own page. */
+/** The six answers to "Where do you want to go?" (RwandaOpening). Each opens the place's own page. */
 const PLACES: OpeningPlace[] = [
   {
     name: "Volcanoes",
@@ -460,11 +470,116 @@ const PLACES: OpeningPlace[] = [
     name: "Lake Kivu",
     what: "Lakeshore towns and islands",
     line: "Slow days beside one of Africa's Great Lakes.",
-    href: "/guides/lake-kivu-rwanda",
+    href: "/destinations/lake-kivu",
     image: "/media/photos/lake-kivu-islands.jpeg",
     position: "70% center",
   },
+  {
+    name: "Kigali",
+    what: "The capital on the hills",
+    line: "Memorial, galleries, markets and coffee, before or after the parks.",
+    href: "/destinations/kigali",
+    image: "/media/photos/kigali-convention-centre-day.jpg",
+    position: "center",
+  },
+  {
+    name: "Nyanza",
+    what: "The King's Palace",
+    line: "A thatched royal house and the long-horned Inyambo cattle.",
+    href: "/destinations/nyanza",
+    image: "/media/photos/kings-palace-nyanza.jpg",
+    position: "center 55%",
+  },
 ];
+
+/* ============================================================= Experiences */
+
+/**
+ * Ways to travel, as a spread rather than a grid: four photographs at four
+ * sizes, set off from each other. What people come to see is listed under it
+ * as words, because the section above has just shown the places.
+ */
+const WAYS = [
+  { name: "Private and luxury", line: "Your own guide and vehicle, and days that move at your pace.", href: "/experiences/private-luxury", image: journeyImages.privateLuxury, frame: "lg:col-span-7", ratio: "aspect-[4/3] lg:aspect-[7/5]", sizes: "(min-width: 1024px) 58vw, 100vw" },
+  { name: "Honeymoons", line: "A lake, a private boat and no early alarm.", href: "/experiences/honeymoon", image: journeyImages.honeymoon, frame: "lg:col-span-4 lg:col-start-9 lg:mt-48", ratio: "aspect-[4/5]", sizes: "(min-width: 1024px) 34vw, 100vw" },
+  { name: "Rwandan culture", line: "Intore dance, the King's Palace and the work of weavers.", href: "/destinations/nyanza", image: "/media/photos/film-basket-weaver.jpg", frame: "lg:col-span-4 lg:col-start-2 lg:-mt-24", ratio: "aspect-[4/5]", sizes: "(min-width: 1024px) 34vw, 100vw" },
+  { name: "Kigali in a day", line: "The memorial, the markets and the view from the ridges.", href: "/experiences/kigali-city-tour", image: journeyImages.cityTour, frame: "lg:col-span-6 lg:col-start-7 lg:mt-20", ratio: "aspect-[4/3]", sizes: "(min-width: 1024px) 50vw, 100vw" },
+];
+
+const SIGHTS = [
+  { label: "Gorilla trekking", href: "/national-parks/volcanoes" },
+  { label: "Big Five game drives", href: "/national-parks/akagera" },
+  { label: "Chimpanzees and the canopy walk", href: "/national-parks/nyungwe" },
+  { label: "Days on Lake Kivu", href: "/destinations/lake-kivu" },
+];
+
+function Experiences() {
+  return (
+    <section aria-labelledby="ways-title" className="pt-24 sm:pt-36">
+      <Container wide>
+        <h2 id="ways-title" className="max-w-[14ch] text-[clamp(2.75rem,1.6rem+4.2vw,5.5rem)] leading-[0.98]">
+          Ways to see it
+        </h2>
+        <ul className="mt-12 grid gap-x-6 gap-y-14 sm:mt-16 lg:grid-cols-12 lg:gap-x-10">
+          {WAYS.map((way) => (
+            <li key={way.href} className={cn("group relative", way.frame)}>
+              <div className={cn("photo-open relative overflow-hidden bg-bone-200", way.ratio)}>
+                <Image src={way.image} alt="" fill sizes={way.sizes} className="object-cover transition-transform duration-[2s] ease-out group-hover:scale-[1.03]" />
+              </div>
+              <h3 className="mt-5 text-[clamp(1.875rem,1.4rem+1.2vw,2.75rem)] leading-[1.02]">
+                <Link href={way.href} className="underline-offset-[0.16em] after:absolute after:inset-0 focus-visible:underline focus-visible:outline-none group-hover:underline">
+                  {way.name}
+                </Link>
+              </h3>
+              <p className="mt-2 max-w-md leading-relaxed text-[var(--ink-muted)]">{way.line}</p>
+            </li>
+          ))}
+        </ul>
+        <nav aria-label="What to see" className="mt-20 grid border-t border-[var(--line-strong)] sm:mt-28 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4">
+          {SIGHTS.map((sight) => (
+            <Link key={sight.href} href={sight.href} className="group flex min-h-16 items-center justify-between gap-4 border-b border-[var(--line)] py-4 text-[1.0625rem] font-medium text-forest-950">
+              <span className="underline-offset-4 group-hover:underline">{sight.label}</span>
+              <ArrowRight className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+            </Link>
+          ))}
+        </nav>
+      </Container>
+    </section>
+  );
+}
+
+/* ============================================================== Read first */
+
+/** Three guides that answer what people ask before they write to us. */
+const FIRST_READS = ["how-many-days-in-rwanda", "best-time-to-visit-rwanda", "rwanda-trip-cost"];
+
+function ReadFirst() {
+  const guides = FIRST_READS.flatMap((slug) => GUIDES.filter((g) => g.slug === slug)).filter((g) => resolveGuide(g, new Date()).facts.length > 0);
+  if (guides.length === 0) return null;
+  return (
+    <section aria-labelledby="read-title" className="grid border-b border-[var(--line)] lg:grid-cols-2">
+      <div className="photo-open relative min-h-[20rem] overflow-hidden bg-bone-200 sm:min-h-[28rem]">
+        <Image src="/media/photos/film-tea-fields.jpg" alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+      </div>
+      <div className="px-5 py-16 sm:px-8 sm:py-20 lg:px-16 lg:py-24 xl:px-24">
+        <h2 id="read-title" className="text-[clamp(2.25rem,1.6rem+2.2vw,3.5rem)] leading-[1]">Before you plan</h2>
+        <ul className="mt-8">
+          {guides.map((guide) => (
+            <li key={guide.slug} className="group relative border-t border-[var(--line-strong)] py-6">
+              <h3 className="text-[1.625rem] leading-[1.1]">
+                <Link href={guidePath(guide)} className="underline-offset-[0.16em] after:absolute after:inset-0 focus-visible:underline focus-visible:outline-none group-hover:underline">
+                  {guide.title}
+                </Link>
+              </h3>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--ink-muted)]">{guide.description}</p>
+            </li>
+          ))}
+        </ul>
+        <Button href="/guides" variant="outline" className="mt-4">All travel guides</Button>
+      </div>
+    </section>
+  );
+}
 
 /** What we believe, in one breath, before the page opens. */
 function Statement() {
