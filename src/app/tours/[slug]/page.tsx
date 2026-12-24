@@ -138,9 +138,9 @@ export default async function TourDetailPage({
     itinerary: {
       "@type": "ItemList",
       numberOfItems: itinerary.length,
-      itemListElement: itinerary.map((day) => ({
+      itemListElement: itinerary.map((day, i) => ({
         "@type": "ListItem",
-        position: day.day,
+        position: i + 1,
         item: { "@type": "TouristAttraction", name: `Day ${day.day}`, description: day.title ? `${day.title}. ${day.body}` : day.body },
       })),
     },
@@ -194,7 +194,7 @@ export default async function TourDetailPage({
               { k: "Where", v: tour.destination },
               { k: "Length", v: `${tour.durationDays} ${tour.durationDays === 1 ? "day" : "days"}${tour.nights > 0 ? `, ${tour.nights} ${tour.nights === 1 ? "night" : "nights"}` : ""}` },
               { k: "Group", v: `Up to ${tour.maxParticipants} people` },
-              { k: "Starts", v: tour.pickupInfo ? "Kigali, with pickup" : "Kigali" },
+              { k: "Starts", v: "Kigali" },
               { k: "From, per person", v: <ResidencyPrice rates={tour} currency={tour.currency} fallback={tembera ? "CITIZEN" : undefined} /> },
             ].map(({ k, v }) => (
               <div key={k} className="py-5 sm:py-7">
@@ -267,9 +267,9 @@ export default async function TourDetailPage({
             <section className="mt-16 sm:mt-24">
               <h2 className="text-display-sm">Day by day</h2>
               <ol className="mt-8">
-                {itinerary.map((day) => (
-                  <li key={day.day} className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-x-4 border-t border-[var(--line-strong)] py-7 last:border-b sm:grid-cols-[6rem_minmax(0,1fr)]">
-                    <span className="font-display text-[2.5rem] leading-[0.9] text-forest-700 sm:text-[3.25rem]">
+                {itinerary.map((day, i) => (
+                  <li key={i} className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-x-4 border-t border-[var(--line-strong)] py-7 last:border-b sm:grid-cols-[6rem_minmax(0,1fr)]">
+                    <span className={cn("whitespace-nowrap font-display leading-[0.9] text-forest-700", day.day.length > 2 ? "text-2xl sm:text-4xl" : "text-[2.5rem] sm:text-[3.25rem]")}>
                       <span className="sr-only">Day </span>
                       {day.day}
                     </span>

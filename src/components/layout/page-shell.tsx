@@ -65,7 +65,7 @@ export function Breadcrumbs({
       <JsonLd data={breadcrumbJsonLd(items)} />
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
         <li>
-          <Link href="/" className="relative after:absolute after:-inset-x-1 after:-inset-y-3 opacity-90 transition-opacity hover:opacity-100">
+          <Link href="/" className="relative after:absolute after:-inset-x-1 after:-inset-y-3 underline-offset-4 hover:underline">
             Home
           </Link>
         </li>
@@ -75,7 +75,7 @@ export function Breadcrumbs({
             {item.href && i < items.length - 1 ? (
               <Link
                 href={item.href}
-                className="relative after:absolute after:-inset-x-1 after:-inset-y-3 opacity-90 transition-opacity hover:opacity-100"
+                className="relative after:absolute after:-inset-x-1 after:-inset-y-3 underline-offset-4 hover:underline"
               >
                 {item.label}
               </Link>

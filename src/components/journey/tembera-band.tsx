@@ -19,7 +19,7 @@ export const temberaIncludes = [
  */
 export function TemberaBand({ children }: { children?: React.ReactNode }) {
   return (
-    <section className="on-dark grid bg-forest-950 lg:grid-cols-[1fr_1fr]">
+    <section className="on-dark grid grid-cols-[minmax(0,1fr)] bg-[#3b1c10] lg:grid-cols-2">
       <div className="px-6 py-20 sm:px-14 sm:py-24 lg:px-20 lg:py-28">
           <h2
             lang="rw"
@@ -28,7 +28,7 @@ export function TemberaBand({ children }: { children?: React.ReactNode }) {
             Tembera
             <span className="block">i Wacu</span>
           </h2>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-forest-100/85">
+          <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/85">
             &ldquo;{TEMBERA.meaning}.&rdquo; Three group trips, 3, 5 or 10
             days, each at one fixed price. See the country together, with
             everything already taken care of.
@@ -41,7 +41,7 @@ export function TemberaBand({ children }: { children?: React.ReactNode }) {
                   <span className="block text-sm font-semibold text-white">
                     {item.label}
                   </span>
-                  <span className="block text-sm leading-snug text-forest-200/80">
+                  <span className="block text-sm leading-snug text-white/80">
                     {item.body}
                   </span>
                 </span>

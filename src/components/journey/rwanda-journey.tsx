@@ -497,7 +497,7 @@ export function RwandaJourney({ stops, cta = true }: { stops: JourneyStop[]; cta
             steps.current[0] = el;
           }}
           data-step={0}
-          className={cn(beat, "lg:flex lg:min-h-[42vh] lg:items-center", active === 0 ? "opacity-100" : "opacity-90 [&_img]:opacity-50")}
+          className={cn(beat, "lg:flex lg:min-h-[42vh] lg:items-center", active === 0 ? "[&_img]:opacity-100" : "[&_img]:opacity-50")}
         >
           <div>
             <h3 className="text-display-sm">Volcanoes in the north, a Great Lake in the west, savannah in the east</h3>
@@ -511,7 +511,7 @@ export function RwandaJourney({ stops, cta = true }: { stops: JourneyStop[]; cta
               steps.current[i + 1] = el;
             }}
             data-step={i + 1}
-            className={cn(beat, active === i + 1 ? "opacity-100" : "opacity-90 [&_img]:opacity-50")}
+            className={cn(beat, active === i + 1 ? "[&_img]:opacity-100" : "[&_img]:opacity-50")}
           >
             <Story stop={stop} />
           </li>
@@ -522,7 +522,7 @@ export function RwandaJourney({ stops, cta = true }: { stops: JourneyStop[]; cta
               steps.current[places.length + 1] = el;
             }}
             data-step={places.length + 1}
-            className={cn(beat, "lg:flex lg:min-h-[36vh] lg:items-center", closing ? "opacity-100" : "opacity-90 [&_img]:opacity-50")}
+            className={cn(beat, "lg:flex lg:min-h-[36vh] lg:items-center", closing ? "[&_img]:opacity-100" : "[&_img]:opacity-50")}
           >
             <div>
               <h3 className="text-display-sm">Link them in one trip</h3>

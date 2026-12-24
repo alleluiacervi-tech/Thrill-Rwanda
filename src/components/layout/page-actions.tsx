@@ -39,7 +39,10 @@ export function PageActions({ onDark = false, second = true, className }: { onDa
 export function ClosingBand() {
   const offer = usePageOffer();
   const site = useSite();
+  const whatsapp = site.contact.whatsapp && offer.ask ? `${site.contact.whatsapp}?text=${encodeURIComponent(whatsappText(site.name, offer.ask))}` : site.contact.whatsapp;
   if (usePathname() === "/") {
+    // Trips lead. While they are off the site, the band offers what the page offers.
+    const plan = offer.service === "TRIP" ? { href: "/enquire", label: "Plan your journey", service: "TRIP" } : offer;
     return (
       <div className="bg-forest-800">
         <Container wide className="grid gap-10 py-24 sm:py-32 lg:grid-cols-[1.6fr_1fr] lg:items-end">
@@ -47,13 +50,13 @@ export function ClosingBand() {
           <div className="lg:justify-self-end">
             <p className="max-w-sm text-[1.0625rem] leading-relaxed text-forest-100">Tell us your dates and who is coming. We answer with a plan and a price in writing.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button href="/enquire" variant="accent" size="lg" data-service="TRIP" data-placement="CLOSING">Plan your journey</Button>
-              {site.contact.whatsapp ? (
+              <Button href={plan.href} variant="accent" size="lg" data-service={plan.service ?? "OTHER"} data-placement="CLOSING">{plan.label}</Button>
+              {whatsapp ? (
                 <Button
-                  href={site.contact.whatsapp}
+                  href={whatsapp}
                   variant="outline"
                   size="lg"
-                  data-service="OTHER"
+                  data-service={offer.service ?? "OTHER"}
                   data-placement="WHATSAPP"
                   className="border-white/60 text-white hover:border-white hover:bg-white hover:text-forest-950"
                 >
@@ -80,9 +83,9 @@ export function ClosingBand() {
           <Button href={offer.href} variant="accent" size="lg" data-service={offer.service ?? "OTHER"} data-placement="CLOSING">
             {offer.label}
           </Button>
-          {site.contact.whatsapp ? (
+          {whatsapp ? (
             <Button
-              href={offer.ask ? `${site.contact.whatsapp}?text=${encodeURIComponent(whatsappText(site.name, offer.ask))}` : site.contact.whatsapp}
+              href={whatsapp}
               variant="outline"
               size="lg"
               data-service={offer.service ?? "OTHER"}

@@ -65,10 +65,10 @@ export default async function Image() {
           Trips to the Land of a Thousand Hills
         </div>
         <div style={{ display: "flex", marginTop: 44, gap: 16, fontSize: 28 }}>
-          <div style={{ display: "flex", background: "#b99a61", color: "#102820", padding: "14px 28px", borderRadius: 999 }}>
+          <div style={{ display: "flex", background: "#b99a61", color: "#102820", padding: "14px 28px", borderRadius: 2 }}>
             Rwanda trips
           </div>
-          <div style={{ display: "flex", border: "2px solid rgba(255,255,255,0.6)", padding: "12px 26px", borderRadius: 999 }}>
+          <div style={{ display: "flex", border: "2px solid rgba(255,255,255,0.6)", padding: "12px 26px", borderRadius: 2 }}>
             Air tickets
           </div>
         </div>

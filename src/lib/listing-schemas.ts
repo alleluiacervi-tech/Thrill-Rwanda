@@ -212,6 +212,8 @@ export function imageUrls(raw: FormDataEntryValue | null): string[] {
     .map((s) => s.trim())
     .filter((s) => {
       if (s.startsWith("/api/uploads/")) return !s.includes("..");
+      // The site's own photographs, which the standard trips use. Dropping them wiped a trip's photos on every edit.
+      if (/^\/media\/(photos|film)\/[\w-]+\.(jpe?g|png|webp|avif)$/i.test(s)) return true;
       return /^https:\/\/\S+$/i.test(s);
     })
     .slice(0, 12);

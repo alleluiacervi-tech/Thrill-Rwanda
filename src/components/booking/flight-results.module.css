@@ -103,7 +103,7 @@
 .card:hover { border-color: var(--color-forest-300); box-shadow: 0 14px 30px -24px rgb(8 20 15 / 0.45); }
 .cardMain { display: grid; gap: 1.1rem; padding: 1.3rem 1.5rem 1.1rem; min-width: 0; }
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: -0.3rem; }
-.tag { padding: 0.2rem 0.65rem; border-radius: 0.4rem; font-size: 0.8rem; font-weight: 700; background: var(--color-bone-100); color: var(--color-bone-800); }
+.tag { padding: 0.2rem 0.65rem; border-radius: 2px; font-size: 0.8rem; font-weight: 700; background: var(--color-bone-100); color: var(--color-bone-800); }
 .tag[data-kind="best"] { background: var(--color-sun-100); color: var(--color-sun-900); }
 
 .direction { display: grid; gap: 0.45rem; }
@@ -134,7 +134,7 @@
 .cardBuy {
   display: grid; align-content: center; justify-items: stretch; gap: 0.9rem; padding: 1.3rem 1.4rem;
   border-left: 1px solid var(--soft); background: linear-gradient(var(--color-bone-50), #fff);
-  border-radius: 0 1.1rem 1.1rem 0;
+  border-radius: 0 2px 2px 0;
 }
 .bags { display: flex; justify-content: flex-end; gap: 0.4rem; }
 .bags li {
@@ -172,7 +172,7 @@
 }
 .carrier img { width: 72%; height: 72%; object-fit: contain; }
 .carrier b { font-size: 0.75rem; font-weight: 800; color: var(--color-forest-800); }
-.carrier_sm { width: 1.75rem; height: 1.75rem; border-radius: 0.45rem; }
+.carrier_sm { width: 1.75rem; height: 1.75rem; border-radius: 2px; }
 .carrier_sm b { font-size: 0.62rem; }
 .carrier_lg { width: 3rem; height: 3rem; }
 
@@ -262,10 +262,10 @@
 
 /* ------------------------------------------------------------ filter sheet (phones) */
 
-.sheet { width: 100vw; margin: auto 0 0; height: min(88dvh, 100%); border-radius: 2px 1.25rem 0 0; }
+.sheet { width: 100vw; margin: auto 0 0; height: min(88dvh, 100%); border-radius: 2px 2px 0 0; }
 .sheet[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation-name: sheetUp; }
 @keyframes sheetUp { from { translate: 0 100%; } to { translate: 0 0; } }
-.sheetHead { align-items: center; border-radius: 2px 1.25rem 0 0; }
+.sheetHead { align-items: center; border-radius: 2px 2px 0 0; }
 .sheetHead h2 { margin-right: auto; font-size: 1.3rem; }
 .sheetBody { overflow-y: auto; overscroll-behavior: contain; padding: 0 1.25rem; background: #fff; }
 .sheetFoot { padding: 0.9rem 1.25rem calc(0.9rem + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--color-bone-200); }
@@ -283,7 +283,7 @@
   .cardMain { padding: 1.1rem 1.1rem 0.9rem; gap: 1rem; }
   .cardBuy {
     grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "price cta" "bags cta";
-    align-items: center; gap: 0.4rem 1rem; padding: 0.9rem 1.1rem; border-left: 0; border-top: 1px solid var(--soft); border-radius: 0 0 1.1rem 1.1rem;
+    align-items: center; gap: 0.4rem 1rem; padding: 0.9rem 1.1rem; border-left: 0; border-top: 1px solid var(--soft); border-radius: 0 0 2px 2px;
   }
   .bags { grid-area: bags; justify-content: flex-start; }
   .price { grid-area: price; justify-items: start; text-align: left; }

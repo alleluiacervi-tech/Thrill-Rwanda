@@ -51,7 +51,7 @@ export function parkOffer(short: string, name: string, trips: number): PageOffer
     service: "TRIP",
   };
   const ask = `a trip to ${name}`;
-  if (!trips) return { ...own, line: `Tell us your dates and we plan ${short} around them.`, ask };
+  if (!trips) return { ...own, second: null, line: `Tell us your dates and we plan ${short} around them.`, ask };
   return {
     href: "#trips",
     label: `See ${short} trips`,

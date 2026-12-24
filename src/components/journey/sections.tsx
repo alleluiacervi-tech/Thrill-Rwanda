@@ -91,11 +91,12 @@ export function Answers({
   image?: string;
   imageAlt?: string;
   imagePosition?: string;
-  tone?: "paper" | "mist" | "forest";
+  /** "earth" is Tembera i Wacu's own ground. */
+  tone?: "paper" | "mist" | "forest" | "earth";
   /** Buttons or links under the rows. */
   children?: React.ReactNode;
 }) {
-  const ground = cn(tone === "mist" && "bg-bone-100", tone === "forest" && "on-dark bg-forest-950 text-white");
+  const ground = cn(tone === "mist" && "bg-bone-100", tone === "forest" && "on-dark bg-forest-950 text-white", tone === "earth" && "on-dark bg-[#3b1c10] text-white");
   if (image) {
     return (
       <section id={id} className={cn("scroll-mt-16 lg:grid lg:grid-cols-2", ground)}>
@@ -330,7 +331,7 @@ export function RequestSection({
               <li key={step} className="grid grid-cols-[2rem_minmax(0,1fr)] border-b border-[var(--line-strong)] py-4">
                 <span aria-hidden className="tnum font-display text-xl font-light text-[var(--ink-muted)]">{i + 1}</span>
                 <div>
-                  <h3 className="text-[1.0625rem] font-semibold leading-snug [font-family:var(--font-sans)]">{step}</h3>
+                  <h3 className="text-[1.0625rem] font-semibold font-sans leading-snug">{step}</h3>
                   <p className="mt-1 text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">{body}</p>
                 </div>
               </li>
