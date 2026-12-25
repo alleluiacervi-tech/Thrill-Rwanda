@@ -321,7 +321,7 @@ export function RwandaDoors({ places, children }: { places: Place[]; children: R
                     <span className="mt-1 block text-sm leading-snug text-white/90 lg:min-h-[4.2em] xl:min-h-[2.8em]">{place.what}</span>
                     <span
                       className={cn(
-                        "mt-3 hidden min-h-[3.25em] w-[24vw] max-w-[24rem] text-base leading-relaxed text-white transition-opacity duration-500 lg:block",
+                        "mt-3 hidden min-h-[3.25em] w-[28vw] xl:w-[24vw] max-w-[24rem] text-base leading-relaxed text-white transition-opacity duration-500 lg:block",
                         active === i && ready ? "opacity-100 delay-150" : "opacity-0",
                       )}
                     >
