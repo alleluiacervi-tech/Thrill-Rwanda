@@ -312,7 +312,7 @@ export function RwandaDoors({ places, children }: { places: Place[]; children: R
                   />
                   <span
                     className={cn(
-                      "on-media absolute bottom-0 left-0 w-full p-4 transition-[opacity,transform] duration-700 ease-[var(--ease-out-quint)] sm:p-5 lg:p-6",
+                      "on-media absolute bottom-0 left-0 w-full p-4 transition-[opacity,transform] duration-700 ease-[var(--ease-out-quint)] sm:p-5 lg:p-4 lg:pb-6 xl:p-6",
                       shut ? "translate-y-3 opacity-0 lg:translate-y-[4.75rem]" : !(active === i && ready) && "lg:translate-y-[3.75rem]",
                     )}
                     style={{ transitionDelay: phase === "named" ? `${i * 45}ms` : undefined }}
