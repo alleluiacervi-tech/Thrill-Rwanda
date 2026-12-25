@@ -59,7 +59,7 @@ export function WhatsAppButton() {
     const check = () => {
       frame = 0;
       const zoneTop = window.innerHeight - 96;
-      const hit = Array.from(document.querySelectorAll("main form, footer")).some((form) => {
+      const hit = Array.from(document.querySelectorAll("main form, footer, [data-full-scene]")).some((form) => {
         const r = form.getBoundingClientRect();
         return r.bottom > zoneTop && r.top < window.innerHeight && r.right > window.innerWidth - 96;
       });

@@ -4,48 +4,57 @@ import type { SiteInfo } from "@/lib/site-config";
 import { company } from "@/lib/site";
 
 /**
- * Facts a visitor can check, straight after the two doors: who we are, how a
- * plan is agreed, how money moves, and who answers. Only what is true and
- * on record (the RDB registry, the checkout, the request rules); the licence
- * line appears once its number is entered in Admin → Settings. No badges,
- * no counts, no claims without a source.
+ * Facts a visitor can check, in one quiet strip at the foot of the homepage.
+ * Only what is true and on record (the RDB registry, the checkout, the request
+ * rules); the licence line appears once its number is entered in Admin →
+ * Settings. No badges, no counts, no claims without a source.
  */
-export function ProofBand({ site }: { site: Pick<SiteInfo, "legalName" | "trust" | "contact"> }) {
-  const year = company.registeredOn.slice(0, 4);
+export function ProofBand({ site }: { site: Pick<SiteInfo, "name" | "legalName" | "trust" | "contact"> }) {
+  const { whatsapp, whatsappNumber } = site.contact;
   const facts = [
     site.trust.licence
-      ? { title: "Licensed tour operator", body: `RDB licence ${site.trust.licence}` }
-      : { title: `Registered in Kigali since ${year}`, body: `${site.legalName}, RDB company code ${company.companyCode}` },
-    { title: "A written plan before you pay", body: "Prices, dates and conditions in writing. Asking costs nothing." },
-    { title: "Mobile money or card", body: "MTN MoMo, Airtel Money, Visa or Mastercard, through UrubutoPay." },
-    site.contact.whatsappNumber
-      ? { title: "A person on WhatsApp", body: site.contact.whatsappNumber }
-      : null,
-  ].filter((f): f is NonNullable<typeof f> => f !== null);
+      ? { title: "Licensed", body: `A licensed tour operator, RDB licence ${site.trust.licence}.` }
+      : { title: `Since ${company.registeredOn.slice(0, 4)}`, body: `${site.legalName} is registered in Kigali. RDB company code ${company.companyCode}.` },
+    { title: "In writing", body: "You get prices, dates and conditions in writing before you pay. Asking costs nothing." },
+    { title: "MoMo or card", body: "MTN MoMo, Airtel Money, Visa or Mastercard, through UrubutoPay." },
+    whatsappNumber ? { title: "On WhatsApp", body: "Write to us and a person answers.", link: whatsapp ? { href: whatsapp, label: whatsappNumber } : null } : null,
+  ].filter((f) => f !== null);
 
   return (
-    <section aria-labelledby="proof-title" className="border-b border-[var(--line)]">
-      <Container wide className="py-10 sm:py-12">
-        <h2 id="proof-title" className="sr-only">
-          Why book with {site.legalName}
-        </h2>
-        <ul className="grid grid-cols-2 gap-x-5 gap-y-7 sm:gap-x-8 lg:grid-cols-4">
-          {facts.map(({ title, body }) => (
-            <li key={title} className="border-t border-[var(--ink)] pt-4">
-              <span className="block font-display text-[1.375rem] leading-[1.12] tracking-[-0.01em] text-[var(--ink)] sm:text-2xl">{title}</span>
-              <span className="mt-2 block text-sm leading-relaxed text-[var(--ink-muted)]">{body}</span>
-            </li>
+    <section aria-labelledby="proof-title" className="border-t border-[var(--line)] py-10 sm:py-12">
+      <Container wide>
+        <div className="flex flex-col gap-3 md:flex-row md:items-baseline md:justify-between md:gap-10">
+          <h2 id="proof-title" className="text-subtitle">Arranged in Kigali, agreed in writing</h2>
+          <p className="flex flex-wrap gap-x-6">
+            <Link href="/about" className="inline-block py-1.5 text-sm font-semibold underline underline-offset-4">Who we are</Link>
+            <Link href="/how-it-works" className="inline-block py-1.5 text-sm font-semibold underline underline-offset-4">How a request becomes a trip</Link>
+          </p>
+        </div>
+        <dl className="mt-5 grid grid-cols-2 gap-x-5 border-t border-[var(--line-strong)] sm:gap-x-8 lg:grid-cols-4">
+          {facts.map(({ title, body, ...fact }) => (
+            <div key={title} className="pt-5">
+              <dt className="font-semibold text-[var(--heading)]">{title}</dt>
+              <dd className="mt-1 max-w-[19rem] text-sm leading-relaxed text-[var(--ink-muted)]">
+                {body}
+                {"link" in fact && fact.link ? (
+                  <>
+                    {" "}
+                    <a
+                      href={`${fact.link.href}?text=${encodeURIComponent(`Hi ${site.name}, I'd like to ask about a trip.`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-service="OTHER"
+                      data-placement="WHATSAPP"
+                      className="whitespace-nowrap font-semibold text-[var(--ink)] underline underline-offset-4"
+                    >
+                      {fact.link.label}
+                    </a>
+                  </>
+                ) : null}
+              </dd>
+            </div>
           ))}
-        </ul>
-        <p className="mt-6 text-sm text-[var(--ink-muted)]">
-          <Link href="/about" className="font-semibold text-forest-800 underline underline-offset-4">
-            Who we are
-          </Link>
-          <span className="inline-block w-6" />
-          <Link href="/how-it-works" className="font-semibold text-forest-800 underline underline-offset-4">
-            How a request becomes a trip
-          </Link>
-        </p>
+        </dl>
       </Container>
     </section>
   );

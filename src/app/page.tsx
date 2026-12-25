@@ -20,6 +20,7 @@ import { stayLink } from "@/lib/stays";
 import { FilmHero } from "@/components/home/film-hero";
 import { ProofBand } from "@/components/home/proof-band";
 import { HomeSearch } from "@/components/home/home-search";
+import { RwandaDoors, type Place } from "@/components/home/rwanda-doors";
 import { TemberaBand } from "@/components/journey/tembera-band";
 import { GUIDES, guidePath, resolveGuide } from "@/lib/guides";
 import { ImigongoRelief } from "@/components/brand/imigongo-relief";
@@ -65,8 +66,8 @@ export default async function HomePage() {
 
   return (
     <PageShell overHero>
-      {/* The film and the search, the two doors, the facts, trips with prices, the six places, Akagera's lions,
-          ways to travel, Tembera i Wacu, where people fly, what to read first, and Rwandan art. */}
+      {/* The film and the search, the two doors, trips with prices, the six places behind RWANDA, Akagera's lions,
+          ways to travel, Tembera i Wacu, where people fly, what to read first, Rwandan art, and the facts in small. */}
       <Hero
         title={site.heroTitle}
         subtitle={site.heroSubtitle}
@@ -76,7 +77,6 @@ export default async function HomePage() {
         rating={rating}
       />
       <Products publications={publications} live={live} hasStays={listings.stays} />
-      <ProofBand site={site} />
       {trips && <FeaturedTours tours={tours} />}
       {trips && <Places />}
       {trips && <LionBand />}
@@ -85,6 +85,7 @@ export default async function HomePage() {
       {flight && <FlightFares board={fares} publications={publications} live={live} />}
       <ReadFirst />
       <ArtStory pieces={art} />
+      <ProofBand site={site} />
       <ProductBar publications={publications} live={live} />
     </PageShell>
   );
@@ -426,86 +427,69 @@ function ProductBar({ publications, live }: { publications: Publications; live: 
 
 /* ================================================================== Places */
 
-/** Six places on one even grid. Each opens its own page. */
-const PLACES = [] = [
+/** The six answers to "Where do you want to go?", one behind each letter of RWANDA. Each opens the place's own page. */
+const PLACES: Place[] = [
   {
     name: "Volcanoes",
     what: "Mountain gorillas",
+    line: "An hour with a gorilla family in the bamboo of the Virungas.",
     href: "/national-parks/volcanoes",
-    image: "/media/photos/gorilla-infant.jpg",
-    position: "50% 45%",
+    image: "/media/photos/gorilla-bamboo.jpg",
+    position: "68% 25%",
   },
   {
     name: "Nyungwe",
     what: "Chimpanzees and the canopy walk",
+    line: "Ancient rainforest, with a walkway strung between the treetops.",
     href: "/national-parks/nyungwe",
-    image: "/media/photos/nyungwe-road.jpg",
-    position: "center 60%",
+    image: "/media/photos/nyungwe-waterfall.jpg",
+    position: "58% center",
   },
   {
     name: "Akagera",
     what: "The Big Five on the savannah",
+    line: "Game drives through grassland and lakes on the Tanzanian border.",
     href: "/national-parks/akagera",
-    image: "/media/photos/akagera-zebras.jpg",
-    position: "50% center",
+    image: "/media/photos/akagera-giraffe.jpg",
+    position: "70% center",
   },
   {
     name: "Lake Kivu",
     what: "Lakeshore towns and islands",
+    line: "Slow days beside one of Africa's Great Lakes.",
     href: "/destinations/lake-kivu",
     image: "/media/photos/lake-kivu-karongi.jpg",
-    position: "70% center",
+    position: "87% center",
   },
   {
     name: "Kigali",
     what: "The capital on the hills",
+    line: "Memorial, galleries, markets and coffee, before or after the parks.",
     href: "/destinations/kigali",
-    image: "/media/photos/kigali-convention-centre.jpg",
-    position: "center",
+    image: "/media/photos/kigali-centre-night.jpg",
+    position: "16% center",
   },
   {
     name: "Nyanza",
     what: "The King's Palace",
+    line: "A thatched royal house and the long-horned Inyambo cattle.",
     href: "/destinations/nyanza",
     image: "/media/photos/nyanza-palace-gate.jpg",
-    position: "center 55%",
+    position: "58% center",
   },
 ];
 
 function Places() {
   return (
-    <section aria-labelledby="places-title" className="border-t border-[var(--line)] py-16 sm:py-20 lg:py-24">
-      <Container wide>
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-10">
-          <div>
-            <h2 id="places-title" className="text-title">Where do you want to go?</h2>
-            <p className="mt-3 max-w-xl text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
-              Rwanda is small enough to cross in a day and too good to rush. Most trips join two or three of these.
-            </p>
-          </div>
-          <Button href="/destinations" variant="outline" className="shrink-0 self-start sm:self-auto">All destinations</Button>
+    <RwandaDoors places={PLACES}>
+      <Container wide className="flex items-end justify-between gap-10">
+        <div>
+          <h2 id="places-title" className="text-title">Where do you want to go?</h2>
+          <p className="mt-2 hidden max-w-xl text-[1.0625rem] leading-relaxed lg:block">Six places in one small country. Most trips join two or three.</p>
         </div>
-        <ul className="mt-10 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5">
-          {PLACES.map((place) => (
-            <li key={place.name}>
-              <Link href={place.href} className="group relative flex aspect-[3/2] flex-col justify-end overflow-hidden bg-forest-950 p-5 text-white sm:aspect-[5/4] sm:p-6">
-                <Image
-                  src={place.image}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]"
-                  style={{ objectPosition: place.position }}
-                />
-                <span aria-hidden className="absolute inset-0 bg-linear-to-t from-[rgb(8_20_15/0.82)] via-[rgb(8_20_15/0.18)] via-55% to-transparent" />
-                <span className="on-media relative block font-display text-title underline-offset-[0.14em] group-hover:underline">{place.name}</span>
-                <span className="on-media relative mt-1 block text-base text-white/90">{place.what}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <Link href="/destinations" className="pointer-events-auto hidden shrink-0 py-2 font-medium underline underline-offset-4 sm:block">All destinations</Link>
       </Container>
-    </section>
+    </RwandaDoors>
   );
 }
 

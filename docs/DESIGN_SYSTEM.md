@@ -63,7 +63,8 @@ Text over photos uses the neutral `.scrim-b` and `.scrim-t` overlays plus `.on-m
 
 Studied from wildernessdestinations.com (a photograph opening slowly through the brand's mark, place names as the menu) and abercrombiekent.com (one statement, questions as headings), and made from our own material.
 
-- **Removed 25 Dec 2026:** the RWANDA letters that opened into a photograph, the statement that lit up word by word, and `.photo-open`. Stopped half way they looked broken: cropped letters, blank screens and photographs with uneven gaps. Any screen must look finished wherever the visitor stops scrolling.
+- **The RWANDA doors** (`src/components/home/rwanda-doors.tsx`, owner's request, 25 Dec 2026): the homepage's one set piece. Six letters, six places. Each letter holds its place's photograph, light runs up and down from it, and it slides open into a tall panel. Scrolling starts it, or resting on the word does; it then always finishes by itself, so no half-open screen can be stopped on. Six across from 1024px, three by two on tablets, two by three on phones. Pointing at a panel widens it. The floating buttons step aside over it (`data-full-scene`).
+- **Removed 25 Dec 2026:** the first RWANDA opening (one photograph, driven by the scroll position), the statement that lit up word by word, and `.photo-open`. Stopped half way they looked broken: cropped letters, blank screens and photographs with uneven gaps. Any screen must look finished wherever the visitor stops scrolling.
 - **Imigongo is an accent, not a backdrop** (owner, 24 Dec 2026). One panel in relief (`src/components/brand/imigongo-relief.tsx`), hung modestly on clear space and lit from one side, plus the thin seam. Never a full-width wall or a section background.
 - Everything is complete without JavaScript and with reduced motion. The hero film stays.
 

@@ -616,6 +616,14 @@
     0 1px 2px rgb(8 20 15 / 0.5),
     0 2px 16px rgb(8 20 15 / 0.55);
 }
+/* The homepage question stands on ivory on phones and over the six photographs on wide screens. */
+@media (min-width: 64rem) {
+  .on-doors {
+    text-shadow:
+      0 1px 2px rgb(8 20 15 / 0.5),
+      0 2px 16px rgb(8 20 15 / 0.55);
+  }
+}
 
 /* The one scrim every photograph shares. Near-black with a trace of green,
    not brand green: a green wash at 90% was tinting the whole catalogue the
