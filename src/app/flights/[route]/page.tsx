@@ -340,7 +340,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
       </Container>
 
       {trips.length ? (
-        <section className="border-t border-[var(--line)] py-20 sm:py-28">
+        <section className="border-t border-[var(--line)] py-16 sm:py-20 lg:py-24">
           <Container wide>
             <SectionHead
               title="While you are in Rwanda"

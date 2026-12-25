@@ -45,7 +45,7 @@ the master are a dissolve and are not used.
 
 ## Thrill Events & Business venue photographs
 
-The Kigali Convention Centre card uses Thrill Rwanda's own night photograph.
+The Kigali Convention Centre card uses Visit Rwanda's daytime photograph; Thrill Rwanda's own night photograph stays in the library.
 The three external images below are sourced from the convention bureau or venue
 operator. Confirm reuse permission with the rights holders before publication.
 

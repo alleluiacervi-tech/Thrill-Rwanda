@@ -32,7 +32,7 @@ export function MeetingDirectory({ search, catalogue }: {
   const number = new Intl.NumberFormat("en-RW");
 
   return (
-    <Container wide id="venues" className="scroll-mt-20 py-20 sm:py-28">
+    <Container wide id="venues" className="scroll-mt-20 py-16 sm:py-20 lg:py-24">
       <SectionHead
         title="Find a meeting space in Kigali"
         lede="Search by size, layout or venue. We check the price and the date with the venue for you."

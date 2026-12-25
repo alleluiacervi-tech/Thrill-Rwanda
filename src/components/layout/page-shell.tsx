@@ -120,7 +120,7 @@ export function PageHero({
   className?: string;
 }) {
   const words = (
-    <div className="grid gap-x-20 gap-y-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end">
+    <div className="grid gap-y-4">
       <h1 className={`max-w-4xl text-display ${image ? "on-media text-white" : ""}`}>{title}</h1>
       {lede ? (
         <p className={cn("max-w-xl text-[1.0625rem] leading-relaxed", image ? "on-media text-white/90" : "text-[var(--ink-muted)]")}>
@@ -145,8 +145,8 @@ export function PageHero({
   return (
     <section
       className={cn(
-        "on-dark relative isolate -mt-[4.5rem] flex flex-col justify-end overflow-hidden bg-forest-950 pb-10 pt-32 sm:pb-14 lg:-mt-24 lg:pt-44",
-        size === "tall" ? "min-h-[clamp(36rem,84svh,46rem)] lg:min-h-[min(88svh,52rem)]" : "min-h-[24rem] lg:min-h-[28rem]",
+        "on-dark relative isolate -mt-[4.5rem] flex flex-col justify-end overflow-hidden bg-forest-950 pb-10 pt-32 sm:pb-14 lg:-mt-24 lg:pt-36",
+        size === "tall" ? "min-h-[clamp(36rem,84svh,46rem)] lg:min-h-[min(76svh,44rem)]" : "min-h-[24rem] lg:min-h-[28rem]",
         className,
       )}
     >
@@ -157,10 +157,10 @@ export function PageHero({
         aria-hidden
         className={cn(
           "absolute inset-x-0 bottom-0 -z-10 bg-linear-to-t from-[rgb(8_20_15/0.88)]",
-          size === "tall" ? "h-4/5 via-[rgb(8_20_15/0.42)] to-transparent" : "h-full via-[rgb(8_20_15/0.58)] to-[rgb(8_20_15/0.2)]",
+          size === "tall" ? "h-full via-[rgb(8_20_15/0.5)] via-45% to-transparent to-90%" : "h-full via-[rgb(8_20_15/0.58)] to-[rgb(8_20_15/0.2)]",
         )}
       />
-      <div aria-hidden className="scrim-t absolute inset-x-0 top-0 -z-10 h-40" />
+      <div aria-hidden className="scrim-t absolute inset-x-0 top-0 -z-10 h-52" />
       <Container wide className="relative">
         {crumbs ? <Breadcrumbs items={crumbs} className="on-media mb-6 text-white/90" /> : null}
         {words}
@@ -192,11 +192,11 @@ export function FormPage({
 }) {
   return (
     <div className="border-t border-[var(--line)] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div className="on-dark relative isolate flex min-h-[21rem] flex-col justify-end overflow-hidden bg-forest-950 px-5 pb-8 pt-16 text-white sm:px-8 lg:sticky lg:top-0 lg:h-svh lg:px-12 lg:pb-14 lg:pt-28">
+      <div className="on-dark relative isolate flex min-h-[21rem] flex-col justify-end overflow-hidden bg-forest-950 px-5 pb-8 pt-16 text-white sm:px-8 lg:sticky lg:top-[4.5rem] lg:h-[calc(100svh-6rem)] lg:px-12 lg:pb-12 lg:pt-20">
         <Image src={image} alt="" fill priority sizes="(min-width: 1024px) 42vw, 100vw" className="-z-10 object-cover" style={{ objectPosition: imagePosition }} />
         <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[rgb(8_20_15/0.92)] via-[rgb(8_20_15/0.68)] to-[rgb(8_20_15/0.35)] lg:via-[rgb(8_20_15/0.45)] lg:to-transparent" />
         <Breadcrumbs items={crumbs} className="on-media mb-5 text-white/90" />
-        <h1 className="on-media max-w-[14ch] font-display text-[clamp(2.5rem,1.6rem+2.8vw,4.25rem)] font-light leading-[0.98] tracking-[-0.015em] text-white">
+        <h1 className="on-media max-w-[14ch] font-display text-title text-white">
           {title}
         </h1>
         <div className="on-media mt-5 max-w-md text-[1.0625rem] leading-relaxed text-white/90">{lede}</div>

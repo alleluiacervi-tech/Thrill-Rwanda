@@ -12,18 +12,18 @@ const CREDIT = photoCredits.find((item) => item.src === PICTURE)!;
  */
 export function LionBand({ action = true }: { action?: boolean }) {
   return (
-    <section aria-labelledby="lion-title" className="on-dark grid bg-forest-950 text-bone-50 lg:min-h-[min(54rem,94svh)] lg:grid-cols-2">
-      <div className="photo-open relative aspect-[4/5] overflow-hidden bg-forest-900 lg:aspect-auto">
+    <section aria-labelledby="lion-title" className="on-dark grid bg-forest-950 text-bone-50 lg:min-h-[min(44rem,84svh)] lg:grid-cols-2">
+      <div className="relative aspect-[4/5] overflow-hidden bg-forest-900 lg:aspect-auto">
         <Image src={PICTURE} alt="A male lion walking straight toward the camera in Akagera National Park" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-[50%_22%]" />
       </div>
-      <div className="flex flex-col justify-between gap-16 px-5 py-16 sm:px-8 sm:py-20 lg:px-16 lg:py-20 xl:px-24">
+      <div className="flex flex-col justify-between gap-10 px-5 py-14 sm:px-8 lg:px-16 lg:py-14 xl:px-24">
         <div className="my-auto">
-          <h2 id="lion-title" className="max-w-[9ch] text-[clamp(3.5rem,1.8rem+6vw,8rem)] leading-[0.92]">King of the jungle</h2>
-          <p className="mt-12 max-w-md text-[1.125rem] leading-relaxed text-forest-100">
+          <h2 id="lion-title" className="max-w-[10ch] text-display">King of the jungle</h2>
+          <p className="mt-6 max-w-md text-[1.125rem] leading-relaxed text-forest-100">
             Lions were brought back to Akagera, and they are breeding there. Go out at first light and you may meet one on the road.
           </p>
           {action ? (
-            <Button href="/national-parks/akagera" variant="accent" size="lg" className="mt-10" data-service="TRIP" data-placement="SERVICE_REQUEST">
+            <Button href="/national-parks/akagera" variant="accent" size="lg" className="mt-8" data-service="TRIP" data-placement="SERVICE_REQUEST">
               See Akagera
             </Button>
           ) : null}

@@ -52,7 +52,7 @@ export default function GuidesPage() {
           <section key={group} className="border-b border-[var(--line)] py-16 sm:py-24">
             <Container wide className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
               <div className="lg:sticky lg:top-28 lg:self-start">
-                <h2 className="font-display text-[clamp(2.25rem,1.5rem+2.4vw,3.5rem)] font-light leading-[1] tracking-[-0.015em]">{group}</h2>
+                <h2 className="font-display text-title">{group}</h2>
                 <div className="relative mt-8 hidden aspect-[4/3] overflow-hidden bg-bone-200 lg:block">
                   <Image src={groupPhotos[group]} alt="" fill sizes="34vw" className="object-cover" />
                 </div>

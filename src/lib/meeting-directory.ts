@@ -25,9 +25,9 @@ export const meetingVenues: MeetingVenue[] = [
     name: "Kigali Convention Centre",
     description: "Conference halls, exhibition space and smaller meeting rooms for summits and multi-track events.",
     source: "https://www.radissonhotels.com/en-us/hotels/radisson-blu-convention-kigali/meeting-events",
-    image: "/media/photos/kigali-convention-centre-night.jpeg",
-    imageAlt: "Kigali Convention Centre’s illuminated dome at night",
-    imageRights: "owned",
+    image: "/media/photos/kigali-convention-centre.jpg",
+    imageAlt: "Kigali Convention Centre and its gardens from the air",
+    imageRights: "licensed",
     capacitiesCheckedAt: "2026-12-10",
   },
   {

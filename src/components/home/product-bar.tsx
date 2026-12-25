@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
  * Phones and tablets: once the hero has scrolled away, the two products
  * (trips in gold, air tickets beside) stay a thumb away in a slim bar at
  * the foot of the screen. It leaves room on the right for the WhatsApp
- * button, and steps aside over the footer, which has its own links.
+ * button, and steps aside over the footer, which has its own links, and over
+ * a scene that fills the screen with links of its own (`data-full-scene`).
  */
 export function ProductBar({ trip, flight }: { trip: string | null; flight: string | null }) {
   const [shown, setShown] = React.useState(false);
@@ -20,7 +21,8 @@ export function ProductBar({ trip, flight }: { trip: string | null; flight: stri
     if (!hero || typeof IntersectionObserver === "undefined") return;
     let pastHero = false;
     let atFooter = false;
-    const update = () => setShown(pastHero && !atFooter);
+    let atScene = false;
+    const update = () => setShown(pastHero && !atFooter && !atScene);
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (e.target === hero) pastHero = !e.isIntersecting && e.boundingClientRect.top < 0;
@@ -30,7 +32,20 @@ export function ProductBar({ trip, flight }: { trip: string | null; flight: stri
     });
     io.observe(hero);
     if (footer) io.observe(footer);
-    return () => io.disconnect();
+    // Only the foot of the screen counts, where the bar stands.
+    const foot = new IntersectionObserver(
+      ([e]) => {
+        atScene = e.isIntersecting;
+        update();
+      },
+      { rootMargin: "-85% 0px 0px 0px" },
+    );
+    const scene = document.querySelector("[data-full-scene]");
+    if (scene) foot.observe(scene);
+    return () => {
+      io.disconnect();
+      foot.disconnect();
+    };
   }, []);
 
   return (

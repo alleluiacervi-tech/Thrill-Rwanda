@@ -79,7 +79,7 @@ export default async function CollectionPage({ params }: { params: Params }) {
       />
 
       {offers.length > 0 ? (
-        <section className="py-20 sm:py-28">
+        <section className="py-16 sm:py-20 lg:py-24">
           <Container wide>
             <SectionHead
               title="A trip to start from"

@@ -1,5 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/** Our own type sizes (globals.css). Without this they are taken for colours, and `text-title text-white` loses its size. */
+const twMerge = extendTailwindMerge({ extend: { theme: { text: ["2xs", "hero", "display", "display-sm", "title", "subtitle"] } } });
 
 /** The one currency listings, bookings and payments are priced in. */
 export const DEFAULT_CURRENCY = "USD";

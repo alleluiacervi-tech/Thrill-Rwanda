@@ -264,7 +264,7 @@ export default async function TourDetailPage({
           ) : null}
 
           {itinerary.length ? (
-            <section className="mt-16 sm:mt-24">
+            <section className="mt-14 sm:mt-16">
               <h2 className="text-display-sm">Day by day</h2>
               <ol className="mt-8">
                 {itinerary.map((day, i) => (
@@ -329,16 +329,16 @@ export default async function TourDetailPage({
                 matches: the operator checks it on the day.
                 {bookable ? null : " Your written quote confirms the final price for your dates."}
               </p>
-              <dl className="mt-8 grid overflow-hidden border-t border-[var(--line-strong)] sm:grid-cols-3">
+              <dl className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12.5rem),1fr))] gap-x-8 border-t border-[var(--line-strong)]">
                 {allRates(tour).map(({ residency, perPersonMinor }) => (
-                  <div key={residency} className="py-6 pr-6">
+                  <div key={residency} className="pt-6">
                     <dt className="text-sm font-semibold text-[var(--ink-muted)]">
                       {RESIDENCY_LABELS[residency]}
                     </dt>
-                    <dd className="tnum mt-2 font-display text-[2.25rem] font-light leading-none tracking-[-0.02em]">
+                    <dd className="tnum mt-2 whitespace-nowrap font-display text-subtitle">
                       <Money minor={perPersonMinor} currency={tour.currency} />
                     </dd>
-                    <dd className="mt-1.5 text-2xs leading-relaxed text-[var(--ink-muted)]">
+                    <dd className="mt-1.5 text-xs leading-relaxed text-[var(--ink-muted)]">
                       {RESIDENCY_HINTS[residency]}
                     </dd>
                   </div>
@@ -367,7 +367,7 @@ export default async function TourDetailPage({
             </section>
           ) : null}
 
-          <section className="mt-16 sm:mt-24">
+          <section className="mt-14 sm:mt-16">
             <h2 className="text-display-sm">Good to know</h2>
             <dl className="mt-8">
               {[{ title: "Who it suits", body: tour.suitability }, ...details].filter((d) => d.body.trim()).map((d) => (
@@ -405,7 +405,7 @@ export default async function TourDetailPage({
           </section>
 
           {/* The questions people ask before they send a request, answered where they ask them. */}
-          <section className="mt-16 sm:mt-24">
+          <section className="mt-14 sm:mt-16">
             <h2 className="text-display-sm">{bookable ? "Before you book" : "Before you ask"}</h2>
             <dl className="mt-8">
               {questions.map((q) => (

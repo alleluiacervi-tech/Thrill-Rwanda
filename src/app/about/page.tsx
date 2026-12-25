@@ -37,9 +37,9 @@ export default async function Page() {
         image="/media/photos/kigali-evening.jpg"
       />
 
-      <section className="py-20 sm:py-28">
+      <section className="py-16 sm:py-20 lg:py-24">
         <Container wide>
-          <p className="max-w-[26ch] font-display text-[clamp(1.875rem,1.2rem+2.6vw,3.5rem)] font-light leading-[1.12] tracking-[-0.015em] sm:max-w-[30ch]">
+          <p className="max-w-[26ch] font-display text-title sm:max-w-[30ch]">
             We live here. We plan your trip, price your ticket and stay on the phone until you are home.
           </p>
           <div className="mt-10 grid max-w-4xl gap-x-16 gap-y-6 leading-relaxed text-[var(--ink-muted)] sm:grid-cols-2">
@@ -60,6 +60,7 @@ export default async function Page() {
       </section>
 
       <FlushTiles
+        className="pb-16 sm:pb-20 lg:pb-24"
         tiles={[
           { title: "Trips", label: "Gorillas, savannah, forest and lake", href: "/experiences", image: "/media/photos/gorilla-bamboo.jpg" },
           { title: "Air tickets", label: "From Kigali, checked every day", href: "/flights", image: "/media/photos/rwandair-airborne.jpg" },

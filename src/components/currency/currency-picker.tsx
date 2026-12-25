@@ -19,11 +19,11 @@ export function CurrencyPicker({ className, credit }: { className?: string; cred
   return (
     <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-sm", className)}>
       <label className="flex items-center gap-2">
-        <span>Show prices in</span>
+        <span className="whitespace-nowrap">Show prices in</span>
         <select
           value={currency ?? ""}
           onChange={(e) => isDisplayCurrency(e.target.value) && choose(e.target.value)}
-          className="rounded-[2px] border border-white/25 bg-transparent px-3 py-1.5 text-sm text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun-300 [&>option]:text-[var(--ink)]"
+          className="min-w-0 rounded-[2px] border border-white/25 bg-transparent px-3 py-1.5 text-sm text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun-300 [&>option]:text-[var(--ink)]"
         >
           {currency ? null : <option value="">As listed</option>}
           {DISPLAY_CURRENCIES.map((code) => (

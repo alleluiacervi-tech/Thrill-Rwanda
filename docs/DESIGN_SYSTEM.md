@@ -30,7 +30,9 @@ Corners are 2px. Round shapes are only for icon buttons on media and avatars. No
 - **Display:** Cormorant Garamond at weight 500, large, sentence case. `font-size-adjust` brings its small letters up to the size the layout expects, so do not enlarge it by hand.
 - **Body and UI:** Manrope.
 - **No section labels.** No small label above a heading, no tracked capitals, no "A · B · C" lines.
-- **Scale:** `text-display` for page banners, `text-display-sm` for section headings. The homepage hero sets its own.
+- **Scale:** four sizes and no others: `text-hero` (homepage and Tembera), `text-display` (page titles), `text-title` (sections), `text-subtitle` (a named thing in a section). No `text-[clamp(...)]` headings. A new size must also be listed in `src/lib/utils.ts`, or `cn()` takes it for a colour.
+- **Reading text** is 15 to 17px on public pages; `text-sm` is 15px there and 14px on desk screens.
+- **Sections** are spaced `py-16 sm:py-20 lg:py-24`.
 
 ## Page patterns
 
@@ -41,9 +43,9 @@ Every public page is built from these (`src/components/journey/sections.tsx`, `s
 - **`Answers`:** the question on the left, a plain answer on the right. Use it instead of icon cards.
 - **`Half`:** a photograph on one half of the screen, words on the other; alternate with `flip`.
 - **`LionBand`:** the Akagera lion with "King of the jungle", on the homepage and the Akagera page only. Its photographer is credited on it.
-- **`FlushTiles`:** photographs side by side, edge to edge, for choosing a place or a service.
+- **`FlushTiles`:** photographs of one shape on the page grid, name underneath, for choosing a place or a service.
 - **`DestinationPage`** (`src/components/journey/destination-page.tsx`): every place, park or not, on one template. Parks live in `src/lib/national-parks.ts`, the others in `src/lib/places.ts`. Figures come from the facts registry.
-- **Uneven pairs:** photographs of different sizes set off from each other (homepage "Ways to see it", destination "things to do"). Use them instead of a row of equal cards.
+- **Even rows:** photographs in one section share one shape and one top line. The offset, uneven layout was removed on 25 Dec 2026: it read as misaligned.
 - **Numbers** only where the order matters (the steps of a request, days of a trip).
 - **Copy:** the traveller's side, short, active. No office language ("reconcile", "approved itineraries", "applicable conditions").
 
@@ -61,9 +63,8 @@ Text over photos uses the neutral `.scrim-b` and `.scrim-t` overlays plus `.on-m
 
 Studied from wildernessdestinations.com (a photograph opening slowly through the brand's mark, place names as the menu) and abercrombiekent.com (one statement, questions as headings), and made from our own material.
 
-- **The set piece:** RWANDA opens into a photograph and becomes six places (`src/components/home/rwanda-opening.tsx`). Homepage only, once.
-- **The statement:** lights up word by word (`lit-statement.tsx`); unlit words stay readable.
-- **`.photo-open`:** a photograph opens to its full frame as it is scrolled up. Photographs only, never text or listings, and never from invisible.
+- **The RWANDA doors** (`src/components/home/rwanda-doors.tsx`, owner's request, 25 Dec 2026): the homepage's one set piece. Six letters, six places. Each letter holds its place's photograph, light runs up and down from it, and it slides open into a tall panel. Scrolling starts it, or resting on the word does; it then always finishes by itself, so no half-open screen can be stopped on. Six across from 1024px, three by two on tablets, two by three on phones. Pointing at a panel widens it. The floating buttons step aside over it (`data-full-scene`).
+- **Removed 25 Dec 2026:** the first RWANDA opening (one photograph, driven by the scroll position), the statement that lit up word by word, and `.photo-open`. Stopped half way they looked broken: cropped letters, blank screens and photographs with uneven gaps. Any screen must look finished wherever the visitor stops scrolling.
 - **Imigongo is an accent, not a backdrop** (owner, 24 Dec 2026). One panel in relief (`src/components/brand/imigongo-relief.tsx`), hung modestly on clear space and lit from one side, plus the thin seam. Never a full-width wall or a section background.
 - Everything is complete without JavaScript and with reduced motion. The hero film stays.
 
@@ -78,7 +79,7 @@ Studied from wildernessdestinations.com (a photograph opening slowly through the
 These are what make the brand recognisably Rwandan. Keep them consistent.
 
 - **Imigongo band** (`.imigongo-band`). A 12px strip of gold peaks on green, used as a seam between major bands. Today it appears only between the footer's welcome and its directory.
-- **Flag ribbon** (`.flag-ribbon`). A 4px strip in sky blue, sun gold and green, in the flag's proportions. It closes the footer and tops the sign-in pages. Its colours are the flag's own, set in the class.
+- **Flag ribbon** (`.flag-ribbon`). A 4px strip in sky blue, sun gold and green, in the flag's proportions. It tops the sign-in pages. Its colours are the flag's own, set in the class.
 - **Murakaza neza.** The footer opens with the Kinyarwanda welcome. Mark any Kinyarwanda text with `lang="rw"`.
 
 ## My account and checkout
@@ -107,3 +108,7 @@ Every public page has one main button, and it says the same thing in the hero, t
 - **The phone bar steps aside** for forms, for the section it points to, and for the footer. The homepage and trip pages keep their own bars.
 - **The request form remembers.** Link with `requestHref()`: `service`, `journey`, `place` (a park), `about=art&piece=…`, `about=car`. The form then opens on that choice and asks only what it needs.
 - **Counting.** A button with `data-service` and `data-placement` is counted by kind of page (`src/lib/page-groups.ts`), never by address or visitor. Staff → Reports shows "Button presses by page" to admins. A new placement must be added to `INTERACTION_PLACEMENTS`, or it is dropped silently (a test checks this too).
+
+## Checking a page
+
+Look at it with motion on, scrolling, at 1274 x 704 as well as 1440, and with prices in francs: `RWF 5,107,974` is twice as long as `$3,450`. The full header menu shows from 1248px (`nav:` breakpoint). The WhatsApp button hides over forms and the footer.

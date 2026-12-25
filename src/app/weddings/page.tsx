@@ -102,7 +102,7 @@ export default async function WeddingsPage({
       </section>
 
       {/* ---------------------------------------------------------- Venues */}
-      <section id="venues" className="scroll-mt-24 py-20 sm:py-28">
+      <section id="venues" className="scroll-mt-24 py-16 sm:py-20 lg:py-24">
         <Container wide>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
             <div className="max-w-2xl">
@@ -119,15 +119,15 @@ export default async function WeddingsPage({
             </Button>
           </div>
 
+          <div className="mt-8 sm:mt-10">
+            <VenueKinds />
+          </div>
         </Container>
-        <div className="mt-8 sm:mt-12">
-          <VenueKinds />
-        </div>
       </section>
 
       {/* ------------------------------------------------------ Catalogue */}
       {venues.length > 0 ? (
-        <section className="on-dark relative overflow-hidden bg-forest-950 py-20 sm:py-28">
+        <section className="on-dark relative overflow-hidden bg-forest-950 py-16 sm:py-20 lg:py-24">
           <div
             aria-hidden
             className="absolute inset-0"

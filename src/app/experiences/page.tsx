@@ -75,7 +75,7 @@ export default async function ExperiencesPage() {
       />
 
       {/* ------------------------------------------------------------ Ways */}
-      <section id="ways" className="scroll-mt-24 py-20 sm:py-28">
+      <section id="ways" className="scroll-mt-24 py-16 sm:py-20 lg:py-24">
         <Container wide>
           <SectionHead title="How do you want to travel?" lede="Each one is planned for your dates and confirmed in a written quote." />
         </Container>
@@ -84,7 +84,7 @@ export default async function ExperiencesPage() {
 
       {/* ------------------------------------------------- Approved offers */}
       {tours.length > 0 ? (
-        <section className="relative overflow-hidden py-20 sm:py-28">
+        <section className="relative overflow-hidden py-16 sm:py-20 lg:py-24">
           <Container wide className="relative">
             <SectionHead
               title="Trips to start from"
@@ -107,7 +107,7 @@ export default async function ExperiencesPage() {
       <TemberaBand>{nextEdition ? <NextEdition edition={nextEdition} /> : null}</TemberaBand>
 
       {/* ----------------------------------------------------- Destinations */}
-      <section className="py-20 sm:py-28">
+      <section className="py-16 sm:py-20 lg:py-24">
         <Container wide>
           <SectionHead
             title="Rwanda's parks and places"

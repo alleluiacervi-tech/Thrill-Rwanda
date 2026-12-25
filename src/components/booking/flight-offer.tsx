@@ -23,21 +23,21 @@ function offers(formId: string): Offer[] {
 export function FlightOffer({ formId }: { formId: string }) {
   return (
     <section className="grid lg:grid-cols-[1fr_1.1fr]" aria-labelledby="flight-offer-title">
-      <div className="photo-open relative min-h-[20rem] overflow-hidden sm:min-h-[28rem]">
+      <div className="relative min-h-[20rem] overflow-hidden sm:min-h-[28rem]">
         <Image
-          src="/media/photos/rwandair-economy-cabin.jpg"
-          alt="The economy cabin of a RwandAir aircraft"
+          src="/media/photos/rwandair-airborne.jpg"
+          alt="A RwandAir aircraft taking off from Kigali"
           fill
           sizes="(min-width: 1024px) 48vw, 100vw"
           className="object-cover"
         />
       </div>
-      <div className="px-6 py-16 sm:px-14 sm:py-20 lg:px-20 lg:py-24">
-        <h2 id="flight-offer-title" className="text-[clamp(2.5rem,1.6rem+3vw,4.25rem)] leading-[0.98]">
+      <div className="px-5 py-14 sm:px-8 lg:px-16 lg:py-16 xl:px-24">
+        <h2 id="flight-offer-title" className="text-title">
           More than a ticket
         </h2>
         <p className="mt-4 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">One desk in Kigali, before you fly and after.</p>
-        <ul className="mt-10 grid border-t border-[var(--line)] sm:grid-cols-2">
+        <ul className="mt-8 grid border-t border-[var(--line)] sm:grid-cols-2">
           {offers(formId).map(({ title, body, links }) => (
             <li key={title} className="border-b border-[var(--line)] py-5 sm:odd:pr-6 sm:even:border-l sm:even:pl-6">
               <div>
