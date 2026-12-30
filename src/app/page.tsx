@@ -20,7 +20,9 @@ import { stayLink } from "@/lib/stays";
 import { FilmHero } from "@/components/home/film-hero";
 import { ProofBand } from "@/components/home/proof-band";
 import { HomeSearch } from "@/components/home/home-search";
-import { RwandaDoors, type Place } from "@/components/home/rwanda-doors";
+import { RwandaBook } from "@/components/home/rwanda-book";
+import { RwandaDoors } from "@/components/home/rwanda-doors";
+import type { Place } from "@/components/home/scene";
 import { TemberaBand } from "@/components/journey/tembera-band";
 import { GUIDES, guidePath, resolveGuide } from "@/lib/guides";
 import { ImigongoRelief } from "@/components/brand/imigongo-relief";
@@ -427,7 +429,7 @@ function ProductBar({ publications, live }: { publications: Publications; live: 
 
 /* ================================================================== Places */
 
-/** The six answers to "Where do you want to go?", one behind each letter of RWANDA. Each opens the place's own page. */
+/** The six answers to "Where do you want to go?": one behind each letter of RWANDA on phones, one on each page of the book on wide screens. */
 const PLACES: Place[] = [
   {
     name: "Volcanoes",
@@ -436,6 +438,7 @@ const PLACES: Place[] = [
     href: "/national-parks/volcanoes",
     image: "/media/photos/gorilla-bamboo.jpg",
     position: "68% 25%",
+    wide: { image: "/media/photos/gorilla-bamboo.jpg", position: "60% 25%" },
   },
   {
     name: "Nyungwe",
@@ -444,6 +447,7 @@ const PLACES: Place[] = [
     href: "/national-parks/nyungwe",
     image: "/media/photos/nyungwe-waterfall.jpg",
     position: "58% center",
+    wide: { image: "/media/photos/nyungwe-waterfall.jpg", position: "center 45%", clearFold: true },
   },
   {
     name: "Akagera",
@@ -452,6 +456,7 @@ const PLACES: Place[] = [
     href: "/national-parks/akagera",
     image: "/media/photos/akagera-giraffe.jpg",
     position: "70% center",
+    wide: { image: "/media/photos/akagera-giraffe.jpg", position: "68% center" },
   },
   {
     name: "Lake Kivu",
@@ -460,6 +465,7 @@ const PLACES: Place[] = [
     href: "/destinations/lake-kivu",
     image: "/media/photos/lake-kivu-karongi.jpg",
     position: "87% center",
+    wide: { image: "/media/photos/lake-kivu-karongi.jpg", position: "70% center" },
   },
   {
     name: "Kigali",
@@ -468,6 +474,7 @@ const PLACES: Place[] = [
     href: "/destinations/kigali",
     image: "/media/photos/kigali-centre-night.jpg",
     position: "16% center",
+    wide: { image: "/media/photos/kigali-convention-centre.jpg", position: "center" },
   },
   {
     name: "Nyanza",
@@ -476,20 +483,21 @@ const PLACES: Place[] = [
     href: "/destinations/nyanza",
     image: "/media/photos/nyanza-palace-gate.jpg",
     position: "58% center",
+    wide: { image: "/media/photos/nyanza-palace-gate.jpg", position: "center 55%" },
   },
 ];
 
 function Places() {
   return (
-    <RwandaDoors places={PLACES}>
-      <Container wide className="flex items-end justify-between gap-10">
-        <div>
+    <>
+      <RwandaDoors places={PLACES}>
+        <Container wide className="flex items-end justify-between gap-10">
           <h2 id="places-title" className="text-title">Where do you want to go?</h2>
-          <p className="mt-2 hidden max-w-xl text-[1.0625rem] leading-relaxed lg:block">Six places in one small country. Most trips join two or three.</p>
-        </div>
-        <Link href="/destinations" className="pointer-events-auto hidden shrink-0 py-2 font-medium underline underline-offset-4 sm:block">All destinations</Link>
-      </Container>
-    </RwandaDoors>
+          <Link href="/destinations" className="hidden shrink-0 py-2 font-medium underline underline-offset-4 sm:block">All destinations</Link>
+        </Container>
+      </RwandaDoors>
+      <RwandaBook places={PLACES} intro={{ image: "/media/photos/rwanda-sunrise.jpg", position: "62% center" }} />
+    </>
   );
 }
 
