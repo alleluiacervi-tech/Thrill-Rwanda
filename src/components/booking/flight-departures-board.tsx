@@ -1,13 +1,47 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CurrencyNote } from "@/components/currency/currency-note";
+import { useDisplayCurrency } from "@/components/currency/currency-context";
+import { convert, formatAmount, roundGuide } from "@/lib/currency/display";
+import { LocalPrice } from "@/components/currency/local-price";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { allDestinations, destinationRegions, KIGALI, PICK_DESTINATION_EVENT, placeLabel, popularDestinations, type Destination, type DestinationPick } from "@/lib/flight-destinations";
 import type { BoardFare, FareBoard } from "@/lib/fare-board";
-import { FlightGlobe } from "./flight-globe";
+import { DIRECT_NOTE, fareStopsLabel } from "@/lib/fare-stops";
 import s from "./flight-departures-board.module.css";
+import { track } from "@/lib/track";
+
+function LazyFlightGlobe(props: {
+  places: Array<Destination & { lat: number; lon: number }>;
+  highlight: string[];
+  focus: string | null;
+  onPick: (place: Destination & { lat: number; lon: number }) => void;
+  prices?: Record<string, string>;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [Globe, setGlobe] = useState<typeof import("./flight-globe").FlightGlobe | null>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      void import("./flight-globe").then((mod) => setGlobe(() => mod.FlightGlobe));
+    }, { rootMargin: "200px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={s.globe}>
+      {/* The square is reserved before the canvas arrives, so the departures board does not jump down. */}
+      <div className={s.globeFrame}>{Globe ? <Globe {...props} /> : null}</div>
+      <p className={s.globeHint} aria-hidden>Drag to turn. Choose a city to plan the route.</p>
+    </div>
+  );
+}
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 const dateText = (iso: string) =>
@@ -59,6 +93,7 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
 
   const choose = useCallback((place: Destination, departureDate?: string) => {
     if (bookOnline && departureDate) {
+      track("flight_search", { placement: "departures_board" });
       router.push(`/flights/book?${new URLSearchParams({ from: KIGALI.code, to: place.code, depart: departureDate })}`);
       return;
     }
@@ -80,14 +115,21 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
         : view === "trending"
           ? fares.trending.map((t) => t.place.code)
           : fareRows.map((fare) => fare.place.code);
+  const display = useDisplayCurrency();
   const prices = useMemo(() => {
     const list = searched
       ? fares.popular.flatMap((p) => (p.fare ? [p.fare] : []))
       : view === "trending"
         ? fares.trending.flatMap((t) => (t.fare ? [t.fare] : []))
         : fareRows;
-    return list.length ? Object.fromEntries(list.map((fare) => [fare.place.code, fare.price])) : undefined;
-  }, [view, fares, fareRows, searched]);
+    // The globe's labels in the visitor's currency too, like the rows beside it.
+    const label = (fare: BoardFare) => {
+      if (!display.currency || !display.rates || display.currency === fare.amount.currency) return fare.price;
+      const value = convert(fare.amount.value, fare.amount.currency, display.currency, display.rates);
+      return value === null ? fare.price : formatAmount(roundGuide(value), display.currency);
+    };
+    return list.length ? Object.fromEntries(list.map((fare) => [fare.place.code, label(fare)])) : undefined;
+  }, [view, fares, fareRows, searched, display.currency, display.rates]);
 
   const hover = { onFocus: setFocus };
 
@@ -140,7 +182,7 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
                 {fallback.map(({ place, fare }) => (
                   <li key={place.code}>
                     <Row place={place} meta={placeMeta(place)} action={view === "cheap" ? "Get fare" : "Plan route"}
-                      price={fare?.price} onChoose={() => choose(place, fare?.date)} {...hover} />
+                      price={fare?.price} amount={fare?.amount} onChoose={() => choose(place, fare?.date)} {...hover} />
                   </li>
                 ))}
               </ul>
@@ -150,7 +192,7 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
                   <li key={place.code}>
                     <Row place={place} onChoose={() => choose(place, fare?.date)} {...hover}
                       meta={rank === 1 ? "Most requested this month" : `Number ${rank} this month`}
-                      price={fare?.price} />
+                      price={fare?.price} amount={fare?.amount} />
                   </li>
                 ))}
               </ul>
@@ -159,7 +201,7 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
                 {fareRows.map((fare) => (
                   <li key={fare.place.code} className={fare.bookUrl ? s.bookable : undefined}>
                     <Row place={fare.place} onChoose={() => choose(fare.place, fare.date)} {...hover}
-                      meta={fareMeta(fare)} note={fare.note} price={fare.price} />
+                      meta={fareMeta(fare)} note={fare.note} price={fare.price} amount={fare.amount} />
                     {/* The row asks our desk; this books on Aviasales instead, in a new tab. */}
                     {fare.bookUrl ? (
                       <a className={s.book} href={fare.bookUrl} target="_blank" rel="sponsored noopener noreferrer"
@@ -196,6 +238,8 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
                           ? `One-way economy fare for one adult, checked by our Kigali desk${fares.checkedOn ? ` on ${dateText(fares.checkedOn)}` : ""}. Seats at this price can sell out; the desk confirms yours in writing.`
                           : `Lowest one-way economy fare for one adult, found by our daily check${fares.checkedOn ? ` on ${dateText(fares.checkedOn)}` : ""}. Fares change by the hour; the desk confirms yours in writing.`}
           </p>
+          {fareRows[0] ? <CurrencyNote charge={fareRows[0].amount.currency} className={s.disclose} /> : null}
+          {fareRows.some((fare) => fare.stops === 0) ? <p className={s.disclose}>{DIRECT_NOTE}</p> : null}
           {fareRows.some((fare) => fare.bookUrl) ? (
             <p className={s.disclose}>
               Aviasales links are partner links: Aviasales sells and issues that ticket, and we may earn a commission. Choose the
@@ -210,27 +254,25 @@ export function FlightRoutes({ formId, fares, bookOnline = false, children }: { 
           ) : null}
         </div>
       </div>
-      <div className={s.globe}>
-        <FlightGlobe places={routed} highlight={lit} focus={focus} onPick={(place) => choose(place)} prices={prices} />
-        <p className={s.globeHint} aria-hidden>Drag to turn. Choose a city to plan the route.</p>
-      </div>
+      <LazyFlightGlobe places={routed} highlight={lit} focus={focus} onPick={(place) => choose(place)} prices={prices} />
     </div>
   );
 }
 
 function fareMeta(fare: BoardFare) {
-  // -1: Skyscanner says only that the flight connects, not how many times.
-  const stops = fare.stops === 0 ? "nonstop" : fare.stops < 0 ? "connecting" : fare.stops === 1 ? "1 stop" : `${fare.stops} stops`;
-  return { date: dateText(fare.date), stops, airline: fare.airline };
+  // 0 is one flight number, which may still land on the way: "direct", not "nonstop". -1: Skyscanner says only that the flight connects.
+  return { date: dateText(fare.date), stops: fareStopsLabel(fare.stops), airline: fare.airline };
 }
 
 /** One line of the board: flag, city and what we know, then the price or the way in. */
-function Row({ place, meta, note, price, action = "Plan route", onChoose, onFocus }: {
+function Row({ place, meta, note, price, amount, action = "Plan route", onChoose, onFocus }: {
   place: Destination;
   /** "One way" and the airline are dropped on phones, where the line has no room (the footnote says one way). */
   meta: string | { date: string; stops: string; airline: string };
   note?: string;
   price?: string;
+  /** The price as a number, shown in the visitor's currency when it differs. */
+  amount?: { value: number; currency: string };
   /** The words on the button when there is no price. */
   action?: string;
   onChoose: () => void;
@@ -261,7 +303,9 @@ function Row({ place, meta, note, price, action = "Plan route", onChoose, onFocu
       {price ? (
         <span className={s.price}>
           <span className={s.from}>from</span>
-          <span className={s.amount}>{price}</span>
+          <span className={s.amount}>
+            {amount ? <LocalPrice amount={amount.value} currency={amount.currency} label={price} /> : price}
+          </span>
           <ChevronRight className={s.chev} aria-hidden />
         </span>
       ) : (

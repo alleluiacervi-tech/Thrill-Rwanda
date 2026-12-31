@@ -29,12 +29,12 @@ export function SignOutButton({
         router.refresh();
       }}
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border border-[var(--line-strong)] px-4 py-2 text-sm transition-colors hover:border-forest-800 hover:bg-forest-800 hover:text-bone-50 disabled:opacity-50",
+        "inline-flex items-center gap-2 rounded-[2px] border border-[var(--line-strong)] px-4 py-2 text-sm transition-colors hover:border-forest-800 hover:bg-forest-800 hover:text-bone-50 disabled:opacity-50",
         className,
       )}
     >
-      <LogOut className="size-4" />
-      <span className={alwaysLabel ? "inline" : "hidden sm:inline"}>
+      <LogOut className="size-4" aria-hidden />
+      <span className={alwaysLabel ? "inline" : "sr-only sm:not-sr-only"}>
         {pending ? "Signing out…" : "Sign out"}
       </span>
     </button>

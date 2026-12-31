@@ -40,7 +40,7 @@ export function TourDepartures({
   const [state, add, adding] = useActionState(addDeparture, idle);
 
   return (
-    <section className="mx-auto mt-6 max-w-2xl rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-5 sm:p-7">
+    <section id="departures" className="mx-auto mt-6 max-w-2xl scroll-mt-24 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-5 sm:p-7">
       <h2 className="text-xl">Dates this tour runs</h2>
       <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
         {fixed

@@ -1,11 +1,17 @@
 import Image from "next/image";
-import { HeroBackdrop, type HeroSlide } from "./hero-backdrop";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
-import { Container, Eyebrow } from "@/components/ui/primitives";
+import { Analytics } from "@/components/layout/analytics";
+import { PageBar } from "@/components/layout/page-bar";
+import { PageOfferProvider } from "@/components/layout/page-offer-context";
+import { headerMenus } from "@/lib/menus";
+import { breadcrumbJsonLd, JsonLd } from "@/components/seo/json-ld";
+import { HeroVideo } from "@/components/layout/hero-video";
+import { Container } from "@/components/ui/primitives";
+import type { PageOffer } from "@/lib/page-offer";
 import { getSite } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
@@ -21,61 +27,26 @@ export async function AnnouncementBar() {
 }
 
 /** Header + footer wrapper so interior pages don't repeat the chrome. */
-/**
- * The bottom edge of a banner: overlapping ridgelines, drawn from the view
- * north from Kigali toward the Virungas. The page below "rises" out of the
- * banner instead of meeting it at a ruler-straight line, and the back
- * ridge in gold picks up the logo's path.
- */
-export function HillsEdge({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 1440 80"
-      preserveAspectRatio="none"
-      className={cn("pointer-events-none absolute inset-x-0 bottom-0 h-[clamp(22px,4.2vw,64px)] w-full", className)}
-    >
-      {/* Far ridges, then the near one, then the gold path along its crest. */}
-      <path
-        d="M0 46 C120 22 210 30 320 44 S520 70 640 50 S860 12 980 30 S1210 62 1310 44 S1410 30 1440 34 V80 H0Z"
-        fill="#ffffff"
-        opacity="0.12"
-      />
-      <path
-        d="M0 58 C140 40 250 52 360 62 S560 76 700 60 S920 34 1040 48 S1260 72 1360 60 S1420 54 1440 56 V80 H0Z"
-        fill="#ffffff"
-        opacity="0.22"
-      />
-      <path
-        d="M0 66 C160 54 280 62 400 70 S620 80 760 70 S980 52 1100 62 S1300 78 1440 68 V80 H0Z"
-        fill="var(--edge, #ffffff)"
-      />
-      <path
-        d="M0 66 C160 54 280 62 400 70 S620 80 760 70 S980 52 1100 62 S1300 78 1440 68"
-        fill="none"
-        stroke="var(--color-sun-500)"
-        strokeWidth="2.5"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
-
 export function PageShell({
   children,
   overHero = false,
+  offer,
 }: {
   children: React.ReactNode;
   overHero?: boolean;
+  /** What this page sells, where the page knows more than its address (src/lib/page-offer.ts). */
+  offer?: Partial<PageOffer>;
 }) {
   return (
-    <>
+    <PageOfferProvider value={offer}>
       <AnnouncementBar />
-      <SiteHeader overHero={overHero} />
+      <SiteHeader overHero={overHero} menus={headerMenus} />
       <main id="main">{children}</main>
       <SiteFooter />
+      <PageBar />
       <WhatsAppButton />
-    </>
+      <Analytics />
+    </PageOfferProvider>
   );
 }
 
@@ -88,11 +59,13 @@ export function Breadcrumbs({
   items: Crumb[];
   className?: string;
 }) {
+  // The visible trail is also the BreadcrumbList, so the markup never claims a path the page does not show.
   return (
     <nav aria-label="Breadcrumb" className={className}>
+      <JsonLd data={breadcrumbJsonLd(items)} />
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
         <li>
-          <Link href="/" className="relative after:absolute after:-inset-x-1 after:-inset-y-3 opacity-65 transition-opacity hover:opacity-100">
+          <Link href="/" className="relative after:absolute after:-inset-x-1 after:-inset-y-3 underline-offset-4 hover:underline">
             Home
           </Link>
         </li>
@@ -102,7 +75,7 @@ export function Breadcrumbs({
             {item.href && i < items.length - 1 ? (
               <Link
                 href={item.href}
-                className="relative after:absolute after:-inset-x-1 after:-inset-y-3 opacity-65 transition-opacity hover:opacity-100"
+                className="relative after:absolute after:-inset-x-1 after:-inset-y-3 underline-offset-4 hover:underline"
               >
                 {item.label}
               </Link>
@@ -116,90 +89,121 @@ export function Breadcrumbs({
   );
 }
 
-// Compact banner for interior pages. Each page brings its own photograph, so they stop reading as one template.
+/**
+ * The top of an interior page.
+ *
+ * With a photograph, the picture leads and the words sit at its foot: the
+ * name on the left, one sentence on the right. Without one, the page opens
+ * quietly on paper, for pages people come to for an answer.
+ */
 export function PageHero({
-  eyebrow,
   title,
   lede,
   crumbs,
   image,
   imagePosition = "center",
-  slides,
+  video,
+  size = "tall",
   children,
   className,
 }: {
-  eyebrow?: string;
   title: React.ReactNode;
   lede?: React.ReactNode;
   crumbs?: Crumb[];
-  /** Background photograph. Without one the banner falls back to the plain forest ground. */
   image?: string;
   imagePosition?: string;
-  /** Several photographs shown in turn instead of one; the first is the still for reduced motion. */
-  slides?: readonly HeroSlide[];
+  /** A silent looping film over the photograph (which is then its still): 720p and 1080p files. */
+  video?: { sd: string; hd: string };
+  /** "short" where a list the visitor came for follows directly. */
+  size?: "tall" | "short";
   children?: React.ReactNode;
   className?: string;
 }) {
+  const words = (
+    <div className="grid gap-y-4">
+      <h1 className={`max-w-4xl text-display ${image ? "on-media text-white" : ""}`}>{title}</h1>
+      {lede ? (
+        <p className={cn("max-w-xl text-[1.0625rem] leading-relaxed", image ? "on-media text-white/90" : "text-[var(--ink-muted)]")}>
+          {lede}
+        </p>
+      ) : null}
+    </div>
+  );
+
+  if (!image) {
+    return (
+      <section className={cn("border-b border-[var(--line)]", className)}>
+        <Container wide className="pb-12 pt-8 sm:pb-16 sm:pt-12">
+          {crumbs ? <Breadcrumbs items={crumbs} className="mb-10" /> : null}
+          {words}
+          {children}
+        </Container>
+      </section>
+    );
+  }
+
   return (
     <section
       className={cn(
-        "on-dark relative -mt-[4.5rem] overflow-hidden bg-forest-900 pb-16 pt-[8.5rem] sm:pb-24 lg:-mt-24 lg:pt-48",
+        "on-dark relative isolate -mt-[4.5rem] flex flex-col justify-end overflow-hidden bg-forest-950 pb-10 pt-32 sm:pb-14 lg:-mt-24 lg:pt-36",
+        size === "tall" ? "min-h-[clamp(36rem,84svh,46rem)] lg:min-h-[min(76svh,44rem)]" : "min-h-[24rem] lg:min-h-[28rem]",
         className,
       )}
     >
-      {image || slides?.length ? (
-        <>
-          {slides?.length ? <HeroBackdrop slides={slides} /> : (
-            <Image
-              src={image!}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-              style={{ objectPosition: imagePosition }}
-            />
-          )}
-          {/* Heavier at the top for the nav and lower left where the type sits; neutral, so the photograph keeps its colour. */}
-          <div
-            aria-hidden
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(90deg, rgb(8 20 15 / 0.78) 0%, rgb(8 20 15 / 0.5) 45%, rgb(8 20 15 / 0.12) 100%), linear-gradient(to top, rgb(8 20 15 / 0.6), transparent 55%)",
-            }}
-          />
-          <div aria-hidden className="scrim-t absolute inset-x-0 top-0 h-40" />
-        </>
-      ) : (
-        <>
-          <div
-            aria-hidden
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(60% 90% at 85% 0%, rgb(47 128 96 / 0.5), transparent 70%), linear-gradient(180deg, var(--color-forest-950), var(--color-forest-900))",
-            }}
-          />
-          <div aria-hidden className="contours-light absolute inset-0 opacity-[0.05]" />
-        </>
-      )}
-
+      <Image src={image} alt="" fill priority sizes="100vw" className="-z-10 object-cover" style={{ objectPosition: imagePosition }} />
+      {video ? <HeroVideo sd={video.sd} hd={video.hd} position={imagePosition} /> : null}
+      {/* Neutral, and only where words sit: the photograph keeps its colour. */}
+      <div
+        aria-hidden
+        className={cn(
+          "absolute inset-x-0 bottom-0 -z-10 bg-linear-to-t from-[rgb(8_20_15/0.88)]",
+          size === "tall" ? "h-full via-[rgb(8_20_15/0.5)] via-45% to-transparent to-90%" : "h-full via-[rgb(8_20_15/0.58)] to-[rgb(8_20_15/0.2)]",
+        )}
+      />
+      <div aria-hidden className="scrim-t absolute inset-x-0 top-0 -z-10 h-52" />
       <Container wide className="relative">
-        {crumbs ? (
-          <Breadcrumbs items={crumbs} className="on-media mb-8 text-white/90" />
-        ) : null}
-        {eyebrow ? <Eyebrow className="on-media text-sun-300">{eyebrow}</Eyebrow> : null}
-        {/* Not cn(): tailwind-merge reads text-display-sm and text-bone-50 as two colours and drops the size. */}
-        <h1 className={`on-media max-w-4xl text-display text-white ${eyebrow ? "mt-3" : ""}`}>{title}</h1>
-        {lede ? (
-          <p className="on-media mt-5 max-w-2xl text-base leading-relaxed text-white/88 sm:text-lg">
-            {lede}
-          </p>
-        ) : null}
+        {crumbs ? <Breadcrumbs items={crumbs} className="on-media mb-6 text-white/90" /> : null}
+        {words}
         {children}
       </Container>
-      <HillsEdge />
     </section>
+  );
+}
+
+/**
+ * A page whose job is a form: the photograph and what it is for stay on the
+ * left while the form is filled in on the right. On phones the photograph is
+ * a short band above it.
+ */
+export function FormPage({
+  title,
+  lede,
+  crumbs,
+  image,
+  imagePosition = "center",
+  children,
+}: {
+  title: string;
+  lede: React.ReactNode;
+  crumbs: Crumb[];
+  image: string;
+  imagePosition?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="border-t border-[var(--line)] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="on-dark relative isolate flex min-h-[21rem] flex-col justify-end overflow-hidden bg-forest-950 px-5 pb-8 pt-16 text-white sm:px-8 lg:sticky lg:top-[4.5rem] lg:h-[calc(100svh-6rem)] lg:px-12 lg:pb-12 lg:pt-20">
+        <Image src={image} alt="" fill priority sizes="(min-width: 1024px) 42vw, 100vw" className="-z-10 object-cover" style={{ objectPosition: imagePosition }} />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[rgb(8_20_15/0.92)] via-[rgb(8_20_15/0.68)] to-[rgb(8_20_15/0.35)] lg:via-[rgb(8_20_15/0.45)] lg:to-transparent" />
+        <Breadcrumbs items={crumbs} className="on-media mb-5 text-white/90" />
+        <h1 className="on-media max-w-[14ch] font-display text-title text-white">
+          {title}
+        </h1>
+        <div className="on-media mt-5 max-w-md text-[1.0625rem] leading-relaxed text-white/90">{lede}</div>
+      </div>
+      <div className="px-5 py-12 sm:px-8 lg:px-16 lg:py-20">
+        <div className="mx-auto max-w-2xl">{children}</div>
+      </div>
+    </div>
   );
 }

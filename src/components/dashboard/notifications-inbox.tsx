@@ -63,7 +63,7 @@ export async function NotificationsInbox({
         />
       )}
 
-      <Pagination page={page} pathname={pathname} params={params} label="notifications" />
+      <Pagination page={page} pathname={pathname} params={params} label="notifications" quiet />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { canUseEnquiries } from "@/lib/enquiry-workflow";
@@ -20,6 +21,17 @@ export async function publicPreviewAllowed() {
   if (process.env.SOFT_LAUNCH_PRIVATE !== "true") return true;
   const user = await getCurrentUser();
   return !!user && isSoftLaunchParticipant(user.id);
+}
+
+/**
+ * The same gate for the proxy, which has the request headers already and
+ * cannot call `headers()` from `next/headers`.
+ */
+export async function softLaunchAllows(headerList: Headers) {
+  if (process.env.SOFT_LAUNCH_PRIVATE !== "true") return true;
+  const session = await auth.api.getSession({ headers: headerList });
+  const id = session?.user?.id;
+  return !!id && (await isSoftLaunchParticipant(id));
 }
 export const previewExemptPath = (path: string) =>
   [

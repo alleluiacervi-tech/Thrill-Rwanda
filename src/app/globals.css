@@ -2,26 +2,24 @@
 
 /* ============================================================
    THRILL RWANDA — DESIGN SYSTEM
-   Direction: "Land of a Thousand Hills"
-   The palette is the logo's, which is the flag's: forest green for
-   ground, Imigongo sun gold for the one action that matters, Virunga
-   sky blue for labels and wayfinding, warm bone paper underneath.
-   Topographic contours are the connective texture.
+   Direction: African editorial (owner's brief, 24 December 2026)
+   Deep forest for ground, ivory for paper, soft sand between them and a
+   muted gold for the one action that matters. Photographs lead; lines are
+   thin, corners are square, type is large. The logo keeps its own colours.
    ============================================================ */
 
 @theme {
   /* ---- Brand core (from brand guidelines) ---- */
-  /* Lifted from near-black to a true jungle green after client feedback that the old greens read too dark. */
-  --color-forest-950: #0f3a2c;
-  --color-forest-900: #154a38;
-  --color-forest-800: #1c5c45; /* BRAND Forest Green */
-  --color-forest-700: #256e52;
-  --color-forest-600: #2f8060;
-  --color-forest-500: #3a9470;
-  --color-forest-400: #57a888;
-  --color-forest-300: #8cc7ae;
-  --color-forest-200: #bfe1d2;
-  --color-forest-100: #e2f1e9;
+  --color-forest-950: #102820;
+  --color-forest-900: #143329;
+  --color-forest-800: #173d32; /* Primary forest */
+  --color-forest-700: #225244;
+  --color-forest-600: #316858;
+  --color-forest-500: #45806e;
+  --color-forest-400: #6b9f8d;
+  --color-forest-300: #9cc0b2;
+  --color-forest-200: #c6dad1;
+  --color-forest-100: #e6eee9;
 
   --color-clay-900: #4a230a;
   --color-clay-800: #6b330f;
@@ -33,89 +31,117 @@
   --color-clay-200: #efdac4;
   --color-clay-100: #f7ece0;
 
-  /* Sun gold — the logo's path and the flag's sun (#F8C300). Fills and
-     marks only: as text on white it fails contrast below 800. */
-  --color-sun-900: #5c430a;
-  --color-sun-800: #7d5b05;
-  --color-sun-700: #a87b00;
-  --color-sun-600: #d9a300;
-  --color-sun-500: #f8c300; /* BRAND Gold */
-  --color-sun-400: #fccb1a;
-  --color-sun-300: #ffd84d;
-  --color-sun-200: #ffe58a;
-  --color-sun-100: #fff3c4;
-  --color-sun-50: #fffbea;
+  /* Muted gold. Fills, rules and marks: as text it passes only from 700 on
+     ivory, and from 400 down on forest. Text on a gold fill is forest-950. */
+  --color-sun-900: #42351c;
+  --color-sun-800: #5f4c28;
+  --color-sun-700: #7a6233;
+  --color-sun-600: #9f8149;
+  --color-sun-500: #b99a61; /* Muted gold */
+  --color-sun-400: #c6aa74;
+  --color-sun-300: #d3bc8d;
+  --color-sun-200: #e3d3b2;
+  --color-sun-100: #f1e8d6;
+  --color-sun-50: #faf6ee;
 
-  /* Virunga sky — the logo's mountains and arc (#086DBB). Labels, links,
-     focus rings. 600 and up pass 4.5:1 on white. */
-  --color-lake-900: #0d3d66;
-  --color-lake-800: #0a4a7d;
-  --color-lake-700: #07599a;
-  --color-lake-600: #086dbb; /* BRAND Blue */
-  --color-lake-500: #1680d1;
-  --color-lake-400: #3f9ae3;
-  --color-lake-300: #7cbbe8;
-  --color-lake-200: #b3d6f1;
-  --color-lake-100: #d9ebf8;
-  --color-lake-50: #eef6fc;
+  /* Links and focus rings. Green since the December 2026 redesign; the name stays so every use follows. */
+  --color-lake-900: #102820;
+  --color-lake-800: #173d32;
+  --color-lake-700: #225244;
+  --color-lake-600: #2a5e4f; 
+  --color-lake-500: #45806e;
+  --color-lake-400: #6b9f8d;
+  --color-lake-300: #9cc0b2;
+  --color-lake-200: #c6dad1;
+  --color-lake-100: #e6eee9;
+  --color-lake-50: #f1f5f2;
 
-  /* ---- Paper / neutrals (warm, never cold grey) ---- */
-  --color-bone-50: #fdfbf7;
-  --color-bone-100: #f7f3ec;
-  --color-bone-200: #efe8dc;
-  --color-bone-300: #e2d8c7;
-  --color-bone-400: #c4b7a1;
-  --color-bone-500: #9c8d75;
-  --color-bone-600: #6f6252;
-  --color-bone-700: #4a4136;
-  --color-bone-800: #2b2620;
-  --color-bone-900: #1a1a1a; /* BRAND Black */
+  /* ---- Neutrals: ivory (50), soft sand (200), body text (800). 600 is the muted text: the brief's #777D75 fails contrast on ivory. ---- */
+  --color-bone-50: #f7f5ef;
+  --color-bone-100: #efeade;
+  --color-bone-200: #e8e0d1;
+  --color-bone-300: #ddd3c1;
+  --color-bone-400: #c4b8a3;
+  --color-bone-500: #948c7e;
+  --color-bone-600: #5f665e;
+  --color-bone-700: #454c46;
+  --color-bone-800: #343a35;
+  --color-bone-900: #232a26; 
 
   /* ---- Typography ---- */
-  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-display: var(--font-cormorant), "Iowan Old Style", Georgia, serif;
+  /* The display face has no use for a hairline at any size here: "light" is its regular cut. */
+  --font-weight-light: 500;
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 
   /* Editorial type scale — generous top end for display moments */
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1.4;
-  --text-display-sm: clamp(2.125rem, 1.45rem + 2.5vw, 3.25rem);
-  --text-display-sm--line-height: 1.06;
-  --text-display-sm--letter-spacing: -0.02em;
-  --text-display: clamp(2.75rem, 1.6rem + 4.4vw, 5.25rem);
-  --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.02em;
+  /* One scale for the public site. A page title is `display`, a section is
+     `title`, a named thing inside a section is `subtitle`. No one-off sizes. */
+  --text-hero: clamp(2.75rem, 1.6rem + 4vw, 5.25rem);
+  --text-hero--line-height: 1.02;
+  --text-hero--letter-spacing: -0.015em;
+  --text-display: clamp(2.5rem, 1.75rem + 2.7vw, 4.25rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.015em;
+  --text-title: clamp(2rem, 1.6rem + 1.5vw, 3rem);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.01em;
+  --text-display-sm: var(--text-title);
+  --text-display-sm--line-height: 1.1;
+  --text-display-sm--letter-spacing: -0.01em;
+  --text-subtitle: clamp(1.5rem, 1.35rem + 0.6vw, 1.875rem);
+  --text-subtitle--line-height: 1.16;
+  --text-subtitle--letter-spacing: -0.005em;
 
-  /* Sized to the hero's text column (it shares the row with the film panels), so "Discover Rwanda" holds one line. */
-  --text-display-lg: clamp(3.25rem, min(5.3vw, 11vh), 6rem);
-  --text-display-lg--line-height: 0.95;
-  --text-display-lg--letter-spacing: -0.02em;
+  /* Reading sizes: a step up from Tailwind's, because Manrope in grey at 14px is hard work. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.6;
+
+  /* Where the header shows its full menu instead of the phone one. */
+  --breakpoint-nav: 78rem;
 
   /* ---- Motion ---- */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* ---- Radii: soft but not pill-happy ---- */
-  --radius-card: 1.25rem;
-  --radius-inset: 0.75rem;
-  --radius-panel: 1.75rem;
+  /* ---- Radii: square, with the edge just taken off ---- */
+  --radius-card: 2px;
+  --radius-inset: 2px;
+  --radius-panel: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 3px;
+  --radius-3xl: 3px;
 }
 
 /* ============================================================
    SEMANTIC TOKENS
    ============================================================ */
 :root {
-  /* White, matching the reference site's --brand-white. */
-  --paper: #ffffff;
+  /* Ivory page; forms and panels are white on it. */
+  --paper: var(--color-bone-50);
+  /* Headings are a shade deeper than the text under them. */
+  --heading: var(--color-forest-950);
   --paper-raised: #ffffff;
   --paper-sunken: var(--color-bone-200);
-  --ink: var(--color-bone-900);
+  --ink: var(--color-bone-800);
   --ink-muted: var(--color-bone-600);
-  /* Darker than bone-500 so small grey text passes 4.5:1 on white and bone. */
-  --ink-faint: #7a6c57;
+  /* Darker than bone-500 so small grey text passes 4.5:1 on ivory and sand. */
+  --ink-faint: #61675f;
   --line: var(--color-bone-300);
   --line-strong: var(--color-bone-400);
+  /* Gold means "act": the one primary button per view, the selected state. */
   --accent: var(--color-sun-500);
+  /* The italic accent phrase in a heading on dark ground: pale gold, so it never reads as a button. */
+  --accent-soft: var(--color-sun-100);
+  /* Cinematic bands (films, the flight globe), darker than forest-950. */
+  --night: #0c1f19;
   /* Section labels: sky blue on light ground, sun gold on dark sections. */
   --label: var(--color-lake-700);
   --focus: var(--color-lake-600);
@@ -133,16 +159,92 @@
     0 32px 64px -28px rgb(20 24 22 / 0.24);
 }
 
-/* Dashboards keep the tinted page. The public site is white to match the
-   reference, but --paper-raised is also white, so cards there would sit on
-   their own colour and every panel would flatten into the background. */
+/* The desk and provider screens are a working surface, not the brand's shop
+   window: they keep the brighter palette (status colours read faster), soft
+   corners and one plain typeface. */
 .dash-surface {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --color-forest-950: #0f3a2c;
+  --color-forest-900: #154a38;
+  --color-forest-800: #1c5c45;
+  --color-forest-700: #256e52;
+  --color-forest-600: #2f8060;
+  --color-forest-500: #3a9470;
+  --color-forest-400: #57a888;
+  --color-forest-300: #8cc7ae;
+  --color-forest-200: #bfe1d2;
+  --color-forest-100: #e2f1e9;
+  --color-clay-900: #4a230a;
+  --color-clay-800: #6b330f;
+  --color-clay-700: #8b4513;
+  --color-clay-600: #a85c22;
+  --color-clay-500: #c07636;
+  --color-clay-400: #d29a63;
+  --color-clay-300: #e2bd96;
+  --color-clay-200: #efdac4;
+  --color-clay-100: #f7ece0;
+  --color-sun-900: #5c430a;
+  --color-sun-800: #7d5b05;
+  --color-sun-700: #a87b00;
+  --color-sun-600: #d9a300;
+  --color-sun-500: #f8c300;
+  --color-sun-400: #fccb1a;
+  --color-sun-300: #ffd84d;
+  --color-sun-200: #ffe58a;
+  --color-sun-100: #fff3c4;
+  --color-sun-50: #fffbea;
+  --color-lake-900: #0d3d66;
+  --color-lake-800: #0a4a7d;
+  --color-lake-700: #07599a;
+  --color-lake-600: #086dbb;
+  --color-lake-500: #1680d1;
+  --color-lake-400: #3f9ae3;
+  --color-lake-300: #7cbbe8;
+  --color-lake-200: #b3d6f1;
+  --color-lake-100: #d9ebf8;
+  --color-lake-50: #eef6fc;
+  --color-bone-50: #fbfdfc;
+  --color-bone-100: #f0f4f1;
+  --color-bone-200: #e5ebe7;
+  --color-bone-300: #d6ded9;
+  --color-bone-400: #b3beb7;
+  --color-bone-500: #84918a;
+  --color-bone-600: #54605a;
+  --color-bone-700: #39433e;
+  --color-bone-800: #222926;
+  --color-bone-900: #1a1a1a;
+  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-weight-light: 400;
+  --heading: currentcolor;
+  --radius-card: 1.25rem;
+  --radius-inset: 0.75rem;
+  --radius-panel: 1.75rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
   --paper: var(--color-bone-100);
+  --paper-sunken: var(--color-bone-200);
+  --ink: var(--color-bone-900);
+  --ink-muted: var(--color-bone-600);
+  --ink-faint: #5c6762;
+  --line: var(--color-bone-300);
+  --line-strong: var(--color-bone-400);
+  --accent: var(--color-sun-500);
+  --label: var(--color-lake-700);
+  --focus: var(--color-lake-600);
+  --brand: var(--color-forest-800);
+  color: var(--ink);
 }
 
 /* Dark surfaces are a deliberate *section* treatment, not a user toggle.
    Any block can opt in with .on-dark and inherit correct tokens. */
 .on-dark {
+  --heading: currentcolor;
   --paper: var(--color-forest-900);
   --paper-raised: color-mix(in oklab, var(--color-forest-800) 82%, white 6%);
   --paper-sunken: var(--color-forest-950);
@@ -153,6 +255,25 @@
   --line-strong: color-mix(in oklab, var(--color-forest-400) 45%, transparent);
   --label: var(--color-sun-300);
   --focus: var(--color-sun-400);
+  color: var(--ink);
+}
+
+/* Dark panels that set their own text colour: the headings in them follow it. */
+:where(.text-white, .text-bone-50) {
+  --heading: currentcolor;
+}
+
+/* A light panel inside a dark band (the homepage search over the film): the light tokens again. */
+.on-light {
+  --heading: var(--color-forest-950);
+  --paper: #ffffff;
+  --ink: var(--color-bone-800);
+  --ink-muted: var(--color-bone-600);
+  --ink-faint: #61675f;
+  --line: var(--color-bone-300);
+  --line-strong: var(--color-bone-400);
+  --label: var(--color-lake-700);
+  --focus: var(--color-lake-600);
   color: var(--ink);
 }
 
@@ -175,7 +296,6 @@
   select {
     font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
     font-weight: 400;
-    font-variation-settings: normal;
     letter-spacing: normal;
     text-transform: none;
     color: var(--ink);
@@ -222,36 +342,41 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Fraunces with its corners softened and the optical size held at 60:
-     sturdy, warm strokes that stay readable over photographs, instead of
-     the hairline 144 cut that turns brittle at 100px. The roman stays
-     straight; the italic gets the wonky alternates and carries the voice. */
+  /* Cormorant Garamond is drawn small on its body, so font-size-adjust brings
+     its lower case to the height the page was laid out for. The fallback serif
+     is adjusted too, so nothing jumps when the font arrives. */
   h1,
   h2,
   h3,
   h4,
   .font-display {
     font-family: var(--font-display);
-    font-optical-sizing: none;
-    font-variation-settings:
-      "SOFT" 30,
-      "WONK" 0,
-      "opsz" 60;
-    font-weight: 400;
-    letter-spacing: -0.02em;
+    font-size-adjust: 0.455;
+    /* Lining figures: its default old-style ones make a price look uneven. */
+    font-variant-numeric: lining-nums;
+    font-weight: 500;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
+  /* A heading set in the body font is drawn at the size it asks for. */
+  :is(h1, h2, h3, h4).font-sans {
+    font-size-adjust: none;
+  }
+  .dash-surface :is(h1, h2, h3, h4, .font-display) {
+    font-size-adjust: none;
+    font-weight: 600;
+  }
 
-  h1 em,
-  h2 em,
-  .font-display em,
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--heading);
+  }
+
   .display-italic {
     font-style: italic;
-    font-variation-settings:
-      "SOFT" 100,
-      "WONK" 1,
-      "opsz" 60;
-    letter-spacing: -0.015em;
+    letter-spacing: 0;
   }
 
   p {
@@ -272,7 +397,7 @@
 
   /* Tabular figures everywhere prices and dates appear */
   .tnum {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
 }
 
@@ -282,7 +407,7 @@
    without them the palette alone reads flat.
    ============================================================ */
 
-/* Fine film grain. Pointer-events none, fixed, very low opacity. */
+/* Fine film grain. A tiled bitmap, not an SVG turbulence filter, so scrolling does not repaint a noise shader. */
 .grain::after {
   content: "";
   position: fixed;
@@ -290,7 +415,9 @@
   z-index: 60;
   pointer-events: none;
   opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("/media/grain.png");
+  background-repeat: repeat;
+  background-size: 128px 128px;
 }
 
 /* IMIGONGO — the brand's signature texture.
@@ -302,7 +429,7 @@
    picks the pattern up.) */
 .contours,
 .imigongo {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%230f3a2c' stroke-width='1.1'%3E%3Cpath d='M48 0 96 48 48 96 0 48Z'/%3E%3Cpath d='M48 16 80 48 48 80 16 48Z'/%3E%3Cpath d='M48 32 64 48 48 64 32 48Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23102820' stroke-width='1.1'%3E%3Cpath d='M48 0 96 48 48 96 0 48Z'/%3E%3Cpath d='M48 16 80 48 48 80 16 48Z'/%3E%3Cpath d='M48 32 64 48 48 64 32 48Z'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 96px 96px;
 }
 
@@ -317,21 +444,16 @@
 .imigongo-band {
   height: 12px;
   background-color: var(--color-forest-900);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12 12 0 24 12Z' fill='%23f8c300'/%3E%3Cpath d='M6 12 12 6 18 12Z' fill='%23154a38'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 12 12 0 24 12Z' fill='%23b99a61'/%3E%3Cpath d='M6 12 12 6 18 12Z' fill='%23143329'/%3E%3C/svg%3E");
   background-size: 24px 12px;
   background-repeat: repeat-x;
 }
 
-/* The flag, as a ribbon: sky blue, sun gold, hill green, in the flag's
-   proportions. Top of every public page. */
+/* The flag, as a ribbon: sky blue, sun gold, hill green, in the flag's own
+   colours and proportions. It closes every public page. */
 .flag-ribbon {
   height: 4px;
-  background: linear-gradient(
-    90deg,
-    var(--color-lake-600) 0 50%,
-    var(--color-sun-500) 50% 75%,
-    var(--color-forest-700) 75% 100%
-  );
+  background: linear-gradient(90deg, #00a1de 0 50%, #fad201 50% 75%, #20603d 75% 100%);
 }
 
 /* Hairline rule with a warm gradient falloff — used between sections */
@@ -406,6 +528,20 @@
 .reveal-line > em {
   display: block;
   animation: sw-wipe-up 1s var(--ease-out-expo) both;
+}
+
+/* The global reduced-motion rule shortens every animation to 0.01ms. These
+   entrance animations start invisible, so the headline is shown in its
+   finished state instead of the first frame. */
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise,
+  .anim-fade,
+  .reveal-line > span,
+  .reveal-line > em {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* NOTE ON SCROLL REVEALS
@@ -507,7 +643,7 @@
   );
 }
 .scrim-t {
-  background: linear-gradient(to bottom, rgb(8 20 15 / 0.55), transparent);
+  background: linear-gradient(to bottom, rgb(8 20 15 / 0.72), rgb(8 20 15 / 0.42) 45%, transparent);
 }
 
 /* ============================================================
@@ -527,6 +663,64 @@
 .drift {
   animation: sw-drift 7s ease-in-out infinite alternate;
 }
+
+@keyframes film-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-45deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Listing hero slideshow (components/ui/listing-gallery.tsx): each photo
+   drifts slowly while it is on screen. */
+@keyframes hero-drift {
+  from {
+    transform: var(--drift-a);
+  }
+  to {
+    transform: var(--drift-b);
+  }
+}
+.hero-drift {
+  animation: hero-drift var(--drift-ms, 8s) linear both;
+}
+/* Route map (components/home/route-map.tsx): the routes draw out from
+   Kigali once on load; a focused city gets a visible ring. */
+@keyframes route-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.route-line {
+  stroke-dasharray: 1;
+  animation: route-draw 1.4s var(--ease-out-expo) both;
+}
+.route-city:focus-visible circle:nth-of-type(2) {
+  stroke: var(--color-sun-300);
+  stroke-width: 3;
+}
+
+/* The scroll cue sinks and returns, like a slow breath. */
+@keyframes film-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+.film-bob {
+  animation: film-bob 2.6s ease-in-out infinite;
+}
+
 
 /* Destination rail: the panel under the pointer widens, its neighbours yield. */
 @media (min-width: 1024px) {
@@ -563,18 +757,7 @@
 }
 
 
-/* Admin density. Fraunces sits at opsz 60 globally — a display optical size
-   that reads oversized at UI scale — so .type-ui retunes the axis only, safe
-   on the sidebar's tiny caps. .dash-compact adds sizing and goes on the
-   content column. Unlayered: utilities live in @layer and would win. */
-.type-ui,
-.type-ui :is(h1, h2, h3, h4, .font-display) {
-  font-optical-sizing: none;
-  font-variation-settings:
-    "SOFT" 0,
-    "WONK" 0,
-    "opsz" 24;
-}
+/* Admin density. .dash-compact goes on the content column. Unlayered: utilities live in @layer and would win. */
 
 .dash-compact h1 {
   font-size: 1.5rem;
@@ -641,6 +824,31 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* My account: headings shared with the desk's screens (notifications, the hire
+   agreement) take the public site's size. */
+[data-traveller] [data-dash-head] {
+  margin-bottom: 3rem;
+}
+[data-traveller] [data-dash-head] h1 {
+  font-size: var(--text-display-sm);
+  line-height: var(--text-display-sm--line-height);
+}
+[data-traveller] [data-dash-head] h1 + p {
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+}
+
+[data-traveller] [data-empty-panel] {
+  padding: 2rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  text-align: left;
+}
+[data-traveller] [data-empty-panel] p {
+  margin-inline: 0;
+}
+
 .dash-compact [data-empty-panel] {
   padding-block: 2.5rem;
 }
@@ -652,4 +860,73 @@
   padding-inline: 0.875rem;
   font-size: 0.8125rem;
   border-radius: 0.25rem;
+}
+
+/* Partner logos sliding endlessly (src/components/home/partners.tsx): the track holds two identical halves. */
+@keyframes partners-slide { to { transform: translateX(-50%); } }
+.partners-track { animation: partners-slide 45s linear infinite; }
+.partners-marquee:hover .partners-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .partners-track { animation: none; }
+}
+/* Pins and the gold thread on the journey map. */
+.journey-pin {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.journey-pin[data-quiet="true"] { opacity: 0.72; }
+.journey-pin[data-quiet="true"] .journey-pin-label { display: none; }
+.journey-pin-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% + 8px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgb(11 26 20 / 0.88);
+  box-shadow: 0 6px 18px -6px rgb(4 14 10 / 0.6);
+  transition: background-color 200ms, color 200ms;
+}
+.journey-pin[data-below="true"] .journey-pin-label { bottom: auto; top: calc(50% + 8px); }
+.journey-pin[data-on="true"] .journey-pin-label { background: var(--color-sun-400); color: var(--color-forest-950); }
+.journey-pin-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-forest-950);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.92);
+}
+.journey-pin[data-on="true"] .journey-pin-dot { background: var(--color-sun-400); }
+
+/* The gold trail grows as the crossing advances. The ghost route stays put. */
+.journey-thread-gold {
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 700ms var(--ease-out-quint);
+}
+.journey-story { animation: journey-story 280ms var(--ease-out-quint); }
+@keyframes journey-story { from { opacity: 0; } }
+/* The film covers the map after the camera has arrived. Opacity only, so it can fade back off. */
+.journey-film { transition: opacity 450ms var(--ease-out-quint); }
+@media (prefers-reduced-motion: reduce) {
+  .journey-thread-gold { transition: none; }
+  .journey-story { animation: none; }
+  .journey-film { transition: none; }
+}
+
+/* A price waiting for the visitor's currency (components/currency/local-price.tsx):
+   held invisible, so it keeps its space and appears once, already converted. */
+.price-pending {
+  visibility: hidden;
 }

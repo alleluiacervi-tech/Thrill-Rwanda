@@ -16,7 +16,7 @@ The owner wants the site to sell, together:
 5. Private and luxury tours across Rwanda
 6. Kigali city tours
 7. Group tours (schools and other organised groups)
-8. Tembera u Rwanda: an all-inclusive campaign that Rwandans and foreign
+8. Tembera i Wacu: an all-inclusive campaign that Rwandans and foreign
    visitors pay for and book, covering food, hotels and everything needed for
    the days of the trip
 
@@ -28,7 +28,7 @@ Eight products, five front doors, one travel desk, two ways to buy.
 |---|---|---|---|---|
 | Flights | `/flights` | Air ticketing | `FLIGHT` | Written quote |
 | Tours & Experiences | `/experiences` | Private & luxury, honeymoons, Kigali city tour, safaris (`/tours`) | `TRIP` | Written quote; fixed-price offers can be booked |
-| Tembera u Rwanda | `/tembera-urwanda` | The all-inclusive campaign | `TRIP` | Book and pay for a dated edition |
+| Tembera i Wacu | `/tembera-iwacu` | The all-inclusive campaign | `TRIP` | Book and pay for a dated edition |
 | Weddings & Events | `/weddings` | Wedding hall reservations, with honeymoon and guest travel | `EVENT` | Written quote, date checked by staff |
 | Groups & Schools | `/groups` | School trips, associations, teams (`/corporate` stays for companies) | `GROUP` | Written quote |
 
@@ -63,7 +63,7 @@ No database changes.
       honeymoon, kigali-city-tour)
 - [x] `/weddings`
 - [x] `/groups`, with a school-trips section; `/corporate` stays for companies
-- [x] `/tembera-urwanda`
+- [x] `/tembera-iwacu`
 - [x] Homepage: five-door dock in the hero, ways to travel, the Tembera band,
       weddings and groups panels
 - [x] Sitemap lists the new pages and drops them when their service is hidden
@@ -75,7 +75,7 @@ No database changes.
 What Phase 1 left open, and where each was closed:
 
 - The request form was still the general one. Closed in Phase 2.
-- `/tembera-urwanda` had no dated editions. Closed in Phase 3.
+- `/tembera-iwacu` had no dated editions. Closed in Phase 3.
 - `/weddings` described kinds of venue only. Closed in Phase 4.
 - The pages used stock photographs. Closed under Photography, below.
 
@@ -84,7 +84,7 @@ What Phase 1 left open, and where each was closed:
 Migration: `20261116090000_tour_collections` (adds `tours.collection`).
 
 - [x] Tours carry a collection, chosen in the tour form: safari, private &
-      luxury, honeymoon, Kigali city tour, Tembera u Rwanda or school
+      luxury, honeymoon, Kigali city tour, Tembera i Wacu or school
 - [x] Collection pages list their approved tours under "Ready-made", and
       `/tours` has a "Style" filter
 - [x] Request form rebuilt (`src/components/booking/service-enquiry-form.tsx`):
@@ -110,7 +110,7 @@ database client until it was restarted, which is what caused the 500 errors
 after earlier pulls. `src/lib/db.ts` now builds a new client when the
 generated one changes.
 
-## Phase 3: Tembera u Rwanda bookings — done
+## Phase 3: Tembera i Wacu bookings — done
 
 Migration: `20261116100000_tour_departures` (adds `tours.enquiry_only`,
 `tours.fixed_departures` and the `tour_departures` table).
@@ -124,7 +124,7 @@ Migration: `20261116100000_tour_departures` (adds `tours.enquiry_only`,
 - [x] Admin and provider: a "Dates this tour runs" panel under the tour form.
       Adding or removing a date does not remove the offer's approval. Two runs
       of one tour cannot overlap; a date with bookings cannot be removed.
-- [x] Public: `/tembera-urwanda` lists every upcoming edition with the date,
+- [x] Public: `/tembera-iwacu` lists every upcoming edition with the date,
       seats left and, when bookable, the three resident rates. The homepage
       and the experiences hub show the next edition.
 - [x] The booking panel on a dated tour offers the scheduled dates instead of
@@ -292,7 +292,7 @@ What an administrator does to go live with each product:
 | Product | Where | Steps |
 |---|---|---|
 | A collection (private, honeymoon, city tour) | Admin → Listings → a tour | Choose its collection; tick "Sold by written quote only" if it should never be booked directly; approve it in Admin → Launch |
-| A Tembera u Rwanda edition | Admin → Listings → a tour | Collection "Tembera u Rwanda"; tick "Runs on set dates only"; save; add dates under the form; approve it in Admin → Launch |
+| A Tembera i Wacu edition | Admin → Listings → a tour | Collection "Tembera i Wacu"; tick "Runs on set dates only"; save; add dates under the form; approve it in Admin → Launch |
 | Booking and payment for editions | Admin → Launch | Switch Trips to direct booking, with approval evidence |
 | A wedding venue | Admin → Wedding venues | Add it, attach a photograph, publish |
 | Hiding a door | Admin → Launch | Set its service to hidden: it leaves the menu, the homepage, the sitemap and its page |
@@ -301,7 +301,7 @@ What an administrator does to go live with each product:
 
 | Question | Why it matters | Working assumption until answered |
 |---|---|---|
-| Does Thrill have permission to sell under the name "Tembera u Rwanda"? It is also the name of the Rwanda Development Board's domestic tourism campaign. | Legal and brand risk | The name is used as the owner asked. It lives in one constant (`TEMBERA` in `src/lib/journeys.ts`), so it can be changed in one place. |
+| Does Thrill have permission to sell under the name "Tembera i Wacu"? It is also the name of the Rwanda Development Board's domestic tourism campaign. | Legal and brand risk | The name is used as the owner asked. It lives in one constant (`TEMBERA` in `src/lib/journeys.ts`), so it can be changed in one place. |
 | Is Tembera paid in full online, or as a deposit? | Checkout wording and cash flow | The existing deposit setting in Admin → Settings applies (30% locally). |
 | Which venues is Thrill able to reserve? | The venue catalogue is empty until they are added | Only sample venues exist, in local demo data. |
 | Is ticketing done under Thrill's own accreditation or through a partner? | Disclosure wording on the flights page | Unchanged from the current flights page. |
@@ -310,12 +310,12 @@ What an administrator does to go live with each product:
 ## Progress log
 
 - **Phase 1 complete.** Five front doors live on the local site: flights,
-  tours and experiences (with three collections), Tembera u Rwanda, weddings
+  tours and experiences (with three collections), Tembera i Wacu, weddings
   and events, groups and schools. The homepage, header, phone menu, footer
   and sitemap all read from one product map.
 - **Phase 2 complete.** Each door now asks its own questions, and tours can be
   filed under collections.
-- **Phase 3 complete.** Tembera u Rwanda editions can be scheduled, listed,
+- **Phase 3 complete.** Tembera i Wacu editions can be scheduled, listed,
   booked and paid for through the existing checkout.
 - **Phase 4 complete.** Wedding venues can be added, published and requested.
 - **Photography.** Sixteen Visit Rwanda photographs replace stock pictures

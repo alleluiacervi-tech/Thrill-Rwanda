@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarHeart, Check, Landmark, UsersRound } from "lucide-react";
+import { ArrowRight, CalendarHeart, Check, Landmark, UsersRound } from "lucide-react";
 import { VENUE_STYLES } from "@/lib/journey-requests";
 import { prefillWedding, venueKinds } from "@/lib/wedding-request";
 import { Calendar, DropField, itineraryDate, latestDate } from "./flight-search-controls";
@@ -50,7 +50,7 @@ export function WeddingDateChecker({ today }: { today: string }) {
         </DropField>
         <button type="button" className={s.checkerGo}
           onClick={() => { setPanel(null); prefillWedding({ startDate: date, partySize: guests, venueStyle: style }); }}>
-          Check this date <ArrowRight size={18} aria-hidden />
+          Check my date <ArrowRight size={18} aria-hidden />
         </button>
       </div>
     </div>
@@ -60,21 +60,27 @@ export function WeddingDateChecker({ today }: { today: string }) {
 /** The four kinds of venue; choosing one starts the request with it. */
 export function VenueKinds() {
   return (
-    <ul className={s.kinds}>
-      {venueKinds.map((kind, i) => (
-        <li key={kind.style}>
-          <button type="button" className={s.kind} onClick={() => prefillWedding({ venueStyle: kind.style })}
-            aria-label={`${kind.name}: ask about this kind of venue`}>
-            <Image src={kind.image} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-              className={s.kindImage} style={kind.imagePosition ? { objectPosition: kind.imagePosition } : undefined} />
-            <span className={s.kindScrim} aria-hidden />
-            <span className={s.kindNumber} aria-hidden>{String(i + 1).padStart(2, "0")}</span>
-            <span className={s.kindArrow} aria-hidden><ArrowUpRight size={17} /></span>
-            <span className={s.kindText}>
-              <b>{kind.name}</b>
-              <span>{kind.body}</span>
-              <small>{kind.suits}</small>
+    <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+      {venueKinds.map((kind) => (
+        <li key={kind.style} className="min-w-0">
+          <button
+            type="button"
+            onClick={() => prefillWedding({ venueStyle: kind.style })}
+            aria-label={`${kind.name}: ask about this kind of venue`}
+            className="group block w-full cursor-pointer text-left"
+          >
+            <span className="relative block aspect-[4/5] overflow-hidden bg-bone-200">
+              <Image
+                src={kind.image}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 25vw, 50vw"
+                className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]"
+                style={kind.imagePosition ? { objectPosition: kind.imagePosition } : undefined}
+              />
             </span>
+            <span className="mt-4 block break-words font-display text-subtitle underline-offset-[0.18em] group-hover:underline">{kind.name}</span>
+            <span className="mt-1 block text-sm text-[var(--ink-muted)]">{kind.body}</span>
           </button>
         </li>
       ))}

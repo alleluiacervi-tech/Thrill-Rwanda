@@ -64,6 +64,9 @@ const schema = z.object({
   }),
   address: optionalText(200),
   openingHours: optionalText(120),
+  tourOperatorLicence: optionalText(80),
+  ticketingAccreditation: optionalText(120),
+  reviewRequestDays: z.coerce.number().int().min(0).max(30, "At most 30 days after the trip."),
 
   facebookUrl: optionalUrl("Facebook"),
   instagramUrl: optionalUrl("Instagram"),

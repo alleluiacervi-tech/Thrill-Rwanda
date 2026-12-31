@@ -1,10 +1,13 @@
 "use client";
 
 import { Check, CircleAlert, Clock, CreditCard, ExternalLink, LockKeyhole, RefreshCw, Smartphone } from "lucide-react";
+import { LocalPrice } from "@/components/currency/local-price";
+import { toMajor } from "@/lib/currency/display";
 import { COLLECTION_METHOD_LABEL, paymentStatusLabel, type CollectionMethod } from "@/lib/collections/rules";
 import { useCollection, type CheckoutData } from "./collection-checkout";
 import c from "./flight-checkout.module.css";
 import s from "./flight-payment.module.css";
+import { track } from "@/lib/track";
 
 const METHOD_NOTE: Record<CollectionMethod, string> = {
   MOMO: "You approve it on your phone",
@@ -25,7 +28,7 @@ export function FlightPaymentForm({ data, token, phone: deskPhone, phoneHref }: 
       {data.testing ? <span className={s.testing}>Testing environment</span> : null}
       <header className={s.head}>
         <h2 id="pay-heading">{paidInFull ? "Payment received" : "How would you like to pay?"}</h2>
-        {!paidInFull && data.amountMinor > 0 ? <p>Due now <strong>{money(data.amountMinor)}</strong></p> : null}
+        {!paidInFull && data.amountMinor > 0 ? <p>Due now <strong><LocalPrice amount={toMajor(data.amountMinor, data.currency)} currency={data.currency} label={money(data.amountMinor)} mode="about" /></strong></p> : null}
       </header>
 
       {attempt ? (
@@ -57,7 +60,12 @@ export function FlightPaymentForm({ data, token, phone: deskPhone, phoneHref }: 
       {data.existingPaymentUnderReview ? <p className={s.message}>Our finance team is checking an earlier payment for this booking. Call the desk before paying again.</p> : null}
 
       {data.methods.length && !open ? (
-        <form action={action} onReset={(event) => event.preventDefault()} className={s.form}>
+        <form
+          action={action}
+          onSubmit={() => track("flight_payment_start", { method: chosen ?? "" })}
+          onReset={(event) => event.preventDefault()}
+          className={s.form}
+        >
           {identity}
           <input type="hidden" name="expectedMinor" value={data.amountMinor} />
           <fieldset disabled={pending}>

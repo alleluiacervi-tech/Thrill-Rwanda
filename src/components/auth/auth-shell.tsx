@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { AuthPanelPhoto } from "@/components/auth/auth-panel-photo";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/ui/primitives";
 import { getSite } from "@/lib/settings";
@@ -46,7 +46,7 @@ export async function AuthShell({
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
           {/* Deliberately smaller than a page headline. These screens are a
               single task, and the form has to clear the fold. */}
-          <h1 className="text-4xl tracking-[-0.025em] sm:text-5xl">{title}</h1>
+          <h1 className="text-4xl tracking-[-0.015em] sm:text-5xl">{title}</h1>
           {lede ? (
             <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">
               {lede}
@@ -59,11 +59,10 @@ export async function AuthShell({
         </div>
 
         <p className="shrink-0 text-2xs text-[var(--ink-faint)]">
-          © {new Date().getFullYear()} {site.legalName} ·{" "}
+          © {new Date().getFullYear()} {site.legalName}{" "}
           <Link href="/legal/privacy" className="link-draw">
             Privacy
           </Link>{" "}
-          ·{" "}
           <Link href="/legal/terms" className="link-draw">
             Terms
           </Link>
@@ -78,15 +77,7 @@ export async function AuthShell({
           with the quote clipped at the edge. sticky + h-svh keeps it
           composed at any form length. */}
       <aside className="on-dark relative hidden overflow-hidden bg-forest-900 lg:sticky lg:top-0 lg:block lg:h-svh lg:self-start">
-     
-        <Image
-          src="/media/photos/volcanoes-summit-mist.jpeg"
-          alt=""
-          fill
-          preload
-          sizes="(max-width: 1024px) 0px, 45vw"
-          className="object-cover"
-        />
+        <AuthPanelPhoto />
         <div
           aria-hidden
           className="absolute inset-0"
@@ -102,8 +93,7 @@ export async function AuthShell({
         <Container className="relative flex h-full flex-col justify-end pb-16">
           {/* What the service actually does. No invented testimonial, trip counts or unverified claims (brief §2). */}
           <p className="max-w-md font-display text-4xl leading-[1.1] text-white">
-            Flights, tours, weddings and group travel, <em className="text-sun-300">planned with one team</em> in
-            Kigali.
+            Your trips, tickets and quotes, in one place.
           </p>
 
           <ul className="mt-12 grid gap-6 border-t border-white/20 pt-8 sm:grid-cols-3">

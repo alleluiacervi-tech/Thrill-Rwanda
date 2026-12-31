@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
-import { ArrowRight, Check, CircleCheck, ShieldCheck } from "lucide-react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleCheck, ShieldCheck } from "lucide-react";
 import {
   captureManualEnquiry,
   submitServiceEnquiry,
@@ -22,9 +22,14 @@ import {
   VENUE_STYLES,
   isJourneyKey,
   journeyForm,
+  requestForm,
+  ABOUT_CONTEXT,
+  ABOUT_SERVICE,
+  type AboutKey,
 } from "@/lib/journey-requests";
 import { serviceFor } from "@/lib/launch-rules";
 import { cn, todayLocal } from "@/lib/utils";
+import { track } from "@/lib/track";
 
 /**
  * The request form, in every door's shape.
@@ -36,14 +41,28 @@ import { cn, todayLocal } from "@/lib/utils";
  *
  * Fields are controlled, so a failed submit returns with everything the
  * customer typed still in place.
+ *
+ * On a phone it is two short steps in one form: the trip first, then who to
+ * reply to. Both steps stay in the page, so one submit still sends everything
+ * and the server validates as before. Staff capture (`manual`) stays one page.
+ *
+ * A visitor who comes from another page (`fromPage`) is not asked again for
+ * what they chose there, and `about` narrows the questions further: a piece of
+ * art has no travel dates, a car has no destination.
  */
+
+/** Answers that belong to the second step; an error on anything else sends the customer back to the first. */
+const CONTACT_FIELDS = ["name", "phone", "email", "replyChannel", "consent"];
 
 const fieldCls =
   "mt-1.5 block w-full rounded-[var(--radius-inset)] border border-[var(--line-strong)] bg-white px-3.5 py-3 text-[0.9375rem] leading-snug text-[var(--ink)] outline-none transition-[border-color,box-shadow] duration-200 focus-visible:border-forest-700 focus-visible:ring-4 focus-visible:ring-forest-100 aria-[invalid=true]:border-red-500";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]";
+  "block text-xs font-semibold text-[var(--ink-faint)]";
 const chipCls =
-  "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--line-strong)] bg-white px-4 text-sm transition-colors duration-200 hover:border-forest-700 peer-checked:border-forest-800 peer-checked:bg-forest-800 peer-checked:text-bone-50 peer-focus-visible:ring-4 peer-focus-visible:ring-forest-100";
+  "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--line-strong)] bg-white px-4 text-sm transition-colors duration-200 hover:border-forest-700 peer-checked:border-forest-800 peer-checked:bg-forest-800 peer-checked:text-bone-50 peer-focus-visible:ring-4 peer-focus-visible:ring-forest-100";
+
+/** "Art Gallery: Agaseke (agaseke-abc123)" → "Agaseke": the desk needs the address, the visitor does not. */
+const subjectName = (context: string) => context.replace(/^Art Gallery: (.+?)(?: \([\w-]+\))?$/, "$1");
 
 /** What the customer chooses between when the page has not chosen for them. */
 const SERVICE_CHOICES: [value: string, text: string][] = [
@@ -54,6 +73,15 @@ const SERVICE_CHOICES: [value: string, text: string][] = [
   ["GROUP", "A group trip"],
   ["EVENT", "A wedding or event"],
 ];
+
+/** Finishes "This request is about …" when a page has already picked the service. */
+const SERVICE_WORDS: Record<string, string> = {
+  TRIP: "a trip in Rwanda",
+  STAY: "somewhere to stay",
+  TRANSPORT: "transport",
+  GROUP: "a group trip",
+  EVENT: "a wedding or event",
+};
 
 /** The journey a service implies when no page has set one. */
 const journeyOf = (service: string) =>
@@ -68,6 +96,9 @@ export function ServiceEnquiryForm({
   transportOnly = false,
   airportEstimates = false,
   manual = false,
+  about,
+  fromPage = false,
+  heading,
   className = "",
 }: {
   submissionKey: string;
@@ -80,6 +111,12 @@ export function ServiceEnquiryForm({
   transportOnly?: boolean;
   airportEstimates?: boolean;
   manual?: boolean;
+  /** Narrows the questions to one thing, e.g. a piece of art; see src/lib/journey-requests.ts. */
+  about?: AboutKey;
+  /** Opened from another page: what the visitor was looking at comes first, and the service they picked there stays picked. */
+  fromPage?: boolean;
+  /** The card's title, where the page's own heading already says what the form is for. */
+  heading?: string;
   className?: string;
 }) {
   const site = useSite();
@@ -89,20 +126,36 @@ export function ServiceEnquiryForm({
   );
 
   // A page that names a journey has already chosen the service.
-  const fixed = isJourneyKey(initialJourney);
-  const [service, setService] = useState(
-    transportOnly ? "TRANSPORT" : fixed ? JOURNEY_SERVICE[initialJourney] : initialService,
+  const fixed = isJourneyKey(initialJourney) || !!about;
+  const firstService = transportOnly
+    ? "TRANSPORT"
+    : isJourneyKey(initialJourney)
+      ? JOURNEY_SERVICE[initialJourney]
+      : about
+        ? ABOUT_SERVICE[about]
+        : initialService;
+  const [service, setService] = useState(firstService);
+  const [journey, setJourney] = useState<string>(
+    transportOnly ? "" : isJourneyKey(initialJourney) ? initialJourney : journeyOf(firstService),
   );
-  const [journey, setJourney] = useState<string>(transportOnly ? "" : fixed ? initialJourney : journeyOf(initialService));
-  const copy = journeyForm(journey);
+  const [choosing, setChoosing] = useState(!fromPage || firstService === "GENERAL");
+  const copy = requestForm({ about, journey, service });
+  const art = about === "art";
+  // Only what the page's heading does not already say.
+  const subject = about && context === ABOUT_CONTEXT[about] ? "" : subjectName(context);
 
   const [values, setValues] = useState<Record<string, string>>({
     partySize: "1",
     message: "",
-    location: journeyForm(fixed ? initialJourney : "").location.value ?? "",
+    location: journeyForm(initialJourney).location.value ?? "",
     replyChannel: "WHATSAPP",
     ...initial,
   });
+  const [step, setStep] = useState<1 | 2>(1);
+  const basicsRef = useRef<HTMLDivElement>(null);
+  const stepRef = useRef<HTMLParagraphElement>(null);
+  const stepMoved = useRef(false);
+  const started = useRef(false);
   const [flexible, setFlexible] = useState(false);
   const [consent, setConsent] = useState(false);
   const [needs, setNeeds] = useState<string[]>([]);
@@ -113,6 +166,37 @@ export function ServiceEnquiryForm({
   const toggle = (list: string[], item: string) =>
     list.includes(item) ? list.filter((i) => i !== item) : [...list, item];
   const error = (name: string) => state.fieldErrors?.[name];
+
+  // A rejected submit: show the step that holds the first problem.
+  const [seen, setSeen] = useState(state);
+  if (state !== seen) {
+    setSeen(state);
+    const keys = Object.keys(state.fieldErrors ?? {});
+    if (state.status === "error" && keys.some((k) => !CONTACT_FIELDS.includes(k))) setStep(1);
+  }
+
+  // Moving between steps puts focus on the step heading, so screen readers and the keyboard follow.
+  useEffect(() => {
+    if (!stepMoved.current) return;
+    stepRef.current?.focus();
+  }, [step]);
+
+  /** Checks the first step's fields the way a submit would, then moves on. */
+  const toContact = () => {
+    const fields = basicsRef.current?.querySelectorAll<HTMLInputElement>("input, textarea, select") ?? [];
+    for (const field of fields) {
+      if (!field.checkValidity()) {
+        field.reportValidity();
+        return;
+      }
+    }
+    stepMoved.current = true;
+    setStep(2);
+  };
+  const toBasics = () => {
+    stepMoved.current = true;
+    setStep(1);
+  };
 
   const chooseService = (next: string) => {
     setService(next);
@@ -208,12 +292,16 @@ export function ServiceEnquiryForm({
     </fieldset>
   );
 
+  useEffect(() => {
+    if (state.status === "success") track("quote_submit", { service });
+  }, [state.status, service]);
+
   if (state.status === "success")
     return (
       <section
         role="status"
         className={cn(
-          "overflow-hidden rounded-[var(--radius-panel)] border border-forest-300 bg-white shadow-[var(--shadow-float)]",
+          "overflow-hidden rounded-[var(--radius-panel)] border border-forest-300 bg-white",
           className,
         )}
       >
@@ -254,14 +342,31 @@ export function ServiceEnquiryForm({
     return addOn && site.publications[addOn.service] !== "HIDDEN";
   });
   const today = manual ? undefined : todayLocal();
+  const stepped = !manual;
+  const showBasics = !stepped || step === 1;
+  const showContact = !stepped || step === 2;
+  // A trip or stay with a destination can start without a message; everything else needs a few words.
+  const messageRequired = !["TRIP", "STAY", "TRANSPORT"].includes(service);
 
   return (
     <form
       action={action}
       // React resets a form after its action; these fields are controlled, so keep them.
       onReset={(e) => e.preventDefault()}
+      // Enter in the first step moves on instead of sending.
+      onSubmit={(e) => {
+        if (stepped && step === 1) {
+          e.preventDefault();
+          toContact();
+        }
+      }}
+      onFocus={() => {
+        if (started.current) return;
+        started.current = true;
+        track("quote_start", { service });
+      }}
       className={cn(
-        "overflow-hidden rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--paper-raised)] shadow-[var(--shadow-float)]",
+        "overflow-hidden rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--paper-raised)]",
         className,
       )}
     >
@@ -278,11 +383,21 @@ export function ServiceEnquiryForm({
       </div>
 
       <header className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--line)] px-6 py-5 sm:px-8">
-        <h2 className="text-2xl leading-tight sm:text-[1.75rem]">{transportOnly ? "Request a transfer quote" : copy.title}</h2>
+        <h2 className="text-2xl leading-tight sm:text-[1.75rem]">{heading ?? (transportOnly ? "Request a transfer quote" : copy.title)}</h2>
         <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-faint)]">
           <ShieldCheck className="size-4 text-forest-700" aria-hidden />
           A request, not a booking
         </p>
+        {stepped ? (
+          <p
+            ref={stepRef}
+            tabIndex={-1}
+            aria-live="polite"
+            className="basis-full text-sm font-semibold text-forest-800 outline-none"
+          >
+            Step {step} of 2: {step === 1 ? (art ? "Your question" : service === "EVENT" ? "Your event" : "Your trip") : "Your details"}
+          </p>
+        ) : null}
       </header>
 
       <fieldset disabled={pending} className="space-y-9 px-6 py-7 sm:px-8 sm:py-8">
@@ -304,9 +419,30 @@ export function ServiceEnquiryForm({
           </div>
         ) : null}
 
+        <div ref={basicsRef} hidden={!showBasics} className="space-y-9">
+        {/* What they were looking at, first: the form remembers it. */}
+        {subject && fromPage ? (
+          <p className="whitespace-pre-wrap rounded-[var(--radius-inset)] bg-bone-100 px-4 py-3 text-[0.9375rem]">
+            <span className="text-[var(--ink-muted)]">You are asking about </span>
+            <span className="font-semibold">{subject}</span>
+          </p>
+        ) : null}
+
         {/* ------------------------------------------------------- what */}
         {fixed || transportOnly ? (
           <input type="hidden" name="service" value={service} />
+        ) : !choosing ? (
+          <p className="text-[0.9375rem] text-[var(--ink-muted)]">
+            <input type="hidden" name="service" value={service} />
+            This request is about {SERVICE_WORDS[service] ?? "your trip"}.{" "}
+            <button
+              type="button"
+              onClick={() => setChoosing(true)}
+              className="font-semibold text-forest-800 underline underline-offset-4"
+            >
+              Ask for something else
+            </button>
+          </p>
         ) : (
           <fieldset>
             <legend className={labelCls}>What can we help with?</legend>
@@ -338,7 +474,7 @@ export function ServiceEnquiryForm({
         )}
 
         {/* A group is either a school or it is not; the questions differ. */}
-        {service === "GROUP" ? (
+        {service === "GROUP" && !about ? (
           <fieldset>
             <legend className={labelCls}>Who is travelling?</legend>
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -410,15 +546,21 @@ export function ServiceEnquiryForm({
         ) : null}
 
         {/* ------------------------------------------------------- when */}
+        {art ? (
+          <>
+            <input type="hidden" name="startDate" value="" />
+            <input type="hidden" name="endDate" value="" />
+          </>
+        ) : (
         <div>
           <div className="grid gap-5 sm:grid-cols-2">
-            {text("startDate", service === "EVENT" ? "Date of the event" : transportOnly ? "Pickup date" : "From", {
+            {text("startDate", service === "EVENT" ? "Date of the event" : transportOnly ? "Pickup date" : service === "STAY" ? "First night (optional)" : about === "car" ? "First day (optional)" : "From (optional)", {
               type: "date",
               min: today,
             })}
             {transportOnly ? text("pickupTime", "Pickup time (Kigali)", { type: "time" }) : text(
               "endDate",
-              service === "EVENT" ? "Last day, if more than one" : "To (optional)",
+              service === "EVENT" ? "Last day, if more than one" : service === "STAY" ? "Leaving on (optional)" : about === "car" ? "Last day (optional)" : "To (optional)",
               { type: "date", min: values.startDate || today },
             )}
           </div>
@@ -433,10 +575,11 @@ export function ServiceEnquiryForm({
             {service === "EVENT" ? "We could consider other dates" : "My dates are flexible"}
           </label>
         </div>
+        )}
 
         {/* -------------------------------------------------------- who */}
         {service === "GROUP" || businessEvent ? (
-          text("organization", school ? "School or university" : "Organisation or group", {
+          text("organization", school ? "School or university" : about === "company" ? "Company" : "Organisation or group", {
             required: true,
             maxLength: 160,
             autoComplete: "organization",
@@ -474,6 +617,7 @@ export function ServiceEnquiryForm({
             <input type="hidden" name="chaperones" value="" />
             <input type="hidden" name="ageGroup" value="" />
             <input type="hidden" name="learningFocus" value="" />
+            {art ? null : (
             <label className="block sm:max-w-[14rem]">
               <span className={labelCls}>{transportOnly ? "Passengers" : copy.party}</span>
               <input
@@ -491,6 +635,7 @@ export function ServiceEnquiryForm({
                 <span className="mt-1.5 block text-sm text-red-700">{error("partySize")}</span>
               ) : null}
             </label>
+            )}
           </>
         )}
 
@@ -507,7 +652,11 @@ export function ServiceEnquiryForm({
             )}
             <div className="grid gap-5 sm:grid-cols-2">
               {transportOnly ? null : text("pickupTime", "Pickup time (Kigali)", { type: "time" })}
-              {text("flightNumber", "Flight number (optional)", { maxLength: 40, placeholder: "WB 301" })}
+              {about === "car" ? (
+                <input type="hidden" name="flightNumber" value="" />
+              ) : (
+                text("flightNumber", "Flight number (optional)", { maxLength: 40, placeholder: "WB 301" })
+              )}
             </div>
             <input type="hidden" name="location" value="" />
           </>
@@ -525,12 +674,15 @@ export function ServiceEnquiryForm({
 
         {/* ------------------------------------------------------- more */}
         <label className="block">
-          <span className={labelCls}>{transportOnly ? "Luggage, stops or special requests (optional)" : copy.message.label}</span>
+          <span className={labelCls}>
+            {transportOnly ? "Luggage, stops or special requests (optional)" : copy.message.label}
+            {!transportOnly && !messageRequired ? " (optional)" : ""}
+          </span>
           <textarea
             className={cn(fieldCls, "resize-y leading-relaxed")}
             name="message"
-            required={!transportOnly}
-            minLength={transportOnly ? undefined : 10}
+            required={messageRequired}
+            minLength={messageRequired ? 10 : undefined}
             maxLength={4000}
             rows={4}
             placeholder={transportOnly ? "For example, two suitcases or a child seat" : copy.message.placeholder}
@@ -543,32 +695,56 @@ export function ServiceEnquiryForm({
           ) : null}
         </label>
 
-        {offered.length ? (
-          <div className="rounded-[var(--radius-card)] bg-bone-100 p-5">
-            {many("addOns", "Add to this request", offered, addOns, setAddOns)}
-            <p className="mt-3 text-sm text-[var(--ink-muted)]">
-              We check these alongside your request and return one written quote.
-            </p>
-          </div>
+        {/* The extras are optional, so they stay folded away until wanted. */}
+        {art ? (
+          <>
+            <input type="hidden" name="addOns" value="" />
+            <input type="hidden" name="budget" value="" />
+          </>
         ) : (
-          <input type="hidden" name="addOns" value="" />
+        <details className="group rounded-[var(--radius-card)] border border-[var(--line)]">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-[0.9375rem] font-semibold text-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-800 [&::-webkit-details-marker]:hidden">
+            {offered.length ? "Add extras or a budget (optional)" : "Add a budget (optional)"}
+            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="space-y-7 border-t border-[var(--line)] px-5 py-6">
+            {offered.length ? (
+              <div className="rounded-[var(--radius-card)] bg-bone-100 p-5">
+                {many("addOns", "Add to this request", offered, addOns, setAddOns)}
+                <p className="mt-3 text-sm text-[var(--ink-muted)]">
+                  We check these alongside your request and return one written quote.
+                </p>
+              </div>
+            ) : (
+              <input type="hidden" name="addOns" value="" />
+            )}
+
+            {text("budget", "Budget and currency (optional)", {
+              maxLength: 100,
+              placeholder: "For example, USD 2,000 per person",
+            })}
+          </div>
+        </details>
         )}
 
-        {text("budget", "Budget and currency (optional)", {
-          maxLength: 100,
-          placeholder: "For example, USD 2,000 per person",
-        })}
-
-        {context ? (
+        {subject && !fromPage ? (
           <p className="whitespace-pre-wrap rounded-[var(--radius-inset)] border border-dashed border-[var(--line-strong)] px-4 py-3 text-sm text-[var(--ink-muted)]">
             <span className="font-semibold text-[var(--ink)]">About: </span>
-            {context}
+            {subject}
           </p>
         ) : null}
 
+        </div>
+
+        <div hidden={!showContact} className="space-y-9">
         {/* ---------------------------------------------------- contact */}
-        <div className="border-t border-[var(--line)] pt-8">
+        <div className={stepped ? undefined : "border-t border-[var(--line)] pt-8"}>
           <h3 className="text-xl">How should we reply?</h3>
+          {stepped ? (
+            <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
+              Nothing is reserved or charged by sending this. Phone or email is enough.
+            </p>
+          ) : null}
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             {text("name", "Your name", { required: true, maxLength: 120, autoComplete: "name" })}
             {text("phone", "Phone or WhatsApp", { type: "tel", maxLength: 40, autoComplete: "tel" })}
@@ -659,16 +835,31 @@ export function ServiceEnquiryForm({
           </label>
           {error("consent") ? <p className="text-sm text-red-700">{error("consent")}</p> : null}
         </div>
+        </div>
       </fieldset>
 
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] bg-bone-50 px-6 py-5 sm:px-8">
-        <p className="max-w-xs text-sm text-[var(--ink-muted)]">
-          Nothing is reserved or charged by sending this.
-        </p>
-        <Button type="submit" variant="accent" size="lg" disabled={pending}>
-          {pending ? "Sending…" : manual ? "Save enquiry" : "Send request"}
-          {pending ? null : <ArrowRight className="size-4" aria-hidden />}
-        </Button>
+        {stepped && step === 2 ? (
+          <Button type="button" variant="outline" size="lg" onClick={toBasics} disabled={pending}>
+            <ArrowLeft className="size-4" aria-hidden />
+            Back
+          </Button>
+        ) : (
+          <p className="max-w-xs text-sm text-[var(--ink-muted)]">
+            Nothing is reserved or charged by sending this.
+          </p>
+        )}
+        {stepped && step === 1 ? (
+          <Button type="button" variant="accent" size="lg" onClick={toContact}>
+            Continue
+            <ArrowRight className="size-4" aria-hidden />
+          </Button>
+        ) : (
+          <Button type="submit" variant="accent" size="lg" disabled={pending}>
+            {pending ? "Sending…" : manual ? "Save enquiry" : "Send request"}
+            {pending ? null : <ArrowRight className="size-4" aria-hidden />}
+          </Button>
+        )}
       </footer>
     </form>
   );

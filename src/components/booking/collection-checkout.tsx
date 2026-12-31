@@ -3,6 +3,9 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CreditCard, LockKeyhole, Smartphone } from "lucide-react";
+import { company } from "@/lib/site";
+import { LocalPrice } from "@/components/currency/local-price";
+import { toMajor } from "@/lib/currency/display";
 import { submitCollection } from "@/app/actions/collections";
 import { useSite } from "@/components/layout/site-context";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -39,6 +42,18 @@ export function useCollection(data: CheckoutData, token?: string, bookingReferen
   }, [open, attempt?.status]);
 
   return { attempt, open, method, choose, phone, setPhone, state, action, pending, checkRef, money, base, identity };
+}
+
+/** Who the money goes to, and the rules that apply, beside every pay button. */
+export function PayeeLine({ legalName, className }: { legalName: string; className?: string }) {
+  return (
+    <p className={className ?? "border-t border-[var(--line)] pt-4 text-xs leading-relaxed text-[var(--ink-muted)]"}>
+      You are paying {legalName}, Kigali, Rwanda (RDB company code {company.companyCode}).{" "}
+      <Link href="/legal/cancellation" className="underline underline-offset-2">Cancellation and refunds</Link>
+      {" · "}
+      <Link href="/legal/terms" className="underline underline-offset-2">Terms</Link>
+    </p>
+  );
 }
 
 export function CollectionCheckout({ data, token, bookingReference }: {
@@ -90,7 +105,7 @@ export function CollectionCheckout({ data, token, bookingReference }: {
             <fieldset disabled={pending} className="space-y-3">
               <legend className="mb-2 text-lg font-medium">Choose a payment method</legend>
               {data.methods.map((option) => (
-                <label key={option} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[var(--line-strong)] px-3 has-[:checked]:border-forest-700 has-[:checked]:bg-forest-50">
+                <label key={option} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[var(--line-strong)] px-3 has-[:checked]:border-forest-700 has-[:checked]:bg-forest-100">
                   <input type="radio" name="method" value={option} checked={method === option || (!data.methods.includes(method!) && data.methods[0] === option)} onChange={() => choose(option)} className="accent-forest-800" />
                   {option === "CARD" ? <CreditCard className="size-4" aria-hidden /> : <Smartphone className="size-4" aria-hidden />}
                   <span className="text-sm font-medium">{COLLECTION_METHOD_LABEL[option]}</span>
@@ -108,6 +123,11 @@ export function CollectionCheckout({ data, token, bookingReference }: {
             <Button type="submit" variant="accent" className="w-full" disabled={pending}>
               {pending ? "Opening payment…" : `Pay ${money(data.amountMinor)}`}
             </Button>
+            <p className="text-sm text-[var(--ink-muted)]">
+              You pay exactly{" "}
+              <LocalPrice amount={toMajor(data.amountMinor, data.currency)} currency={data.currency} label={money(data.amountMinor)} mode="about" />
+              . If your card is in another currency, your bank converts it.
+            </p>
             <p className="flex gap-2 text-sm text-[var(--ink-muted)]"><LockKeyhole className="size-4 shrink-0" aria-hidden /> Card details stay on UrubutoPay’s hosted checkout. Mobile money authorization takes place on your phone.</p>
           </form>
         ) : null}
@@ -126,6 +146,7 @@ export function CollectionCheckout({ data, token, bookingReference }: {
         <p className="text-sm">
           Need help? <a className="underline" href={site.contact.phoneHref}>{site.contact.phone}</a>
         </p>
+        <PayeeLine legalName={site.legalName} />
       </section>
       <aside className="space-y-4 self-start rounded-2xl border border-[var(--line)] bg-[var(--paper-raised)] p-5 sm:p-8">
         <h2 className="text-xl">Payment summary</h2>

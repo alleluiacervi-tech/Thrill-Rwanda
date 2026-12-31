@@ -25,7 +25,7 @@ export function PayBookingForm({
   reference: string;
   amount: string;
   /** Which payment this is, so the button says what is actually being charged. */
-  kind?: "full" | "deposit" | "balance";
+  kind?: "full" | "deposit" | "balance" | "instalment";
   /** What will still be owed after a deposit. */
   balanceAfter?: string;
 }) {
@@ -59,7 +59,7 @@ export function PayBookingForm({
       {blocked ? (
         <a
           href={site.contact.phoneHref}
-          className="flex items-center justify-center gap-2 rounded-full border border-[var(--line-strong)] px-5 py-3 text-sm font-medium transition-colors hover:border-forest-800 hover:bg-forest-800 hover:text-bone-50"
+          className="flex items-center justify-center gap-2 rounded-[2px] border border-[var(--line-strong)] px-5 py-3 text-sm font-medium transition-colors hover:border-forest-800 hover:bg-forest-800 hover:text-bone-50"
         >
           <Phone className="size-4" />
           Call {site.contact.phone}
@@ -72,28 +72,29 @@ export function PayBookingForm({
             ? `Pay ${amount} deposit`
             : kind === "balance"
               ? `Pay balance ${amount}`
+              : kind === "instalment"
+                ? `Pay next instalment ${amount}`
               : `Pay ${amount}`}
         </Button>
       )}
 
       {!blocked && balanceAfter ? (
-        <p className="mt-3 text-center text-2xs text-[var(--ink-muted)]">
+        <p className="mt-3 text-center text-xs text-[var(--ink-muted)]">
           The remaining {balanceAfter} is paid later from this page.
         </p>
       ) : null}
 
-      <p className="mt-3 flex items-start gap-2 text-2xs leading-relaxed text-[var(--ink-muted)]">
+      <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-[var(--ink-muted)]">
         {blocked ? (
           <span>
-            Quote your reference{" "}
-            <span className="tnum font-semibold">{reference}</span> and we will
-            share approved payment instructions.
+            Give your reference, <span className="tnum font-semibold">{reference}</span>, and we&rsquo;ll send you
+            payment instructions.
           </span>
         ) : (
           <>
             <Lock className="mt-px size-3.5 shrink-0 text-forest-700" />
             <span>
-              Review verified payments and available payment methods in checkout.
+              The next page shows your payments so far and the ways to pay.
             </span>
           </>
         )}

@@ -1,3 +1,4 @@
+import { Money } from "@/components/currency/local-price";
 import Link from "next/link";
 import { ArrowRight, Clock3, MapPin, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,10 +11,10 @@ import {
   allRates,
   hasTieredPricing,
 } from "@/lib/residency";
-import { cn, formatMoney } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 /**
- * Tembera u Rwanda editions: one card per bookable date.
+ * Tembera i Wacu editions: one card per bookable date.
  *
  * `bookable` is true only while trips can be booked directly (Admin → Launch)
  * and the offer itself is not quote-only. Otherwise the same card asks for a
@@ -61,20 +62,20 @@ export function EditionCard({
 
         {/* The calendar leaf: the date is the product. */}
         <div className="absolute left-4 top-4 w-[4.75rem] overflow-hidden rounded-xl bg-white text-center shadow-[0_12px_28px_-12px_rgb(4_14_10/0.7)]">
-          <p className="bg-sun-500 py-1 text-2xs font-bold uppercase tracking-[0.14em] text-forest-950">
+          <p className="bg-sun-500 py-1 text-sm font-bold text-forest-950">
             {date.month}
           </p>
           <p className="tnum pt-1 font-display text-[2rem] leading-none text-forest-950">
             {date.day}
           </p>
-          <p className="pb-1.5 text-2xs font-semibold uppercase tracking-[0.1em] text-bone-600">
+          <p className="pb-1.5 text-sm font-semibold text-bone-600">
             {date.weekday}
           </p>
         </div>
 
         <span
           className={cn(
-            "tnum absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold backdrop-blur-md",
+            "tnum absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold backdrop-blur-md",
             full
               ? "bg-black/55 text-white ring-1 ring-white/25"
               : departure.seatsLeft <= 5
@@ -93,7 +94,7 @@ export function EditionCard({
       </div>
 
       <div className="flex flex-1 flex-col p-6">
-        <p className="tnum text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--label)]">
+        <p className="tnum text-sm font-semibold text-[var(--label)]">
           {formatRun(departure.startsOn, departure.lastDay)}
         </p>
         <h3 className="mt-2 text-[1.625rem] leading-[1.1]">
@@ -132,7 +133,7 @@ export function EditionCard({
                     {hasTieredPricing(tour) ? RESIDENCY_LABELS[residency] : "Per person"}
                   </dt>
                   <dd className="tnum mt-1 font-display text-xl leading-none">
-                    {formatMoney(perPersonMinor)}
+                    <Money minor={perPersonMinor} currency={tour.currency} />
                   </dd>
                 </div>
               ))}
@@ -169,7 +170,7 @@ export function NextEdition({ edition }: { edition: Edition }) {
       className="group mt-8 flex max-w-xl items-center gap-4 rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/15 transition-colors hover:bg-white/[0.12]"
     >
       <span className="w-14 shrink-0 overflow-hidden rounded-lg bg-white text-center">
-        <span className="block bg-sun-500 py-0.5 text-[0.625rem] font-bold uppercase tracking-[0.12em] text-forest-950">
+        <span className="block bg-sun-500 py-0.5 text-sm font-bold text-forest-950">
           {dateParts(departure.startsOn).month}
         </span>
         <span className="tnum block py-0.5 font-display text-2xl leading-none text-forest-950">
@@ -177,10 +178,10 @@ export function NextEdition({ edition }: { edition: Edition }) {
         </span>
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-2xs font-semibold uppercase tracking-[0.14em] text-sun-300">
+        <span className="block text-sm font-semibold text-sun-300">
           Next edition
         </span>
-        <span className="block truncate font-display text-xl leading-tight text-white">
+        <span className="block text-pretty font-display text-xl leading-tight text-white">
           {tour.name}
         </span>
         <span className="tnum block text-sm text-forest-100/80">

@@ -1,5 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/** Our own type sizes (globals.css). Without this they are taken for colours, and `text-title text-white` loses its size. */
+const twMerge = extendTailwindMerge({ extend: { theme: { text: ["2xs", "hero", "display", "display-sm", "title", "subtitle"] } } });
 
 /** The one currency listings, bookings and payments are priced in. */
 export const DEFAULT_CURRENCY = "USD";
@@ -93,4 +96,14 @@ export function slugify(input: string) {
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * A price in US cents, for sorting and budget filters across listings priced
+ * in different currencies. The rate is a rough guide and is never shown to
+ * anyone; prices on screen are always in the listing's own currency.
+ */
+const RWF_PER_USD_FOR_ORDERING = 1450;
+export function comparableCents(amountMinor: number, currency: string) {
+  return currency === "RWF" ? Math.round((amountMinor / RWF_PER_USD_FOR_ORDERING) * 100) : amountMinor;
 }

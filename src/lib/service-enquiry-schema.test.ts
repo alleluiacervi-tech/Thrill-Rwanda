@@ -40,6 +40,13 @@ describe("service-aware guest capture", () => {
     expect(serviceEnquirySchema.parse({ ...brief, partySize: "2500" }).partySize).toBe(2500);
     expect(serviceEnquirySchema.safeParse({ ...brief, partySize: "10001" }).success).toBe(false);
   });
+  it("lets a trip or stay with a destination start without a message, and asks for one otherwise", () => {
+    const bare = { ...input, message: "", location: "Volcanoes National Park" };
+    expect(serviceEnquirySchema.safeParse({ ...bare, service: "TRIP" }).success).toBe(true);
+    expect(serviceEnquirySchema.safeParse({ ...bare, service: "STAY" }).success).toBe(true);
+    expect(serviceEnquirySchema.safeParse({ ...bare, service: "GENERAL" }).success).toBe(false);
+    expect(serviceEnquirySchema.safeParse({ ...bare, service: "GROUP", organization: "Example School" }).success).toBe(false);
+  });
   it("accepts email-only contact and optional dates", () => {
     expect(serviceEnquirySchema.parse(input).partySize).toBe(2);
   });

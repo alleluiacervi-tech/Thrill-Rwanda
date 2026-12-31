@@ -189,7 +189,13 @@ model Verification {
 
 model Provider {
   id            String         @id @default(uuid()) @db.Uuid
-  userId        String         @unique @map("user_id") @db.Uuid
+  /// The provider's own login. Null for a provider the Thrill Rwanda desk
+  /// manages on their behalf: they never sign in, and staff keep their
+  /// listings, calendar and contact details.
+  userId        String?        @unique @map("user_id") @db.Uuid
+  /// Who the desk deals with at a managed provider. Shown to staff only.
+  contactName   String?        @map("contact_name")
+  contactEmail  String?        @map("contact_email")
   businessName  String         @map("business_name")
   slug          String         @unique
 
@@ -200,15 +206,17 @@ model Provider {
   phone         String?
   city          String?
   address       String?
-  /// KRA PIN / tourism licence / insurance refs
-  kraPin        String?        @map("kra_pin")
+  /// RRA TIN (Rwanda Revenue Authority). The column keeps its old name.
+  taxId         String?        @map("kra_pin")
   licenceNumber String?        @map("licence_number")
   documents     Json?
   status        ProviderStatus @default(PENDING)
   verifiedAt    DateTime?      @map("verified_at") @db.Timestamptz
   createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user     User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The same business in the supplier register (contracts, costs, confirmations).
+  supplier Supplier?
   tours    Tour[]
   hotels   Hotel[]
   vehicles Vehicle[]
@@ -231,10 +239,33 @@ model Tour {
   /// Runs only on the dates in tour_departures. Any other start date is refused.
   fixedDepartures Boolean @default(false) @map("fixed_departures")
   departures TourDeparture[]
+  /// Offers that are one trip in several lengths or styles share a series
+  /// key; the trip page links them ("3 days · 5 days · 10 days").
+  series String?
+  /// The style within a series, e.g. "Comfort" or "Premium". Null means one style only.
+  tier String?
+  /// Per child under 12, when it differs from the adult rate. Shown as a guide; the quote confirms.
+  priceChildMinor Int? @map("price_child_minor")
+  /// Extra per person for a room alone. Prices assume two sharing.
+  singleSupplementMinor Int? @map("single_supplement_minor")
+  /// Dated editions run once this many places are booked (a guaranteed departure). Null: no minimum.
+  minToRun Int? @map("min_to_run") @db.SmallInt
+  /// Share paid to book this offer, overriding the site-wide deposit. Null: the site-wide setting.
+  depositPercent Int? @map("deposit_percent") @db.SmallInt
+  /// The balance may be paid in up to this many payments, the last due 14 days before travel. 0: one balance payment.
+  instalments Int @default(0) @db.SmallInt
   itinerary String @default("")
   suitability String @default("")
   inclusions String[] @default([])
   exclusions String[] @default([])
+  /// Optional parts of the trip page (src/lib/tour-details.ts). Blank leaves the section off.
+  accommodation String?
+  transport     String?
+  requirements  String?
+  /// One per line: "Question? Answer."
+  questions     String?
+  /// National parks the trip visits (src/lib/national-parks.ts ids): it is listed on those park pages.
+  parks String[] @default([])
   offerApproval String? @map("offer_approval")
   id              String   @id @default(uuid()) @db.Uuid
   providerId      String   @map("provider_id") @db.Uuid
@@ -262,6 +293,7 @@ model Tour {
   @@index([destination])
   @@index([providerId])
   @@index([collection])
+  @@index([series])
   @@map("tours")
   
 }
@@ -357,7 +389,7 @@ model ActivityLog {
   @@map("activity_logs")
 }
 
-/// A dated run of a fixed-departure tour (a Tembera u Rwanda edition).
+/// A dated run of a fixed-departure tour (a Tembera i Wacu edition).
 /// Seats are not stored here: they are the tour's own capacity, held day by
 /// day in `availability` like every other booking, so one inventory decides.
 model TourDeparture {
@@ -796,6 +828,14 @@ model SiteSettings {
   address        String?
   openingHours   String?  @map("opening_hours")
 
+  // Trust details shown beside prices and at checkout. Each shows only when set.
+  /// The RDB tour-operator licence number.
+  tourOperatorLicence String? @map("tour_operator_licence")
+  /// How air tickets are issued: IATA number or the accredited partner's name.
+  ticketingAccreditation String? @map("ticketing_accreditation")
+  /// Days after a trip ends to ask the traveller for a review. 0 switches the request off.
+  reviewRequestDays Int @default(2) @map("review_request_days") @db.SmallInt
+
   // Social links; the footer shows only those set.
   facebookUrl    String?  @map("facebook_url")
   instagramUrl   String?  @map("instagram_url")
@@ -1226,6 +1266,9 @@ model ReceiptAllocation {
 model Supplier {
   reviews SupplierReview[]
   id String @id @default(uuid()) @db.Uuid
+  /// The provider whose listings this supplier delivers, when it has any.
+  providerId String? @unique @map("provider_id") @db.Uuid
+  provider Provider? @relation(fields: [providerId], references: [id], onDelete: SetNull)
   name String
   category String
   contact String
@@ -1420,6 +1463,17 @@ model InteractionDaily {
   clicks Int @default(0)
   @@id([day, service, placement])
   @@map("interaction_daily")
+}
+
+/// The same button presses by kind of page (src/lib/page-groups.ts), never by address or visitor.
+model InteractionPageDaily {
+  day DateTime @db.Date
+  page String
+  service String
+  placement String
+  clicks Int @default(0)
+  @@id([day, page, service, placement])
+  @@map("interaction_page_daily")
 }
 
 /// Access and lifecycle evidence; never stores document bytes, names or reset tokens.
@@ -1684,6 +1738,8 @@ model FareSnapshot {
   airline       String   @default("")
   /// -1: connecting, number of stops not given (Skyscanner only says direct or not).
   stops         Int      @default(0)
+  /// Minutes on the offer, only when that source sent a duration. Null for Skyscanner, Travelpayouts, desk fares, and rows stored before the column existed.
+  durationMinutes Int?   @map("duration_minutes")
   /// manual | duffel | skyscanner. The board shows only the source chosen in Admin → Fares.
   source        String   @default("duffel")
   /// Manual fares only: the desk's own date after which the fare leaves the board.
@@ -1704,4 +1760,104 @@ model FareInsight {
   data      Json
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
   @@map("fare_insights")
+}
+
+/// A photograph in the public Photos & films library (/experiences/gallery),
+/// added from Admin → Photos & films. Shown after the library's built-in
+/// pictures (src/lib/library.ts) once published.
+model LibraryPhoto {
+  id          String   @id @default(uuid()) @db.Uuid
+  src         String
+  width       Int
+  height      Int
+  title       String
+  alt         String
+  /// One of libraryPlaces in src/lib/library.ts.
+  place       String
+  /// Shown under the title, e.g. "Akagera National Park".
+  location    String
+  /// "own" (taken on a Thrill Rwanda trip) or "credited" (someone else's, with permission).
+  source      String   @default("own")
+  /// Required when source is "credited": whose photograph it is.
+  credit      String?
+  isPublished Boolean  @default(false) @map("is_published")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([isPublished, sortOrder])
+  @@map("library_photos")
+}
+
+/// Every URL the public sitemaps have listed, with a fingerprint of what the
+/// page says (src/lib/search-sync.ts). A sync compares today's sitemaps with
+/// this table: a new, changed or removed page is announced to search engines,
+/// and `changedAt` becomes that page's sitemap lastmod.
+model SearchUrl {
+  url         String    @id
+  fingerprint String
+  /// Null when the page was already listed before tracking began.
+  changedAt   DateTime? @map("changed_at") @db.Timestamptz
+  firstSeenAt DateTime  @default(now()) @map("first_seen_at") @db.Timestamptz
+  /// Set when the page left the sitemaps (unpublished, deleted or below its quality gate).
+  removedAt   DateTime? @map("removed_at") @db.Timestamptz
+
+  @@index([removedAt])
+  @@map("search_urls")
+}
+
+/// A visitor asked to hear when fares from Kigali to one destination drop
+/// (src/lib/fare-alerts.ts). Double opt-in: nothing is sent until the link in
+/// the first email is confirmed, and every email carries a one-click stop.
+model FareAlert {
+  id             String    @id @default(uuid()) @db.Uuid
+  email          String
+  /// IATA code of the destination (src/lib/flight-destinations.ts).
+  destination    String
+  /// Secret in the confirm and stop links.
+  token          String    @unique
+  confirmedAt    DateTime? @map("confirmed_at") @db.Timestamptz
+  stoppedAt      DateTime? @map("stopped_at") @db.Timestamptz
+  /// The fare last sent (or the baseline at confirmation), in its own currency's minor units.
+  lastFareMinor  Int?      @map("last_fare_minor")
+  lastCurrency   String?   @map("last_currency")
+  lastSentAt     DateTime? @map("last_sent_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([email, destination])
+  @@index([confirmedAt, stoppedAt])
+  @@map("fare_alerts")
+}
+
+/// One piece in the Thrill Art Gallery (/art-gallery), added from Admin → Art
+/// Gallery. Bought by asking the desk; nothing is sold or reserved online.
+model ArtPiece {
+  id          String   @id @default(uuid()) @db.Uuid
+  slug        String   @unique
+  title       String
+  /// One of ART_KINDS in src/lib/art.ts.
+  kind        String
+  /// The artist or cooperative, as they want to be named.
+  maker       String?
+  /// Where it was made, e.g. "Nyakarambi, Kirehe".
+  origin      String?
+  story       String
+  materials   String?
+  /// As the desk measured it, e.g. "40 × 60 cm".
+  size        String?
+  /// Rwandan francs. Null shows "Price on request".
+  priceRwf    Int?     @map("price_rwf")
+  /// AVAILABLE, TO_ORDER or SOLD.
+  status      String   @default("AVAILABLE")
+  /// The first is the cover.
+  images      String[]
+  /// What the cover shows, for people who cannot see it.
+  alt         String
+  isPublished Boolean  @default(false) @map("is_published")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([isPublished, sortOrder])
+  @@map("art_pieces")
 }

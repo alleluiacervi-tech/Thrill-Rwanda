@@ -98,7 +98,7 @@ export function DocumentUpload({
         <label
           htmlFor={inputId}
           className={cn(
-            "inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[var(--line-strong)] px-4 text-2xs font-semibold transition-colors hover:border-forest-800",
+            "inline-flex h-9 cursor-pointer items-center gap-2 rounded-[2px] border border-[var(--line-strong)] px-4 text-2xs font-semibold transition-colors hover:border-forest-800",
             busy && "pointer-events-none opacity-60",
           )}
         >

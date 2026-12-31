@@ -18,10 +18,10 @@ export async function recordClientAction(
         checked: form.get("checked") === "on",
       });
       message =
-        "Exact quotation version accepted. Payment verification and supplier confirmation follow separately.";
+        "You've accepted this quote. Nothing is confirmed yet: we verify your payment first, then the suppliers confirm.";
     } else if (form.get("command") === "SUPPORT") {
       const reference = await requestClientSupport(user.id, input);
-      message = `Support request saved: ${reference}. This does not change or cancel the service or settle a refund.`;
+      message = `Sent to the desk. Your reference is ${reference}. Nothing has been changed, cancelled or refunded yet.`;
     } else throw new OperationsError("Unknown action");
     revalidatePath("/account/enquiries", "layout");
     revalidatePath("/staff", "layout");
@@ -35,7 +35,7 @@ export async function recordClientAction(
           ? e.message
           : e instanceof z.ZodError
             ? e.issues.map((i) => i.message).join("; ")
-            : "Could not confirm the change. Reload and inspect the current case before retrying.",
+            : "We couldn't confirm that went through. Reload the page to check before trying again.",
     };
   }
 }

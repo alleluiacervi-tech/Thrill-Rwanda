@@ -14,6 +14,7 @@ import { db } from "@/lib/db";
 import { formatFare } from "@/lib/fare-board-rules";
 import { aviasalesLinks } from "@/lib/aviasales";
 import { FARE_SOURCE_LABEL, sourceReadiness } from "@/lib/fare-sources";
+import { fareStopsCell } from "@/lib/fare-stops";
 import { getFareSource, WATCHED } from "@/lib/fare-watch";
 import { allDestinations } from "@/lib/flight-destinations";
 import { requireAdmin } from "@/lib/session";
@@ -229,7 +230,7 @@ export default async function AdminFaresPage() {
                   <Td>
                     {fare.airline || "Not given"}
                     <span className="block text-xs text-[var(--ink-muted)]">
-                      {fare.stops === 0 ? "Nonstop" : fare.stops < 0 ? "Connecting" : `${fare.stops} ${fare.stops === 1 ? "stop" : "stops"}`}
+                      {fareStopsCell(fare.stops)}
                     </span>
                   </Td>
                   <Td>

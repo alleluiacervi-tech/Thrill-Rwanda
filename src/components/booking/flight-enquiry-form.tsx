@@ -18,6 +18,7 @@ import { AirlineLogo } from "./flight-marks";
 import { AirportFlag, AirportInput } from "./flight-airport-input";
 import { Calendar, DropField, fieldDate, itineraryDate, latestDate, nightsBetween, Stepper } from "./flight-search-controls";
 import s from "./flight-planner.module.css";
+import { track } from "@/lib/track";
 
 type LegDraft = Omit<FlightLeg, "origin"> & { origin?: string; id: number };
 const cabins = { ECONOMY: "Economy", PREMIUM_ECONOMY: "Premium economy", BUSINESS: "Business", FIRST: "First" };
@@ -137,6 +138,8 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
   const [contact, setContact] = useState({ name: "", email: "", phone: "", baggage: "", notes: "", consent: false });
   const firstAirport = useRef<HTMLInputElement>(null);
   const searchTop = useRef<HTMLFormElement>(null);
+  // The request form counts as started once, at the first field the visitor touches.
+  const requestStarted = useRef(false);
   const reviewTitle = useRef<HTMLHeadingElement>(null);
   const successTitle = useRef<HTMLHeadingElement>(null);
 
@@ -183,6 +186,10 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
     if (state.status === "success") successTitle.current?.focus();
     else if (review) reviewTitle.current?.focus();
   }, [review, state.status]);
+
+  useEffect(() => {
+    if (state.status === "success") track("quote_submit", { service: "FLIGHT" });
+  }, [state.status]);
 
   // The departures board below fills the destination and opens the calendar.
   useEffect(() => {
@@ -238,7 +245,7 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
 
   function validate() {
     for (const [i, leg] of legs.entries()) {
-      const name = multi ? `Flight ${i + 1} · ` : "";
+      const name = multi ? `Flight ${i + 1}: ` : "";
       if (!leg.departureDate) {
         setPanel(i === 0 ? "dep" : `leg-${additional[i - 1].id}`);
         return `${name}Choose a departure date.`;
@@ -283,8 +290,8 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
           ) : null}
         </div>
         <p className={s.issuedMeta}>
-          {tripLabel} · {travellers} · {cabin}{nonstop && " · Nonstop only"}{flexible && " · Flexible dates"}
-          {preferredAirline ? ` · Prefers ${airlines[preferredAirline]}` : ""}
+          {tripLabel}, {travellers}, {cabin}{nonstop && ", nonstop only"}{flexible && ", flexible dates"}
+          {preferredAirline ? `, prefers ${airlines[preferredAirline]}` : ""}
         </p>
       </div>
       <div className={s.issuedStub}>
@@ -306,6 +313,7 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
       if (problem) return;
       setPanel(null);
       remember();
+      track("flight_search", { placement: "flights_form" });
       // Live fares, when the trip is one the online shop can book; the desk handles the rest.
       const online = onlineSearch();
       if (online && (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") !== "desk") {
@@ -478,14 +486,14 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
           {legs.map((leg, i) => (
             <div key={i} className={s.passLeg}>
               <Endpoint value={leg.origin} />
-              <Path label={`${multi ? `Flight ${i + 1} · ` : ""}${itineraryDate(leg.departureDate)}`} />
+              <Path label={`${multi ? `Flight ${i + 1}: ` : ""}${itineraryDate(leg.departureDate)}`} />
               <Endpoint value={leg.destination} end />
             </div>
           ))}
           {tripType === "RETURN" ? (
             <div className={s.passLeg}>
               <Endpoint value={route.destination} />
-              <Path label={`Return · ${itineraryDate(route.returnDate)}`} />
+              <Path label={`Return, ${itineraryDate(route.returnDate)}`} />
               <Endpoint value={route.origin} end />
             </div>
           ) : null}
@@ -504,7 +512,8 @@ export function FlightEnquiryForm({ submissionKey, today, bookOnline = false, pr
         </div>
       </section>
 
-      <form action={action} onReset={event => event.preventDefault()} className={s.contact}>
+      <form action={action} onReset={event => event.preventDefault()} className={s.contact}
+        onFocus={() => { if (!requestStarted.current) { requestStarted.current = true; track("quote_start", { service: "FLIGHT" }); } }}>
         <input type="hidden" name="submissionKey" value={submissionKey} />
         {Object.entries({ ...route, tripType, returnDate: tripType === "RETURN" ? route.returnDate : "" }).map(([key, value]) => <input key={key} type="hidden" name={key} value={value} />)}
         {flexible && <input type="hidden" name="flexible" value="on" />}

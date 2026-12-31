@@ -183,6 +183,29 @@ export default async function Page({
         </Panel>
       )}
 
+      {actor.role === "ADMIN" && report.pagePresses.length > 0 && (
+        <Panel
+          title="Button presses by page"
+          description="Which kinds of page start a request, for this period. Presses, not visitors, and nothing personal is stored."
+          className="mb-6"
+          flush
+        >
+          <TableShell className="rounded-none border-0" dense>
+            <thead><tr><Th>Page</Th><Th>Buttons</Th><Th>WhatsApp</Th><Th>Total</Th></tr></thead>
+            <tbody>
+              {report.pagePresses.map((p) => (
+                <Tr key={p.page}>
+                  <Td>{p.name}</Td>
+                  <Td className="tnum">{p.buttons}</Td>
+                  <Td className="tnum">{p.whatsapp}</Td>
+                  <Td className="tnum">{p.total}</Td>
+                </Tr>
+              ))}
+            </tbody>
+          </TableShell>
+        </Panel>
+      )}
+
       {actor.role === "ADMIN" && report.interactions.length > 0 && (
         <Panel
           title="Call-to-action clicks"

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PAGE_GROUPS } from "@/lib/page-groups";
 export const PUBLIC_SERVICES = [
   "FLIGHT",
   "TRIP",
@@ -23,9 +24,13 @@ export function serviceFor(value: string): PublicService | null {
     "/transfers": "TRANSPORT",
     "/corporate": "GROUP",
     "/experiences": "TRIP",
-    "/tembera-urwanda": "TRIP",
+    "/national-parks": "TRIP",
+    "/destinations": "TRIP",
+    "/tembera-iwacu": "TRIP",
     "/weddings": "EVENT",
     "/events-business": "EVENT",
+    "/venues": "EVENT",
+    "/data": "FLIGHT",
     "/groups": "GROUP",
   };
   return Object.hasOwn(routes, value)
@@ -129,10 +134,29 @@ export const policySchema = z.object({
   documentsEnabled: z.boolean(),
   evidence: z.string().trim().min(10).max(2000),
 });
+/** Where a counted button sits. Names are shown in Admin > Overview (src/lib/analytics.ts). */
+export const INTERACTION_PLACEMENTS = [
+  "HOME_HERO",
+  "HOME_SERVICES",
+  "SERVICE_REQUEST",
+  "HEADER",
+  "HOME_BAR",
+  "HOME_FARES",
+  "QUICK_ASK",
+  "TRIP_WHATSAPP",
+  "HOME_SEARCH",
+  "TOUR_BAR",
+  "PAGE_BAR",
+  "CLOSING",
+  "WHATSAPP",
+] as const;
 export const interactionSchema = z
   .object({
-    service: z.enum(PUBLIC_SERVICES),
-    placement: z.enum(["HOME_HERO", "HOME_SERVICES", "SERVICE_REQUEST"]),
+    /** OTHER is for pages that sell something outside the six services, such as the Art Gallery. */
+    service: z.enum([...PUBLIC_SERVICES, "OTHER"]),
+    placement: z.enum(INTERACTION_PLACEMENTS),
+    /** The kind of page, never its address. Optional, so a page opened before this was added still counts. */
+    page: z.enum(PAGE_GROUPS).default("OTHER"),
   })
   .strict();
 /** Quote every field; a leading apostrophe prevents formulas even after whitespace/control prefixes. */

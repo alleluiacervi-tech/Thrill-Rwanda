@@ -125,7 +125,7 @@ export function AirportTransferEstimate({
           ] as const).map(([value, label]) => (
             <label key={value}>
               <input type="radio" checked={direction === value} onChange={() => chooseDirection(value)} className="peer sr-only" name="transferDirection" value={value} />
-              <span className="inline-flex min-h-10 cursor-pointer items-center rounded-full border border-[var(--line-strong)] bg-white px-3.5 text-sm peer-checked:border-forest-800 peer-checked:bg-forest-800 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-forest-700 peer-focus-visible:ring-offset-2">
+              <span className="inline-flex min-h-10 cursor-pointer items-center rounded-[2px] border border-[var(--line-strong)] bg-white px-3.5 text-sm peer-checked:border-forest-800 peer-checked:bg-forest-800 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-forest-700 peer-focus-visible:ring-offset-2">
                 {label}
               </span>
             </label>
@@ -221,7 +221,7 @@ export function AirportTransferEstimate({
                   <div className="border-t border-[var(--line)] text-sm sm:border-l sm:border-t-0 sm:pl-4">
                     <p className="flex items-center gap-1.5 pt-2 sm:pt-0">
                       <ArrowDown className="size-3.5 text-forest-700" aria-hidden />
-                      {(result.fare.distanceMeters / 1000).toFixed(1)} km · about {result.fare.durationMinutes} min driving
+                      {(result.fare.distanceMeters / 1000).toFixed(1)} km, about {result.fare.durationMinutes} min driving
                     </p>
                     <GoogleAttribution />
                   </div>

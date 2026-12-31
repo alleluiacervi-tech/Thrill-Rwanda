@@ -11,6 +11,10 @@ export type SocialKey = "facebook" | "instagram" | "tiktok" | "x" | "youtube";
 
 export type SiteInfo = {
   publications: Publications;
+  /** Which lists that can be empty have something to show; set by the root layout. */
+  listings: { stays: boolean; reviews: boolean; art: boolean };
+  /** The live flight shop is open to the public, so flights read "Find flights"; set by the root layout. */
+  flightsOnline: boolean;
   name: string;
   legalName: string;
   tagline: string;
@@ -41,6 +45,8 @@ export type SiteInfo = {
   announcement: string | null;
   /** Whether the homepage hero plays video, or shows still frames only. */
   heroVideo: boolean;
+  /** Licence and accreditation shown beside prices and at checkout; each only when set. */
+  trust: { licence: string | null; ticketing: string | null };
 };
 
 /** The values the site shipped with. */
@@ -53,12 +59,19 @@ export const SITE_DEFAULTS = {
   whatsapp: "+250 786 261 104",
   email: "contact@thrillrwanda.com",
   address: "Kigali, Rwanda",
-  heroTitle: "Your journey starts",
-  heroSubtitle: "with a conversation.",
+  heroTitle: "Rwanda,",
+  heroSubtitle: "Beyond the Expected.",
   holdMinutes: 60,
   maxPassengers: 6,
   minNoticeDays: 0,
 } as const;
+
+/**
+ * The headline the site used to ship with. Saving Admin → Settings stored it as
+ * if it had been typed, so a stored copy counts as "not set" and follows the
+ * default; a headline the owner wrote is never touched.
+ */
+const RETIRED_HERO = { title: "Discover Rwanda", subtitle: "with people who call it home." };
 
 /** The settings row, or the part of it this needs. */
 export type SiteSettingsRow = Partial<{
@@ -88,6 +101,8 @@ export type SiteSettingsRow = Partial<{
   announcement: string | null;
   announcementOn: boolean;
   heroVideo: boolean;
+  tourOperatorLicence: string | null;
+  ticketingAccreditation: string | null;
 }>;
 
 const text = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);
@@ -96,9 +111,13 @@ const text = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null)
 export const defaultHeroText = (tagline: string) =>
   `${tagline} Tell us your plans. Prices, availability and confirmation follow staff and supplier checks.`;
 
-/** The client's description, with the registered name the admin set. */
-export const describe = (legalName: string) =>
-  `Request a checked flight quotation or plan your Rwanda trip with ${legalName}. Stays, transport and group travel start with your brief.`;
+/**
+ * The sitewide description: the positioning line (search brief §1), saying
+ * only what every visitor can do today. Pages set their own; this is the
+ * fallback. Add "paid with MoMo" once mobile money is live for flights.
+ */
+export const describe = (_legalName: string) =>
+  "Rwanda's own travel desk in Kigali: air tickets priced in francs, trips across Rwanda, events and group travel. One desk, written prices, real people on WhatsApp.";
 
 /** Digits only, with Rwanda's 250 in front of a local 0… number. */
 export function phoneDigits(phone: string) {
@@ -124,13 +143,16 @@ export function buildSite(row: SiteSettingsRow | null | undefined): SiteInfo {
   const phoneAlt = text(r.phoneAlt) ?? (text(r.phone) ? null : SITE_DEFAULTS.phoneAlt);
   const whatsapp = text(r.whatsapp) ?? text(r.phone) ?? SITE_DEFAULTS.whatsapp;
 
+  const oldHero = text(r.heroTitle) === RETIRED_HERO.title && text(r.heroSubtitle) === RETIRED_HERO.subtitle;
   return {
     publications: defaultPublications(),
+    listings: { stays: false, reviews: false, art: false },
+    flightsOnline: false,
     name: text(r.brandName) ?? SITE_DEFAULTS.name,
     legalName: text(r.legalName) ?? SITE_DEFAULTS.legalName,
     tagline: text(r.tagline) ?? SITE_DEFAULTS.tagline,
-    heroTitle: text(r.heroTitle) ?? SITE_DEFAULTS.heroTitle,
-    heroSubtitle: text(r.heroSubtitle) ?? SITE_DEFAULTS.heroSubtitle,
+    heroTitle: (oldHero ? null : text(r.heroTitle)) ?? SITE_DEFAULTS.heroTitle,
+    heroSubtitle: (oldHero ? null : text(r.heroSubtitle)) ?? SITE_DEFAULTS.heroSubtitle,
     heroText: text(r.heroText) ?? defaultHeroText(text(r.tagline) ?? SITE_DEFAULTS.tagline),
     description: describe(text(r.legalName) ?? SITE_DEFAULTS.legalName),
     contact: {
@@ -160,5 +182,6 @@ export function buildSite(row: SiteSettingsRow | null | undefined): SiteInfo {
     },
     announcement: r.announcementOn ? text(r.announcement) : null,
     heroVideo: r.heroVideo ?? true,
+    trust: { licence: text(r.tourOperatorLicence), ticketing: text(r.ticketingAccreditation) },
   };
 }

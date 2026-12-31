@@ -1,4 +1,4 @@
-import { DashboardHead } from "@/components/dashboard/dashboard-shell";
+import { AccountHead } from "@/components/dashboard/account-ui";
 import { TwoFactorSetup } from "@/components/dashboard/two-factor-setup";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
@@ -27,8 +27,8 @@ export default async function SecurityPage({
 
   return (
     <>
-      <DashboardHead
-        title="Sign-in security"
+      <AccountHead
+        title="Security"
         lede={
           required
             ? "Two-step sign-in protects customers' details and money. It is required for administrators and staff."

@@ -48,6 +48,7 @@ export type VehicleInitial = {
   pricePerDayMinor: number;
   driverPerDayMinor: number | null;
   insuranceChargeMinor: number | null;
+  currency?: string;
   features: string[];
   images: string[];
 };
@@ -56,11 +57,14 @@ export type VehicleInitial = {
 export function VehicleForm({
   existing,
   providers,
+  defaultProviderId,
   basePath = "/provider/listings",
 }: {
   existing?: VehicleInitial;
   /** Admin only. A provider is never given this, so never submits an owner. */
   providers?: ProviderOption[];
+  /** Preselects the owner when arriving from a provider's page. */
+  defaultProviderId?: string;
   /** Where Cancel and the success panel return to. */
   basePath?: string;
 }) {
@@ -70,6 +74,9 @@ export function VehicleForm({
     initial,
   );
   const errors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
+  // Dollars are stored in cents, francs as francs.
+  const [currency, setCurrency] = React.useState(existing?.currency === "RWF" ? "RWF" : "USD");
+  const per = existing?.currency === "RWF" ? 1 : 100;
   const [live, setLive] = React.useState(existing?.isPublished ?? false);
 
   if (state.status === "success") {
@@ -83,6 +90,7 @@ export function VehicleForm({
         }
         previewHref={`/cars/${state.slug}`}
         onDone={() => router.push(basePath)}
+        next={existing ? undefined : { href: `${basePath}/vehicles/${state.id}/edit`, label: "Open it to publish" }}
       />
     );
   }
@@ -94,7 +102,7 @@ export function VehicleForm({
       <FormBanner message={state.status === "error" ? state.message : undefined} />
 
       {providers ? (
-        <ProviderSelect providers={providers} error={errors.providerId} />
+        <ProviderSelect providers={providers} defaultValue={defaultProviderId} kind="CAR" error={errors.providerId} />
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -160,10 +168,18 @@ export function VehicleForm({
         </Labelled>
       </div>
 
+
+      <Labelled label="Prices in" hint="Francs are whole francs; dollars are whole dollars. Clients see this currency.">
+        <select name="currency" value={currency} onChange={(e) => setCurrency(e.target.value === "RWF" ? "RWF" : "USD")} className={fieldCls}>
+          <option value="USD">US dollars (USD)</option>
+          <option value="RWF">Rwandan francs (RWF)</option>
+        </select>
+      </Labelled>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Labelled
-          label="Price per day (USD)"
-          hint="Whole shillings. What a customer pays for one day."
+          label={`Price per day (${currency})`}
+          hint="What a client pays for one day."
           error={errors.pricePerDay}
         >
           <input
@@ -172,8 +188,8 @@ export function VehicleForm({
             required
             min={1}
             step={1}
-            defaultValue={existing ? existing.pricePerDayMinor / 100 : undefined}
-            placeholder="14500"
+            defaultValue={existing ? existing.pricePerDayMinor / per : undefined}
+            placeholder={currency === "RWF" ? "90000" : "90"}
             className={cn(fieldCls, "tnum")}
           />
         </Labelled>
@@ -196,7 +212,7 @@ export function VehicleForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Labelled
-          label="Driver per day (USD)"
+          label={`Driver per day (${currency})`}
           hint="Extra charge when a customer wants a driver. Leave blank for self-drive only."
           error={errors.driverPerDay}
         >
@@ -205,13 +221,13 @@ export function VehicleForm({
             type="number"
             min={1}
             step={1}
-            defaultValue={existing?.driverPerDayMinor ? existing.driverPerDayMinor / 100 : undefined}
-            placeholder="3500"
+            defaultValue={existing?.driverPerDayMinor ? existing.driverPerDayMinor / per : undefined}
+            placeholder={currency === "RWF" ? "30000" : "30"}
             className={cn(fieldCls, "tnum")}
           />
         </Labelled>
         <Labelled
-          label="Damage liability (USD)"
+          label={`Damage liability (${currency})`}
           hint="What the customer agrees to be liable for if this vehicle is damaged."
           error={errors.insuranceCharge}
         >
@@ -221,9 +237,9 @@ export function VehicleForm({
             min={1}
             step={1}
             defaultValue={
-              existing?.insuranceChargeMinor ? existing.insuranceChargeMinor / 100 : undefined
+              existing?.insuranceChargeMinor ? existing.insuranceChargeMinor / per : undefined
             }
-            placeholder="60000"
+            placeholder={currency === "RWF" ? "500000" : "500"}
             className={cn(fieldCls, "tnum")}
           />
         </Labelled>

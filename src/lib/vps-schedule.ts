@@ -20,12 +20,22 @@ export const VPS_JOBS: ScheduledJob[] = [
   { name: "online-ticketing", path: "/api/cron/online-ticketing", everyMinutes: 2 },
   // The dollar to franc rate for online flight prices, while Admin → Flight fares follows the market.
   { name: "fx-rate", path: "/api/cron/fx-rate", everyMinutes: 60 },
+  // New, changed and removed pages announced to search engines (src/lib/search-sync.ts).
+  { name: "search-sync", path: "/api/cron/search-sync", everyMinutes: 15 },
   { name: "backup", command: "backup", dailyAt: "02:30" },
   { name: "document-maintenance", path: "/api/cron/maintenance", dailyAt: "04:00" },
   // Same moment as the Vercel cron (03:00 UTC).
   { name: "release-holds", path: "/api/cron/release-holds", dailyAt: "05:00" },
   // Fares for the public board; uses the source chosen in Admin → Fares; does nothing while it is Off.
   { name: "fare-watch", path: "/api/cron/fare-watch", dailyAt: "06:15" },
+  // Fare-drop emails to confirmed alerts, after the morning fare check (src/lib/fare-alerts.ts).
+  { name: "fare-alerts", path: "/api/cron/fare-alerts", dailyAt: "07:00" },
+  // Review requests a few days after each completed trip (Admin → Settings → Trust and reviews).
+  { name: "review-requests", path: "/api/cron/review-requests", dailyAt: "10:00" },
+  // Unanswered quotes back on the owner's list on days 2, 5 and 10 (src/lib/quote-follow-ups.ts).
+  { name: "quote-follow-ups", path: "/api/cron/quote-follow-ups", dailyAt: "08:00" },
+  // Facts registry entries past their review date (src/lib/facts.ts). Same moment as the Vercel cron (04:30 UTC).
+  { name: "facts-review", path: "/api/cron/facts", dailyAt: "06:30" },
 ];
 
 const KIGALI_OFFSET_MINUTES = 120;

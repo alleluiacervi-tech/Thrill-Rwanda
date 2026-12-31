@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { Money } from "@/components/currency/local-price";
 import { useMemo, useState } from "react";
-import { ArrowRight, Clock3, MapPin, Users } from "lucide-react";
+import { chooseResidency, useResidency } from "@/components/booking/residency-price";
+import { ArrowRight, Clock3, MapPin, ShieldCheck, Users } from "lucide-react";
 import { Media } from "@/components/ui/media";
 import { dateParts, formatRun } from "@/lib/departure-rules";
 import type { Edition } from "@/lib/departures";
-import { RESIDENCIES, RESIDENCY_LABELS, hasTieredPricing, rateFor, type Residency } from "@/lib/residency";
-import { cn, formatMoney } from "@/lib/utils";
+import { RESIDENCIES, RESIDENCY_LABELS, hasTieredPricing, rateFor } from "@/lib/residency";
+import { cn } from "@/lib/utils";
 import { bookHref, requestHref } from "./editions";
 import s from "./editions-explorer.module.css";
 
@@ -28,8 +30,10 @@ function seats(left: number) {
 export function EditionsExplorer({ editions, bookable }: { editions: Edition[]; bookable: boolean }) {
   const months = useMemo(() => [...new Set(editions.map((e) => monthOf(e.departure.startsOn)))], [editions]);
   const [month, setMonth] = useState("");
-  const [rate, setRate] = useState<Residency>("CITIZEN");
-  const tiered = bookable && editions.some((e) => !e.tour.enquiryOnly && hasTieredPricing(e.tour));
+  // Tembera is sold to Rwandans first: the citizen rate until the visitor says otherwise.
+  // The choice is shared with every other price on the site.
+  const rate = useResidency("CITIZEN");
+  const tiered = editions.some((e) => hasTieredPricing(e.tour));
   const shown = month ? editions.filter((e) => monthOf(e.departure.startsOn) === month) : editions;
 
   return (
@@ -53,7 +57,7 @@ export function EditionsExplorer({ editions, bookable }: { editions: Edition[]; 
             <div>
               {RESIDENCIES.map((residency) => (
                 <label key={residency}>
-                  <input type="radio" name="tembera-rate" checked={rate === residency} onChange={() => setRate(residency)} />
+                  <input type="radio" name="tembera-rate" checked={rate === residency} onChange={() => chooseResidency(residency)} />
                   <span>{RESIDENCY_LABELS[residency]}</span>
                 </label>
               ))}
@@ -87,23 +91,21 @@ export function EditionsExplorer({ editions, bookable }: { editions: Edition[]; 
                 </div>
                 <div className={s.body}>
                   <p className={s.run}>{formatRun(departure.startsOn, departure.lastDay)}</p>
-                  <h3><Link href={`/tours/${tour.slug}`}>{tour.name}</Link></h3>
+                  {/* On the Tembera page the campaign name is understood; each card names its own trip. */}
+                  <h3><Link href={`/tours/${tour.slug}`}>{tour.name.replace(/^Tembera i Wacu:\s*/, "")}</Link></h3>
                   {departure.note ? <p className={s.note}>{departure.note}</p> : null}
                   {tour.summary ? <p className={s.summary}>{tour.summary}</p> : null}
                   <p className={s.length}><Clock3 size={15} aria-hidden /> {tour.durationDays} {tour.durationDays === 1 ? "day" : "days"}, all-inclusive</p>
+                  {tour.minToRun ? <Guarantee min={tour.minToRun} booked={departure.seatsTotal - departure.seatsLeft} /> : null}
                   <div className={s.foot}>
-                    {direct ? (
-                      <p className={s.price}>
-                        <small>{ownRate ? RESIDENCY_LABELS[rate] : "Per person"}</small>
-                        <b>{formatMoney(rateFor(tour, ownRate ? rate : "CITIZEN"))}</b>
-                        <span>per person, everything included</span>
-                      </p>
-                    ) : (
-                      <p className={s.quoted}>Price on your written quote</p>
-                    )}
+                    <p className={s.price}>
+                      <small>{ownRate ? RESIDENCY_LABELS[rate] : "Per person"}{direct ? "" : " · guide price"}</small>
+                      <b><Money minor={rateFor(tour, ownRate ? rate : "CITIZEN")} currency={tour.currency} /></b>
+                      <span>per person, everything included</span>
+                    </p>
                     <Link href={direct && !full ? bookHref(edition) : requestHref(edition)}
                       className={cn(s.cta, direct && !full ? s.ctaBook : s.ctaAsk)} data-service="TRIP" data-placement="SERVICE_REQUEST">
-                      {full ? "Join the waiting list" : direct ? "Book this edition" : "Request a place"}
+                      {full ? "Waiting list" : direct ? "Book" : "Request a place"}
                       <ArrowRight size={16} aria-hidden />
                     </Link>
                   </div>
@@ -114,5 +116,19 @@ export function EditionsExplorer({ editions, bookable }: { editions: Edition[]; 
         })}
       </ul>
     </div>
+  );
+}
+
+/**
+ * A guaranteed departure: the edition runs once enough people book. The
+ * refund promise is stated once above the editions, not on every card.
+ */
+function Guarantee({ min, booked }: { min: number; booked: number }) {
+  const sure = booked >= min;
+  return (
+    <p className="-mt-0.5 mb-3 flex items-center gap-1.5 text-xs text-forest-800">
+      <ShieldCheck size={13} aria-hidden className="shrink-0" />
+      {sure ? "Guaranteed to run" : `Runs once ${min} places are taken, ${min - booked} more to go`}
+    </p>
   );
 }

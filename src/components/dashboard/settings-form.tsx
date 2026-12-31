@@ -29,6 +29,9 @@ export type SettingsValues = {
   email: string | null;
   address: string | null;
   openingHours: string | null;
+  tourOperatorLicence: string | null;
+  ticketingAccreditation: string | null;
+  reviewRequestDays: number;
   facebookUrl: string | null;
   instagramUrl: string | null;
   tiktokUrl: string | null;
@@ -146,6 +149,16 @@ export function SettingsForm({ values }: { values: SettingsValues }) {
         </div>
         <Text name="address" label="Office address" value={values.address} fallback={SITE_DEFAULTS.address} />
         <Text name="openingHours" label="Opening hours" value={values.openingHours} fallback="e.g. Daily, 7am – 9pm EAT" hint="Optional. Shown in the footer." />
+      </Section>
+
+      <Section title="Trust and reviews" lede="Shown beside prices and at checkout, so clients know who they are paying. Each line shows only when filled in.">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Text name="tourOperatorLicence" label="Tour-operator licence number" value={values.tourOperatorLicence} fallback="e.g. RDB/TO/0123" hint="As issued by the Rwanda Development Board." />
+          <Text name="ticketingAccreditation" label="Ticketing accreditation" value={values.ticketingAccreditation} fallback="e.g. IATA 12-3 4567 8, or the partner's name" hint="How air tickets are issued." />
+        </div>
+        <Labelled label="Ask for a review (days after the trip)" hint="Sends one email asking for a review. 0 switches it off.">
+          <input name="reviewRequestDays" type="number" min={0} max={30} required defaultValue={values.reviewRequestDays} className={cn(fieldCls, "tnum max-w-40")} />
+        </Labelled>
       </Section>
 
       <Section title="Social links" lede="The footer shows only the ones filled in. Use the full link, starting with https://.">

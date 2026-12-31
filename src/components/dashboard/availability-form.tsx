@@ -19,7 +19,7 @@ const field =
   "w-full rounded-[var(--radius-inset)] border border-[var(--line-strong)] bg-[var(--paper-raised)] px-3 py-2.5 text-sm outline-none transition-colors focus-visible:border-lake-600";
 
 const label =
-  "flex flex-col gap-1.5 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]";
+  "flex flex-col gap-1.5 text-sm font-semibold";
 
 export function AvailabilityForm({ resources }: { resources: Resource[] }) {
   const [state, action, pending] = useActionState(setAvailabilityWindow, initial);

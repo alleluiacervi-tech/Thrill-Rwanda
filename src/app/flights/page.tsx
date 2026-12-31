@@ -1,14 +1,17 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
-import { Headset, Plane, ReceiptText, ShieldCheck, Smartphone, Ticket } from "lucide-react";
+import Link from "next/link";
+import { allDestinations, routePath } from "@/lib/flight-destinations";
 import { Breadcrumbs, PageShell } from "@/components/layout/page-shell";
-import { Container, Eyebrow } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/button";
+import { Container } from "@/components/ui/primitives";
 import { FaqSection, PairWith } from "@/components/journey/sections";
+import { CountryFlag } from "@/components/booking/flight-marks";
 import { FlightOffer } from "@/components/booking/flight-offer";
-import { HeroBackdrop, type HeroSlide } from "@/components/layout/hero-backdrop";
+import { FlightHeroBackdrop } from "@/components/booking/flight-hero-backdrop";
 import { FlightAirlines } from "@/components/booking/flight-airlines";
 import { FlightEnquiryForm, type FlightPrefill } from "@/components/booking/flight-enquiry-form";
-import { prefillFromSearch } from "@/lib/flight-prefill";
+import { prefillDestination, prefillFromSearch } from "@/lib/flight-prefill";
 import { parseShopSearch } from "@/lib/flight-shop-rules";
 import { AirportDirectoryProvider } from "@/components/booking/flight-airport-input";
 import { FlightRoutes } from "@/components/booking/flight-departures-board";
@@ -17,47 +20,62 @@ import { sampleFareBoard } from "@/lib/fare-board-sample";
 import { todayInRwanda } from "@/lib/flight-enquiry-schema";
 import type { Faq } from "@/lib/journeys";
 import { requirePublicService } from "@/lib/publication";
+import { canonicalPath } from "@/lib/search-visibility";
 import { getSite } from "@/lib/settings";
-import { shopAvailability } from "@/lib/flight-shop";
+import { shopAvailability, soldOnline, type ShopAvailability } from "@/lib/flight-shop";
 import { getCurrentUser } from "@/lib/session";
+import { withSharing } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Flights",
-  description:
-    "Plan your flight with Thrill Rwanda. Choose your route and our Kigali travel desk checks fares for your dates and sends them in writing. Nothing is charged until you accept.",
-  alternates: { canonical: "/flights" },
-};
+
+const quoteDescription =
+  "Tell us where you are flying. Our desk in Kigali compares airlines for your dates and sends you the fares in writing.";
+const liveDescription =
+  "Search live fares, pay in francs and get your e-ticket by email. Our Kigali desk stays with your booking until you land.";
+
+/** Same switch as the page: online booking only when the shop is actually open. */
+function bookingOnline(shop: ShopAvailability, query: Record<string, string | string[] | undefined>) {
+  return (process.env.NODE_ENV !== "production" && query.online === "1") || soldOnline(shop);
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const [query, viewer] = await Promise.all([searchParams, getCurrentUser()]);
+  const shop = await shopAvailability(viewer);
+  const online = bookingOnline(shop, query);
+  return withSharing({
+    title: online ? "Book flights from Kigali" : "Flights from Kigali",
+    description: online ? liveDescription : quoteDescription,
+    alternates: { canonical: canonicalPath("/flights") },
+  }, "film");
+}
 
 const FORM_ID = "flight-request";
-
-/** RwandAir outside and in, behind the search. */
-const heroSlides: HeroSlide[] = [
-  { src: "/media/photos/rwandair-rcb.jpg", position: "60% 45%", phone: "88% 45%" },
-  { src: "/media/photos/rwandair-economy-cabin.jpg", position: "55% 50%", phone: "60% 50%" },
-  { src: "/media/photos/rwandair-takeoff.jpg", position: "55% 50%", phone: "65% 50%" },
-  { src: "/media/photos/rwandair-business-class.jpg", position: "70% 40%", phone: "62% 40%" },
-];
 
 /** A search sent back here to change, or to ask the desk about: the form starts from it. */
 function prefillFrom(query: Record<string, string | string[] | undefined>): FlightPrefill | undefined {
   const parsed = parseShopSearch(query, todayInRwanda());
-  return parsed.ok ? prefillFromSearch(parsed.search) : undefined;
+  if (parsed.ok) return prefillFromSearch(parsed.search);
+  // Only a city, from a homepage card: fill it in and leave the dates to the traveller.
+  return query.depart ? undefined : prefillDestination(typeof query.to === "string" ? query.to : undefined);
 }
 
 const assurances = [
-  { icon: ReceiptText, title: "Fares in writing", body: "Each with how long the price holds" },
-  { icon: Plane, title: "Any airline, any route", body: "Compared for your dates and cabin" },
-  { icon: Headset, title: "One desk after you book", body: "Changes, name fixes and refunds" },
-  { icon: ShieldCheck, title: "Nothing charged", body: "Until you accept a fare" },
+  { title: "Fares in writing", body: "Each with how long the price holds" },
+  { title: "Any airline, any route", body: "Compared for your dates and cabin" },
+  { title: "One desk, start to finish", body: "Changes, name fixes and refunds" },
+  { title: "Nothing charged", body: "Until you accept a fare" },
 ];
 
 /** The same promises, once fares can be booked and paid for on the site. */
 const onlineAssurances = [
-  { icon: Plane, title: "Live fares, many airlines", body: "Search and compare for your dates" },
-  { icon: Smartphone, title: "Pay in francs", body: "MoMo, Airtel Money or card" },
-  { icon: Ticket, title: "E-ticket by email", body: "Issued once your payment clears" },
-  { icon: Headset, title: "One desk after you book", body: "Changes, name fixes and refunds" },
+  { title: "Live fares, many airlines", body: "Search and compare for your dates" },
+  { title: "Pay in francs", body: "MoMo, Airtel Money or card" },
+  { title: "E-ticket by email", body: "Issued once your payment clears" },
+  { title: "One desk after you book", body: "Changes, name fixes and refunds" },
 ];
 
 const onlineSteps = [
@@ -98,8 +116,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
   // Live fares open to this visitor: everyone once Admin opens online booking, staff before that.
   const shop = await shopAvailability(viewer);
   // ?online=1 previews the online-booking wording locally; never in production.
-  const online = (process.env.NODE_ENV !== "production" && query.online === "1") ||
-    (shop.open && (shop.config.provider === "fxport" || (!!shop.pricing && !!shop.ownerId)));
+  const online = bookingOnline(shop, query);
   // Sample fares to review the design locally; never in production.
   const fares: FareBoard = process.env.NODE_ENV !== "production" && query.fares === "sample" ? sampleFareBoard(query.source === "skyscanner" ? "skyscanner" : "duffel") : live;
   const priced = fares.cheap.length > 0 || fares.deals.length > 0;
@@ -108,10 +125,10 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
   return (
     <PageShell overHero>
       {/* ------------------------------------------------------------ hero */}
-      <section className="on-dark relative -mt-[4.5rem] bg-[#061a13] pb-16 pt-[7.5rem] sm:pb-20 lg:-mt-24 lg:pb-20 lg:pt-44">
+      <section className="on-dark relative -mt-[4.5rem] bg-[#102820] pb-12 pt-[6.5rem] sm:pb-14 lg:-mt-24 lg:pt-32">
         {/* On narrow screens the photograph stays in the top band, so it is not blown up behind the whole form. */}
         <div aria-hidden className="absolute inset-x-0 top-0 h-[34rem] overflow-hidden sm:h-[42rem] lg:inset-0 lg:h-auto">
-          <HeroBackdrop slides={heroSlides} />
+          <FlightHeroBackdrop />
           <div
             className="absolute inset-0"
             style={{
@@ -120,48 +137,42 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
             }}
           />
           <div className="scrim-t absolute inset-x-0 top-0 h-40" />
-          <div className="absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-[#061a13] to-transparent lg:hidden" />
+          <div className="absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-[#102820] to-transparent lg:hidden" />
         </div>
 
         <Container wide className="relative">
-          <Breadcrumbs items={[{ label: "Flights" }]} className="on-media mb-7 text-white/90" />
-          <Eyebrow className="on-media text-sun-300">Air tickets · Kigali travel desk</Eyebrow>
+          <Breadcrumbs items={[{ label: "Flights" }]} className="on-media mb-5 text-white/90" />
           {online ? (
             <>
-              <h1 className="on-media mt-3 max-w-[15ch] text-display text-white">
-                Book your flight, <em className="text-sun-400">with a desk behind it.</em>
+              <h1 className="on-media max-w-[26ch] text-title lg:text-[3.25rem] text-white">
+                Flights from Kigali, with a desk behind you
               </h1>
-              <p className="on-media mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
+              <p className="on-media mt-3 max-w-2xl text-base leading-relaxed text-white/90">
                 Search live fares, pay in francs and get your e-ticket by email. Our Kigali desk stays with your booking until you land.
               </p>
             </>
           ) : (
             <>
-              <h1 className="on-media mt-3 max-w-[15ch] text-display text-white">
-                Every fare, <em className="text-sun-400">checked by a person.</em>
+              <h1 className="on-media max-w-[26ch] text-title lg:text-[3.25rem] text-white">
+                Flights from Kigali, checked by a person
               </h1>
-              <p className="on-media mt-5 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
+              <p className="on-media mt-3 max-w-2xl text-base leading-relaxed text-white/90">
                 Tell us where you are flying. Our desk in Kigali compares airlines for your dates and sends you the fares in writing.
               </p>
             </>
           )}
 
-          <div id={FORM_ID} className="mx-auto mt-8 max-w-[64rem] scroll-mt-24 sm:mt-10">
+          <div id={FORM_ID} className="mt-7 max-w-[76rem] scroll-mt-24">
             <AirportDirectoryProvider>
               <FlightEnquiryForm submissionKey={randomUUID()} today={todayInRwanda()} bookOnline={online} prefill={prefillFrom(query)} />
             </AirportDirectoryProvider>
           </div>
 
-          <ul className="mt-8 grid gap-x-6 gap-y-4 sm:grid-cols-2 sm:gap-y-5 lg:grid-cols-4">
-            {promises.map(({ icon: Icon, title, body }) => (
-              <li key={title} className="flex items-start gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-sun-400 ring-1 ring-white/15 backdrop-blur-md">
-                  <Icon className="size-[1.1rem]" aria-hidden />
-                </span>
-                <span className="on-media pt-0.5">
-                  <span className="block text-[0.95rem] font-semibold leading-snug text-white">{title}</span>
-                  <span className="mt-0.5 block text-sm leading-snug text-white/75">{body}</span>
-                </span>
+          <ul className="mt-8 grid gap-x-8 gap-y-5 border-t border-white/25 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+            {promises.map(({ title, body }) => (
+              <li key={title} className="on-media">
+                <span className="block font-semibold leading-snug text-white">{title}</span>
+                <span className="mt-0.5 block text-sm leading-snug text-white/80">{body}</span>
               </li>
             ))}
           </ul>
@@ -169,7 +180,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       </section>
 
       {/* ------------------------------------------------- departures + globe */}
-      <section className="on-dark relative overflow-hidden border-t border-white/[0.08] bg-[#061a13] py-20 sm:py-28">
+      <section className="on-dark relative overflow-hidden border-t border-white/[0.08] bg-[#102820] py-16 sm:py-20 lg:py-24">
         <div
           aria-hidden
           className="absolute inset-0"
@@ -178,51 +189,56 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
         <Container wide className="relative">
           <FlightRoutes formId={FORM_ID} fares={fares} bookOnline={online}>
             <div className="mb-8 max-w-xl">
-              <Eyebrow>{priced ? "Fares from Kigali" : "Departures from Kigali"}</Eyebrow>
-              <h2 className="mt-3 text-display-sm text-white">
-                {priced ? <>What it costs <em className="text-sun-400">to fly from here</em></> : <>Where people <em className="text-sun-400">fly from here</em></>}
+              <h2 className="text-display-sm text-white">
+                {priced ? "What it costs to fly from Kigali" : "Where people fly from Kigali"}
               </h2>
               <p className="mt-5 text-[1.0625rem] leading-relaxed text-forest-100/80">
                 {priced && online
-                  ? "Recent fares from Kigali, found by our daily fare check. Choose one to see today's live fares for that day and book."
+                  ? "Fares our daily check found. Choose one to see today's price for that day."
                   : priced
-                  ? "Recent fares from Kigali, checked by our desk or our daily fare check. Choose one and we fill in the search above with the city and date; the desk then checks it for you."
-                  : "The routes our desk is asked for most. Choose a city on the board or the globe and we fill in the search above; pick your dates and we do the rest."}
+                  ? "Fares we found recently. Choose one, send us the dates and we check today's price for you."
+                  : "The routes we are asked for most. Choose a city, then add your dates."}
               </p>
             </div>
           </FlightRoutes>
         </Container>
       </section>
 
+      {/* Every route has its own page: recent fares, a fare alert and trips to add. */}
+      <section id="routes" className="scroll-mt-24 py-16 sm:py-20 lg:py-24">
+        <Container wide className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
+          <div>
+            <h2 className="text-title">Every route from Kigali</h2>
+            <p className="mt-5 max-w-md text-[1.0625rem] leading-relaxed text-[var(--ink-muted)]">
+              Each city has its own page, with the fares we found and the airlines that fly there.
+            </p>
+            <Button href="/flights/cheap-flights-from-kigali" variant="outline" className="mt-7">Lowest fares this month</Button>
+          </div>
+          <ul className="grid grid-cols-2 gap-x-8 border-t border-[var(--line-strong)] sm:grid-cols-3">
+            {allDestinations.map((d) => (
+              <li key={d.code} className="border-b border-[var(--line)]">
+                <Link href={routePath(d)} className="group flex items-center gap-3 py-3.5 font-display text-[1.25rem] font-light leading-tight">
+                  <CountryFlag country={d.country} />
+                  <span className="min-w-0 underline-offset-4 group-hover:underline">{d.city}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
       <FlightOffer formId={FORM_ID} />
 
       {/* ---------------------------------------------------- how it works */}
-      <section className="relative overflow-hidden border-y border-[var(--line)] bg-bone-100 py-20 sm:py-28">
-        <div aria-hidden className="imigongo absolute inset-0 opacity-[0.035]" />
-        <Container wide className="relative">
-          <div className="max-w-2xl">
-            <Eyebrow>How it works</Eyebrow>
-            <h2 className="mt-3 text-display-sm">
-              From your route <em>to your boarding pass</em>
-            </h2>
-          </div>
-          <ol className="relative mt-12 grid gap-10 lg:mt-16 lg:grid-cols-4 lg:gap-8">
-            {/* The flight path the steps sit on. */}
-            <span aria-hidden className="absolute bottom-6 left-[1.4rem] top-6 border-l-2 border-dashed border-forest-300 lg:inset-x-6 lg:bottom-auto lg:top-[1.4rem] lg:border-l-0 lg:border-t-2" />
-            {(online ? onlineSteps : steps).map((step, i, list) => (
-              <li key={step.title} className="relative flex gap-5 lg:block">
-                <span
-                  aria-hidden
-                  className={`tnum grid size-11 shrink-0 place-items-center rounded-full font-display text-lg ring-4 ring-bone-100 ${
-                    i === list.length - 1 ? "bg-sun-500 text-forest-950" : "bg-forest-900 text-white"
-                  }`}
-                >
-                  {i === list.length - 1 ? <Plane className="size-5 rotate-45" /> : i + 1}
-                </span>
-                <div className="lg:mt-6">
-                  <h3 className="text-[1.375rem] leading-[1.15]">{step.title}</h3>
-                  <p className="mt-2.5 max-w-sm text-[0.9375rem] leading-relaxed text-[var(--ink-muted)]">{step.body}</p>
-                </div>
+      <section className="bg-bone-100 py-16 sm:py-20 lg:py-24">
+        <Container wide>
+          <h2 className="text-title">From your route to your boarding pass</h2>
+          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+            {(online ? onlineSteps : steps).map((step, i) => (
+              <li key={step.title} className="border-t border-[var(--line-strong)] pt-5">
+                <span aria-hidden className="tnum font-display text-4xl font-light leading-none text-forest-700">{i + 1}</span>
+                <h3 className="mt-5 text-[1.5rem] font-light leading-[1.12]">{step.title}</h3>
+                <p className="mt-2.5 max-w-sm leading-relaxed text-[var(--ink-muted)]">{step.body}</p>
               </li>
             ))}
           </ol>
@@ -232,15 +248,9 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       <FlightAirlines online={online} />
 
 
-      <FaqSection items={online ? onlineFaqs : faqs} title={<>Flights, <em>answered</em></>} />
+      <FaqSection items={online ? onlineFaqs : faqs} title="Questions about flights" />
 
-      <PairWith
-        keys={["transport", "stays", "cityTour"]}
-        publications={publications}
-        eyebrow="When you land"
-        title={<>Arrive to <em className="text-sun-400">everything ready</em></>}
-        lede="Add an airport pickup, a room or a day in Kigali to the same request. One desk, one written quote."
-      />
+      <PairWith keys={["transport", "stays", "cityTour"]} publications={publications} title="For when you land" />
     </PageShell>
   );
 }

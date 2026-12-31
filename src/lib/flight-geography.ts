@@ -5,7 +5,20 @@ const regions = new Intl.DisplayNames(["en"], { type: "region" });
 const byCode = new Map<string, string>();
 const byCity = new Map<string, string | null>();
 const byCountryName = new Map<string, string>();
-const entries = airports.map(([code, city, country]) => {
+/**
+ * The airport list names the town an airport stands in. Travellers name the
+ * city they are flying to, so these are searched and shown by that instead.
+ */
+const CITY: Record<string, string> = {
+  ATH: "Athens", BEG: "Belgrade", BGY: "Milan", BHX: "Birmingham", BRU: "Brussels", CGN: "Cologne",
+  DPS: "Bali", DWC: "Dubai", EDI: "Edinburgh", ENU: "Enugu", EWR: "New York", FRA: "Frankfurt", IAD: "Washington",
+  ISB: "Islamabad", KUL: "Kuala Lumpur", LLW: "Lilongwe", LTN: "London", LYS: "Lyon", MAN: "Manchester", MCT: "Muscat",
+  MRS: "Marseille", MRU: "Mauritius", MXP: "Milan", NCE: "Nice", NRT: "Tokyo", OTP: "Bucharest",
+  PTY: "Panama City", SAW: "Istanbul", STN: "London", TLS: "Toulouse", TPE: "Taipei", VCE: "Venice", ZAG: "Zagreb",
+};
+const entries = airports.map(([code, town, country]) => {
+  // "Paris (Orly, Val-de-Marne)" is Paris; the code beside it says which airport.
+  const city = CITY[code] ?? (town.replace(/\s*\([^)]*\)\s*$/, "") || town);
   const key = normalize(city);
   byCode.set(code, country);
   byCity.set(key, !byCity.has(key) || byCity.get(key) === country ? country : null);

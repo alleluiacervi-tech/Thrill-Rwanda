@@ -19,7 +19,7 @@ export function ProviderProfileForm({
     businessName: string;
     phone: string | null;
     about: string | null;
-    kraPin: string | null;
+    taxId: string | null;
     licenceNumber: string | null;
   };
 }) {
@@ -60,8 +60,8 @@ export function ProviderProfileForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className={label}>
-          KRA PIN
-          <input name="kraPin" defaultValue={provider.kraPin ?? ""} className={field} />
+          RRA TIN
+          <input name="taxId" defaultValue={provider.taxId ?? ""} className={field} />
         </label>
         <label className={label}>
           Licence number

@@ -1,4 +1,6 @@
 import "server-only";
+import { cache as requestCache } from "react";
+import { unstable_cache } from "next/cache";
 import { createHash } from "node:crypto";
 import { DuffelError, duffel, logDuffelFailure } from "@/lib/duffel/client";
 import { duffelAvailability, type DuffelConfig, type DuffelMode } from "@/lib/duffel/config";
@@ -37,6 +39,27 @@ export type ShopAvailability =
       ownerId: string | null;
     }
   | { open: false };
+
+/** Whether a traveller can book and pay for a ticket on the site now, rather than ask for a written quote. */
+export function soldOnline(shop: ShopAvailability) {
+  return shop.open && (shop.config.provider === "fxport" || (!!shop.pricing && !!shop.ownerId));
+}
+
+/** The public answer to soldOnline: what a visitor who is not signed in gets. Never throws. */
+export const flightsSoldOnline = requestCache(
+  // Read on every public page (the header's wording), so shared across requests for a minute.
+  unstable_cache(
+    async () => {
+      try {
+        return soldOnline(await shopAvailability(null));
+      } catch {
+        return false;
+      }
+    },
+    ["flights-sold-online"],
+    { revalidate: 60 },
+  ),
+);
 
 /**
  * Who may shop, and on what terms. Travellers need a live Duffel token, the

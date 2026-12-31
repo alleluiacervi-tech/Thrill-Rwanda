@@ -1,45 +1,77 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { getSite } from "@/lib/settings";
-export const alt = "Thrill Rwanda — flights and Rwanda travel planning";
+
+export const alt = "Thrill Rwanda: trips to the Land of a Thousand Hills, and the air tickets to get there";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+/**
+ * The link preview (WhatsApp, social, search) opens on the same frame as the
+ * homepage film, so a shared link looks like the site it leads to.
+ */
 export default async function Image() {
-  const site = await getSite();
+  const [site, still] = await Promise.all([
+    getSite(),
+    readFile(join(process.cwd(), "public/media/film/og.jpg")).catch(() => null),
+  ]);
   return new ImageResponse(
     <div
       style={{
         display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
+        position: "relative",
         width: "100%",
         height: "100%",
-        background: "#123d2e",
-        color: "#faf6ec",
-        padding: "85px",
+        background: "#102820",
+        color: "#f7f5ef",
       }}
     >
+      {still ? (
+        <img
+          src={`data:image/jpeg;base64,${still.toString("base64")}`}
+          width={1200}
+          height={630}
+          alt=""
+          style={{ position: "absolute", top: 0, left: 0, objectFit: "cover" }}
+        />
+      ) : null}
       <div
         style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: 1200,
+          height: 630,
           display: "flex",
-          fontSize: 34,
-          letterSpacing: 5,
-          color: "#eabb68",
+          background:
+            "linear-gradient(90deg, rgba(6,20,15,0.88) 0%, rgba(6,20,15,0.6) 48%, rgba(6,20,15,0.1) 100%)",
         }}
-      >
-        {site.name}
-      </div>
+      />
       <div
         style={{
+          position: "relative",
           display: "flex",
-          fontSize: 76,
-          marginTop: 45,
-          lineHeight: 1.1,
+          flexDirection: "column",
+          justifyContent: "center",
+          padding: "80px",
+          width: "100%",
         }}
       >
-        Your journey starts with a conversation.
-      </div>
-      <div style={{ display: "flex", fontSize: 29, marginTop: 40 }}>
-        Flight quotes · Rwanda travel planning
+        <div style={{ display: "flex", fontSize: 30, letterSpacing: 8, color: "#d3bc8d" }}>
+          {site.name.toUpperCase()}
+        </div>
+        <div style={{ display: "flex", fontSize: 72, marginTop: 36, lineHeight: 1.08, maxWidth: 720 }}>
+          Trips to the Land of a Thousand Hills
+        </div>
+        <div style={{ display: "flex", marginTop: 44, gap: 16, fontSize: 28 }}>
+          <div style={{ display: "flex", background: "#b99a61", color: "#102820", padding: "14px 28px", borderRadius: 2 }}>
+            Rwanda trips
+          </div>
+          <div style={{ display: "flex", border: "2px solid rgba(255,255,255,0.6)", padding: "12px 26px", borderRadius: 2 }}>
+            Air tickets
+          </div>
+        </div>
       </div>
     </div>,
     size,

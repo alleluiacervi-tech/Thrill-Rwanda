@@ -23,6 +23,7 @@ export function Pagination({
   /** What is being counted, e.g. "bookings". */
   label,
   param = "page",
+  quiet = false,
 }: {
   page: Page;
   pathname: string;
@@ -30,7 +31,10 @@ export function Pagination({
   label: string;
   /** Query key for this list, so one page can hold several independent ones. */
   param?: string;
+  /** My account: say nothing when everything already fits on one page. */
+  quiet?: boolean;
 }) {
+  if (quiet && page.pages <= 1) return null;
   // One page of results still deserves the count; the controls would do nothing.
   const href = (n: number) => pageHref(pathname, params, n, param);
   const linkCls =

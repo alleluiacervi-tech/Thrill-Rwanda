@@ -29,9 +29,12 @@ import type { Supplier } from "@/generated/prisma/client";
 function SupplierEditor({
   supplier,
   admin,
+  providers,
 }: {
   supplier?: Supplier;
   admin: boolean;
+  /** Providers not yet linked to another supplier, plus this supplier's own. */
+  providers: { id: string; businessName: string }[];
 }) {
   const fields: FormField[] = [
     {
@@ -46,6 +49,12 @@ function SupplierEditor({
       value: supplier?.category,
       required: true,
       options: SUPPLIER_CATEGORIES.map((value) => ({ value, label: value })),
+    },
+    {
+      name: "providerId",
+      label: "Provider whose listings they deliver (optional)",
+      value: supplier?.providerId ?? "",
+      options: [{ value: "", label: "None: not on the website" }, ...providers.map((p) => ({ value: p.id, label: p.businessName }))],
     },
     {
       name: "contact",
@@ -169,6 +178,14 @@ export async function SupplierRegister() {
           : { status: "APPROVED" },
     orderBy: { name: "asc" },
   });
+  // A provider links to one supplier at most; offer the free ones.
+  const providers = await db.provider.findMany({
+    select: { id: true, businessName: true, supplier: { select: { id: true } } },
+    orderBy: { businessName: "asc" },
+  });
+  const providersFor = (supplierId?: string) =>
+    providers.filter((p) => !p.supplier || p.supplier.id === supplierId).map(({ id, businessName }) => ({ id, businessName }));
+  const linked = new Map(providers.flatMap((p) => (p.supplier ? [[p.supplier.id, p] as const] : [])));
   const reviewDue = suppliers.filter((s) => s.nextReviewAt && s.nextReviewAt.getTime() < new Date().getTime()).length;
   const field = (name: string, value: React.ReactNode) => (
     <div className="min-w-0">
@@ -180,7 +197,7 @@ export async function SupplierRegister() {
     <>
       <DashboardHead
         title="Suppliers"
-        lede="Fulfilment partners, their agreements and review dates."
+        lede="Fulfilment partners, their agreements and review dates. Link a supplier to its provider so contracts and listings stay together."
       />
       <StatGrid cols={3}>
         <StatTile label="Suppliers" value={suppliers.length} />
@@ -189,7 +206,7 @@ export async function SupplierRegister() {
       </StatGrid>
       {(admin || operational) && (
         <div className="mb-6">
-          <SupplierEditor admin={admin} />
+          <SupplierEditor admin={admin} providers={providersFor()} />
         </div>
       )}
       {suppliers.length === 0 ? (
@@ -208,6 +225,16 @@ export async function SupplierRegister() {
               }
             >
               <dl className="grid gap-5 sm:grid-cols-2">
+                {field(
+                  "Provider on the website",
+                  linked.get(s.id) ? (
+                    <a href={`/admin/providers/${linked.get(s.id)!.id}`} className="text-forest-800 hover:underline">
+                      {linked.get(s.id)!.businessName}
+                    </a>
+                  ) : (
+                    "Not linked"
+                  ),
+                )}
                 {field("Deliverables", s.deliverables)}
                 {field("Limitations", s.limitations)}
                 {(admin || operational || financial) && field("Contact", `${s.contact}\nEscalation: ${s.escalation}`)}
@@ -224,7 +251,7 @@ export async function SupplierRegister() {
               </dl>
               {(admin || (operational && s.status === "DRAFT")) && (
                 <div className="mt-4">
-                  <SupplierEditor key={s.version} supplier={s} admin={admin} />
+                  <SupplierEditor key={s.version} supplier={s} admin={admin} providers={providersFor(s.id)} />
                 </div>
               )}
             </Panel>

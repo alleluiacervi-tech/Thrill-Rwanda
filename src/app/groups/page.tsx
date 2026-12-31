@@ -1,73 +1,54 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, Banknote, BedDouble, Bus, Check, Map as MapIcon, Ticket, UtensilsCrossed } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
-import type { HeroSlide } from "@/components/layout/hero-backdrop";
 import { ServiceEnquiryForm } from "@/components/booking/service-enquiry-form";
-import { JourneyIcon } from "@/components/journey/icons";
-import { FaqSection, JourneyHero, PairWith, RequestSection } from "@/components/journey/sections";
-import { RevealOffer, type OfferItem } from "@/components/journey/reveal-offer";
-import { Container } from "@/components/ui/primitives";
+import { FlushTiles } from "@/components/journey/flush-tiles";
+import {
+  Answers,
+  FaqSection,
+  JourneyHero,
+  PairWith,
+  RequestSection,
+} from "@/components/journey/sections";
+import { Container, SectionHead } from "@/components/ui/primitives";
 import { journeyImages, type Faq } from "@/lib/journeys";
 import { requirePublicService } from "@/lib/publication";
 import { getSite } from "@/lib/settings";
+import { withSharing } from "@/lib/seo";
 
 // The request form needs a fresh submission token on every load.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Group & school tours in Rwanda",
+export const metadata: Metadata = withSharing({
+  title: "School and group trips",
   description:
     "School trips, university field visits, teams and associations travelling across Rwanda, planned from one brief and confirmed by written quote.",
   alternates: { canonical: "/groups" },
-};
-
-/** Groups on the move: a trek, a culture visit, the forest, a conference, a safari. */
-const heroSlides: HeroSlide[] = [
-  { src: "/media/photos/volcanoes-trek.jpeg", position: "center 55%", phone: "30% 60%" },
-  { src: "/media/photos/intore-dancers.jpg", position: "center 55%", phone: "45% 55%" },
-  { src: "/media/photos/nyungwe-canopy-walk.jpeg", position: "center 45%", phone: "25% 50%" },
-  { src: "/media/photos/kigali-convention-centre-day.jpg", position: "center 50%", phone: "55% 50%" },
-  { src: "/media/photos/akagera-safari-vehicle.jpg", position: "center 55%", phone: "50% 55%" },
-];
-
-const audiences = [
-  { icon: "graduation", name: "Schools and universities", body: "Field trips built around the syllabus.", href: "#schools", cta: "School trips" },
-  { icon: "handshake", name: "Teams and companies", body: "Retreats, conferences and staff travel.", href: "/corporate", cta: "Company travel" },
-  { icon: "users", name: "Associations and families", body: "Churches, clubs and family reunions.", href: "#request", cta: "Plan a trip" },
-] as const;
-
-const arranges: OfferItem[] = [
-  { icon: MapIcon, title: "One route", body: "Built around your purpose and pace." },
-  { icon: Bus, title: "Transport", body: "Vehicles sized to the group." },
-  { icon: BedDouble, title: "Rooms together", body: "Booked in blocks, in one place." },
-  { icon: UtensilsCrossed, title: "Meals", body: "Dietary needs passed on ahead." },
-  { icon: Ticket, title: "Entries and permits", body: "Parks, museums and activities." },
-  { icon: Banknote, title: "One quote", body: "Per person and in total." },
-];
+}, "film");
 
 /** What a visit can teach, and where in Rwanda it is taught. */
 const subjects = [
-  { icon: "leaf", subject: "Conservation and biology", places: "Nyungwe, Akagera" },
-  { icon: "landmark", subject: "History and civics", places: "Kigali memorials and museums" },
-  { icon: "mountain", subject: "Geography", places: "Virunga volcanoes, Lake Kivu" },
-  { icon: "palette", subject: "Culture and the arts", places: "Craft villages, Kigali studios" },
-] as const;
+  { title: "Conservation and biology", body: "Primates, the forest canopy and how a national park is protected. In Nyungwe rainforest and on Akagera's savannah." },
+  { title: "History and civics", body: "The country's past and its recovery, guided with care for the age of the group. At Kigali's memorials and museums." },
+  { title: "Geography", body: "Volcanoes, crater lakes and the Congo Nile divide, seen on the ground. In the Virungas and along Lake Kivu." },
+  { title: "Culture and the arts", body: "Imigongo, weaving, music and dance, learned from the people who practise them. In craft villages and Kigali studios." },
+];
 
-const teacherNotes = [
-  "Supervision planned with the school",
-  "A seat for every student",
-  "Meals and dietary needs arranged",
-  "Cost per student, ready for parents",
+const arranges = [
+  { title: "One route for everyone", body: "An itinerary built around the group's purpose, pace and size." },
+  { title: "Transport that fits", body: "Coaches and vehicles sized to the group and checked for the roads ahead." },
+  { title: "Rooms together", body: "Rooms asked for in blocks, so the group stays in one place." },
+  { title: "Meals for all", body: "Tables booked ahead and dietary needs passed to the kitchen." },
+  { title: "Entries and permits", body: "Park, museum and activity entries requested for the full party." },
+  { title: "One quote", body: "The total, the cost per person and the payment schedule, in writing." },
 ];
 
 const faqs: Faq[] = [
-  ["How large a group can you plan for?", "Tell us the number. Transport, rooms and entries are checked for the full party before we quote."],
-  ["How are school trips supervised?", "We agree it with the school first, from the number of staff travelling and the students' ages."],
-  ["Can parents see the plan and the cost?", "Yes. The quote shows the itinerary and the cost per student, ready to share."],
-  ["Can our organisation get one invoice?", "The quote gives the total and the payment schedule. Credit or monthly billing is agreed separately, in writing."],
-  ["Can we have Tembera u Rwanda just for our group?", "Often, yes. Ask in your request and we will say what works for your dates and numbers."],
+  ["How large a group can you plan for?", "Tell us the number and we plan around it. Transport, rooms and entries are checked for the full party before we quote."],
+  ["How are school trips supervised?", "Supervision is agreed with the school before the trip. Tell us how many staff are travelling and the ages of the students, and the plan is built around that."],
+  ["Can parents see the plan and the cost?", "Yes. The quote sets out the itinerary and the cost per student in writing, so the school can share it."],
+  ["Do you offer a single invoice for an organisation?", "The quote states the total and the payment schedule for the group. Credit and monthly billing are agreed separately, in writing."],
+  ["Can we have an edition of Tembera i Wacu just for our group?", "Often, yes. Ask in your request and we will tell you what is possible for your dates and numbers."],
 ];
 
 export default async function GroupsPage() {
@@ -77,118 +58,70 @@ export default async function GroupsPage() {
   return (
     <PageShell overHero>
       <JourneyHero
-        eyebrow="Groups & schools"
-        title="Travel together,"
-        titleEm="planned as one."
-        lede="A class, a team or a whole family. One brief, one plan, one written quote."
+        title="Travel together, planned as one"
+        lede="A class, a team, a congregation or three generations of one family. Give us one brief and we plan the journey for everyone on it."
         image={journeyImages.groups}
-        slides={heroSlides}
+        imagePosition="center 45%"
         crumbs={[{ label: "Groups & Schools" }]}
-        facts={[
-          { label: "How it is bought", value: "Written quote" },
-          { label: "Priced", value: "Per person and in total" },
-          { label: "Planned from", value: "One brief" },
-        ]}
-        primary={{ href: "#request", label: "Plan a group trip", service: "GROUP" }}
-        secondary={{ href: "#schools", label: "School trips" }}
       />
 
       {/* ------------------------------------------------------- Audiences */}
-      <section aria-labelledby="groups-who" className="border-b border-[var(--line)] bg-white">
+      <section className="py-16 sm:py-20 lg:py-24">
         <Container wide>
-          <h2 id="groups-who" className="sr-only">Who we plan for</h2>
-          <ul className="grid divide-y divide-[var(--line)] md:grid-cols-3 md:divide-x md:divide-y-0">
-            {audiences.map((a) => (
-              <li key={a.name}>
-                <Link href={a.href} className="group flex h-full items-start gap-4 py-7 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-lake-600 md:px-7 md:py-9 md:first:pl-0">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-forest-900 text-sun-400">
-                    <JourneyIcon name={a.icon} className="size-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-display text-[1.3rem] leading-tight text-forest-950">{a.name}</span>
-                    <span className="mt-1 block text-[0.93rem] text-[var(--ink-muted)]">{a.body}</span>
-                    <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-forest-800 underline decoration-sun-500 decoration-2 underline-offset-4">
-                      {a.cta}
-                      <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <SectionHead title="Who is travelling?" />
         </Container>
+        <FlushTiles
+          className="mt-8 sm:mt-12"
+          tiles={[
+            { title: "Schools and universities", label: "Field trips tied to what is being taught", href: "#schools", image: "/media/photos/nyanza-palace-gate.jpg" },
+            { title: "Teams and companies", label: "Retreats, conferences and staff travel", href: "/corporate", image: "/media/photos/kigali-convention-centre.jpg" },
+            { title: "Associations and families", label: "Churches, clubs, alumni and extended families", href: "#request", image: "/media/photos/film-choir.jpg" },
+          ]}
+        />
       </section>
-
-      {/* ------------------------------------------- What we arrange, with photos */}
-      <RevealOffer
-        id="groups-arranges"
-        title="Planned for the whole group"
-        lede="Checked for everyone, listed on one quote."
-        items={arranges}
-        main={{ src: "/media/photos/kings-palace-nyanza.jpg", alt: "The King's Palace at Nyanza, a traditional royal residence with a thatched roof" }}
-        inset={{ src: "/media/photos/volcanoes-summit-mist.jpeg", alt: "A ranger above the cloud line in the Virunga mountains" }}
-        caption="Nyanza and the Virungas"
-      />
 
       {/* --------------------------------------------------------- Schools */}
-      <section id="schools" className="on-dark relative scroll-mt-24 overflow-hidden bg-forest-950 py-20 sm:py-24">
-        <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(50% 70% at 90% 0%, rgb(47 128 96 / 0.5), transparent 70%)" }} />
-        <div aria-hidden className="contours-light absolute inset-0 opacity-[0.05]" />
-        <Container wide className="relative">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
-            <div>
-              <h2 className="text-display-sm text-white">
-                The lesson, <em className="text-sun-400">moved outdoors</em>
-              </h2>
-              <p className="mt-4 max-w-md text-[1.0625rem] leading-relaxed text-forest-100/85">
-                Rainforest, savannah, volcanoes and a capital, a few hours apart. Tell us the subject; we plan the visit.
-              </p>
-              <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-                {teacherNotes.map((note) => (
-                  <li key={note} className="flex items-start gap-3">
-                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-sun-500 text-forest-950">
-                      <Check className="size-3" strokeWidth={3} aria-hidden />
-                    </span>
-                    <span className="text-[0.93rem] leading-snug text-forest-100">{note}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <Answers
+        id="schools"
+        tone="forest"
+        title="The lesson, moved outdoors"
+        lede="Rwanda puts a rainforest, a savannah, a chain of volcanoes and a capital city within a few hours of each other. Tell us what the class is studying and we plan the visit around it."
+        items={subjects}
+      >
+        <p className="mt-8 max-w-2xl leading-relaxed text-white/80">
+          Supervision and group sizes are agreed with the school. The plan and the cost per student come in writing, ready to
+          share with parents.
+        </p>
+      </Answers>
 
-            <ul className="grid self-start border-t border-white/15 sm:grid-cols-2 sm:gap-x-8">
-              {subjects.map((item) => (
-                <li key={item.subject} className="flex items-center gap-4 border-b border-white/15 py-5">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-sun-400 ring-1 ring-white/15">
-                    <JourneyIcon name={item.icon} className="size-5" />
-                  </span>
-                  <span>
-                    <span className="block font-display text-[1.25rem] leading-tight text-white">{item.subject}</span>
-                    <span className="mt-1 block text-sm text-forest-100/80">{item.places}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Container>
-      </section>
+      <Answers
+        title="What we arrange"
+        lede="Every part is checked for the full party and listed on one written quote."
+        items={arranges}
+        image="/media/photos/nyungwe-road.jpg"
+        imageAlt="The road through Nyungwe forest"
+      />
 
       <RequestSection
-        title={
-          <>
-            Tell us about <em>your group</em>
-          </>
-        }
-        lede="Who, how many, roughly when and why. Nothing is booked or charged."
+        title="Tell us about your group"
+        lede="Who is travelling, how many, roughly when and why. That is enough for us to start. A request does not reserve anything or take a payment."
         steps={[
-          ["Send your brief", "Organisation, numbers, dates."],
-          ["We quote", "Route, inclusions, price per person."],
-          ["You decide", "Share it before anything is booked."],
+          ["Send your brief", "The organisation, the number travelling and your dates."],
+          ["We check, then quote", "The route, what is included, the cost per person and the total."],
+          ["You decide", "Share the quote with your school or committee before anything is booked."],
         ]}
       >
-        <ServiceEnquiryForm submissionKey={randomUUID()} journey="GROUP" context="Group or school trip" />
+        <ServiceEnquiryForm
+          submissionKey={randomUUID()}
+          journey="GROUP"
+          context="Group or school trip"
+        />
       </RequestSection>
 
-      <PairWith keys={["tembera", "cityTour", "transport"]} publications={publications} />
+      <PairWith
+        keys={["tembera", "cityTour", "transport"]}
+        publications={publications}
+      />
 
       <FaqSection items={faqs} />
     </PageShell>

@@ -9,14 +9,16 @@ import s from "./flight-airlines.module.css";
  * pauses the lanes, and reduced motion shows one still row.
  */
 
-const entries = Object.entries(airlines);
+// Emirates' mark is a filled red badge: in the strip's single tone it reads as a blank grey square.
+const BADGE_LOGOS = new Set(["EK"]);
+const entries = Object.entries(airlines).filter(([code]) => !BADGE_LOGOS.has(code));
 const half = Math.ceil(entries.length / 2);
 const lanes = [entries.slice(0, half), entries.slice(half)];
 
 function Logo({ code, name, hidden }: { code: string; name: string; hidden?: boolean }) {
   return (
     <li className={s.logo} aria-hidden={hidden || undefined}>
-      <Image src={`/media/airlines/${code}.svg`} alt={hidden ? "" : name} title={name} width={115} height={32} unoptimized loading="eager" />
+      <Image src={`/media/airlines/${code}.svg`} alt={hidden ? "" : name} title={name} width={115} height={32} unoptimized />
     </li>
   );
 }

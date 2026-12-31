@@ -8,7 +8,6 @@ import { HotelCard } from "@/components/cards/listing-cards";
 import {
   Badge,
   Container,
-  Eyebrow,
   Rating,
   SectionHead,
 } from "@/components/ui/primitives";
@@ -17,6 +16,8 @@ import { getHotel, listHotels } from "@/lib/catalogue";
 import { getSiteSettings } from "@/lib/settings";
 import { getSite } from "@/lib/settings";
 import { formatMoney } from "@/lib/utils";
+import { JsonLd } from "@/components/seo/json-ld";
+import { withSharing } from "@/lib/seo";
 
 // Prebuild the pages that exist now; any listing added later renders on its first visit.
 export const revalidate = 300;
@@ -40,12 +41,12 @@ export async function generateMetadata({
   const hotel = await getHotel(slug);
   if (!hotel) return { title: "Property not found" };
 
-  return {
+  return withSharing({
     title: hotel.name,
     description: hotel.summary,
     alternates: { canonical: `/hotels/${hotel.slug}` },
     openGraph: { title: `${hotel.name} · ${site.name}`, description: hotel.summary },
-  };
+  }, "film");
 }
 
 export default async function HotelDetailPage({
@@ -68,22 +69,23 @@ export default async function HotelDetailPage({
     name: hotel.name,
     description: hotel.summary,
     ...(hotel.stars ? { starRating: { "@type": "Rating", ratingValue: hotel.stars } } : {}),
-    address: { "@type": "PostalAddress", addressLocality: hotel.location, addressCountry: "KE" },
+    address: {
+      "@type": "PostalAddress",
+      ...(hotel.location ? { addressLocality: hotel.location } : {}),
+      addressCountry: "RW",
+    },
     amenityFeature: hotel.amenities.map((a) => ({
       "@type": "LocationFeatureSpecification",
       name: a,
     })),
-    ...(hotel.rating !== null
+    ...(hotel.rating !== null && hotel.reviews > 0
       ? { aggregateRating: { "@type": "AggregateRating", ratingValue: hotel.rating, reviewCount: hotel.reviews } }
       : {}),
   };
 
   return (
     <PageShell overHero>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
 
       <section className="on-dark relative -mt-[4.5rem] bg-forest-950 lg:-mt-24">
         <ListingGallery
@@ -93,6 +95,8 @@ export default async function HotelDetailPage({
           className="h-[58svh] min-h-[24rem] w-full"
         >
           <div aria-hidden className="scrim-t absolute inset-x-0 top-0 h-44" />
+          {/* A floor under the title, so it reads over any photo. */}
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[65%] bg-gradient-to-t from-forest-950/90 via-forest-950/45 to-transparent" />
         </ListingGallery>
         <Container
           wide
@@ -132,7 +136,7 @@ export default async function HotelDetailPage({
           </p>
 
           <section className="mt-14">
-            <Eyebrow>Amenities</Eyebrow>
+            <h2 className="text-display-sm">Amenities</h2>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {hotel.amenities.map((a) => (
                 <li
@@ -146,9 +150,8 @@ export default async function HotelDetailPage({
           </section>
 
           {rooms.length > 0 ? (
-            <section className="mt-16">
-              <Eyebrow>Rooms</Eyebrow>
-              <h2 className="mt-5 text-3xl">Choose a room</h2>
+            <section id="rooms" className="mt-16">
+              <h2 className="text-3xl">Choose a room</h2>
               <div className="mt-8 space-y-4">
                 {rooms.map((room) => (
                   <div
@@ -157,7 +160,7 @@ export default async function HotelDetailPage({
                   >
                     <div className="min-w-0 flex-1">
                       <h3 className="text-xl">{room.name}</h3>
-                      <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+                      <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--ink-faint)]">
                         <span className="inline-flex items-center gap-1.5">
                           <Users className="size-3.5" />
                           Sleeps {room.capacity}
@@ -167,7 +170,7 @@ export default async function HotelDetailPage({
                         {room.features.map((f) => (
                           <li
                             key={f}
-                            className="rounded-full bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] px-2.5 py-1 text-2xs text-[var(--ink-muted)]"
+                            className="rounded-[2px] bg-[color-mix(in_oklab,var(--ink)_5%,transparent)] px-2.5 py-1 text-2xs text-[var(--ink-muted)]"
                           >
                             {f}
                           </li>
@@ -176,7 +179,7 @@ export default async function HotelDetailPage({
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="tnum font-display text-2xl font-semibold">
-                        {site.publications.STAY === "DIRECT" ? formatMoney(room.pricePerNight) : "Price on request"}
+                        {site.publications.STAY === "DIRECT" ? formatMoney(room.pricePerNight, hotel.currency) : "Price on request"}
                       </p>
                       <p className="text-2xs text-[var(--ink-faint)]">
                         per night
@@ -207,6 +210,7 @@ export default async function HotelDetailPage({
             unitLabel="per night"
             priceMinor={hotel.priceFrom}
             maxGuests={hotel.maxGuests}
+            currency={hotel.currency}
             mode="ROOM"
             depositPercent={depositPercent}
             rooms={rooms.map((r) => ({ id: r.id, name: r.name, capacity: r.capacity, pricePerNight: r.pricePerNight }))}
@@ -216,7 +220,7 @@ export default async function HotelDetailPage({
 
       <section className="border-t border-[var(--line)] py-20">
         <Container wide>
-          <SectionHead eyebrow="Nearby" title="Other places to stay" />
+          <SectionHead  title="Other places to stay" />
           <div className="mt-10 grid gap-5 lg:grid-cols-2">
             {related.map((h) => (
               <HotelCard key={h.slug} hotel={h} />

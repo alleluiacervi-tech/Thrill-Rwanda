@@ -18,7 +18,7 @@ export default async function ProviderPendingPage() {
   const copy: Record<string, { title: string; body: string }> = {
     PENDING: {
       title: "Your application is with us",
-      body: "We're checking your licence, insurance and KRA PIN, and arranging a visit or fleet inspection. This usually takes under two weeks.",
+      body: "We're checking your licence, insurance and RRA TIN, and arranging a visit or fleet inspection. This usually takes under two weeks.",
     },
     REJECTED: {
       title: "We couldn't approve this application",

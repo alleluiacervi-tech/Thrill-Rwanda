@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { allDestinations, routePath } from "./src/lib/flight-destinations";
 
 /**
  * Security headers (Step 18) and image policy (Step 19).
@@ -44,6 +45,29 @@ const nextConfig: NextConfig = {
   // The VPS image (Dockerfile) builds a self-contained server; Vercel builds
   // as usual. See docs/VPS_DEPLOYMENT.md.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
+
+  async redirects() {
+    return [
+      // The campaign was renamed Tembera i Wacu (the old name is someone else's).
+      // Old links, shares and search results keep working.
+      { source: "/tembera-urwanda", destination: "/tembera-iwacu", permanent: true },
+      // One URL per route (brief §7): /flights/to/nbo → /flights/kigali-to-nairobi.
+      ...allDestinations.map((place) => ({
+        source: `/flights/to/${place.code.toLowerCase()}`,
+        destination: routePath(place),
+        statusCode: 301,
+      })),
+      // Venue pages live at /venues/{slug}. The directory's ?venue= links go there
+      // (the room, layout and headcount carry over, so the request starts filled in).
+      { source: "/events-business/venues/:slug", destination: "/venues/:slug", statusCode: 301 },
+      {
+        source: "/events-business",
+        has: [{ type: "query" as const, key: "venue", value: "(?<venue>[a-z0-9-]+)" }],
+        destination: "/venues/:venue",
+        statusCode: 301,
+      },
+    ];
+  },
 
   async headers() {
     return [
@@ -103,15 +127,13 @@ const nextConfig: NextConfig = {
       // Placeholder photography; comes out at launch. See src/lib/images.ts.
       { protocol: "https", hostname: "images.unsplash.com" },
       // Our own cloud only, not all of res.cloudinary.com.
-      ...(process.env.CLOUDINARY_CLOUD_NAME
-        ? [
-            {
-              protocol: "https" as const,
-              hostname: "res.cloudinary.com",
-              pathname: `/${process.env.CLOUDINARY_CLOUD_NAME}/**`,
-            },
-          ]
-        : []),
+      // The image is built in CI, where the variable is not set, so the live cloud is named here: without it every
+      // uploaded photo is refused with a 400. It is public, being part of every photo's address.
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: `/${process.env.CLOUDINARY_CLOUD_NAME || "z3ql2bbb"}/**`,
+      },
       ...(process.env.R2_PUBLIC_URL
         ? [
             {

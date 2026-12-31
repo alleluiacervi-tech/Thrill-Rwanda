@@ -86,6 +86,7 @@ export async function recordOperation(
           String(form.get("contentHash")),
         );
         refreshPublicCatalogue();
+        revalidatePath("/admin/listings", "layout");
         break;
       case "DOCUMENT_DELETE":
         await deleteRetainedDocument(

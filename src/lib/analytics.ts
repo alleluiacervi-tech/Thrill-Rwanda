@@ -210,6 +210,16 @@ export async function adminAnalytics(range: Range) {
     HOME_HERO: "Homepage hero",
     HOME_SERVICES: "Homepage services",
     SERVICE_REQUEST: "Service pages",
+    HEADER: "Header button",
+    HOME_BAR: "Phone product bar",
+    HOME_FARES: "Homepage fares",
+    QUICK_ASK: "Quick price requests",
+    TRIP_WHATSAPP: "WhatsApp from a trip",
+    HOME_SEARCH: "Homepage search",
+    TOUR_BAR: "Phone price bar on a trip",
+    PAGE_BAR: "Phone button on a page",
+    CLOSING: "Button above the footer",
+    WHATSAPP: "WhatsApp button",
   };
   const serviceName: Record<string, string> = {
     FLIGHT: "Flights",
@@ -218,6 +228,7 @@ export async function adminAnalytics(range: Range) {
     TRANSPORT: "Transport",
     GROUP: "Groups & schools",
     EVENT: "Weddings & events",
+    OTHER: "Art and other pages",
   };
   const byService = new Map<string, number>();
   const byPlacement = new Map<string, number>();

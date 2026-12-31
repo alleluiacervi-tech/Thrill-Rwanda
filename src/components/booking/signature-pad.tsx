@@ -107,7 +107,7 @@ export function SignaturePad({
   return (
     <div>
       <div className="flex items-center justify-between">
-        <span className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+        <span className="text-sm font-semibold text-[var(--ink-faint)]">
           {label}
         </span>
         {hasInk ? (

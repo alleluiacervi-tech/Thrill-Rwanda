@@ -63,7 +63,7 @@ export default async function AgreementPage({
           {text}
 
           <div className="mt-8 border-t border-[var(--line)] pt-6">
-            <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+            <p className="text-sm font-semibold text-[var(--ink-faint)]">
               Signature
             </p>
             {/* The stored PNG, not an upload: unoptimized keeps it exactly as drawn. */}

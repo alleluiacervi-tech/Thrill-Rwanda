@@ -137,7 +137,7 @@ export function DeskFareForm({ today }: { today: string }) {
         </Labelled>
         <Labelled label="Stops">
           <select name="stops" className={fieldCls} defaultValue="0">
-            <option value="0">Nonstop</option>
+            <option value="0">Direct (one flight number)</option>
             <option value="1">1 stop</option>
             <option value="2">2 stops</option>
           </select>

@@ -1,6 +1,7 @@
 import { enqueueWhatsAppStatus } from "@/lib/whatsapp";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
+import { requestTitle } from "@/lib/request-title";
 import { enquiryDateSchema, flightLegSchema } from "@/lib/flight-enquiry-schema";
 import { isAirlineCode } from "@/lib/flight-airlines";
 import { db } from "@/lib/db";
@@ -36,13 +37,15 @@ export async function clientCases(userId: string, skip = 0, take = 25) {
     select: { isActive: true },
   });
   if (!user?.isActive) throw new OperationsError("Client access denied");
-  return db.enquiry.findMany({
+  const rows = await db.enquiry.findMany({
     where: clientScope(userId),
-    select: { reference: true, service: true, status: true, createdAt: true },
+    select: { reference: true, service: true, status: true, createdAt: true, details: true },
     orderBy: { createdAt: "desc" },
     skip: Math.max(0, skip),
     take: Math.min(100, Math.max(1, take)),
   });
+  // The details hold what they typed; the list only needs a name for it.
+  return rows.map(({ details, ...row }) => ({ ...row, title: requestTitle(row.service, details) }));
 }
 export async function readClientCase(userId: string, reference: string) {
   const user = await db.user.findUnique({
@@ -121,6 +124,7 @@ export async function readClientCase(userId: string, reference: string) {
   }
   return {
     ...visibleCase,
+    title: requestTitle(e.service, details),
     requestedFlight,
     eventMilestones: isBusinessEvent(details) ? businessEventMilestones(activities) : null,
   };
@@ -307,7 +311,7 @@ export async function acceptClientQuote(userId: string, raw: unknown) {
     });
     if (!owner?.isActive || !canUseEnquiries(owner) || isFinance(owner))
       throw new OperationsError(
-        "Contact the desk to assign a current owner before accepting",
+        "Nobody at the desk is looking after this request yet, so it can't be accepted online. Call or message us and we'll help you.",
       );
     const accepted = await tx.quoteAcceptance.create({
       data: {
@@ -379,7 +383,7 @@ export async function requestClientSupport(userId: string, raw: unknown) {
       where: { id: e.ownerId ?? "00000000-0000-0000-0000-000000000000" },
     });
     if (!owner?.isActive || !canUseEnquiries(owner) || isFinance(owner))
-      throw new OperationsError("Contact the desk to arrange a support owner");
+      throw new OperationsError("Nobody at the desk is looking after this request yet. Call or message us and we'll help you directly.");
     const c = await tx.supportCase.create({
       data: {
         reference: `SUP-${randomUUID().slice(0, 12).toUpperCase()}`,

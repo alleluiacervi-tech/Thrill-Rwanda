@@ -8,7 +8,7 @@ import type { BoardFare, FareBoard } from "@/lib/fare-board";
 export function sampleFareBoard(source: "duffel" | "skyscanner" = "duffel"): FareBoard {
   const place = (code: string) => allDestinations.find((p) => p.code === code)!;
   const fare = (code: string, price: string, date: string, stops: number, airline: string, note?: string): BoardFare => ({
-    place: place(code), price, date, stops, airline, note,
+    place: place(code), price, amount: { value: Number(price.replace(/[^0-9.]/g, "")), currency: "USD" }, date, stops, airline, note,
   });
   const cheap = [
     fare("EBB", "US$189", "2026-12-15", 0, "RwandAir"),

@@ -11,6 +11,7 @@ import { accessRefusal } from "@/lib/access";
 import { logActivity } from "@/lib/activity";
 import { requireAdmin } from "@/lib/session";
 import { slugify } from "@/lib/utils";
+import { isTemberaLength, lengthRule } from "@/lib/tembera";
 
 /**
  * Admin actions (Step 13).
@@ -69,7 +70,7 @@ export async function setProviderStatus(
     });
 
     // Approval is what actually grants the PROVIDER role — sign-up can't.
-    if (status === "VERIFIED") {
+    if (status === "VERIFIED" && provider.userId) {
       await tx.user.update({
         where: { id: provider.userId },
         data: { role: "PROVIDER" },
@@ -204,7 +205,11 @@ export async function adminSetListingPublished(
   let hotelId: string | undefined;
 
   if (kind === "TOUR") {
-    if (isPublished && !(await db.tour.findFirst({ where: { id, offerApproval: { not: null } } }))) return fail("Review and approve this offer under Launch controls first.");
+    if (isPublished) {
+      const tour = await db.tour.findUnique({ where: { id }, select: { offerApproval: true, collection: true, durationDays: true } });
+      if (tour?.collection === "TEMBERA" && !isTemberaLength(tour.durationDays)) return fail(`${lengthRule} Change its length or delete it.`);
+      if (!tour?.offerApproval) return fail("Approve this offer on its page first.");
+    }
     await db.tour.update({ where: { id }, data });
   }
   else if (kind === "HOTEL") await db.hotel.update({ where: { id }, data });

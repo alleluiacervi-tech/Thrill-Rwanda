@@ -6,9 +6,16 @@ export type MeetingVenue = {
   kind: "Hotel" | "Convention centre";
   name: string;
   description: string;
+  /** The operator's own page the capacity figures come from. */
   source?: string;
+  /** The date the capacity figures were last compared with `source`, YYYY-MM-DD. */
+  capacitiesCheckedAt?: string;
+  /** Street address as the operator publishes it, with the page it was read from. */
+  address?: { text: string; source: string; checkedAt: string };
   image?: string;
   imageAlt?: string;
+  /** docs/PHOTO_SOURCES.md: our own, used with written permission, or not yet confirmed. */
+  imageRights?: "owned" | "licensed" | "unconfirmed";
 };
 
 export const meetingVenues: MeetingVenue[] = [
@@ -18,8 +25,10 @@ export const meetingVenues: MeetingVenue[] = [
     name: "Kigali Convention Centre",
     description: "Conference halls, exhibition space and smaller meeting rooms for summits and multi-track events.",
     source: "https://www.radissonhotels.com/en-us/hotels/radisson-blu-convention-kigali/meeting-events",
-    image: "/media/photos/kigali-convention-centre-night.jpeg",
-    imageAlt: "Kigali Convention Centre’s illuminated dome at night",
+    image: "/media/photos/kigali-convention-centre.jpg",
+    imageAlt: "Kigali Convention Centre and its gardens from the air",
+    imageRights: "licensed",
+    capacitiesCheckedAt: "2026-12-10",
   },
   {
     slug: "intare-conference-arena",
@@ -29,6 +38,9 @@ export const meetingVenues: MeetingVenue[] = [
     source: "https://intare.rw/?page=facility",
     image: "/media/photos/intare-conference-arena.jpg",
     imageAlt: "The arched entrance and landscaped grounds of Intare Conference Arena",
+    imageRights: "unconfirmed",
+    capacitiesCheckedAt: "2026-12-06",
+    address: { text: "Rusororo, Gasabo, Kigali", source: "https://intare.rw/?page=contact", checkedAt: "2026-12-06" },
   },
   {
     slug: "kigali-marriott-hotel",
@@ -38,6 +50,8 @@ export const meetingVenues: MeetingVenue[] = [
     source: "https://www.marriott.com/en-us/hotels/kglmc-kigali-marriott-hotel/events/",
     image: "/media/photos/kigali-marriott-ballroom.jpg",
     imageAlt: "Kigali Marriott Hotel ballroom set for a banquet",
+    imageRights: "unconfirmed",
+    address: { text: "KN 3 Avenue, Nyarugenge, Kigali", source: "https://www.marriott.com/en-us/hotels/kglmc-kigali-marriott-hotel/events/", checkedAt: "2026-12-06" },
   },
   {
     slug: "kigali-serena-hotel",
@@ -47,6 +61,9 @@ export const meetingVenues: MeetingVenue[] = [
     source: "https://www.serenahotels.com/kigali/",
     image: "/media/photos/kigali-serena-auditorium.jpg",
     imageAlt: "Kigali Serena Hotel auditorium arranged with round tables",
+    imageRights: "unconfirmed",
+    capacitiesCheckedAt: "2026-12-06",
+    address: { text: "KN 3 Avenue, Kigali", source: "https://www.serenahotels.com/kigali/", checkedAt: "2026-12-06" },
   },
   {
     slug: "four-points-kigali",
@@ -54,6 +71,7 @@ export const meetingVenues: MeetingVenue[] = [
     name: "Four Points by Sheraton Kigali",
     description: "Ballroom, breakout rooms and smaller meeting spaces.",
     source: "https://www.marriott.com/en-us/hotels/kglfp-four-points-kigali/events/",
+    address: { text: "KN 3 Avenue, Nyarugenge, Kigali", source: "https://www.marriott.com/en-us/hotels/kglfp-four-points-kigali/events/", checkedAt: "2026-12-06" },
   },
   {
     slug: "park-inn-kigali",
@@ -61,6 +79,7 @@ export const meetingVenues: MeetingVenue[] = [
     name: "Park Inn by Radisson Kigali",
     description: "Adjoining ballrooms and smaller workshop rooms.",
     source: "https://www.radissonhotels.com/en-us/hotels/park-inn-kigali/meeting-events",
+    capacitiesCheckedAt: "2026-12-10",
   },
   {
     slug: "onomo-kigali",
@@ -68,6 +87,8 @@ export const meetingVenues: MeetingVenue[] = [
     name: "ONOMO Hotel Kigali",
     description: "Meeting rooms for workshops, seminars and team sessions.",
     source: "https://www.onomohotels.com/en/hotel/onomo-hotel-kigali/",
+    capacitiesCheckedAt: "2026-12-06",
+    address: { text: "KN 1 Avenue, Rugenge, Nyarugenge, Kigali", source: "https://www.onomohotels.com/en/hotel/onomo-hotel-kigali/", checkedAt: "2026-12-06" },
   },
 ];
 
@@ -86,26 +107,32 @@ export type MeetingSpace = {
 // Layout figures follow the order above. A blank means the operator did not publish a figure.
 type Room = [name: string, type: SpaceType, capacities?: (number | null)[], publishedMaximum?: number];
 const inventory: Record<string, Room[]> = {
+  // From the operator's page on 10 Dec 2026, which lists 35 spaces. Its table gives odd
+  // figures by layout (AD10: reception 17, theatre 250), so each space keeps one figure: the
+  // largest the operator publishes for it. Where the operator's own sentence about a room
+  // says "up to" fewer people than its table, the sentence is kept: AD1 (30; the table says
+  // 70 theatre) and AD 10+12 (350; the table says 600 theatre).
   "kigali-convention-centre": [
-    ["Auditorium", "Conference hall"],
-    ["AD1", "Meeting room", [], 30], ["AD2", "Meeting room"],
+    ["Auditorium", "Conference hall", [], 2600],
+    ["AD1", "Meeting room", [], 30], ["AD2", "Meeting room", [], 50],
     ["AD3", "Meeting room", [], 30], ["AD4", "Meeting room", [], 60],
     ["AD5", "Meeting room", [], 12], ["AD6", "Meeting room", [], 12],
     ["AD7", "Meeting room", [], 24], ["AD8", "Meeting room", [], 10],
     ["AD9", "Meeting room", [], 10], ["AD10", "Meeting room", [], 250],
     ["AD11", "Meeting room", [], 80], ["AD12", "Meeting room", [], 300],
     ["AD 10+11", "Meeting room", [], 350], ["AD 10+12", "Meeting room", [], 350],
-    ["AD 10+11+12", "Meeting room"],
-    ["Foyer 1A", "Foyer"], ["Foyer 1B", "Foyer"], ["Foyer 1C", "Foyer"],
+    ["AD 10+11+12", "Meeting room", [], 700],
+    ["Foyer 1A", "Foyer", [], 72], ["Foyer 1B", "Foyer", [], 37], ["Foyer 1C", "Foyer", [], 22],
     ["MR 6 VC Room", "Meeting room", [], 10],
     ["Meeting Hall 1", "Conference hall", [], 550],
     ["Meeting Hall 2", "Conference hall", [], 550],
     ["Meeting Hall 3", "Conference hall", [], 550],
-    ["Meeting Hall 4", "Conference hall"],
-    ["Meeting Hall 1+2", "Conference hall"], ["Meeting Hall 2+3", "Conference hall"],
-    ["Meeting Hall 3+4", "Conference hall"], ["Meeting Hall 1+2+3", "Conference hall"],
-    ["Meeting Hall 2+3+4", "Conference hall"], ["Meeting Hall 1+2+3+4", "Conference hall", [], 2800],
-    ["Terrace 1", "Outdoor"],
+    ["Meeting Hall 4", "Conference hall", [], 650],
+    ["Meeting Hall 1+2", "Conference hall", [], 1000], ["Meeting Hall 2+3", "Conference hall", [], 1200],
+    ["Meeting Hall 3+4", "Conference hall", [], 1200], ["Meeting Hall 1+2+3", "Conference hall", [], 1600],
+    ["Meeting Hall 2+3+4", "Conference hall", [], 1800], ["Meeting Hall 1+2+3+4", "Conference hall", [], 2800],
+    ["Terrace 1", "Outdoor", [], 800], ["Terrace 2", "Outdoor", [], 1500], ["Terrace 3", "Outdoor", [], 400],
+    ["Concourse", "Foyer", [], 750], ["The Square", "Outdoor", [], 600],
   ],
   "intare-conference-arena": [
     ["Conference Hall", "Conference hall", [2500, 471, null, 87, null, 700, 115]],
@@ -162,12 +189,19 @@ const inventory: Record<string, Room[]> = {
     ["Kinigi + Kivu", "Meeting room", [80, 40, 80, 32, 80, 50]],
     ["Muhabura + Gasabo", "Meeting room", [70, 28, 70, 28, 60, 40]],
   ],
+  // From the operator's page on 10 Dec 2026. Its Cabaret and Rounds columns have no layout here and are left out.
   "park-inn-kigali": [
-    ["Mkombozi Ballroom", "Ballroom"], ["Homeland Ballroom", "Ballroom"],
-    ["Ballroom 1+2", "Ballroom", [], 400], ["Victory Gallery", "Meeting room"],
-    ["Heroes Hall", "Meeting room"],
+    ["Mkombozi Ballroom", "Ballroom", [250, 200, null, 80, 200, null, 80]],
+    ["Homeland Ballroom", "Ballroom", [70, 50, null, 40, 70, null, 40]],
+    ["Ballroom 1+2", "Ballroom", [400, 300, null, 200, 350, null, 200]],
+    ["Victory Gallery", "Meeting room", [30, 30, null, 25, 35, null, 25]],
+    ["Heroes Hall", "Meeting room", [30, 30, null, 25, 35, null, 25]],
   ],
-  "onomo-kigali": [["Meeting Room 1", "Meeting room", [], 80]],
+  // From the operator's page on 6 Dec 2026: "iJuru 1 and iJuru 2 (up to 50 guests each, 100 when combined) and Amahoro 3 (up to 30 guests)".
+  "onomo-kigali": [
+    ["iJuru 1", "Meeting room", [], 50], ["iJuru 2", "Meeting room", [], 50],
+    ["iJuru 1 + 2", "Meeting room", [], 100], ["Amahoro 3", "Meeting room", [], 30],
+  ],
 };
 
 export const meetingSpaces: MeetingSpace[] = Object.entries(inventory).flatMap(([venue, rooms]) =>

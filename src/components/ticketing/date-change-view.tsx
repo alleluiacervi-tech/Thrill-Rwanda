@@ -67,7 +67,7 @@ export function DateChangeCard({ reference, change, canApprove, name, phone, pho
     <article className="overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-white" aria-labelledby={`dc-${change.id}`}>
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--line)] p-4 sm:p-5">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">Date change · request {change.number}</p>
+          <p className="text-xs font-semibold text-[var(--ink-muted)]">Date change · request {change.number}</p>
           <h3 id={`dc-${change.id}`} className="mt-1 text-lg font-semibold text-[var(--ink)]">{d.label}</h3>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-[15px] text-[var(--ink)]">
             <span className={cn(stage === "DONE" && "text-[var(--ink-muted)] line-through")}>{longDate(d.originalDate)}</span>

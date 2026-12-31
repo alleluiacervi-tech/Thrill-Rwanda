@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { logDatabaseFallback } from "@/lib/build-database";
 import { db } from "@/lib/db";
 
 /**
@@ -72,7 +73,7 @@ export const getLegalDoc = cache(async (slug: string): Promise<LegalDoc | null> 
     }
   } catch (err) {
     // An unreachable database must not take the legal pages down.
-    console.error("[legal] read failed, falling back to the draft", err);
+    logDatabaseFallback("[legal] read failed, falling back to the draft", err);
   }
 
   return null;

@@ -390,7 +390,7 @@ needed ~830px of vertical space.
 
 Three rules now keep it on the fold:
 
-1. **`--text-display-lg` scales with the smaller of width and height**:
+1. **The headline scaled with the smaller of width and height** (until Dec 2026; it is now `--text-hero`, at most 84px):
    `clamp(3.25rem, min(7vw, 11.5vh), 7rem)`. Tall screens still get the big
    editorial headline (112px at 1922x1278); short ones shrink it (71px at
    1367x622) instead of overflowing.

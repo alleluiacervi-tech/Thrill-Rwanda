@@ -5,7 +5,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/db", () => ({ db: {} }));
 import { bestDeals, cheapestFares, formatFare, manualFares, trendingDestinations, type FareRow } from "./fare-board-rules";
 import { calendarDays, cheapestCached } from "./travelpayouts";
-import { cheapestOffer, plannedSearches, WATCHED } from "./fare-watch";
+import { cheapestOffer, plannedSearches, sliceDurationMinutes, WATCHED } from "./fare-watch";
 import { sourceReadiness } from "./fare-sources";
 import { cheapestQuote, type IndicativeResponse } from "./skyscanner";
 import type { DuffelOffer } from "./duffel/types";
@@ -228,5 +228,14 @@ describe("price calendar", () => {
       "2026-12-12": { price: 329, airline: "RwandAir", stops: 1 },
     });
     expect(calendarDays({ success: false }, now)).toEqual({});
+  });
+});
+
+describe("slice duration", () => {
+  it("keeps a Duffel ISO duration and drops a missing one", () => {
+    expect(sliceDurationMinutes("PT07H05M")).toBe(425);
+    expect(sliceDurationMinutes("PT45M")).toBe(45);
+    expect(sliceDurationMinutes(null)).toBeNull();
+    expect(sliceDurationMinutes("")).toBeNull();
   });
 });

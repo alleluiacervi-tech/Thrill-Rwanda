@@ -1,10 +1,14 @@
+import { LIVE_PROVIDER } from "@/lib/provider-rules";
 import { getPublications } from "@/lib/publication";
 import { isTourCollection, type TourCollection } from "@/lib/journey-requests";
 import { cache } from "react";
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
+import { scheduleSearchSync } from "@/lib/search-sync";
 import { db } from "@/lib/db";
 import { destinations, type Destination } from "@/lib/content";
 import { imageFor } from "@/lib/images";
+import { currentPhotos } from "@/lib/photo-updates";
+import { isStockPhoto } from "@/lib/tour-gate";
 import { lowestRate } from "@/lib/residency";
 import type { ServiceType } from "@/generated/prisma/enums";
 
@@ -22,6 +26,13 @@ export type CatalogueTour = {
   suitability: string;
   inclusions: string[];
   exclusions: string[];
+  /** Optional parts of the trip page; null leaves the section off (src/lib/tour-details.ts). */
+  accommodation: string | null;
+  transport: string | null;
+  requirements: string | null;
+  questions: string | null;
+  /** National parks the trip visits (src/lib/national-parks.ts ids). */
+  parks: string[];
   id: string;
   slug: string;
   name: string;
@@ -34,6 +45,18 @@ export type CatalogueTour = {
   priceMinor: number;
   priceResidentMinor: number | null;
   priceNonResidentMinor: number | null;
+  /** "USD", or "RWF" for offers sold to Rwandans in francs (Tembera i Wacu). */
+  currency: string;
+  /** Other lengths and styles of the same trip share this key. */
+  series: string | null;
+  /** "Comfort" or "Premium" within a series. */
+  tier: string | null;
+  priceChildMinor: number | null;
+  singleSupplementMinor: number | null;
+  /** Dated editions run once this many places are booked. */
+  minToRun: number | null;
+  instalments: number;
+  depositPercent: number | null;
   maxParticipants: number;
   activities: string[];
   summary: string;
@@ -62,6 +85,8 @@ export type CatalogueHotel = {
   location: string;
   stars: number | null;
   priceFrom: number;
+  /** Of every room's price: a property is priced in one currency. */
+  currency: string;
   maxGuests: number;
   amenities: string[];
   summary: string;
@@ -85,6 +110,7 @@ export type CatalogueVehicle = {
   transmission: string;
   fuel: string;
   pricePerDay: number;
+  currency: string;
   /** Extra per day for a driver; null means self-drive only. */
   driverPerDay: number | null;
   /** What the customer agrees to be liable for if the vehicle is damaged. */
@@ -98,17 +124,21 @@ export type CatalogueVehicle = {
   images: string[];
 };
 
-const LIVE_PROVIDER = { status: "VERIFIED" } as const;
 
 const TAG = "catalogue";
 // Shared across requests: the filterable list pages render per visit and would otherwise query the DB every time.
 const shared = <T>(key: string, fn: () => Promise<T>) =>
   cache(unstable_cache(fn, ["catalogue", key], { tags: [TAG], revalidate: 300 }));
 
-// Uploaded photos first; the placeholder set only fills a listing that has none.
+// Uploaded photos first. A stored Unsplash URL is a placeholder, so it falls
+// through to our own frame when we have one. A real upload is kept. A listing
+// with neither keeps what was stored, so a card is never left blank.
 function photos(kind: "tour" | "hotel" | "vehicle", slug: string, stored: string[]) {
-  const images = stored.length ? stored : [imageFor(kind, slug)].filter(Boolean) as string[];
-  return { image: images[0], images };
+  const own = currentPhotos(slug, stored).filter((src) => !isStockPhoto(src));
+  if (own.length) return { image: own[0], images: own };
+  const fallback = imageFor(kind, slug);
+  if (fallback) return { image: fallback, images: [fallback] };
+  return { image: stored[0], images: stored };
 }
 
 type Tally = { sum: number; count: number };
@@ -146,7 +176,8 @@ function mapTour(t: TourRow, tallies: Map<string, Tally>): CatalogueTour {
     collection: isTourCollection(t.collection) ? t.collection : null,
     enquiryOnly: t.enquiryOnly,
     fixedDepartures: t.fixedDepartures,
-    itinerary: t.itinerary, suitability: t.suitability, inclusions: t.inclusions, exclusions: t.exclusions,
+    itinerary: t.itinerary, suitability: t.suitability, inclusions: t.inclusions, exclusions: t.exclusions, parks: t.parks,
+    accommodation: t.accommodation, transport: t.transport, requirements: t.requirements, questions: t.questions,
     id: t.id,
     slug: t.slug,
     name: t.name,
@@ -157,6 +188,14 @@ function mapTour(t: TourRow, tallies: Map<string, Tally>): CatalogueTour {
     priceMinor: t.priceMinor,
     priceResidentMinor: t.priceResidentMinor,
     priceNonResidentMinor: t.priceNonResidentMinor,
+    currency: t.currency,
+    series: t.series,
+    tier: t.tier,
+    priceChildMinor: t.priceChildMinor,
+    singleSupplementMinor: t.singleSupplementMinor,
+    minToRun: t.minToRun,
+    instalments: t.instalments,
+    depositPercent: t.depositPercent,
     maxParticipants: t.maxParticipants,
     activities: t.activities,
     summary: t.description ?? "",
@@ -215,6 +254,7 @@ function mapHotel(h: HotelRow, tallies: Map<string, Tally>): CatalogueHotel {
     location: h.location,
     stars: h.stars,
     priceFrom: h.rooms[0]?.pricePerNightMinor ?? 0,
+    currency: h.rooms[0]?.currency ?? "USD",
     maxGuests: Math.max(1, ...h.rooms.map((r) => r.capacity)),
     amenities: h.amenities,
     summary: h.description ?? "",
@@ -270,6 +310,7 @@ function mapVehicle(v: VehicleRow, tallies: Map<string, Tally>): CatalogueVehicl
     transmission: v.transmission,
     fuel: v.fuelType,
     pricePerDay: v.pricePerDayMinor,
+    currency: v.currency,
     driverPerDay: v.driverPerDayMinor,
     insuranceCharge: v.insuranceChargeMinor,
     features: v.features,
@@ -320,4 +361,6 @@ export async function destinationsWithCounts(): Promise<Destination[]> {
 export function refreshPublicCatalogue() {
   revalidateTag(TAG, { expire: 0 });
   revalidatePath("/", "layout");
+  // Tell search engines about new, changed and removed pages (src/lib/search-sync.ts).
+  scheduleSearchSync();
 }

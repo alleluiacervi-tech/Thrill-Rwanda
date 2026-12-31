@@ -5,7 +5,8 @@ import { hashPassword } from "better-auth/crypto";
 import { db } from "../src/lib/db";
 import type { Role, StaffRole } from "../src/generated/prisma/enums";
 
-const origin = "http://localhost:3000";
+// Point at another server (e.g. staging, or a dev server on another port) with DASHBOARD_ORIGIN.
+const origin = process.env.DASHBOARD_ORIGIN || "http://localhost:3000";
 const providerRoutes = [
   "/provider", "/provider/profile", "/provider/listings", "/provider/listings/hotels/new",
   "/provider/availability", "/provider/bookings", "/provider/notifications",
@@ -13,7 +14,8 @@ const providerRoutes = [
 const adminRoutes = [
   "/admin", "/admin/profile", "/admin/contacts", "/admin/enquiries", "/admin/enquiries/new",
   "/admin/bookings", "/admin/listings", "/admin/listings/new/hotels",
-  "/admin/listings/new/tours", "/admin/listings/new/vehicles", "/admin/transfers",
+  "/admin/listings/new/tours", "/admin/listings/new/vehicles", "/admin/listings?kind=TEMBERA",
+  "/admin/listings/new/tours?collection=TEMBERA", "/admin/providers/new", "/admin/library", "/admin/transfers",
   "/admin/transfers/new", "/admin/venues", "/admin/venues/new", "/admin/business-venues",
   "/admin/providers", "/admin/clients", "/admin/readiness", "/admin/launch",
   "/admin/support", "/admin/reports", "/admin/finance", "/admin/suppliers",
@@ -26,7 +28,7 @@ const staffRoutes = ["/staff/enquiries", "/staff/reports", "/staff/reports/expor
 function checkLocalDatabase() {
   const url = new URL(process.env.DATABASE_URL ?? "");
   if (!["localhost", "127.0.0.1"].includes(url.hostname) ||
-    url.port !== "54329" || url.pathname !== "/thrill_rwanda" ||
+    url.port !== "54329" || !/^\/thrill_rwanda(_[a-z0-9]+)?$/.test(url.pathname) ||
     url.searchParams.has("host") || process.env.NODE_ENV === "production") {
     throw new Error("Use the project-local PostgreSQL database and local web server.");
   }

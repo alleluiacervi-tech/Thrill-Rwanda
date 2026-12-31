@@ -34,7 +34,8 @@ async function main() {
   const today = new Date(`${isoDay(new Date())}T00:00:00Z`);
   const startsOn = addDays(today, 40);
   const SEATS = 5;
-  const DAYS = 2;
+  // A Tembera trip is 3, 5 or 10 days (src/lib/tembera.ts).
+  const DAYS = 3;
 
   try {
     await run();
@@ -72,6 +73,8 @@ async function main() {
         isPublished: true,
         offerApproval: "integration check",
         images: ["/media/hero/kivu.webp"],
+        // The oldest trip of a length is the one shown, so the fixture wins over any local data.
+        createdAt: new Date(0),
       },
     });
 

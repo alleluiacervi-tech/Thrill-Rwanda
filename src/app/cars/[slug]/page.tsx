@@ -8,7 +8,6 @@ import { VehicleCard } from "@/components/cards/listing-cards";
 import {
   Badge,
   Container,
-  Eyebrow,
   Rating,
   SectionHead,
 } from "@/components/ui/primitives";
@@ -16,6 +15,7 @@ import { getVehicle, listVehicles } from "@/lib/catalogue";
 import { formatMoney } from "@/lib/utils";
 import { damageLiabilityStatement, getSiteSettings } from "@/lib/settings";
 import { getSite } from "@/lib/settings";
+import { withSharing } from "@/lib/seo";
 
 // Prebuild the pages that exist now; any listing added later renders on its first visit.
 export const revalidate = 300;
@@ -40,12 +40,12 @@ export async function generateMetadata({
   if (!v) return { title: "Vehicle not found" };
 
   const name = `${v.make} ${v.model} (${v.year})`;
-  return {
+  return withSharing({
     title: `${name} hire`,
     description: `Hire a ${name} in Rwanda — ${v.seats} seats, ${v.transmission.toLowerCase()}, ${v.fuel.toLowerCase()}. ${v.features.join(", ")}.`,
     alternates: { canonical: `/cars/${v.slug}` },
     openGraph: { title: `${name} · ${site.name}` },
-  };
+  }, "film");
 }
 
 export default async function VehicleDetailPage({
@@ -110,7 +110,7 @@ export default async function VehicleDetailPage({
                 key={s.label}
                 className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-5"
               >
-                <dt className="flex items-center gap-2 text-2xs uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+                <dt className="flex items-center gap-2 text-sm text-[var(--ink-faint)]">
                   <s.icon className="size-3.5 text-clay-600" />
                   {s.label}
                 </dt>
@@ -122,7 +122,7 @@ export default async function VehicleDetailPage({
           </dl>
 
           <section className="mt-14">
-            <Eyebrow>What the hire price includes</Eyebrow>
+            <h2 className="text-display-sm">What the hire price includes</h2>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {vehicle.features.map((f) => (
                 <li
@@ -134,7 +134,7 @@ export default async function VehicleDetailPage({
               ))}
               {vehicle.driverPerDay ? (
                 <li className="rounded-[var(--radius-inset)] border border-[var(--line)] px-4 py-3 text-sm text-[var(--ink-muted)]">
-                  Driver available at {formatMoney(vehicle.driverPerDay)} per day
+                  Driver available at {formatMoney(vehicle.driverPerDay, vehicle.currency)} per day
                 </li>
               ) : (
                 <li className="rounded-[var(--radius-inset)] border border-[var(--line)] px-4 py-3 text-sm text-[var(--ink-muted)]">
@@ -147,7 +147,7 @@ export default async function VehicleDetailPage({
               <p className="mt-4 rounded-[var(--radius-inset)] border border-clay-300 bg-clay-100 p-4 text-2xs leading-relaxed text-clay-900">
                 {damageLiabilityStatement(
                   damageLiabilityText,
-                  formatMoney(vehicle.insuranceCharge),
+                  formatMoney(vehicle.insuranceCharge, vehicle.currency),
                 )}{" "}
                 You accept this when you book.
               </p>
@@ -155,7 +155,7 @@ export default async function VehicleDetailPage({
           </section>
 
           <section className="mt-14">
-            <Eyebrow>Before you drive</Eyebrow>
+            <h2 className="text-display-sm">Before you drive</h2>
             <ul className="mt-6 space-y-3 text-sm leading-relaxed text-[var(--ink-muted)]">
               <li>
                 Valid driving licence held for at least two years, plus a
@@ -183,13 +183,14 @@ export default async function VehicleDetailPage({
           </section>
         </div>
 
-        <aside className="lg:sticky lg:top-28 lg:self-start">
+        <aside id="book" className="scroll-mt-28 lg:sticky lg:top-28 lg:self-start">
           <BookingPanel
             title={`${name} (${vehicle.year})`}
             slug={vehicle.slug}
             unitLabel="per day"
             priceMinor={vehicle.pricePerDay}
             maxGuests={vehicle.seats}
+            currency={vehicle.currency}
             mode="VEHICLE"
             depositPercent={depositPercent}
             driverPerDay={vehicle.driverPerDay}
@@ -198,7 +199,7 @@ export default async function VehicleDetailPage({
               vehicle.insuranceCharge
                 ? damageLiabilityStatement(
                     damageLiabilityText,
-                    formatMoney(vehicle.insuranceCharge),
+                    formatMoney(vehicle.insuranceCharge, vehicle.currency),
                   )
                 : undefined
             }
@@ -208,7 +209,7 @@ export default async function VehicleDetailPage({
 
       <section className="border-t border-[var(--line)] py-20">
         <Container wide>
-          <SectionHead eyebrow="Also available" title="Other vehicles" />
+          <SectionHead  title="Other vehicles" />
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((v) => (
               <VehicleCard key={v.slug} vehicle={v} />

@@ -45,7 +45,7 @@ export function ChangeDates({ reference, journeys, passengers, changeRule, phone
             <div className="flex flex-wrap items-center gap-4 p-4 sm:p-5">
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-forest-100 text-forest-800" aria-hidden><PlaneTakeoff className="size-5" /></span>
               <div className="min-w-[12rem] flex-1">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">{j.label}</p>
+                <p className="text-xs font-semibold text-[var(--ink-muted)]">{j.label}</p>
                 <p className="mt-0.5 text-lg font-semibold text-[var(--ink)]">{j.route}</p>
                 <p className="text-sm text-[var(--ink-muted)]">{longDate(j.departDate)} · {j.flights}</p>
               </div>

@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import { DashboardHead } from "@/components/dashboard/dashboard-shell";
 import { VenueForm } from "@/components/dashboard/venue-form";
+import { ListingStatus } from "@/components/dashboard/listing-status";
+import { setVenuePublished } from "@/app/actions/venues";
+import { venueVisibility } from "@/lib/listing-visibility";
+import { getPublications } from "@/lib/publication";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 
@@ -33,11 +37,12 @@ export default async function AdminEditVenuePage({
       <DashboardHead
         back={{ href: "/admin/venues", label: "Back to venues" }}
         title={`Edit ${venue.name}`}
-        lede={
-          venue.isPublished
-            ? "This venue is on the public page. Changes show there as soon as you save."
-            : "This venue is a draft. Publish it from the venue list when it is ready."
-        }
+        lede="Wedding venues are reserved after a written quote, so they carry no price. Changes show on the Weddings page as soon as you save."
+      />
+      <ListingStatus
+        visibility={venueVisibility(venue, await getPublications())}
+        publish={{ action: setVenuePublished, fields: { id: venue.id } }}
+        previewHref={`/weddings#venues`}
       />
       <VenueForm existing={venue} />
     </>

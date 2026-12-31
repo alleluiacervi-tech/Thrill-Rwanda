@@ -88,7 +88,7 @@ export function TwoFactorSetup({
   if (step === "done") {
     return (
       <div className="space-y-6">
-        <section className="flex items-start gap-4 rounded-[var(--radius-card)] border border-forest-300 bg-forest-100 p-6">
+        <section className="flex items-start gap-4 border-l-4 border-forest-700 bg-forest-100 p-6">
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-forest-800 text-sun-400">
             <ShieldCheck className="size-5" aria-hidden />
           </span>
@@ -115,7 +115,7 @@ export function TwoFactorSetup({
   if (step === "scan") {
     return (
       <div className="space-y-6">
-        <section className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
+        <section className="border-t border-[var(--line-strong)] pt-6">
           <h2 className="flex items-center gap-2 text-xl">
             <span className="tnum grid size-7 place-items-center rounded-full bg-forest-800 text-xs text-bone-50">2</span>
             Scan this code with your authenticator app
@@ -135,7 +135,7 @@ export function TwoFactorSetup({
                 <strong className="text-[var(--ink)]"> Add account → Scan a QR code</strong>, and point it at the code.
               </p>
               <div>
-                <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+                <p className="text-sm font-semibold">
                   Can&rsquo;t scan? Type this key
                 </p>
                 <p className="mt-1.5 flex items-center gap-2">
@@ -162,7 +162,7 @@ export function TwoFactorSetup({
 
         <BackupCodes codes={codes} onDownload={download} />
 
-        <form onSubmit={confirm} className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6" noValidate>
+        <form onSubmit={confirm} className="border-t border-[var(--line-strong)] pt-6" noValidate>
           <h2 className="flex items-center gap-2 text-xl">
             <span className="tnum grid size-7 place-items-center rounded-full bg-forest-800 text-xs text-bone-50">3</span>
             Enter the code the app shows
@@ -194,7 +194,7 @@ export function TwoFactorSetup({
   }
 
   return (
-    <form onSubmit={start} className="space-y-5 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
+    <form onSubmit={start} className="space-y-5 border-t border-[var(--line-strong)] pt-6">
       <h2 className="flex items-center gap-2 text-xl">
         <span className="tnum grid size-7 place-items-center rounded-full bg-forest-800 text-xs text-bone-50">1</span>
         Confirm it&rsquo;s you
@@ -222,7 +222,7 @@ export function TwoFactorSetup({
 
 function BackupCodes({ codes, onDownload }: { codes: string[]; onDownload: () => void }) {
   return (
-    <section className="rounded-[var(--radius-card)] border border-sun-300 bg-sun-50 p-6">
+    <section className="border-l-4 border-sun-500 bg-sun-50 p-6">
       <h2 className="flex items-center gap-2 text-xl">
         <KeyRound className="size-5 text-clay-700" aria-hidden />
         Save your backup codes
@@ -249,7 +249,7 @@ function BackupCodes({ codes, onDownload }: { codes: string[]; onDownload: () =>
 function TrustedDevices({ count }: { count: number }) {
   const [state, action, pending] = useActionState<SecurityState>(forgetTrustedDevices, { status: "idle" });
   return (
-    <section className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
+    <section className="border-t border-[var(--line-strong)] pt-6">
       <h2 className="text-xl">Trusted devices</h2>
       <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
         {count

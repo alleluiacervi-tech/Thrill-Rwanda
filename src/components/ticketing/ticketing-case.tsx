@@ -107,13 +107,13 @@ export async function TicketingCase({ reference, base }: { reference: string; ba
       ) : <StageTracker status={status} />}
 
       <section aria-label="File summary" className="my-6 grid gap-x-8 gap-y-4 rounded-2xl border border-[var(--line)] bg-[var(--paper-raised)] p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div><p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ink-muted)]">Status</p><div className="mt-1.5"><StatusPill status={status} /></div></div>
-        <div><p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ink-muted)]">Deadline</p><div className="mt-1.5"><DeadlineChip deadline={deadline} /></div>
+        <div><p className="text-xs font-semibold text-[var(--ink-muted)]">Status</p><div className="mt-1.5"><StatusPill status={status} /></div></div>
+        <div><p className="text-xs font-semibold text-[var(--ink-muted)]">Deadline</p><div className="mt-1.5"><DeadlineChip deadline={deadline} /></div>
           {deadline && <p className="mt-1 text-xs text-[var(--ink-muted)]">{status === "TICKETING" ? "Ticketing time limit" : "Fare validity"} · {deadline.toLocaleString("en-GB", { timeZone: "Africa/Kigali", dateStyle: "medium", timeStyle: "short" })}</p>}</div>
-        <div><p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ink-muted)]">Funds verified</p>
+        <div><p className="text-xs font-semibold text-[var(--ink-muted)]">Funds verified</p>
           <p className="mt-1.5 font-semibold tabular-nums">{funding.currency ? `${money2(funding.paidMinor, funding.currency)} of ${money2(funding.requiredMinor ?? 0, funding.currency)}` : "No payment case yet"}</p>
           <p className="text-xs text-[var(--ink-muted)]">{funding.funded ? "Covers the accepted quote" : "Ticketing needs the full amount"}</p></div>
-        <div><p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ink-muted)]">Booking</p>
+        <div><p className="text-xs font-semibold text-[var(--ink-muted)]">Booking</p>
           <p className="mt-1.5 font-semibold">{file.pnr ? `PNR ${file.pnr}` : "No PNR yet"}</p>
           <p className="text-xs text-[var(--ink-muted)]">{file.partner || "Partner not set"} · {enquiry.phone}</p></div>
       </section>

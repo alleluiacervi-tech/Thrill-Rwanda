@@ -6,7 +6,7 @@ import { z } from "zod";
 import { BookingError, transitionBooking } from "@/lib/booking";
 import { db } from "@/lib/db";
 import { notifyBookingStatusChanged } from "@/lib/notifications";
-import { requireProvider } from "@/lib/session";
+import { requireProvider, resolveListingScope } from "@/lib/session";
 import { logActivityAsCurrentUser } from "@/lib/activity";
 
 
@@ -145,6 +145,12 @@ const availabilitySchema = z.object({
   action: z.enum(["block", "open"]),
 });
 
+async function resourceExists(serviceType: "TOUR" | "ROOM" | "VEHICLE", id: string) {
+  if (serviceType === "TOUR") return (await db.tour.count({ where: { id } })) > 0;
+  if (serviceType === "VEHICLE") return (await db.vehicle.count({ where: { id } })) > 0;
+  return (await db.room.count({ where: { id } })) > 0;
+}
+
 /** Confirms the resource belongs to this provider before touching its calendar. */
 async function ownsResource(
   providerId: string,
@@ -169,7 +175,9 @@ export async function setAvailabilityWindow(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { providerId } = await requireProvider();
+  // Providers close their own dates; administrators can close any listing's,
+  // which is the only way for a partner the desk manages (no login).
+  const scope = await resolveListingScope("/provider/availability");
 
   const parsed = availabilitySchema.safeParse({
     serviceType: formData.get("serviceType"),
@@ -186,8 +194,11 @@ export async function setAvailabilityWindow(
 
   if (to < from) return fail("The end date must be on or after the start date.");
 
-  if (!(await ownsResource(providerId, serviceType, resourceId))) {
+  if (scope.kind === "provider" && !(await ownsResource(scope.providerId, serviceType, resourceId))) {
     return fail("That listing isn't yours to change.");
+  }
+  if (scope.kind === "admin" && !(await resourceExists(serviceType, resourceId))) {
+    return fail("That listing no longer exists. Reload the page.");
   }
 
   const isBlocked = action === "block";
@@ -212,6 +223,7 @@ export async function setAvailabilityWindow(
     summary: `${isBlocked ? "Closed" : "Reopened"} ${count} ${count === 1 ? "day" : "days"} (${parsed.data.from} to ${parsed.data.to}) on a ${serviceType.toLowerCase()} listing`,
   });
   revalidatePath("/provider/availability");
+  revalidatePath("/admin/listings", "layout");
 
   if (isBlocked && count === 0) {
     return fail(
@@ -230,7 +242,7 @@ const profileSchema = z.object({
   businessName: z.string().trim().min(2).max(160),
   phone: z.string().trim().max(40).optional().or(z.literal("")),
   about: z.string().trim().max(2000).optional().or(z.literal("")),
-  kraPin: z.string().trim().max(40).optional().or(z.literal("")),
+  taxId: z.string().trim().max(40).optional().or(z.literal("")),
   licenceNumber: z.string().trim().max(60).optional().or(z.literal("")),
 });
 
@@ -244,7 +256,7 @@ export async function updateProviderProfile(
     businessName: formData.get("businessName"),
     phone: formData.get("phone") ?? "",
     about: formData.get("about") ?? "",
-    kraPin: formData.get("kraPin") ?? "",
+    taxId: formData.get("taxId") ?? "",
     licenceNumber: formData.get("licenceNumber") ?? "",
   });
   if (!parsed.success) {
@@ -260,7 +272,7 @@ export async function updateProviderProfile(
       businessName: d.businessName,
       phone: d.phone || null,
       about: d.about || null,
-      kraPin: d.kraPin || null,
+      taxId: d.taxId || null,
       licenceNumber: d.licenceNumber || null,
     },
   });

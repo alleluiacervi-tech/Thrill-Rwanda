@@ -29,7 +29,7 @@ describe("launch controls and operational boundaries", () => {
       "/experiences",
       "/experiences/honeymoon",
       "/experiences/kigali-city-tour?from=home",
-      "/tembera-urwanda",
+      "/tembera-iwacu",
       "/tours/gorilla-trekking",
     ])
       expect(visiblePath(path, trips)).toBe(false);

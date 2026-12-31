@@ -194,11 +194,14 @@ async function bookingParties(bookingId: string) {
       email: booking.customer.email,
       name: booking.customer.fullName,
     } satisfies Recipient,
-    provider: {
-      userId: booking.provider.user.id,
-      email: booking.provider.user.email,
-      name: booking.provider.user.fullName,
-    } satisfies Recipient,
+    // A provider the desk manages has no login: staff handle the booking, so there is no one else to tell.
+    provider: booking.provider.user
+      ? ({
+          userId: booking.provider.user.id,
+          email: booking.provider.user.email,
+          name: booking.provider.user.fullName,
+        } satisfies Recipient)
+      : null,
     admins: await adminRecipients(),
   };
 }
@@ -253,7 +256,7 @@ export async function notifyBookingCreated(bookingId: string) {
         ),
       ),
       notify({
-        to: [provider],
+        to: provider ? [provider] : [],
         type: "booking.new",
         title: `New booking ${booking.reference}`,
         body: `${customer.name ?? customer.email} booked ${dates} for ${booking.guests} ${booking.guests === 1 ? "guest" : "guests"}. Total ${total}. Please confirm or decline.`,
@@ -354,7 +357,7 @@ export async function notifyPaymentReceived(
         ),
       ),
       notify({
-        to: [provider],
+        to: provider ? [provider] : [],
         type: "payment.received.provider",
         title: owed > 0 ? `Deposit paid on ${booking.reference}` : `${booking.reference} is paid in full`,
         body: `${amount} has cleared for ${formatDateRange(booking.startDate, booking.endDate)}${owed > 0 ? ` (${balance} still to pay)` : ""}. Confirm the booking to lock it in.`,
@@ -427,7 +430,7 @@ export async function notifyBookingStatusChanged(
     if (actor === "ADMIN") {
       jobs.push(
         notify({
-          to: [provider],
+          to: provider ? [provider] : [],
           type: `booking.${status.toLowerCase()}.provider`,
           title: `Booking ${booking.reference} was ${status.toLowerCase()} by ${(await getSite()).name}`,
           body: `Our team changed this booking's status. Check your dashboard for the current state.`,
@@ -501,7 +504,9 @@ export async function notifyProviderStatus(
         user: { select: { id: true, email: true, fullName: true } },
       },
     });
-    if (!provider) return;
+    // A managed provider never signs in, so there is no one to tell.
+    if (!provider?.user) return;
+    const owner = provider.user;
 
     const copy = {
       VERIFIED: {
@@ -521,9 +526,9 @@ export async function notifyProviderStatus(
     await notify({
       to: [
         {
-          userId: provider.user.id,
-          email: provider.user.email,
-          name: provider.user.fullName,
+          userId: owner.id,
+          email: owner.email,
+          name: owner.fullName,
         },
       ],
       type: `provider.${status.toLowerCase()}`,
@@ -562,7 +567,9 @@ export async function notifyProviderApplication(providerId: string) {
         user: { select: { id: true, email: true, fullName: true } },
       },
     });
-    if (!provider) return;
+    // Applications always come from a signed-in account; a managed provider is never "applied".
+    if (!provider?.user) return;
+    const applicant = provider.user;
 
     const trade = provider.kind === "CAR" ? "fleet" : provider.kind === "HOTEL" ? "property" : "tours";
 
@@ -570,9 +577,9 @@ export async function notifyProviderApplication(providerId: string) {
       notify({
         to: [
           {
-            userId: provider.user.id,
-            email: provider.user.email,
-            name: provider.user.fullName,
+            userId: applicant.id,
+            email: applicant.email,
+            name: applicant.fullName,
           },
         ],
         type: "provider.applied",
@@ -585,7 +592,7 @@ export async function notifyProviderApplication(providerId: string) {
         to: await adminRecipients(),
         type: "provider.applied.admin",
         title: `New provider application: ${provider.businessName}`,
-        body: `${provider.kind} provider in ${provider.city ?? "—"} — ${provider.user.email}. Awaiting verification.`,
+        body: `${provider.kind} provider in ${provider.city ?? "—"} — ${applicant.email}. Awaiting verification.`,
         href: "/admin/providers",
         emailToo: false,
       }),
@@ -659,4 +666,55 @@ export async function notifyListingPublished(
   } catch (err) {
     console.error("[notify] listing published failed", err);
   }
+}
+
+/* ------------------------------------------------------- review requests */
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Asks each traveller for a review a few days after their trip ends (Admin >
+ * Settings > Trust and reviews; 0 switches it off). Only completed bookings
+ * with no review are asked, once each, and only within a month of the trip,
+ * so a late run never mails someone about a trip from last year.
+ * Returns how many were asked.
+ */
+export async function sendReviewRequests(now = new Date()) {
+  const settings = await db.siteSettings.findUnique({ where: { id: 1 }, select: { reviewRequestDays: true } });
+  const days = settings?.reviewRequestDays ?? 2;
+  if (days <= 0) return 0;
+  const brand = await getSite();
+  const latestEnd = new Date(now.getTime() - days * DAY_MS);
+  const earliestEnd = new Date(latestEnd.getTime() - 30 * DAY_MS);
+  const due = await db.booking.findMany({
+    where: { status: "COMPLETED", review: null, endDate: { gte: earliestEnd, lte: latestEnd } },
+    select: { id: true, reference: true },
+    take: 200,
+  });
+  let asked = 0;
+  for (const { id, reference } of due) {
+    const href = `/account/bookings/${reference}`;
+    if (await db.notification.findFirst({ where: { type: "review.request", href }, select: { id: true } })) continue;
+    const parties = await bookingParties(id);
+    if (!parties) continue;
+    const first = parties.customer.name?.split(" ")[0];
+    await notify({
+      to: [parties.customer],
+      type: "review.request",
+      title: `How was ${parties.listing}?`,
+      body: "Two minutes of your time helps the next traveller choose, and tells our team what to keep doing.",
+      href,
+      email: {
+        preheader: "Rate your trip in two minutes.",
+        paragraphs: [
+          `${first ? `Hi ${first}, we` : "We"} hope ${parties.listing} was everything you hoped for.`,
+          `Would you rate it? A few honest lines help the next traveller decide, and every review is read by the ${brand.name} team.`,
+        ],
+        cta: "Rate your trip",
+        note: "One email only. We won't ask again for this trip.",
+      },
+    });
+    asked++;
+  }
+  return asked;
 }

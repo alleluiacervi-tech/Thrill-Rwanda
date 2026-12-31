@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
 import { filterMeetingSpaces, layouts, meetingCapacity, spaceTypes, type MeetingSpace, type MeetingVenue } from "@/lib/meeting-directory";
+import { venuePath, venueSource } from "@/lib/venue-page";
 
 type Search = Record<string, string | string[] | undefined>;
 const single = (value: Search[string]) => typeof value === "string" ? value : "";
-const field = "mt-1.5 block w-full rounded-xl border border-[var(--line)] bg-[var(--paper-raised)] p-2.5";
+const field = "mt-1.5 block w-full rounded-lg border border-[var(--line-strong)] bg-white p-2.5";
 
 export function MeetingDirectory({ search, catalogue }: {
   search: Search;
@@ -21,19 +21,23 @@ export function MeetingDirectory({ search, catalogue }: {
   const count = single(search.attendees);
   const attendees = /^\d{1,5}$/.test(count) ? Math.min(Number(count), 10000) : 0;
   const filtered = Boolean(query || venue || type || layout || attendees);
-  const spaces = filterMeetingSpaces({ venue, query, type, layout, attendees }, catalogue);
+  const sourced = new Set(meetingVenues.filter((item) => venueSource(item)).map((item) => item.slug));
+  const visibleSpaces = catalogue.spaces.map((space) =>
+    sourced.has(space.venue) ? space : { ...space, capacities: {}, publishedMaximum: undefined },
+  );
+  const spaces = filterMeetingSpaces({ venue, query, type, layout, attendees }, { venues: meetingVenues, spaces: visibleSpaces });
   const compare = [search.compare].flat().filter((value): value is string => typeof value === "string");
   const matches = spaces.filter((space) => compare.includes(`${space.venue}/${space.id}`));
   const selected = matches.slice(0, 4);
   const number = new Intl.NumberFormat("en-RW");
 
   return (
-    <Container wide id="venues" className="scroll-mt-28 pb-12 sm:pb-16">
+    <Container wide id="venues" className="scroll-mt-20 py-16 sm:py-20 lg:py-24">
       <SectionHead
         title="Find a meeting space in Kigali"
-        lede="Explore hotel ballrooms, convention halls, boardrooms and outdoor spaces. Thrill checks rates, room setup and availability for your dates."
+        lede="Search by size, layout or venue. We check the price and the date with the venue for you."
       />
-      <form action="/events-business#venues" method="get" className="mt-7 grid gap-4 rounded-2xl border border-[var(--line)] p-5 sm:grid-cols-2 xl:grid-cols-5">
+      <form action="/events-business#venues" method="get" className="mt-10 grid gap-5 bg-bone-100 p-5 sm:p-8 sm:grid-cols-2 xl:grid-cols-5">
         <label className="text-sm font-semibold">
           Venue or room name
           <input className={field} name="q" defaultValue={query} maxLength={120} placeholder="e.g. Kilimanjaro" />
@@ -89,7 +93,7 @@ export function MeetingDirectory({ search, catalogue }: {
         </form>
       )}
       {search.showComparison === "yes" && (
-        <section id="comparison" className="mt-6 scroll-mt-28 rounded-2xl border border-[var(--line)] p-5">
+        <section id="comparison" className="mt-8 scroll-mt-28 border-y border-[var(--line-strong)] py-6">
           <h3 className="text-xl">Compare room layouts</h3>
           {matches.length > 4 && <p className="mt-3">Showing four of the selected spaces.</p>}
           {selected.length < 2 ? (
@@ -134,26 +138,28 @@ export function MeetingDirectory({ search, catalogue }: {
         </section>
       )}
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-2">
+      <div className="mt-12 grid gap-x-8 gap-y-16 lg:grid-cols-2">
         {meetingVenues.map((property) => {
           const rooms = spaces.filter((space) => space.venue === property.slug);
           if (!rooms.length) return null;
           return (
-            <article key={property.slug} className="self-start overflow-hidden rounded-2xl border border-[var(--line)]">
+            <article key={property.slug} className="self-start">
               {property.image && (
-                <div className="relative aspect-[2/1] bg-forest-950">
+                <div className="relative aspect-[3/2] overflow-hidden bg-bone-200">
                   <Image src={property.image} alt={property.imageAlt ?? property.name} fill className="object-cover" unoptimized={property.image.startsWith("https://")}
                     sizes="(max-width: 1023px) calc(100vw - 40px), (max-width: 1760px) 50vw, 840px" />
                 </div>
               )}
-              <div className="p-5 sm:p-6">
-                <p className="flex items-center gap-2 text-sm">
-                  <Building2 className="size-4" aria-hidden /> {property.kind}
+              <div className="pt-5">
+                <p className="text-sm text-[var(--ink-muted)]">
+                  {property.kind}
                 </p>
-                <h3 className="mt-2 text-2xl">{property.name}</h3>
+                <h3 className="mt-1 font-display text-[2rem] font-light leading-[1.05] tracking-[-0.02em]">
+                  <Link href={venuePath(property.slug)} className="underline-offset-4 hover:underline">{property.name}</Link>
+                </h3>
                 <p className="mt-2">{property.description}</p>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                  <Link href={`/events-business?venue=${property.slug}#request`} aria-label={`Enquire about ${property.name}`} className="underline underline-offset-4">
+                  <Link href={`${venuePath(property.slug)}#request`} aria-label={`Enquire about ${property.name}`} className="underline underline-offset-4">
                     Enquire about this property
                   </Link>
                   {property.source && (
@@ -187,7 +193,8 @@ export function MeetingDirectory({ search, catalogue }: {
                           </p>
                         )}
                         <Link
-                          href={`/events-business?${new URLSearchParams({ venue: property.slug, room: space.id, ...(attendees ? { attendees: String(attendees) } : {}), ...(layout ? { layout } : {}) })}#request`}
+                          href={`${venuePath(property.slug)}?${new URLSearchParams({ room: space.id, ...(attendees ? { attendees: String(attendees) } : {}), ...(layout ? { layout } : {}) })}#request`}
+                          rel="nofollow"
                           aria-label={`Enquire about ${space.name} at ${property.name}`}
                           className="mt-2 inline-block text-sm font-semibold underline underline-offset-4"
                         >
