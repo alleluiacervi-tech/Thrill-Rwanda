@@ -28,7 +28,7 @@ export async function TicketingDesk({ params, base }: { params: Params; base: "/
   const now = new Date();
   return (
     <>
-      <DashboardHead title="Air ticketing desk" lede="Every flight file from fare options to issued tickets, with the deadline each one is racing against." />
+      <DashboardHead title="Flight tickets" lede="Every flight request, from finding a fare to sending the ticket, with its deadline." />
       <section aria-label="Desk summary" className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Stat label="In progress" value={open} hint="Files before issue" />
         <Stat label="Overdue" value={summary.overdue} hint="Past a fare or ticketing deadline" tone="alert" />

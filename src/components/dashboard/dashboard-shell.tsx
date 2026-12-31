@@ -66,6 +66,9 @@ export function DashboardShell({
   notifications,
   workspaces,
   traveller = false,
+  area,
+  profileHref,
+  helpHref,
   children,
 }: {
   nav?: NavItem[];
@@ -78,10 +81,14 @@ export function DashboardShell({
   workspaces?: Workspace[];
   /** My account: the public site's white page instead of the grey working surface. */
   traveller?: boolean;
+  /** Sidebar dashboards only: the desk's name, the person's own page and the how-to page. */
+  area?: string;
+  profileHref?: string;
+  helpHref?: string;
   children: React.ReactNode;
 }) {
   const roleLabel =
-    role === "ADMIN" ? "Admin" : role === "PROVIDER" ? "Provider" : ["SALES", "OPERATIONS", "FINANCE"].includes(role) ? role.toLowerCase() : "Customer";
+    role === "ADMIN" ? "Admin" : role === "PROVIDER" ? "Provider" : ["SALES", "OPERATIONS", "FINANCE"].includes(role) ? `${role[0]}${role.slice(1).toLowerCase()}` : "Customer";
 
   if (groups) {
     return (
@@ -90,6 +97,9 @@ export function DashboardShell({
         user={{ name: userName, role: roleLabel }}
         notifications={notifications}
         workspaces={workspaces}
+        area={area}
+        profileHref={profileHref}
+        helpHref={helpHref}
       >
         {children}
         <FlashNotice />
@@ -153,7 +163,7 @@ export function DashboardHead({
             {back.label}
           </Link>
         ) : null}
-        <h1 className="text-3xl">{title}</h1>
+        <h1 className="break-words text-3xl">{title}</h1>
         {lede ? (
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)]">
             {lede}

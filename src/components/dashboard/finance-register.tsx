@@ -20,6 +20,7 @@ import {
   FinanceForm,
   type FormField,
 } from "@/components/dashboard/finance-forms";
+import { stageWord } from "@/lib/enquiry-words";
 import { DashboardHead, EmptyPanel } from "@/components/dashboard/dashboard-shell";
 import { Panel, StatGrid, StatTile, StatusPill } from "@/components/dashboard/dash-ui";
 import { TableShell, Td, Th, Tr } from "@/components/dashboard/data-table";
@@ -151,7 +152,7 @@ function SupplierEditor({
   return (
     <FinanceForm
       kind="supplier"
-      title={supplier ? `Edit ${supplier.name}` : "Register a supplier draft"}
+      title={supplier ? `Edit ${supplier.name}` : "Add a supplier"}
       hidden={{
         intentKey: randomUUID(),
         id: supplier?.id ?? "",
@@ -189,7 +190,7 @@ export async function SupplierRegister() {
   const reviewDue = suppliers.filter((s) => s.nextReviewAt && s.nextReviewAt.getTime() < new Date().getTime()).length;
   const field = (name: string, value: React.ReactNode) => (
     <div className="min-w-0">
-      <dt className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">{name}</dt>
+      <dt className="text-2xs font-semibold text-[var(--ink-faint)]">{name}</dt>
       <dd className="mt-1 whitespace-pre-wrap break-words text-sm">{value}</dd>
     </div>
   );
@@ -197,7 +198,7 @@ export async function SupplierRegister() {
     <>
       <DashboardHead
         title="Suppliers"
-        lede="Fulfilment partners, their agreements and review dates. Link a supplier to its provider so contracts and listings stay together."
+        lede="The companies we pay to deliver trips, their contracts and when to check them again."
       />
       <StatGrid cols={3}>
         <StatTile label="Suppliers" value={suppliers.length} />
@@ -262,7 +263,7 @@ export async function SupplierRegister() {
     </>
   );
 }
-export async function FinanceReport() {
+export async function FinanceReport({ action }: { action?: React.ReactNode } = {}) {
   const actor = await requireEnquiryStaff();
   if (!canFinance(actor)) redirect("/staff/enquiries");
   const [cases, receipts, accounts] = await Promise.all([
@@ -332,7 +333,7 @@ export async function FinanceReport() {
       g = group(data.currency);
     g.cases++;
     g.quoteValue += data.quote.totalMinor;
-    g.supplierQuotedValue += (data.quote.snapshot as QuoteSnapshot).items
+    g.supplierQuotedValue += ((data.quote.snapshot as QuoteSnapshot).items ?? [])
       .filter((i) => i.kind === "SUPPLIER")
       .reduce((n, i) => n + i.totalMinor, 0);
     g.agreedCharge += data.customerChargeMinor;
@@ -369,11 +370,12 @@ export async function FinanceReport() {
   return (
     <>
       <DashboardHead
-        title="Off-site finance"
-        lede="Recorded off-site cases by currency. Operating balances, not statutory profit or bank statements."
+        title="Trip payments and costs"
+        lede="Money received and paid for each trip, by currency. A working record, not a bank statement or tax report."
+        action={action}
       />
       {totals.size === 0 ? (
-        <EmptyPanel title="No financial cases yet" body="Totals appear once an accepted quote has a financial case." />
+        <EmptyPanel title="No payments recorded yet" body="Totals appear once a client accepts a quote and finance opens its record." />
       ) : null}
       <div className="grid gap-6">
         {[...totals].map(([currency, g]) => (
@@ -385,31 +387,31 @@ export async function FinanceReport() {
               </span>
             </div>
             <StatGrid>
-              <StatTile label="Collected" value={money(g.collections, currency)} note="reconciled, allocated" tone="good" />
-              <StatTile label="Held cash" value={money(g.held, currency)} note="unallocated liability" />
-              <StatTile label="Supplier payable" value={money(g.supplierDue, currency)} tone={g.supplierDue ? "alert" : "default"} />
-              <StatTile label="Contribution" value={money(g.reviewedContribution, currency)} note="reviewed cases only" />
+              <StatTile label="Received" value={money(g.collections, currency)} note="checked and matched to a trip" tone="good" />
+              <StatTile label="Not matched yet" value={money(g.held, currency)} note="received, trip still unknown" />
+              <StatTile label="To pay suppliers" value={money(g.supplierDue, currency)} tone={g.supplierDue ? "alert" : "default"} />
+              <StatTile label="Left for us" value={money(g.reviewedContribution, currency)} note="only trips finance has checked" />
             </StatGrid>
             <details className="group rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-3 text-sm font-medium">
-                Full breakdown
+                All the details
                 <span aria-hidden className="text-lg leading-none text-[var(--ink-faint)] transition-transform group-open:rotate-45">+</span>
               </summary>
               <dl className="grid gap-x-8 gap-y-4 border-t border-[var(--line)] p-5 sm:grid-cols-2 lg:grid-cols-3">
                 {[
-                  ["Accepted quote value", g.quoteValue],
-                  ["Quoted supplier value", g.supplierQuotedValue],
-                  ["Agreed customer charges", g.agreedCharge],
-                  ["Unverified receipts", g.pending],
+                  ["Quotes accepted", g.quoteValue],
+                  ["Supplier part of those quotes", g.supplierQuotedValue],
+                  ["Clients pay in total", g.agreedCharge],
+                  ["Received, not checked yet", g.pending],
                   ["Refunds paid", g.refundsPaid],
                   ["Refunds still owed", g.refundDue],
-                  ["Agreed service fees", g.fees],
-                  ["Supplier net costs", g.supplierCost],
-                  ["Supplier recoverables", g.supplierRecoverable],
+                  ["Our service fees", g.fees],
+                  ["Supplier costs", g.supplierCost],
+                  ["Suppliers owe us back", g.supplierRecoverable],
                   ["Commission received", g.commissions],
                   ["Payment charges", g.charges],
-                  ["Tax and pass-through reserve", g.reserve],
-                  ["Cash position incl. held", g.cash + g.held],
+                  ["Set aside for tax and other fees", g.reserve],
+                  ["Cash in hand", g.cash + g.held],
                 ].map(([name, value]) => (
                   <div key={name}>
                     <dt className="text-xs text-[var(--ink-muted)]">{name}</dt>
@@ -423,10 +425,10 @@ export async function FinanceReport() {
       </div>
 
       {cases.length > 0 && (
-        <Panel title="Tracked cases" className="mt-8" flush>
+        <Panel title="Trips with payments" className="mt-8" flush>
           <TableShell className="rounded-none border-0" dense>
             <thead>
-              <tr><Th>Enquiry</Th><Th>Stage</Th><Th>Currency</Th><Th>Balance</Th><Th>Refund due</Th></tr>
+              <tr><Th>Request</Th><Th>Stage</Th><Th>Currency</Th><Th>Still to pay</Th><Th>Refund we owe</Th></tr>
             </thead>
             <tbody>
               {cases.map((c) => {
@@ -434,7 +436,7 @@ export async function FinanceReport() {
                 return (
                   <Tr key={c.id}>
                     <Td><Link className="font-mono text-xs hover:underline" href={`/staff/enquiries/${c.enquiry.reference}`}>{c.enquiry.reference}</Link></Td>
-                    <Td><StatusPill tone="info">{label(c.enquiry.status)}</StatusPill></Td>
+                    <Td><StatusPill tone="info">{stageWord(c.enquiry.status)}</StatusPill></Td>
                     <Td>{c.currency}</Td>
                     <Td className="tnum">{money(s.customerBalance, c.currency)}</Td>
                     <Td className="tnum">{money(s.refundDue, c.currency)}</Td>
@@ -447,14 +449,14 @@ export async function FinanceReport() {
       )}
 
       <Panel
-        title="Settlement accounts"
-        description="One code per physical account and currency. Never enter login or API secrets here."
+        title="Accounts clients pay into"
+        description="One entry for each bank or mobile money account and currency. Never type passwords here."
         className="mt-8"
       >
         {actor.role === "ADMIN" && (
           <FinanceForm
             kind="account"
-            title="Approve a settlement account"
+            title="Add an account"
             hidden={{ intentKey: randomUUID() }}
             fields={[
               { name: "code", label: "Unique canonical account code", required: true },
@@ -484,7 +486,7 @@ export async function FinanceReport() {
                 <FinanceForm
                   key={a.version}
                   kind="accountStatus"
-                  title={a.active ? "Disable for new records" : "Reactivate account"}
+                  title={a.active ? "Stop using this account" : "Use this account again"}
                   hidden={{ id: a.id, version: a.version, active: String(!a.active) }}
                   fields={[{ name: "evidence", label: "Approval evidence and reason", type: "textarea", required: true }]}
                 />

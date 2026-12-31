@@ -3,6 +3,7 @@ import { Clock3, Mail, MapPin, Phone } from "lucide-react";
 import { ImigongoSeam } from "@/components/brand/imigongo";
 import { Logo } from "@/components/brand/logo";
 import { ClosingBand } from "@/components/layout/page-actions";
+import { NewsletterForm } from "@/components/newsletter/newsletter-form";
 import { Container } from "@/components/ui/primitives";
 import { AcceptedPayments } from "@/components/ui/accepted-payments";
 import { CurrencyPicker } from "@/components/currency/currency-picker";
@@ -15,10 +16,11 @@ import { publicListings } from "@/lib/public-listings";
 import { stayLink } from "@/lib/stays";
 
 /**
- * Three bands, top to bottom:
+ * Four bands, top to bottom:
  *  1. A welcome in Kinyarwanda and what this page sells (ClosingBand).
- *  2. An Imigongo seam, then the directory: brand and contacts, five link columns.
- *  3. Legal line, and payment marks.
+ *  2. An Imigongo seam, then the newsletter.
+ *  3. The directory: brand and contacts, five link columns.
+ *  4. Legal line, and payment marks.
  */
 export async function SiteFooter() {
   const [site, listings] = await Promise.all([getSite(), publicListings()]);
@@ -30,6 +32,7 @@ export async function SiteFooter() {
         .filter((n) => visiblePath(n.href, site.publications))
         .filter((n) => n.href !== "/reviews" || listings.reviews)
         .filter((n) => n.href !== "/art-gallery" || listings.art)
+        .filter((n) => n.href !== "/blog" || listings.blog)
         .map((n) => stayLink(n, listings.stays)),
     ]),
   );
@@ -53,6 +56,13 @@ export async function SiteFooter() {
 
       {/* ----------------------------------------------------- Directory */}
       <Container wide className="relative">
+        <section id="newsletter" aria-labelledby="newsletter-title" className="grid gap-x-16 gap-y-7 border-b border-white/15 py-12 sm:py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start">
+          <div>
+            <h2 id="newsletter-title" className="font-display text-title text-white">Letters from Rwanda</h2>
+            <p className="mt-3 max-w-md leading-relaxed text-forest-100">New trips, Tembera i Wacu dates and stories from the road, by email.</p>
+          </div>
+          <NewsletterForm source="FOOTER" onDark />
+        </section>
         <div className="grid gap-12 pb-10 pt-12 sm:pt-14 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-16">
           <div>
             <Logo tone="dark" className="h-12 lg:h-14" />

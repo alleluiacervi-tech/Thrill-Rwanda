@@ -1,3 +1,4 @@
+import { stageWord } from "@/lib/enquiry-words";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Download, TriangleAlert } from "lucide-react";
@@ -54,7 +55,7 @@ export async function TicketingCase({ reference, base }: { reference: string; ba
   const head = (
     <DashboardHead
       title={`Flight ticketing · ${enquiry.name}`}
-      lede={`${enquiry.reference} · enquiry ${label(enquiry.status)}`}
+      lede={`${enquiry.reference} · request ${stageWord(enquiry.status).toLowerCase()}`}
       back={{ href: base, label: "Ticketing desk" }}
       action={<Link href={`${enquiriesBase}/${enquiry.reference}`} className="underline">Open the enquiry</Link>}
     />

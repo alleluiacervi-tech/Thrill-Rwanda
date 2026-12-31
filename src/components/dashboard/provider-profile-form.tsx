@@ -10,7 +10,7 @@ const initial: ActionState = { status: "idle" };
 const field =
   "w-full rounded-[var(--radius-inset)] border border-[var(--line-strong)] bg-[var(--paper-raised)] px-4 py-3 text-sm outline-none transition-colors focus-visible:border-lake-600";
 const label =
-  "flex flex-col gap-1.5 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]";
+  "flex flex-col gap-1.5 text-2xs font-semibold text-[var(--ink-faint)]";
 
 export function ProviderProfileForm({
   provider,

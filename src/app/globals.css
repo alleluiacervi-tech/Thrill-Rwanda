@@ -160,42 +160,15 @@
 }
 
 /* The desk and provider screens are a working surface, not the brand's shop
-   window: they keep the brighter palette (status colours read faster), soft
-   corners and one plain typeface. */
+   window: they share its forest, gold and warm neutrals, with soft corners, one
+   plain typeface and nothing smaller than 12px. Blue means information and
+   links here, so a link never looks like a button. */
 .dash-surface {
-  --text-xs: 0.75rem;
-  --text-xs--line-height: calc(1 / 0.75);
+  --text-2xs: 0.75rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
   --text-sm: 0.875rem;
   --text-sm--line-height: calc(1.25 / 0.875);
-  --color-forest-950: #0f3a2c;
-  --color-forest-900: #154a38;
-  --color-forest-800: #1c5c45;
-  --color-forest-700: #256e52;
-  --color-forest-600: #2f8060;
-  --color-forest-500: #3a9470;
-  --color-forest-400: #57a888;
-  --color-forest-300: #8cc7ae;
-  --color-forest-200: #bfe1d2;
-  --color-forest-100: #e2f1e9;
-  --color-clay-900: #4a230a;
-  --color-clay-800: #6b330f;
-  --color-clay-700: #8b4513;
-  --color-clay-600: #a85c22;
-  --color-clay-500: #c07636;
-  --color-clay-400: #d29a63;
-  --color-clay-300: #e2bd96;
-  --color-clay-200: #efdac4;
-  --color-clay-100: #f7ece0;
-  --color-sun-900: #5c430a;
-  --color-sun-800: #7d5b05;
-  --color-sun-700: #a87b00;
-  --color-sun-600: #d9a300;
-  --color-sun-500: #f8c300;
-  --color-sun-400: #fccb1a;
-  --color-sun-300: #ffd84d;
-  --color-sun-200: #ffe58a;
-  --color-sun-100: #fff3c4;
-  --color-sun-50: #fffbea;
   --color-lake-900: #0d3d66;
   --color-lake-800: #0a4a7d;
   --color-lake-700: #07599a;
@@ -206,16 +179,6 @@
   --color-lake-200: #b3d6f1;
   --color-lake-100: #d9ebf8;
   --color-lake-50: #eef6fc;
-  --color-bone-50: #fbfdfc;
-  --color-bone-100: #f0f4f1;
-  --color-bone-200: #e5ebe7;
-  --color-bone-300: #d6ded9;
-  --color-bone-400: #b3beb7;
-  --color-bone-500: #84918a;
-  --color-bone-600: #54605a;
-  --color-bone-700: #39433e;
-  --color-bone-800: #222926;
-  --color-bone-900: #1a1a1a;
   --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-weight-light: 400;
   --heading: currentcolor;
@@ -227,11 +190,11 @@
   --radius-xl: 0.75rem;
   --radius-2xl: 1rem;
   --radius-3xl: 1.5rem;
-  --paper: var(--color-bone-100);
-  --paper-sunken: var(--color-bone-200);
+  --paper: #f6f4ee;
+  --paper-sunken: #eeeae0;
   --ink: var(--color-bone-900);
   --ink-muted: var(--color-bone-600);
-  --ink-faint: #5c6762;
+  --ink-faint: #5f665e;
   --line: var(--color-bone-300);
   --line-strong: var(--color-bone-400);
   --accent: var(--color-sun-500);
@@ -790,11 +753,11 @@
   padding-block: 0.5625rem;
 }
 
-/* Admin cards are tools, not editorial objects — near-square, so they read
+/* Admin cards are tools, not editorial objects — lightly rounded, so they read
    as panels rather than cards floating on a page. */
 .dash-compact {
-  --radius-card: 0.25rem;
-  --radius-inset: 0.25rem;
+  --radius-card: 0.625rem;
+  --radius-inset: 0.5rem;
   --dash-pad: 1rem;
 }
 
@@ -855,11 +818,14 @@
 
 /* Admin buttons are controls, not calls to action — smaller, and squared to
    match the panels. `sm` and `icon` already fit, so they are left alone. */
+.dash-compact [data-btn] {
+  border-radius: 0.5rem;
+}
 .dash-compact :is([data-btn="md"], [data-btn="lg"]) {
-  height: 2.25rem;
-  padding-inline: 0.875rem;
-  font-size: 0.8125rem;
-  border-radius: 0.25rem;
+  height: 2.5rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  border-radius: 0.5rem;
 }
 
 /* Partner logos sliding endlessly (src/components/home/partners.tsx): the track holds two identical halves. */

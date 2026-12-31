@@ -26,7 +26,8 @@ export class NotificationDeliveryError extends Error {
     super(code);
   }
 }
-export type OutboxEmail = RenderedEmail & { from?: string; replyTo?: string };
+/** `headers`: extra mail headers, e.g. List-Unsubscribe on newsletters. */
+export type OutboxEmail = RenderedEmail & { from?: string; replyTo?: string; headers?: Record<string, string> };
 export type EmailTransport = (
   to: string,
   email: OutboxEmail,
@@ -41,7 +42,7 @@ export const sendOutboxEmail: EmailTransport = async (
   // Without Resend, the business mailbox sends it (src/lib/email/smtp.ts).
   if (emailChannel() === "smtp") {
     try {
-      return await sendViaMailbox({ to, subject: email.subject, html: email.html, text: email.text, replyTo: email.replyTo, key: idempotencyKey });
+      return await sendViaMailbox({ to, subject: email.subject, html: email.html, text: email.text, replyTo: email.replyTo, key: idempotencyKey, headers: email.headers });
     } catch (error) {
       if (error instanceof SmtpDeliveryError) throw new NotificationDeliveryError(error.code, error.retryable);
       throw new NotificationDeliveryError("PROVIDER_TEMPORARY", true);
@@ -59,6 +60,7 @@ export const sendOutboxEmail: EmailTransport = async (
       to,
       subject: email.subject,
       reply_to: email.replyTo,
+      headers: email.headers,
       html: email.html,
       text: email.text,
     }),

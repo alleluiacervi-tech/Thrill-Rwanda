@@ -41,7 +41,7 @@ export function TagPicker({
     <div className="space-y-2.5">
       <input type="hidden" name={name} value={tags.join("\n")} />
 
-      <span className="block text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+      <span className="block text-2xs font-semibold text-[var(--ink-faint)]">
         {label}
       </span>
 

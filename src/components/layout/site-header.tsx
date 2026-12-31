@@ -13,9 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { useSession } from "@/lib/auth-client";
 import { visiblePath } from "@/lib/launch-rules";
-import type { HeaderMenus, Menu, MenuLink } from "@/lib/menus";
+import type { HeaderMenus, Menu, MenuFeature, MenuLink } from "@/lib/menus";
 import { homeForRole } from "@/lib/session-routes";
-import { artNav, primaryNav } from "@/lib/site";
+import { artNav, blogNav, primaryNav } from "@/lib/site";
 import { stayLink } from "@/lib/stays";
 import { cn } from "@/lib/utils";
 
@@ -75,7 +75,7 @@ type MenuKey = keyof HeaderMenus;
 
 /** Sections a nav item stays lit for, besides its own path. */
 const ALSO: Record<string, string[]> = {
-  "/experiences": ["/tours", "/weddings"],
+  "/experiences": ["/tours", "/weddings", "/tembera-iwacu"],
   "/destinations": ["/national-parks"],
   "/events-business": ["/venues", "/corporate"],
 };
@@ -89,6 +89,7 @@ function useMenus(menus: HeaderMenus) {
   const tidy = (menu: Menu): Menu => ({
     ...menu,
     links: menu.links.filter(shown),
+    feature: menu.feature && visiblePath(menu.feature.href, publications) ? menu.feature : undefined,
     aside: { ...menu.aside, links: menu.aside.links.filter(shown).map((link) => stayLink(link, listings.stays)) },
   });
   return {
@@ -190,7 +191,7 @@ export function SiteHeader({ overHero = false, menus: allMenus }: { overHero?: b
             </Link>
 
             <nav aria-label="Primary" className="hidden h-full items-stretch nav:flex">
-              {[...nav, ...(site.listings.art ? [artNav] : [])].map((item) => {
+              {[...nav, ...(site.listings.blog ? [blogNav] : []), ...(site.listings.art ? [artNav] : [])].map((item) => {
                 const active = isActive(pathname, item.href);
                 const key = item.href in menus ? (item.href as MenuKey) : null;
                 const isOpen = key !== null && menu === key;
@@ -302,7 +303,7 @@ export function SiteHeader({ overHero = false, menus: allMenus }: { overHero?: b
         open={open}
         onClose={closeMenu}
         pathname={pathname}
-        nav={site.listings.art ? [...nav, artNav] : nav}
+        nav={[...nav, ...(site.listings.blog ? [blogNav] : []), ...(site.listings.art ? [artNav] : [])]}
         menus={menus}
         accountHref={accountHref}
         accountLabel={session ? "My account" : "Sign in"}
@@ -395,6 +396,23 @@ function WideMenu({ id, menu, open, onNavigate, onEnter }: { id: string; menu: M
           </p>
         </div>
       </Container>
+      {menu.feature ? (
+        <Link href={menu.feature.href} onClick={onNavigate} className="on-dark group block bg-[#3b1c10] transition-colors duration-300 hover:bg-[#4a2414]">
+          <Container wide className="flex items-center gap-8">
+            <span className="relative -ml-5 h-24 w-40 shrink-0 self-stretch overflow-hidden sm:-ml-8">
+              {open ? <Image src={menu.feature.image} alt="" fill sizes="160px" className="object-cover" /> : null}
+            </span>
+            <span lang="rw" className="shrink-0 font-display text-[2rem] leading-none text-white">{menu.feature.name}</span>
+            <span className="min-w-0 flex-1 text-[0.9375rem] leading-snug text-white/85">
+              &ldquo;{menu.feature.meaning}.&rdquo; {menu.feature.line}
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#ecdcc4]">
+              {menu.feature.cta}
+              <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </span>
+          </Container>
+        </Link>
+      ) : null}
     </div>
   );
 }
@@ -452,10 +470,10 @@ function PhoneMenu({
   }, [open, onClose]);
 
   const essentials = menus["/experiences"].aside;
-  const rows: { label: string; href?: string; links?: MenuLink[] }[] = [
+  const rows: { label: string; href?: string; links?: MenuLink[]; feature?: MenuFeature }[] = [
     ...nav.map((item) => {
       const menu = item.href in menus ? menus[item.href as MenuKey] : null;
-      return menu ? { label: item.label, href: item.href, links: [menu.all, ...menu.links] } : { label: item.label, href: item.href };
+      return menu ? { label: item.label, href: item.href, links: [menu.all, ...menu.links], feature: menu.feature } : { label: item.label, href: item.href };
     }),
     {
       label: essentials.title,
@@ -530,6 +548,19 @@ function PhoneMenu({
                               </li>
                             ))
                           : null}
+                        {expanded && row.feature ? (
+                          <li className="mt-3">
+                            <Link href={row.feature.href} onClick={onClose} className="flex items-stretch gap-4 bg-[#3b1c10]">
+                              <span className="relative w-24 shrink-0 overflow-hidden">
+                                <Image src={row.feature.image} alt="" fill sizes="96px" className="object-cover" />
+                              </span>
+                              <span className="py-4 pr-4">
+                                <span lang="rw" className="block font-display text-2xl leading-none text-white">{row.feature.name}</span>
+                                <span className="mt-2 block text-sm leading-snug text-white/85">{row.feature.line}</span>
+                              </span>
+                            </Link>
+                          </li>
+                        ) : null}
                       </ul>
                     ) : null}
                   </li>

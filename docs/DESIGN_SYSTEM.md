@@ -18,7 +18,7 @@ The owner approved this palette on 24 December 2026. It replaces the flag colour
 | Earth | `#3b1c10`, `#6b2a16` | | Tembera i Wacu only |
 
 - Gold is never text on a light ground (2.5:1). Text on gold is `forest-950` (5.8:1).
-- Admin, staff and provider screens keep the earlier palette, corners and headings through `.dash-surface`.
+- Admin, staff and provider screens use the same forest, gold and warm neutrals through `.dash-surface`, with one plain typeface, soft corners and blue for links and information. Nothing is under 12px and there are no tracked capitals. Their words come from `src/lib/enquiry-words.ts`: say what is happening ("Waiting for payment"), never the stored code. Building blocks are in `dash-ui.tsx`: `Panel`, `Fold` for what is needed now and then, `ViewTabs`, `StatusPill`.
 - `--heading` colours h1 to h4. It follows the text colour inside `.on-dark`, `.text-white` and `.text-bone-50`.
 
 ## Shape
@@ -52,6 +52,8 @@ Every public page is built from these (`src/components/journey/sections.tsx`, `s
 ## Navigation
 
 One bar, edge to edge: clear over a photograph, paper once the page moves or a menu opens. Its height is load-bearing (`-mt-[4.5rem] lg:-mt-24` on pages with `overHero`). Menu content is built on the server in `src/lib/menus.ts`; photographs load when a menu opens. The arrow beside a menu word is a button, for keyboard and touch.
+
+- Tembera i Wacu is not in the menu bar (owner, 31 December 2026). It leads Tours & Experiences (`tembera-signature.tsx`) and closes the Tours menu as an earth-coloured band. Blog joins the bar once a post is published.
 
 ## Photography
 

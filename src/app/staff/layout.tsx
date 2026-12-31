@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { requireEnquiryStaff } from "@/lib/enquiry-access";
 export const metadata: Metadata = {
-  title: "Staff enquiries",
+  title: "Staff desk",
   robots: { index: false, follow: false },
 };
 export default async function StaffLayout({
@@ -15,20 +15,23 @@ export default async function StaffLayout({
     <DashboardShell
       role={actor.role === "ADMIN" ? "ADMIN" : (actor.staffRole ?? actor.role)}
       userName={actor.fullName}
+      area="Staff desk"
+      profileHref="/account"
+      helpHref="/staff/help"
       groups={[
         {
-          label: "Staff workspace",
+          label: "Every day",
           items: [
-            { label: "Enquiries", href: "/staff/enquiries", icon: "bookings" },
-            { label: "Air ticketing", href: "/staff/ticketing", icon: "transfers" },
+            { label: "Requests", href: "/staff/enquiries", icon: "requests", also: "enquiries leads quotes" },
+            { label: "Flight tickets", href: "/staff/ticketing", icon: "transfers", also: "air ticketing airline" },
             ...(actor.staffRole !== "FINANCE" || actor.role === "ADMIN" ? [{ label: "Clients", href: "/staff/contacts", icon: "users" as const }] : []),
-            { label: "Reports", href: "/staff/reports", icon: "overview" },
-            ...(actor.staffRole !== "FINANCE" || actor.role === "ADMIN" ? [{ label: "Support", href: "/staff/support", icon: "bookings" as const }] : []),
+            { label: "Reports", href: "/staff/reports", icon: "reports" },
+            ...(actor.staffRole !== "FINANCE" || actor.role === "ADMIN" ? [{ label: "Client problems", href: "/staff/support", icon: "support" as const, also: "support complaints" }] : []),
             { label: "Suppliers", href: "/staff/suppliers", icon: "providers" },
             ...(actor.role === "ADMIN" || actor.staffRole === "FINANCE"
               ? [
                   {
-                    label: "Off-site finance",
+                    label: "Trip payments and costs",
                     href: "/staff/finance",
                     icon: "payments",
                   },

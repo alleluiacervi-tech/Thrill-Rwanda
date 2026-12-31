@@ -84,7 +84,7 @@ export function QuoteEditor({
   return (
     <details className="mt-5 rounded-xl border border-[var(--line)] p-5">
       <summary className="cursor-pointer text-lg font-semibold">
-        {businessEvent ? "Prepare an event proposal" : "Prepare a new quotation version"}
+        {businessEvent ? "Prepare an event proposal" : "Write a quote"}
       </summary>
       <form
         action={action}

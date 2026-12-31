@@ -45,3 +45,11 @@ Manus audited the live site from screenshots. Its direction is mostly right, but
 ### Not planned
 
 Hotel listings without partner agreements, a third homepage door, paid or invented reviews, promising a Google ranking.
+
+## Tembera, blog, newsletter and dashboard (31 Dec 2026)
+
+- Tembera i Wacu is our own signature product. It is not in the menu bar: it leads Tours & Experiences and has its own band in the Tours menu. Do not add it back to the bar.
+- Blog (`src/lib/blog*.ts`, `/blog`, Admin → Blog) appears in the menu, footer, homepage and sitemap only while a post is published.
+- Newsletter (`src/lib/newsletter.ts`, Admin → Newsletter) is double opt-in and sends through the `newsletter` cron. `npx tsx scripts/check-newsletter.ts` walks it through a local database without sending.
+- The desk is used by people new to this kind of software. Use everyday words (`src/lib/enquiry-words.ts`), show what to do next, fold what is rarely needed, and keep menu names and page titles the same.
+- Remaining: long forms (trip, partner, quote, finance) still use some trade words; Tembera dates and prices need the owner.

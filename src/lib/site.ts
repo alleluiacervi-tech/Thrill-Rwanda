@@ -52,22 +52,24 @@ export const site = {
 
 /**
  * Primary navigation: the front doors, in the order we sell: trips, air
- * tickets, then the rest. The Tembera i Wacu editions and the photo and film
- * library sit under Tours & Experiences (its panel and the phone menu), as do
- * hotels, car hire and transfers (see `essentials` in src/lib/journeys.ts).
+ * tickets, then the rest. Tembera i Wacu, our own product, has its own band in
+ * the Tours & Experiences menu and leads that page. The photo and film library
+ * sits under the same menu, as do hotels, car hire and transfers (see `essentials` in src/lib/journeys.ts).
  */
 /** `blurb` is the one line under each item in the phone menu. */
 export const primaryNav = [
   { label: "Tours & Experiences", href: "/experiences", blurb: "Private journeys, safaris and city days" },
   { label: "Flights", href: "/flights", blurb: "Air tickets, fares checked by our Kigali desk" },
   { label: "Destinations", href: "/destinations", blurb: "The parks, Lake Kivu, Kigali and Nyanza" },
-  { label: "Tembera i Wacu", href: "/tembera-iwacu", blurb: "Group trips for people who live here" },
   { label: "Events & Business", href: "/events-business", blurb: "Retreats, conferences and delegation travel" },
   { label: "Groups & Schools", href: "/groups", blurb: "School trips, teams and associations" },
 ] as const;
 
 /** Joins the menus once a piece is published (listings.art). */
 export const artNav = { label: "Art Gallery", href: "/art-gallery", blurb: "Imigongo, imitako and other Rwandan work" } as const;
+
+/** Joins the menus once a post is published (listings.blog). */
+export const blogNav = { label: "Blog", href: "/blog", blurb: "Stories and news from Rwanda" } as const;
 
 /** Five short columns: trips first, where they go, then flights and events, help, and the company. */
 export const footerNav = {
@@ -78,6 +80,7 @@ export const footerNav = {
     { label: "Weddings", href: "/weddings" },
     { label: "Trip photos & films", href: "/experiences/gallery" },
     { label: "Rwanda travel guides", href: "/guides" },
+    { label: "Blog", href: "/blog" },
   ],
   Destinations: [
     { label: "Volcanoes", href: "/national-parks/volcanoes" },

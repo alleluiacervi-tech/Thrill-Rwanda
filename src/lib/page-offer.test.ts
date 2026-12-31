@@ -114,7 +114,7 @@ describe("the click counter", () => {
       ]),
     ).toEqual([
       { page: "WEDDINGS", name: "Weddings", total: 8, whatsapp: 3, buttons: 5 },
-      { page: "GUIDES", name: "Travel guides", total: 2, whatsapp: 0, buttons: 2 },
+      { page: "GUIDES", name: "Travel guides and blog", total: 2, whatsapp: 0, buttons: 2 },
     ]);
   });
 

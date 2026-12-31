@@ -114,7 +114,7 @@ export function NotificationBell({ href, unread }: { href: string; unread: numbe
         {count > 0 ? (
           <span
             aria-hidden
-            className="tnum absolute -right-0.5 -top-0.5 grid min-w-4.5 place-items-center rounded-full bg-sun-500 px-1 text-[0.625rem] font-semibold text-forest-950"
+            className="tnum absolute -right-0.5 -top-0.5 grid min-w-4.5 place-items-center rounded-full bg-sun-500 px-1 text-2xs font-semibold text-forest-950"
           >
             {count > 9 ? "9+" : count}
           </span>

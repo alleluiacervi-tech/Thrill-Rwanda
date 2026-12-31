@@ -133,7 +133,7 @@ export function EmailTemplateForm({
         </Labelled>
 
         <div>
-          <p className="mb-2 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+          <p className="mb-2 text-2xs font-semibold text-[var(--ink-faint)]">
             Insert a detail
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -164,7 +164,7 @@ export function EmailTemplateForm({
 
       <div className="space-y-4">
         <div className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
-          <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+          <p className="text-2xs font-semibold text-[var(--ink-faint)]">
             Preview, with example details
           </p>
           <p className="mt-3 text-sm">

@@ -1,6 +1,8 @@
 import "server-only";
 import { ART_PATH, artPath } from "@/lib/art";
 import { listArt } from "@/lib/art-store";
+import { BLOG_PATH, blogPath } from "@/lib/blog";
+import { listPosts } from "@/lib/blog-store";
 import { listHotels, listTours, listVehicles } from "@/lib/catalogue";
 import { publicBusinessVenueCatalogue } from "@/lib/business-venue-catalogue";
 import { listEditions } from "@/lib/departures";
@@ -161,6 +163,18 @@ async function guides(): Promise<SitemapEntry[]> {
   }
   const changed = newest(FACT_CHANGES.map((c) => c.date));
   if (FACT_CHANGES.length) entries.push({ url: url("/updates"), ...(changed ? { lastModified: changed } : {}), changeFrequency: "weekly", priority: 0.5 });
+  const posts = await listPosts().catch(() => []);
+  if (posts.length) entries.push({ url: url(BLOG_PATH), lastModified: posts[0]!.publishedAt, changeFrequency: "weekly", priority: 0.6 });
+  for (const post of posts) {
+    entries.push({
+      url: url(blogPath(post.slug)),
+      lastModified: post.updatedAt,
+      changeFrequency: "monthly",
+      priority: 0.6,
+      images: [{ loc: url(post.cover), title: post.title }],
+      content: post,
+    });
+  }
   return entries;
 }
 

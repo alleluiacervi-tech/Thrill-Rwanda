@@ -200,7 +200,7 @@ export function HotelForm({
 
       {/* ------------------------------------------------------- room types */}
       <fieldset className="space-y-4 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-sunken)] p-5">
-        <legend className="px-1 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+        <legend className="px-1 text-2xs font-semibold text-[var(--ink-faint)]">
           Room types
         </legend>
 
@@ -233,7 +233,7 @@ export function HotelForm({
             <input type="hidden" name="roomId" value={room.id ?? ""} />
 
             <div className="flex items-center justify-between">
-              <span className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+              <span className="text-2xs font-semibold text-[var(--ink-faint)]">
                 Room type {i + 1}
               </span>
               {/* Only unsaved rows can be dropped. A saved room may already

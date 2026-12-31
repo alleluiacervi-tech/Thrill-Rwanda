@@ -67,14 +67,14 @@ export default async function Page() {
   return (
     <>
       <DashboardHead
-        title="Launch readiness"
+        title="Before going live"
         lede={`Environment: ${environment}. Hosting checks and company approvals to clear before going public.`}
-        action={<Link href="/admin/launch" className="text-sm font-medium text-lake-700 hover:underline">Launch controls →</Link>}
+        action={<Link href="/admin/launch" className="text-sm font-medium text-lake-700 hover:underline">What clients can book →</Link>}
       />
       <Panel className="mb-6">
         <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
           <div>
-            <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">Approvals complete</p>
+            <p className="text-2xs font-semibold text-[var(--ink-faint)]">Approvals complete</p>
             <p className="tnum mt-2 font-display text-5xl leading-none">{readyPct}%</p>
           </div>
           <div className="min-w-[14rem] flex-1">

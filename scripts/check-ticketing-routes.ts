@@ -90,12 +90,12 @@ async function main() {
 
     // Staff screens show the file, the next step and the deadline.
     const desk = await get("/staff/ticketing", sales.cookie);
-    assert.ok(desk.body.includes(ref) && desk.body.includes("Air ticketing desk"));
+    assert.ok(desk.body.includes(ref) && desk.body.includes("Flight tickets"));
     const detail = await get(`/staff/ticketing/${ref}`, sales.cookie);
     assert.equal(detail.status, 200, (detail.body.match(/.{0,200}(Error:|error\":|Invariant|Cannot read|is not defined).{0,400}/) ?? [detail.body.slice(0, 300)])[0]);
     assert.ok(detail.body.includes("Fare options") && detail.body.includes("Next:") && detail.body.includes("Save fare options"));
     assert.equal((await get(`/admin/ticketing/${ref}`, admin.cookie)).status, 200);
-    assert.ok((await get(`/staff/enquiries/${ref}`, sales.cookie)).body.includes("Air ticketing file"));
+    assert.ok((await get(`/staff/enquiries/${ref}`, sales.cookie)).body.includes("Flight ticket file"));
 
     // Move through to issued, with the funds gate satisfied.
     const option = (await db.flightOption.findMany({ where: { ticketing: { enquiryId: enquiry.id } }, orderBy: { position: "asc" } }))[0]!;

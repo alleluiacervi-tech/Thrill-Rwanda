@@ -10,6 +10,8 @@ import {
   QuoteAcceptanceForm,
   NotificationRetryButton,
 } from "@/components/dashboard/quote-editor";
+import { Fold, Panel } from "@/components/dashboard/dash-ui";
+import { label } from "@/lib/enquiry-workflow";
 import type { EnquiryActor } from "@/lib/enquiry-workflow";
 export async function QuoteWorkspace({
   enquiry,
@@ -80,35 +82,30 @@ export async function QuoteWorkspace({
   const writable = canWriteQuotes(actor, enquiry.ownerId);
   const latest = quotes[0];
   return (
-    <section className="mt-8">
-      <h2 className="text-2xl">Written quotations</h2>
-      <p>
-        Issued versions are fixed customer-facing documents. Revise by issuing
-        another version; only the latest unexpired version can be accepted. No
-        payment or booking is created here.
-      </p>
-      <ul className="mt-4 space-y-3">
+    <>
+    <Panel title="Quotes" description="The written price the client says yes to. To change one, send a new version; the client can only accept the latest.">
+      <ul className="space-y-3">
         {quotes.map((q, index) => (
           <li key={q.id} className="rounded-xl border border-[var(--line)] p-4">
             <Link
-              className="underline"
+              className="font-medium text-lake-700 hover:underline"
               href={`${base}/${enquiry.reference}/quotes/${q.id}`}
             >
-              Quotation v{q.number} —{" "}
+              Quote {q.number}:{" "}
               {formatQuoteMoney(q.totalMinor, q.currency)}
             </Link>
             <p>
-              {index ? "Superseded" : "Latest version"} ·{" "}
+              {index ? "Replaced by a newer one" : "Latest"} ·{" "}
               {q.expiresAt <= new Date()
                 ? "Expired"
-                : `Valid until ${q.expiresAt.toLocaleString("en-GB", { timeZone: "Africa/Kigali" })} Kigali`}
-              {acceptance?.quoteId === q.id ? " · Acceptance recorded" : ""}
+                : `Valid until ${q.expiresAt.toLocaleString("en-GB", { timeZone: "Africa/Kigali" })} `}
+              {acceptance?.quoteId === q.id ? " · Accepted by the client" : ""}
             </p>
           </li>
         ))}
       </ul>
       {!quotes.length && (
-        <p className="mt-3">No written quote versions issued yet.</p>
+        <p className="text-sm text-[var(--ink-muted)]">No quote sent yet.</p>
       )}
       {writable &&
         !acceptance &&
@@ -133,7 +130,7 @@ export async function QuoteWorkspace({
           />
         )}
       {!enquiry.ownerId && (
-        <p className="mt-3">Assign an owner before issuing quotes.</p>
+        <p className="mt-2 text-sm">First choose who is looking after this request, then you can write a quote.</p>
       )}
       {writable &&
         !acceptance &&
@@ -151,21 +148,22 @@ export async function QuoteWorkspace({
         )}
       {acceptance && (
         <p className="mt-4">
-          Acceptance recorded for {acceptance.customerName} through{" "}
-          {acceptance.channel} at{" "}
+          {acceptance.customerName} accepted by{" "}
+          {acceptance.channel.toLowerCase()} on{" "}
           {acceptance.acceptedAt.toLocaleString("en-GB", {
             timeZone: "Africa/Kigali",
           })}{" "}
-          Kigali. Payment remains a separate reconciliation step.
+          (Kigali time). Record the payment under Payments and costs.
         </p>
       )}
-      <h3 className="mt-7 text-xl">Notification delivery</h3>
-      <p>
-        Queued is not sent. Email requires approved configuration and a running
-        notification worker. In-app alerts use the same durable queue. Latest 30
-        jobs and 5 attempts per job are shown; sent email means provider
-        acceptance, not inbox/read confirmation.
-      </p>
+    </Panel>
+    {jobs.length > 0 && (
+    <Fold
+      title="Emails and alerts for this request"
+      description={jobs.some((j) => ["FAILED", "BLOCKED"].includes(j.status)) ? "Some were not sent" : "All fine"}
+      open={jobs.some((j) => ["FAILED", "BLOCKED"].includes(j.status))}
+    >
+      <p className="text-sm text-[var(--ink-muted)]">“Sent” means the email left us. It does not tell us whether the client has read it.</p>
       <ul className="mt-4 space-y-3">
         {jobs.map((job) => (
           <li
@@ -173,8 +171,10 @@ export async function QuoteWorkspace({
             className="rounded-xl border border-[var(--line)] p-4"
           >
             <p>
-              {job.kind} · {job.channel} · {job.status} · {job.attempts}{" "}
-              attempt(s){job.lastError ? ` · ${job.lastError}` : ""}
+              <span className="font-medium">{label(job.kind)}</span>
+              {job.channel === "EMAIL" ? " by email" : ` (${label(job.channel).toLowerCase()})`}:{" "}
+              {{ PENDING: "waiting to go", SENDING: "being sent", SENT: "sent", FAILED: "not sent", BLOCKED: "not sent", CANCELLED: "cancelled" }[job.status]}
+              {job.lastError ? `. Reason: ${label(job.lastError).toLowerCase()}` : ""}
             </p>
             {job.sentAt && (
               <p>
@@ -182,14 +182,14 @@ export async function QuoteWorkspace({
                 {job.sentAt.toLocaleString("en-GB", {
                   timeZone: "Africa/Kigali",
                 })}{" "}
-                Kigali
+                (Kigali time)
               </p>
             )}
             <ul>
               {job.deliveries.map((attempt) => (
                 <li key={attempt.id} className="text-sm">
-                  Attempt {attempt.number}: {attempt.status}
-                  {attempt.errorCode ? ` (${attempt.errorCode})` : ""}
+                  Try {attempt.number}: {label(attempt.status).toLowerCase()}
+                  {attempt.errorCode ? ` (${label(attempt.errorCode).toLowerCase()})` : ""}
                 </li>
               ))}
             </ul>
@@ -205,6 +205,8 @@ export async function QuoteWorkspace({
           </li>
         ))}
       </ul>
-    </section>
+    </Fold>
+    )}
+    </>
   );
 }

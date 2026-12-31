@@ -39,6 +39,8 @@ export type EmailContent = {
   tone?: "default" | "warning";
   /** Last footer line; defaults to the reply hint. */
   footer?: string;
+  /** A link after the footer line, e.g. Unsubscribe. */
+  footerLink?: { label: string; href: string };
 };
 
 export type RenderedEmail = { subject: string; html: string; text: string };
@@ -128,7 +130,7 @@ export function renderEmail(c: EmailContent, brand: SiteInfo = buildSite(null)):
         <a href="${brand.contact.phoneHref}" style="color:${C.faint};">${esc(brand.contact.phone)}</a> ·
         <a href="${brand.contact.whatsapp}" style="color:${C.faint};">WhatsApp</a> ·
         <a href="mailto:${brand.contact.email}" style="color:${C.faint};">${esc(brand.contact.email)}</a><br>
-        ${esc(c.footer ?? "You can reply to this email to reach our team.")}
+        ${esc(c.footer ?? "You can reply to this email to reach our team.")}${c.footerLink ? ` <a href="${esc(absolute(c.footerLink.href))}" style="color:${C.muted};">${esc(c.footerLink.label)}</a>` : ""}
       </td></tr>
     </table>
   </td></tr>
@@ -148,6 +150,7 @@ export function renderEmail(c: EmailContent, brand: SiteInfo = buildSite(null)):
     brand.legalName,
     `${brand.contact.phone} · ${brand.contact.email}`,
     site.url,
+    ...(c.footerLink ? ["", c.footer ?? "", `${c.footerLink.label}: ${absolute(c.footerLink.href)}`] : []),
   ].join("\n");
 
   return { subject: c.subject, html, text };

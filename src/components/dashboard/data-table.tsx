@@ -58,7 +58,7 @@ export function Th({
       scope="col"
       aria-sort={ariaSort}
       className={cn(
-        "whitespace-nowrap border-b border-[var(--line)] px-5 py-3 text-left text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]",
+        "whitespace-nowrap border-b border-[var(--line)] px-5 py-3 text-left text-2xs font-semibold text-[var(--ink-faint)]",
         className,
       )}
     >

@@ -12,9 +12,9 @@ import { BusinessEventForm } from "@/components/dashboard/business-event-form";
 import { businessEventSourcing, isBusinessEvent, milestoneKinds, milestoneStatuses, sourcingStatuses } from "@/lib/business-events";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Check, Mail, MessageCircle, Phone, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Monogram, StatGrid, StatTile, StatusPill, Toolbar } from "@/components/dashboard/dash-ui";
+import { Fold, Monogram, Panel, StatusPill, ViewTabs } from "@/components/dashboard/dash-ui";
 import { DashboardHead, EmptyPanel } from "@/components/dashboard/dashboard-shell";
 import { TableShell, Td, Th, Tr } from "@/components/dashboard/data-table";
 import { Pagination } from "@/components/ui/pagination";
@@ -36,12 +36,17 @@ import { db } from "@/lib/db";
 import { paginate } from "@/lib/pagination";
 import { searchTerm } from "@/lib/table-query";
 import { flightLegSchema, todayInRwanda } from "@/lib/flight-enquiry-schema";
+import { answerLabel, answerText, NEXT_STEP, PATH, pathIndex, serviceWord, sourceWord, stageWord } from "@/lib/enquiry-words";
+import { cn } from "@/lib/utils";
 import type { Prisma } from "@/generated/prisma/client";
 import { ChangeSummary } from "@/components/dashboard/change-summary";
 
 type Params = Record<string, string | string[] | undefined>;
 const stamp = (d: Date | null) =>
-  d ? d.toLocaleString("en-GB", { timeZone: "Africa/Kigali" }) : "Not set";
+  d ? d.toLocaleString("en-GB", { timeZone: "Africa/Kigali", dateStyle: "medium", timeStyle: "short" }) : "Not set";
+const shortDay = (d: Date) => d.toLocaleDateString("en-GB", { timeZone: "Africa/Kigali", day: "numeric", month: "short" });
+/** Enough of a reference to recognise it; the full one is on the request itself. */
+const shortRef = (reference: string) => (reference.length > 14 ? `…${reference.slice(-8)}` : reference);
 export async function EnquiryList({
   params,
   base,
@@ -55,6 +60,10 @@ export async function EnquiryList({
   const value = (key: string) =>
     typeof params[key] === "string" ? (params[key] as string) : "";
   const status = ENQUIRY_STATUSES.find((s) => s === value("status"));
+  /* The list opens on the work still to do. Searching or picking a stage looks everywhere. */
+  const view = value("view");
+  const narrowed = Boolean(q || status || value("due"));
+  const openOnly = view !== "all" && view !== "closed" && !narrowed;
   const where: Prisma.EnquiryWhereInput = {
     AND: [
       enquiryScope(actor),
@@ -83,10 +92,11 @@ export async function EnquiryList({
       ...(value("due") === "overdue"
         ? [{ nextFollowUp: { lt: new Date() }, status: { notIn: CLOSED } }]
         : []),
+      ...(view === "closed" ? [{ status: { in: CLOSED } }] : openOnly ? [{ status: { notIn: CLOSED } }] : []),
     ],
   };
   const scope = enquiryScope(actor);
-  const [matching, openCount, newCount, overdueCount, unassignedCount] = await Promise.all([
+  const [matching, openCount, newCount, overdueCount, unassignedCount, mineCount] = await Promise.all([
     db.enquiry.count({ where }),
     db.enquiry.count({ where: { AND: [scope, { status: { notIn: CLOSED } }] } }),
     db.enquiry.count({ where: { AND: [scope, { status: "NEW" }] } }),
@@ -95,6 +105,9 @@ export async function EnquiryList({
     }),
     db.enquiry.count({
       where: { AND: [scope, { ownerId: null, status: { notIn: CLOSED } }] },
+    }),
+    db.enquiry.count({
+      where: { AND: [scope, { ownerId: actor.id, status: { notIn: CLOSED } }] },
     }),
   ]);
   const page = paginate(params, matching);
@@ -110,11 +123,26 @@ export async function EnquiryList({
       service: true,
       source: true,
       nextFollowUp: true,
+      createdAt: true,
       owner: { select: { fullName: true } },
     },
   });
   const now = new Date().getTime();
-  const filtered = Boolean(q || status || value("service") || value("source") || value("owner") || value("due"));
+  const extra = Boolean(value("service") || value("source") || (status && status !== "NEW"));
+  const filtered = Boolean(narrowed || extra || value("owner") || view);
+  const tabs = [
+    { label: "To do", href: base, count: openCount, active: openOnly && !value("owner") },
+    { label: "New", href: `${base}?status=NEW`, count: newCount, active: status === "NEW", alert: true },
+    { label: "Follow up now", href: `${base}?due=overdue`, count: overdueCount, active: value("due") === "overdue", alert: true },
+    ...(finance
+      ? []
+      : [
+          { label: "Mine", href: `${base}?owner=mine`, count: mineCount, active: value("owner") === "mine" },
+          { label: "Nobody assigned", href: `${base}?owner=unassigned`, count: unassignedCount, active: value("owner") === "unassigned" },
+        ]),
+    { label: "Closed", href: `${base}?view=closed`, active: view === "closed" },
+    { label: "All", href: `${base}?view=all`, active: view === "all" },
+  ];
   const select = (param: string, all: string, options: readonly { value: string; label: string }[]) => (
     <SelectFilter
       className="w-40"
@@ -127,57 +155,54 @@ export async function EnquiryList({
   return (
     <>
       <DashboardHead
-        title="Enquiries"
+        title="Requests"
         lede={
           finance
-            ? "Financial milestone queue. Contact and travel details are restricted."
-            : "Every lead, from first contact to confirmed trip."
+            ? "Requests that have reached payment. Contact and travel details are hidden from finance."
+            : "Everyone who has asked us for something. Open a request to reply, quote or set a reminder."
         }
         action={
           !finance ? (
             <Button href={`${base}/new`} variant="accent">
-              <Plus className="size-4" />
-              New enquiry
+              <Plus className="size-4" aria-hidden />
+              New request
             </Button>
           ) : undefined
         }
       />
-      <StatGrid>
-        <StatTile label="Open" value={openCount} note="in progress" href={base} />
-        <StatTile label="New" value={newCount} note="not yet contacted" tone={newCount ? "alert" : "default"} href={`${base}?status=NEW`} />
-        <StatTile label="Overdue" value={overdueCount} note="follow-up passed" tone={overdueCount ? "alert" : "good"} href={`${base}?due=overdue`} />
-        <StatTile label="Unassigned" value={unassignedCount} note="no owner yet" href={`${base}?owner=unassigned`} />
-      </StatGrid>
-      <Toolbar>
+      <ViewTabs tabs={tabs} label="Which requests to show" />
+      <div className="mb-4 flex flex-wrap items-start gap-3">
         <TableSearch
-          className="sm:w-72"
+          className="w-full sm:w-80"
           pathname={base}
-          placeholder={finance ? "Reference" : "Name, phone, email or reference"}
+          placeholder={finance ? "Search by reference" : "Search by name, phone or email"}
         />
-        {select("status", "All statuses", ENQUIRY_STATUSES.map((s) => ({ value: s, label: label(s) })))}
-        {select("service", "All services", SERVICES.map((s) => ({ value: s, label: label(s) })))}
-        {select("source", "All sources", SOURCES.map((s) => ({ value: s, label: label(s) })))}
-        {select("owner", "Any owner", [
-          { value: "mine", label: "Assigned to me" },
-          { value: "unassigned", label: "Unassigned" },
-        ])}
-        {select("due", "Any follow-up", [{ value: "overdue", label: "Overdue" }])}
+        <details open={extra} className="group/more min-w-0 [&>summary::-webkit-details-marker]:hidden">
+          <summary className="flex h-10 cursor-pointer list-none items-center rounded-lg px-3 text-sm font-medium text-lake-700 hover:underline">
+            More filters
+          </summary>
+          <div className="mt-2 flex flex-wrap gap-2.5">
+            {select("status", "Any stage", ENQUIRY_STATUSES.map((s) => ({ value: s, label: stageWord(s) })))}
+            {select("service", "Any service", SERVICES.map((s) => ({ value: s, label: serviceWord(s) })))}
+            {select("source", "Came from anywhere", SOURCES.map((s) => ({ value: s, label: sourceWord(s) })))}
+          </div>
+        </details>
         {filtered ? (
-          <Link href={base} className="ml-auto text-xs font-medium text-lake-700 underline">
-            Clear filters
+          <Link href={base} className="flex h-10 items-center px-2 text-sm font-medium text-lake-700 hover:underline">
+            Clear
           </Link>
         ) : null}
-      </Toolbar>
+      </div>
       {rows.length ? (
         <TableShell>
           <thead>
             <tr>
-              {!finance && <Th>Client</Th>}
-              <Th>Reference</Th>
-              <Th>Service</Th>
+              <Th>{finance ? "Reference" : "Client"}</Th>
+              <Th>Asked about</Th>
               <Th>Stage</Th>
-              <Th>Owner</Th>
-              <Th>Follow-up</Th>
+              <Th>Looked after by</Th>
+              <Th>Follow up</Th>
+              <Th>Received</Th>
             </tr>
           </thead>
           <tbody>
@@ -185,42 +210,39 @@ export async function EnquiryList({
               const overdue =
                 row.nextFollowUp !== null && row.nextFollowUp.getTime() < now && !CLOSED.includes(row.status);
               return (
-                <Tr key={row.reference}>
-                  {!finance && (
-                    <Td>
-                      <Link className="flex items-center gap-3" href={`${base}/${row.reference}`}>
-                        <Monogram name={row.name ?? ""} />
-                        <span className="min-w-0">
-                          <span className="block truncate font-medium">{row.name}</span>
-                          <span className="block text-2xs text-[var(--ink-faint)]">{label(row.source)}</span>
-                        </span>
-                      </Link>
-                    </Td>
-                  )}
-                  <Td className="whitespace-nowrap">
-                    <Link className="tnum font-mono text-xs hover:underline" href={`${base}/${row.reference}`}>
-                      {row.reference}
+                <Tr key={row.reference} className="relative cursor-pointer">
+                  <Td className="max-w-[17rem]">
+                    <Link className="flex items-center gap-3 after:absolute after:inset-0" href={`${base}/${row.reference}`}>
+                      {finance ? null : <Monogram name={row.name ?? ""} />}
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{finance ? row.reference : row.name}</span>
+                        <span className="block text-2xs text-[var(--ink-faint)]">{sourceWord(row.source)}</span>
+                      </span>
                     </Link>
                   </Td>
-                  <Td className="whitespace-nowrap">{label(row.service)}</Td>
+                  <Td className="whitespace-nowrap">{serviceWord(row.service)}</Td>
                   <Td>
-                    <StatusPill tone={statusTone(row.status)}>{label(row.status)}</StatusPill>
+                    <StatusPill tone={statusTone(row.status)}>{stageWord(row.status)}</StatusPill>
                   </Td>
-                  <Td className="whitespace-nowrap">
-                    {row.owner?.fullName ?? <span className="text-[var(--ink-faint)]">Unassigned</span>}
+                  <Td className="max-w-[11rem] truncate">
+                    {row.owner?.fullName ?? <span className="text-[var(--ink-faint)]">Nobody yet</span>}
                   </Td>
                   <Td className="whitespace-nowrap">
                     {row.nextFollowUp ? (
                       <span className={overdue ? "font-medium text-clay-700" : ""}>
-                        {row.nextFollowUp.toLocaleDateString("en-GB", {
-                          timeZone: "Africa/Kigali",
-                          day: "numeric",
-                          month: "short",
-                        })}
-                        {overdue ? " · overdue" : ""}
+                        {shortDay(row.nextFollowUp)}
+                        {overdue ? ", late" : ""}
                       </span>
                     ) : (
-                      <span className="text-[var(--ink-faint)]">None set</span>
+                      <span className="text-[var(--ink-faint)]">No reminder</span>
+                    )}
+                  </Td>
+                  <Td className="whitespace-nowrap">
+                    <span className="block">{shortDay(row.createdAt)}</span>
+                    {finance ? null : (
+                      <span className="tnum block text-2xs text-[var(--ink-faint)]" title={row.reference}>
+                        {shortRef(row.reference)}
+                      </span>
                     )}
                   </Td>
                 </Tr>
@@ -230,11 +252,12 @@ export async function EnquiryList({
         </TableShell>
       ) : (
         <EmptyPanel
-          title={filtered ? "No enquiries match" : "No enquiries yet"}
-          body={filtered ? "Try removing a filter or searching for something broader." : "New website, WhatsApp and phone enquiries will appear here."}
+          title={filtered ? "No requests here" : "Nothing to do right now"}
+          body={filtered ? "Try another tab, or search for part of the name or phone number." : "New requests from the website, WhatsApp and phone will appear here."}
+          action={filtered ? <Button href={`${base}?view=all`} variant="quiet">Show all requests</Button> : undefined}
         />
       )}
-      <Pagination page={page} pathname={base} params={params} label="enquiries" />
+      <Pagination page={page} pathname={base} params={params} label="requests" />
     </>
   );
 }
@@ -312,7 +335,7 @@ export async function EnquiryDetail({
             { contactKey: row.contactKey, id: { not: row.id } },
           ],
         },
-        select: { reference: true, service: true, status: true },
+        select: { reference: true, service: true, status: true, createdAt: true },
         orderBy: { createdAt: "desc" },
         take: 20,
       });
@@ -338,111 +361,142 @@ export async function EnquiryDetail({
     : undefined;
   const sourcing = businessEvent ? await businessEventSourcing(row.id) : [];
   const today = businessEvent ? todayInRwanda() : "";
+  const phoneDigits = (row.phone ?? "").replace(/\D/g, "").replace(/^00/, "");
+  const message = typeof details.message === "string" ? details.message : "";
+  const hidden = new Set([
+    "name", "phone", "email", "replyChannel", "transferPlaceId", "nonstopOnly", "preferredAirline", "message", "service",
+    ...(flightLegs.length ? ["origin", "destination", "departureDate", "tripType", "returnDate", "additionalLegs"] : []),
+  ]);
+  const answers = [
+    ["Phone or WhatsApp", row.phone],
+    ["Email", row.email ?? ""],
+    ["Wants a reply by", row.replyChannel === "WHATSAPP" ? "WhatsApp" : label(row.replyChannel)],
+    ["Came from", sourceWord(row.source)],
+    ...(details.nonstopOnly === true ? [["Flight preference", "Direct flights only"]] : []),
+    ...Object.entries(details)
+      .filter(([key]) => !hidden.has(key))
+      .map(([key, value]) => [answerLabel(key), answerText(key, value)]),
+  ].filter(([, text]) => text);
+  const transitions = allowedEnquiryTransitions(actor, row.status).filter(
+    (status) => !["QUOTE_SENT", "AWAITING_PAYMENT", "PARTNER_PROCESSING", "CONFIRMED", "COMPLETED", "REFUNDED"].includes(status),
+  );
+  const triage = finance && !transitions.length ? null : (
+    <aside className="min-w-0 xl:sticky xl:top-20 xl:row-span-2">
+      <EnquiryTriageForm
+        key={row.version}
+        reference={row.reference}
+        version={row.version}
+        status={row.status}
+        ownerId={row.ownerId}
+        actorId={actor.id}
+        admin={actor.role === "ADMIN"}
+        finance={finance}
+        followUp={
+          row.nextFollowUp
+            ? new Date(row.nextFollowUp.getTime() + 7200000)
+                .toISOString()
+                .slice(0, 16)
+            : ""
+        }
+        owners={owners}
+        transitions={transitions}
+      />
+    </aside>
+  );
   return (
     <>
-      <Link href={base} className="underline">
-        Back to enquiries
-      </Link>
-      {row.service === "FLIGHT" && (
-        <p className="my-3">
-          <Link href={`${base.replace("enquiries", "ticketing")}/${row.reference}`} className="inline-flex items-center gap-2 rounded-full bg-sun-500 px-4 py-1.5 text-sm font-semibold text-forest-950 hover:bg-sun-300">
-            Air ticketing file
-          </Link>
-        </p>
-      )}
       <DashboardHead
-        title={businessEvent ? "Thrill Events & Business" : `${label(row.service)} enquiry`}
-        lede={row.reference}
+        back={{ href: base, label: "All requests" }}
+        title={finance ? `${serviceWord(row.service)} request` : row.name}
+        lede={`${businessEvent ? "Thrill Events & Business" : `${serviceWord(row.service)} request`}, received ${stamp(row.createdAt)}. Reference ${row.reference}`}
+        action={
+          <div className="flex flex-wrap gap-2">
+            {!finance && phoneDigits ? (
+              <>
+                <Button href={`https://wa.me/${phoneDigits}`} variant="accent" target="_blank" rel="noreferrer">
+                  <MessageCircle className="size-4" aria-hidden />
+                  WhatsApp
+                </Button>
+                <Button href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} variant="quiet">
+                  <Phone className="size-4" aria-hidden />
+                  Call
+                </Button>
+              </>
+            ) : null}
+            {!finance && row.email ? (
+              <Button href={`mailto:${row.email}`} variant="quiet">
+                <Mail className="size-4" aria-hidden />
+                Email
+              </Button>
+            ) : null}
+            {row.service === "FLIGHT" ? (
+              <Button href={`${base.replace("enquiries", "ticketing")}/${row.reference}`} variant="quiet">
+                Flight ticket file
+              </Button>
+            ) : null}
+          </div>
+        }
       />
-      <p>
-        {label(row.status)} · {row.owner?.fullName ?? "Unassigned"} · first
-        response: {stamp(row.firstResponseAt)} · follow-up:{" "}
-        {stamp(row.nextFollowUp)}
-      </p>
+      <Progress status={row.status} />
+      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr]">
       {!finance && (
-        <>
-          {flightLegs.length > 0 && <section className="mt-6">
-            <h2 className="text-xl">Multi-city itinerary</h2>
-            <ol className="mt-2 list-decimal space-y-2 pl-6">
-              {flightLegs.map((leg, i) => <li key={i}><AirportFlag value={leg.origin} /> {leg.origin} → <AirportFlag value={leg.destination} /> {leg.destination} · {leg.departureDate}</li>)}
-            </ol>
-          </section>}
-          <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-            {row.service === "FLIGHT" && isAirlineCode(details.preferredAirline) && <div className="rounded-xl border border-[var(--line)] p-4">
-              <dt className="text-sm">Preferred airline</dt>
-              <dd className="mt-2"><AirlineLogo code={details.preferredAirline} /></dd>
-            </div>}
-            {[
-              ["Customer", row.name],
-              ["Phone / WhatsApp", row.phone || "Not supplied"],
-              ["Email", row.email ?? "Not supplied"],
-              ["Reply channel", label(row.replyChannel)],
-              ["Source", label(row.source)],
-              ["Received (Kigali)", stamp(row.createdAt)],
-              ...(details.nonstopOnly === true ? [["Flight preference", "Nonstop only on every leg"]] : []),
-              ...Object.entries(details)
-                .filter(
-                  ([key]) =>
-                    !["name", "phone", "email", "replyChannel", "transferPlaceId", "nonstopOnly", "preferredAirline"].includes(key)
-                    && !(flightLegs.length && ["origin", "destination", "departureDate", "tripType", "returnDate", "additionalLegs"].includes(key)),
-                )
-                .map(([key, value]) => [
-                  label(key.replace(/([A-Z])/g, " $1")),
-                  typeof value === "object"
-                    ? JSON.stringify(value)
-                    : String(value),
-                ]),
-            ].map(([key, value]) => (
-              <div
-                key={key}
-                className="min-w-0 rounded-xl border border-[var(--line)] p-4"
-              >
-                <dt className="text-sm">{key}</dt>
-                <dd className="mt-2 whitespace-pre-wrap break-words">
-                  {value || "Not supplied"}
-                </dd>
-              </div>
-            ))}
-            {placeUrl ? (
-              <div className="rounded-xl border border-[var(--line)] p-4">
-                <dt className="text-sm">Map location selected by customer</dt>
-                <dd className="mt-2">
-                  <a href={placeUrl} target="_blank" rel="noreferrer" className="underline">Open in Google Maps</a>
-                </dd>
+        <div className="min-w-0">
+          <Panel title="What they asked for">
+            {message ? <p className="mb-5 max-w-[65ch] whitespace-pre-wrap break-words leading-relaxed">{message}</p> : null}
+            {flightLegs.length > 0 && (
+              <ol className="mb-5 grid gap-2 text-sm">
+                {flightLegs.map((leg, i) => (
+                  <li key={i}>
+                    <AirportFlag value={leg.origin} /> {leg.origin} → <AirportFlag value={leg.destination} /> {leg.destination}, {answerText("departureDate", leg.departureDate)}
+                  </li>
+                ))}
+              </ol>
+            )}
+            <dl className="grid gap-x-8 sm:grid-cols-2">
+              {answers.map(([key, text]) => (
+                <div key={key} className="min-w-0 border-t border-[var(--line)] py-3">
+                  <dt className="text-xs text-[var(--ink-muted)]">{key}</dt>
+                  <dd className="mt-0.5 whitespace-pre-wrap break-words text-sm font-medium">{text}</dd>
+                </div>
+              ))}
+              {row.service === "FLIGHT" && isAirlineCode(details.preferredAirline) && (
+                <div className="border-t border-[var(--line)] py-3">
+                  <dt className="text-xs text-[var(--ink-muted)]">Preferred airline</dt>
+                  <dd className="mt-1"><AirlineLogo code={details.preferredAirline} /></dd>
+                </div>
+              )}
+              {placeUrl ? (
+                <div className="border-t border-[var(--line)] py-3">
+                  <dt className="text-xs text-[var(--ink-muted)]">Place on the map</dt>
+                  <dd className="mt-0.5 text-sm">
+                    <a href={placeUrl} target="_blank" rel="noreferrer" className="font-medium text-lake-700 hover:underline">Open in Google Maps</a>
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+            {history.length ? (
+              <div className="border-t border-[var(--line)] pt-4">
+                <h3 className="text-sm font-semibold">Other requests from the same phone or email</h3>
+                <ul className="mt-2 grid gap-1 text-sm">
+                  {history.map((h) => (
+                    <li key={h.reference}>
+                      <Link className="text-lake-700 hover:underline" href={`${base}/${h.reference}`}>
+                        {serviceWord(h.service)}, {shortDay(h.createdAt)}
+                      </Link>
+                      <span className="text-[var(--ink-muted)]"> · {stageWord(h.status)}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ) : null}
-          </dl>
-          <section className="mt-6">
-            <h2 className="text-xl">Consent evidence</h2>
-            <p>{row.consentText}</p>
-            <p>
-              Recorded {stamp(row.createdAt)} · {row.consentVersion} · privacy
-              version {row.privacyVersion || "0 (draft)"}
-            </p>
-          </section>
-          <section className="mt-6">
-            <h2 className="text-xl">Previous enquiries using this contact</h2>
-            <p className="text-sm">
-              Matches supplied contact details only; identity is not verified.
-              Only records accessible to your workspace are shown. Accounts are
-              never merged automatically.
-            </p>
-            <ul>
-              {history.map((h) => (
-                <li key={h.reference}>
-                  <Link className="underline" href={`${base}/${h.reference}`}>
-                    {h.reference} · {label(h.service)} · {label(h.status)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {!history.length && <p>No other accessible enquiries.</p>}
-          </section>
-        </>
+          </Panel>
+        </div>
       )}
+      {triage}
+      <div className={cn("grid min-w-0 gap-6", finance && "xl:col-span-2")}>
       {businessEvent && (
-        <section className="mt-8 space-y-4">
-          <h2 className="text-2xl">Venue sourcing and organizer milestones</h2>
+        <Panel title="Venues and event steps">
+          <div className="space-y-4">
           {sourcing.length > 0 && (
             <ul className="grid gap-3 sm:grid-cols-2">
               {sourcing.map((entry) => {
@@ -478,7 +532,8 @@ export async function EnquiryDetail({
             </div>
           )}
           <p>For the written proposal, include supplier-checked options, layout and capacity, itemized costs, inclusions and exclusions, hold deadlines, deposit and cancellation terms.</p>
-        </section>
+          </div>
+        </Panel>
       )}
       {!finance && row.email && row.replyChannel === "EMAIL" && (actor.role === "ADMIN" || row.ownerId === actor.id) && (
         <CaseEmailForm reference={row.reference} version={row.version} email={row.email} />
@@ -494,61 +549,80 @@ export async function EnquiryDetail({
           revoked={!!paymentLink.quote.financialCase?.paymentInvoice?.link?.revokedAt}
         />
       ) : null}
-      <EnquiryTriageForm
-        key={row.version}
-        reference={row.reference}
-        version={row.version}
-        status={row.status}
-        ownerId={row.ownerId}
-        actorId={actor.id}
-        admin={actor.role === "ADMIN"}
-        finance={finance}
-        followUp={
-          row.nextFollowUp
-            ? new Date(row.nextFollowUp.getTime() + 7200000)
-                .toISOString()
-                .slice(0, 16)
-            : ""
-        }
-        owners={owners}
-        transitions={allowedEnquiryTransitions(actor, row.status).filter(
-          (status) =>
-            ![
-              "QUOTE_SENT",
-              "AWAITING_PAYMENT",
-              "PARTNER_PROCESSING",
-              "CONFIRMED",
-              "COMPLETED",
-              "REFUNDED",
-            ].includes(status),
+      {!finance && (
+        <Fold title="Permission to contact them" description={`Given ${stamp(row.createdAt)}`}>
+          <p className="max-w-[65ch] text-sm">{row.consentText}</p>
+          <p className="mt-2 text-xs text-[var(--ink-muted)]">
+            Wording {row.consentVersion}, privacy policy version {row.privacyVersion || "0 (draft)"}
+          </p>
+        </Fold>
+      )}
+      <Panel title="What has happened so far" description="Kept as a permanent record. The newest is first.">
+        {row.activities.length ? (
+          <ol className="divide-y divide-[var(--line)]">
+            {row.activities.map((a) => {
+              const message = a.kind === "EMAIL_QUEUED" ? a.changes as { subject: string; notificationId: string } : null;
+              const job = message && caseEmails.find(email => email.id === message.notificationId);
+              return (
+                <li key={a.id} className="py-4 first:pt-0 last:pb-0">
+                  <p className="text-sm">
+                    <span className="font-medium">{a.actor.fullName}</span>
+                    <span className="text-[var(--ink-muted)]"> · {ACTIVITY_WORDS[a.kind] ?? label(a.kind)} · {stamp(a.createdAt)}</span>
+                  </p>
+                  {message && <p className="mt-1 text-sm font-medium">{message.subject}</p>}
+                  {job && <p className="text-sm">{job.status === "SENT" ? "Sent" : job.status === "FAILED" || job.status === "BLOCKED" ? "Not sent" : "On its way"}{job.lastError && `: ${label(job.lastError)}`}</p>}
+                  {a.body && <p className="mt-1 whitespace-pre-wrap break-words text-sm">{a.body}</p>}
+                  {!message && <ChangeSummary changes={a.changes} names={people} />}
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <p className="text-sm text-[var(--ink-muted)]">Nothing yet. Notes, quotes and stage changes will appear here.</p>
         )}
-      />
-      <section className="mt-8">
-        <h2 className="text-xl">Activity timeline</h2>
-        <p className="text-sm">
-          Latest 100 entries. Saved activity cannot be edited through the
-          application.
-        </p>
-        {row.activities.map((a) => {
-          const message = a.kind === "EMAIL_QUEUED" ? a.changes as { subject: string; notificationId: string } : null;
-          const job = message && caseEmails.find(email => email.id === message.notificationId);
-          return (
-          <article
-            key={a.id}
-            className="mt-4 rounded-xl border border-[var(--line)] p-4"
-          >
-            <h3>
-              {a.actor.fullName} · {stamp(a.createdAt)} · {label(a.kind)}
-            </h3>
-            {message && <p className="font-semibold">{message.subject}</p>}
-            {job && <p>{job.status === "SENT" ? "Accepted by email provider" : label(job.status)}{job.lastError && ` · ${label(job.lastError)}`}</p>}
-            {a.body && <p className="whitespace-pre-wrap">{a.body}</p>}
-            {!message && <ChangeSummary changes={a.changes} names={people} />}
-          </article>
-          );
-        })}
-        {!row.activities.length && <p>No staff activity recorded yet.</p>}
-      </section>
+      </Panel>
+      </div>
+      </div>
     </>
+  );
+}
+
+const ACTIVITY_WORDS: Record<string, string> = {
+  EMAIL_QUEUED: "Email to the client",
+  TRIAGE: "Update",
+  QUOTE_ISSUED: "Quote sent",
+  QUOTE_ACCEPTED: "Quote accepted",
+  FULFILMENT: "Supplier confirmation",
+  FINANCE: "Payments and costs",
+  FINANCE_MILESTONE: "Payment stage",
+};
+
+/** Where the request is on its way to a finished trip, and what to do next. */
+function Progress({ status }: { status: string }) {
+  const at = pathIndex(status);
+  return (
+    <section aria-label="Progress" className="mb-6 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-5">
+      {at >= 0 ? (
+        <ol className="grid grid-cols-7 gap-1.5">
+          {PATH.map((step, i) => (
+            <li key={step} aria-current={i === at ? "step" : undefined} className="min-w-0">
+              <span className={cn("block h-1.5 rounded-full", i < at ? "bg-forest-600" : i === at ? "bg-sun-500" : "bg-[var(--paper-sunken)]")} />
+              <span
+                className={cn(
+                  "mt-2 hidden items-center gap-1 text-xs lg:flex",
+                  i === at ? "font-semibold text-[var(--ink)]" : "text-[var(--ink-muted)]",
+                )}
+              >
+                {i < at ? <Check className="size-3.5 shrink-0 text-forest-600" aria-label="Done" /> : null}
+                {stageWord(i === at ? status : step)}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      <p className={cn("text-sm", at >= 0 && "mt-4")}>
+        <span className="font-semibold">{stageWord(status)}.</span> {NEXT_STEP[status]}
+      </p>
+    </section>
   );
 }

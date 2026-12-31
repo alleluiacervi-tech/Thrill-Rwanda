@@ -110,7 +110,7 @@ export function ImageUploader({
       {/* The actual form field. Newline-separated, parsed by imageUrls(). */}
       <input type="hidden" name={name} value={urls.join("\n")} />
 
-      <span className="block text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+      <span className="block text-2xs font-semibold text-[var(--ink-faint)]">
         Photos
       </span>
 

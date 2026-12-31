@@ -5,7 +5,13 @@ import { DashboardHead } from "@/components/dashboard/dashboard-shell";
 import { Panel, StatGrid, StatTile, StatusPill } from "@/components/dashboard/dash-ui";
 import { TableShell, Td, Th, Tr } from "@/components/dashboard/data-table";
 import { OperationsForm } from "@/components/dashboard/operations-form";
+import { serviceWord } from "@/lib/enquiry-words";
 import { PUBLIC_SERVICES, PUBLIC_MODES } from "@/lib/launch-rules";
+const MODE_WORDS: Record<string, string> = {
+  HIDDEN: "Hidden from the website",
+  ENQUIRY: "On request",
+  DIRECT: "Booked and paid online",
+};
 export default async function Page() {
   await requireAdmin();
   const offers = await db.tour.findMany({
@@ -36,23 +42,22 @@ export default async function Page() {
   ]);
   const direct = rows.filter((r) => r.mode === "DIRECT").length;
   const approved = offers.filter((t) => t.offerApproval).length;
-  const modeTone = (m: string) => (m === "DIRECT" ? "good" : m === "ENQUIRY" ? "info" : "neutral");
   return (
     <>
       <DashboardHead
-        title="Launch controls"
-        lede="What travellers can book directly, and what is request-only. Everything defaults to request-only."
+        title="What clients can book"
+        lede="For each service, choose whether clients book on the website or send a request first. If unsure, keep it on request."
       />
       <StatGrid>
-        <StatTile label="Services direct" value={`${direct}/${PUBLIC_SERVICES.length}`} note="open for booking" />
-        <StatTile label="Offers approved" value={`${approved}/${offers.length}`} tone={approved === offers.length ? "good" : "default"} />
-        <StatTile label="Retained documents" value={documents.length} note="oldest 100 shown" />
-        <StatTile label="Document policy" value={policy?.documentsEnabled ? "On" : "Off"} tone={policy?.documentsEnabled ? "alert" : "good"} />
+        <StatTile label="Booked online" value={`${direct}/${PUBLIC_SERVICES.length}`} note="the rest are on request" />
+        <StatTile label="Trips approved" value={`${approved}/${offers.length}`} tone={approved === offers.length ? "good" : "default"} />
+        <StatTile label="Client documents kept" value={documents.length} note="oldest 100 shown" />
+        <StatTile label="Collecting documents" value={policy?.documentsEnabled ? "On" : "Off"} tone={policy?.documentsEnabled ? "alert" : "good"} />
       </StatGrid>
 
       <Panel
-        title="Service publication"
-        description="Record the business approval before enabling direct booking. Existing reservations are never affected."
+        title="Services"
+        description="Open a service to change it. Bookings already made are never affected."
         className="mb-6"
       >
         {PUBLIC_SERVICES.map((service) => {
@@ -61,16 +66,16 @@ export default async function Page() {
           return (
             <OperationsForm
               key={`${service}-${r?.version}`}
-              title={`${service.charAt(0)}${service.slice(1).toLowerCase()}  ·  ${modeTone(mode) === "good" ? "Direct booking" : mode === "ENQUIRY" ? "Request only" : mode.charAt(0) + mode.slice(1).toLowerCase()}`}
+              title={`${serviceWord(service)}: ${(MODE_WORDS[mode] ?? mode).toLowerCase()}`}
               hidden={{ command: "PUBLICATION", service, version: r?.version ?? -1 }}
               fields={[
                 {
                   name: "mode",
-                  label: "Publication mode",
+                  label: "How clients get it",
                   value: mode,
-                  options: PUBLIC_MODES.filter((m) => m !== "DIRECT" || ["TRIP", "STAY", "TRANSPORT"].includes(service)).map((value) => ({ value, label: value })),
+                  options: PUBLIC_MODES.filter((m) => m !== "DIRECT" || ["TRIP", "STAY", "TRANSPORT"].includes(service)).map((value) => ({ value, label: MODE_WORDS[value] })),
                 },
-                { name: "evidence", label: "Business approval reference, scope and conditions", type: "textarea", required: true },
+                { name: "evidence", label: "Who approved this, and any conditions?", type: "textarea", required: true },
               ]}
             />
           );
@@ -78,29 +83,29 @@ export default async function Page() {
       </Panel>
 
       <Panel
-        title="Support and document policy"
-        description="Collect documents only once necessity, access, retention and deletion are agreed. Retention is capped at 90 days."
+        title="Support hours and client documents"
+        description="What clients read about reaching you, and how long car-hire documents are kept (90 days at most)."
         className="mb-6"
       >
         <OperationsForm
           key={`policy-${policy?.version ?? -1}`}
-          title="Record approved operational policy"
+          title="Change this"
           hidden={{ command: "POLICY", version: policy?.version ?? -1 }}
           fields={[
             { name: "supportHours", label: "Support hours, timezone and days", value: policy?.supportHours, required: true },
-            { name: "escalation", label: "Public escalation contact and process", type: "textarea", value: policy?.escalation, required: true },
-            { name: "emergencyNotice", label: "Urgent and out-of-hours guidance", type: "textarea", value: policy?.emergencyNotice, required: true },
-            { name: "documentPurpose", label: "Approved document necessity and customer notice", type: "textarea", value: policy?.documentPurpose, required: true },
-            { name: "documentDays", label: "Retention days from upload (1–90)", type: "number", value: String(policy?.documentDays ?? 30), required: true },
-            { name: "documentsEnabled", label: "Enable necessary car-hire document collection", type: "checkbox", value: String(policy?.documentsEnabled ?? false) },
-            { name: "evidence", label: "Approval evidence", type: "textarea", required: true },
+            { name: "escalation", label: "Who to contact when a problem is not solved", type: "textarea", value: policy?.escalation, required: true },
+            { name: "emergencyNotice", label: "What to do in an emergency or at night", type: "textarea", value: policy?.emergencyNotice, required: true },
+            { name: "documentPurpose", label: "Why documents are needed, as the client will read it", type: "textarea", value: policy?.documentPurpose, required: true },
+            { name: "documentDays", label: "Days to keep each document (1 to 90)", type: "number", value: String(policy?.documentDays ?? 30), required: true },
+            { name: "documentsEnabled", label: "Ask for documents when hiring a car", type: "checkbox", value: String(policy?.documentsEnabled ?? false) },
+            { name: "evidence", label: "Who approved this?", type: "textarea", required: true },
           ]}
         />
       </Panel>
 
       <Panel
-        title="Curated offers"
-        description="Only complete, approved offers appear publicly. Editing an offer removes its approval."
+        title="Trip approval"
+        description="A trip shows on the website once it is complete and approved. Editing a trip means approving it again."
         className="mb-6"
       >
         {offers.length === 0 ? <p className="text-sm text-[var(--ink-muted)]">No offers yet.</p> : null}
@@ -110,19 +115,15 @@ export default async function Page() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="font-medium">{t.name}</p>
                 <div className="flex items-center gap-4">
-                  <a className="text-xs font-medium text-lake-700 hover:underline" href={`/admin/listings/tours/${t.id}/edit`}>Edit offer</a>
+                  <a className="text-xs font-medium text-lake-700 hover:underline" href={`/admin/listings/tours/${t.id}/edit`}>Open the trip</a>
                   <StatusPill tone={t.offerApproval ? "good" : "warn"}>{t.offerApproval ? "Approved" : "Review needed"}</StatusPill>
                 </div>
               </div>
-              <details className="mt-2 text-xs">
-                <summary className="cursor-pointer text-[var(--ink-muted)]">View raw content</summary>
-                <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify({ ...t, provider: t.provider }, null, 2)}</pre>
-              </details>
               <OperationsForm
                 key={offerContentHash(t)}
-                title="Approve this offer for publication"
+                title="Approve this trip"
                 hidden={{ command: "OFFER", id: t.id, contentHash: offerContentHash(t) }}
-                fields={[{ name: "evidence", label: "Offer, pricing, media and supplier approval evidence", type: "textarea", required: true }]}
+                fields={[{ name: "evidence", label: "What did you check? For example the text, price, photos and supplier", type: "textarea", required: true }]}
               />
             </div>
           ))}
@@ -130,8 +131,8 @@ export default async function Page() {
       </Panel>
 
       <Panel
-        title="Retained private documents"
-        description="Expiry blocks access. Deletion removes stored bytes and leaves audit evidence."
+        title="Client documents we are keeping"
+        description="After the end date nobody can open them. Deleting removes the file and keeps a note that it existed."
         className="mb-6"
       >
         {documents.length === 0 ? <p className="text-sm text-[var(--ink-muted)]">No documents are retained.</p> : null}

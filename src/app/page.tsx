@@ -29,6 +29,9 @@ import { ImigongoRelief } from "@/components/brand/imigongo-relief";
 import { ArtTile } from "@/components/art/art-tile";
 import { ART_NAME, ART_PATH, type ArtPieceView } from "@/lib/art";
 import { listArt } from "@/lib/art-store";
+import { PostTiles } from "@/components/blog/post-tiles";
+import { BLOG_PATH, type BlogPostView } from "@/lib/blog";
+import { listPosts } from "@/lib/blog-store";
 import { RouteMap, type MapRoute } from "@/components/home/route-map";
 import { ProductBar as ProductBarClient } from "@/components/home/product-bar";
 import { getSite } from "@/lib/settings";
@@ -51,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [site, tours, rating, listings, fares, flightsOnline, art] = await Promise.all([
+  const [site, tours, rating, listings, fares, flightsOnline, art, posts] = await Promise.all([
     getSite(),
     listTours(),
     platformRating(),
@@ -60,6 +63,7 @@ export default async function HomePage() {
     getFareBoard(),
     flightsSoldOnline(),
     listArt().catch((): ArtPieceView[] => []),
+    listPosts().catch((): BlogPostView[] => []),
   ]);
   const { publications } = site;
   const live = { flightsOnline };
@@ -69,7 +73,7 @@ export default async function HomePage() {
   return (
     <PageShell overHero>
       {/* The film and the search, the two doors, trips with prices, the six places behind RWANDA, Akagera's lions,
-          ways to travel, Tembera i Wacu, where people fly, what to read first, Rwandan art, and the facts in small. */}
+          ways to travel, Tembera i Wacu, where people fly, what to read first, the blog, Rwandan art, and the facts in small. */}
       <Hero
         title={site.heroTitle}
         subtitle={site.heroSubtitle}
@@ -86,6 +90,7 @@ export default async function HomePage() {
       {trips && <TemberaBand />}
       {flight && <FlightFares board={fares} publications={publications} live={live} />}
       <ReadFirst />
+      <FromTheBlog posts={posts.slice(0, 3)} />
       <ArtStory pieces={art} />
       <ProofBand site={site} />
       <ProductBar publications={publications} live={live} />
@@ -518,6 +523,24 @@ function Experiences() {
         <h2 id="ways-title" className="text-title">Ways to see it</h2>
       </Container>
       <FlushTiles className="mt-8 sm:mt-10" tiles={WAYS} />
+    </section>
+  );
+}
+
+/* =============================================================== From the blog */
+
+/** The three newest posts. Not here until the first one is published. */
+function FromTheBlog({ posts }: { posts: BlogPostView[] }) {
+  if (posts.length === 0) return null;
+  return (
+    <section aria-labelledby="blog-title" className="border-b border-[var(--line)] py-16 lg:py-24">
+      <Container wide>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <h2 id="blog-title" className="text-title">From the blog</h2>
+          <Link href={BLOG_PATH} className="font-semibold underline underline-offset-4">All posts</Link>
+        </div>
+        <PostTiles posts={posts} className="mt-10" />
+      </Container>
     </section>
   );
 }

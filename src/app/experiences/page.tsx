@@ -10,9 +10,8 @@ import {
   PairWith,
   RequestSection,
 } from "@/components/journey/sections";
-import { NextEdition } from "@/components/journey/editions";
-import { TemberaBand } from "@/components/journey/tembera-band";
-import { listEditions } from "@/lib/departures";
+import { TemberaSignature } from "@/components/journey/tembera-signature";
+import { listTemberaTrips } from "@/lib/departures";
 import { Button } from "@/components/ui/button";
 import { Container, SectionHead } from "@/components/ui/primitives";
 import { listTours } from "@/lib/catalogue";
@@ -56,10 +55,10 @@ const ways = [
 
 export default async function ExperiencesPage() {
   await requirePublicService("TRIP");
-  const [{ publications }, catalogue, nextEdition] = await Promise.all([
+  const [{ publications }, catalogue, temberaTrips] = await Promise.all([
     getSite(),
     listTours(),
-    listEditions(1).then((list) => list[0]).catch(() => undefined),
+    listTemberaTrips().catch(() => []),
   ]);
   // One card per trip: Comfort and Premium share it (src/lib/tour-versions.ts).
   const tours = groupTourVersions(catalogue);
@@ -73,6 +72,9 @@ export default async function ExperiencesPage() {
         imagePosition="center 80%"
         crumbs={[{ label: "Tours & Experiences" }]}
       />
+
+      {/* Our own product comes first: it is not in the menu bar, so this is its front door. */}
+      <TemberaSignature trips={temberaTrips} />
 
       {/* ------------------------------------------------------------ Ways */}
       <section id="ways" className="scroll-mt-24 py-16 sm:py-20 lg:py-24">
@@ -103,8 +105,6 @@ export default async function ExperiencesPage() {
           </Container>
         </section>
       ) : null}
-
-      <TemberaBand>{nextEdition ? <NextEdition edition={nextEdition} /> : null}</TemberaBand>
 
       {/* ----------------------------------------------------- Destinations */}
       <section className="py-16 sm:py-20 lg:py-24">

@@ -112,8 +112,8 @@ export async function SupportWorkspace({ q = "" }: { q?: string }) {
   return (
     <>
       <DashboardHead
-        title="Support"
-        lede="After-booking cases, each with an owner and a next action."
+        title="Client problems"
+        lede="Problems after booking. Each one has someone looking after it and a next step."
       />
       <StatGrid cols={3}>
         <StatTile label="Open cases" value={open} />
@@ -169,16 +169,16 @@ export async function SupportWorkspace({ q = "" }: { q?: string }) {
                 <p className="break-words text-sm leading-relaxed">{r.summary}</p>
                 <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-3">
                   <div>
-                    <dt className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">Category</dt>
+                    <dt className="text-2xs font-semibold text-[var(--ink-faint)]">Category</dt>
                     <dd className="mt-1">{label(r.category)}</dd>
                   </div>
                   <div>
-                    <dt className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">Next action</dt>
+                    <dt className="text-2xs font-semibold text-[var(--ink-faint)]">Next action</dt>
                     <dd className={late ? "mt-1 font-medium text-clay-700" : "mt-1"}>{when(r.nextActionAt)}</dd>
                   </div>
                   {r.outcome ? (
                     <div>
-                      <dt className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">Outcome</dt>
+                      <dt className="text-2xs font-semibold text-[var(--ink-faint)]">Outcome</dt>
                       <dd className="mt-1">{r.outcome}</dd>
                     </div>
                   ) : null}

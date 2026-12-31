@@ -117,8 +117,8 @@ export default async function AdminBookingsPage({
   return (
     <>
       <DashboardHead
-        title="Bookings"
-        lede="Every online booking. Cancelling or rejecting releases the held inventory at once."
+        title="Online bookings"
+        lede="Everything booked on the website. Cancelling one frees its place for someone else at once."
       />
 
       <StatGrid>

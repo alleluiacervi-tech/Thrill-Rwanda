@@ -17,7 +17,7 @@ export default async function AdminSettingsPage() {
   return (
     <>
       <DashboardHead
-        title="Settings"
+        title="Business details"
         lede="Business details, booking rules and payments. Changes go live when saved."
       />
       <SettingsForm

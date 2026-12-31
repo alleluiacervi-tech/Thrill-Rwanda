@@ -35,8 +35,8 @@ export default async function Page() {
   return (
     <>
       <DashboardHead
-        title="Corporate accounts"
-        lede="Company workspaces with verified representatives and the cases shared with them."
+        title="Company clients"
+        lede="Companies we work for, who may act for them, and the requests shared with them."
       />
       <StatGrid>
         <StatTile label="Companies" value={accounts.length} />
@@ -77,7 +77,7 @@ export default async function Page() {
                   evidence,
                 ]}
               />
-              <p className="mt-5 text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">Representatives</p>
+              <p className="mt-5 text-2xs font-semibold text-[var(--ink-faint)]">Representatives</p>
               <OperationsForm
                 title="Add a representative"
                 hidden={{ command: "CORPORATE_ACCESS", kind: "MEMBER", id: a.id, version: -1 }}
@@ -91,7 +91,7 @@ export default async function Page() {
                   fields={[{ ...active, value: String(m.active) }, evidence]}
                 />
               ))}
-              <p className="mt-5 text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">Shared enquiries</p>
+              <p className="mt-5 text-2xs font-semibold text-[var(--ink-faint)]">Shared enquiries</p>
               <OperationsForm
                 title="Share an enquiry"
                 hidden={{ command: "CORPORATE_ACCESS", kind: "CASE", id: a.id, version: -1 }}

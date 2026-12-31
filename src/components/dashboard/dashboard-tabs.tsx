@@ -30,7 +30,7 @@ export function DashboardTabs({ nav, label }: { nav: NavItem[]; label: string })
               >
                 {item.label}
                 {item.badge ? (
-                  <span className="tnum ml-2 inline-grid size-4.5 place-items-center rounded-full bg-sun-500 align-middle text-[0.625rem] font-semibold text-forest-950">
+                  <span className="tnum ml-2 inline-grid size-4.5 place-items-center rounded-full bg-sun-500 align-middle text-2xs font-semibold text-forest-950">
                     {item.badge > 9 ? "9+" : item.badge}
                   </span>
                 ) : null}

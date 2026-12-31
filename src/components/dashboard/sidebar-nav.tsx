@@ -5,6 +5,8 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
+  BookOpen,
+  Building2,
   CalendarDays,
   CarFront,
   Hotel,
@@ -17,12 +19,19 @@ import {
   Mail,
   Settings,
   ChevronDown,
+  CircleHelp,
+  Image as ImageIcon,
+  Inbox,
+  LifeBuoy,
+  ChartNoAxesColumn,
+  Send,
   Star,
   UserRound,
   Users,
   Wallet,
   X,
 } from "lucide-react";
+import { QuickFind } from "@/components/dashboard/quick-find";
 import { NotificationBell } from "@/components/dashboard/notification-bell";
 import { ProfileMenu } from "@/components/dashboard/profile-menu";
 import { WorkspaceSwitch, type Workspace } from "@/components/dashboard/workspace-switch";
@@ -47,6 +56,13 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   emails: Mail,
   legal: FileText,
   settings: Settings,
+  requests: Inbox,
+  support: LifeBuoy,
+  photos: ImageIcon,
+  blog: BookOpen,
+  newsletter: Send,
+  venues: Building2,
+  reports: ChartNoAxesColumn,
 };
 
 // A dark rail for navigation, a light header for the account. The drawer
@@ -56,12 +72,19 @@ export function SidebarLayout({
   user,
   notifications,
   workspaces,
+  area = "Admin",
+  profileHref = "/admin/profile",
+  helpHref,
   children,
 }: {
   groups: NavGroup[];
   user: { name: string; role: string };
   notifications?: { href: string; unread: number };
   workspaces?: Workspace[];
+  /** Which desk this is, shown under the logo. */
+  area?: string;
+  profileHref?: string;
+  helpHref?: string;
   children: React.ReactNode;
 }) {
   const site = useSite();
@@ -90,7 +113,7 @@ export function SidebarLayout({
 
   const rail = (
     <div className="flex min-h-0 flex-1 flex-col">
-      <nav className="flex-1 overflow-y-auto px-3 py-5" aria-label="Admin sections">
+      <nav className="flex-1 overflow-y-auto px-3 py-5" aria-label={`${area} sections`}>
         {groups.map((group, index) => {
           const hasActive = group.items.some((i) => i.href === activeHref);
           const expanded = override[group.label] ?? (index === 0 || hasActive);
@@ -103,12 +126,12 @@ export function SidebarLayout({
                 aria-expanded={expanded}
                 aria-controls={panelId}
                 onClick={() => setOverride((o) => ({ ...o, [group.label]: !expanded }))}
-                className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-2xs font-semibold uppercase tracking-[0.2em] text-bone-50/45 transition-colors hover:text-bone-50"
+                className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-xs font-medium text-bone-50/65 transition-colors hover:text-bone-50"
               >
                 <span className="flex-1">{group.label}</span>
                 {!expanded && waiting ? (
-                  <span className="tnum rounded-full bg-sun-500 px-1.5 py-0.5 text-[0.625rem] font-semibold tracking-normal text-forest-950">
-                    {waiting > 9 ? "9+" : waiting}
+                  <span className="tnum rounded-full bg-sun-500 px-1.5 py-0.5 text-2xs font-semibold text-forest-950">
+                    {waiting > 99 ? "99+" : waiting}
                   </span>
                 ) : null}
                 <ChevronDown className={cn("size-3.5 transition-transform", expanded ? "" : "-rotate-90")} />
@@ -124,21 +147,21 @@ export function SidebarLayout({
                         onClick={() => setOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "relative flex items-center gap-3 rounded px-3 py-2 text-[0.8125rem] transition-colors",
+                          "flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
                           active
-                            ? "bg-bone-50/10 text-bone-50 before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-sun-500"
-                            : "text-forest-100/60 hover:bg-bone-50/5 hover:text-bone-50",
+                            ? "bg-bone-50/12 font-medium text-bone-50"
+                            : "text-forest-100/80 hover:bg-bone-50/5 hover:text-bone-50",
                         )}
                       >
                         {Glyph ? (
-                          <Glyph className={cn("size-4 shrink-0", active ? "text-sun-500" : "text-bone-50/40")} />
+                          <Glyph className={cn("size-4 shrink-0", active ? "text-sun-400" : "text-bone-50/55")} />
                         ) : (
                           <span className="size-4 shrink-0" />
                         )}
                         <span className="flex-1 truncate">{item.label}</span>
                         {item.badge ? (
-                          <span className="tnum rounded-full bg-sun-500 px-2 py-0.5 text-[0.625rem] font-semibold text-forest-950">
-                            {item.badge > 9 ? "9+" : item.badge}
+                          <span className="tnum rounded-full bg-sun-500 px-2 py-0.5 text-2xs font-semibold text-forest-950">
+                            {item.badge > 99 ? "99+" : item.badge}
                           </span>
                         ) : null}
                       </Link>
@@ -150,6 +173,17 @@ export function SidebarLayout({
           );
         })}
       </nav>
+      {helpHref ? (
+        <Link
+          href={helpHref}
+          onClick={() => setOpen(false)}
+          aria-current={pathname === helpHref ? "page" : undefined}
+          className="flex min-h-12 shrink-0 items-center gap-3 border-t border-bone-50/10 px-6 text-sm text-forest-100/80 transition-colors hover:bg-bone-50/5 hover:text-bone-50 aria-[current=page]:text-bone-50"
+        >
+          <CircleHelp className="size-4 text-bone-50/55" aria-hidden />
+          How to use this
+        </Link>
+      ) : null}
     </div>
   );
 
@@ -167,14 +201,14 @@ export function SidebarLayout({
           />
           <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-forest-950">
             <div className="flex items-center justify-between border-b border-bone-50/10 px-4 py-3">
-              <span className="text-2xs font-semibold uppercase tracking-[0.18em] text-sun-500">
-                Admin
+              <span className="text-sm font-medium text-bone-50">
+                {area}
               </span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close menu"
-                className="grid size-8 place-items-center text-bone-50/70 transition-colors hover:text-bone-50"
+                className="grid size-11 place-items-center text-bone-50/70 transition-colors hover:text-bone-50"
               >
                 <X className="size-4" />
               </button>
@@ -194,8 +228,8 @@ export function SidebarLayout({
             <span className="block truncate font-display text-[0.9375rem] leading-tight text-bone-50">
               {site.name}
             </span>
-            <span className="block text-2xs uppercase tracking-[0.18em] text-sun-500">
-              Admin
+            <span className="block text-xs text-sun-300">
+              {area}
             </span>
           </span>
         </Link>
@@ -204,19 +238,17 @@ export function SidebarLayout({
 
       {/* dash-compact on the whole column, so the header shares --dash-pad with the page below. */}
       <div className="dash-compact type-ui flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-[var(--line)] bg-[var(--paper-raised)] px-[var(--dash-pad)]">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-[var(--line)] bg-[var(--paper-raised)] px-[var(--dash-pad)]">
           <button
             type="button"
             onClick={() => setOpen(true)}
             aria-expanded={open}
             aria-label="Open menu"
-            className="-ml-2 grid size-9 place-items-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--paper-sunken)] hover:text-[var(--ink)] lg:hidden"
+            className="-ml-2 grid size-11 place-items-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--paper-sunken)] hover:text-[var(--ink)] lg:hidden"
           >
             <Menu className="size-5" />
           </button>
-          <span className="text-2xs font-semibold uppercase tracking-[0.18em] text-lake-700 lg:hidden">
-            Admin
-          </span>
+          <QuickFind groups={groups} className="min-w-0 flex-1 sm:max-w-sm" />
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             {workspaces ? <WorkspaceSwitch workspaces={workspaces} className="mr-1 hidden sm:flex" /> : null}
@@ -224,7 +256,7 @@ export function SidebarLayout({
 
             <span aria-hidden className="mx-1 hidden h-6 w-px bg-[var(--line)] sm:block" />
 
-            <ProfileMenu name={user.name} role={user.role} profileHref="/admin/profile" />
+            <ProfileMenu name={user.name} role={user.role} profileHref={profileHref} />
           </div>
         </header>
 

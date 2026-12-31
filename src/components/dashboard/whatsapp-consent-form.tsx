@@ -14,7 +14,7 @@ export async function WhatsAppConsentForm({
   return (
     <OperationsForm
       key={`${c?.id}-${c?.version}`}
-      title="Verified WhatsApp status-update consent"
+      title="WhatsApp updates"
       hidden={{
         command: "WHATSAPP_CONSENT",
         reference,
@@ -23,20 +23,20 @@ export async function WhatsAppConsentForm({
       fields={[
         {
           name: "phone",
-          label: "Verified international enquiry phone (+country code)",
+          label: "Their WhatsApp number, starting with + and the country code",
           value: c?.phone ?? e.phone,
           required: true,
         },
         {
           name: "active",
-          label: "Customer explicitly opted into template status updates",
+          label: "They agreed to receive updates on WhatsApp",
           type: "checkbox",
           value: String(c?.active ?? false),
         },
         {
           name: "evidence",
           label:
-            "Opt-in wording, scope, contact verification and time evidence (20+ characters)",
+            "What did they agree to, when, and how did you check the number? (at least 20 characters)",
           type: "textarea",
           required: true,
         },

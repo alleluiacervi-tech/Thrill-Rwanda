@@ -21,9 +21,10 @@ const adminRoutes = [
   "/admin/support", "/admin/reports", "/admin/finance", "/admin/suppliers",
   "/admin/payments", "/admin/payments/routing", "/admin/payments?view=legacy", "/admin/reviews", "/admin/users", "/admin/activity",
   "/admin/activity/export", "/admin/emails", "/admin/legal", "/admin/settings",
-  "/admin/notifications",
+  "/admin/notifications", "/admin/help", "/admin/blog", "/admin/blog/new", "/admin/newsletter", "/admin/newsletter/new",
+  "/admin/enquiries?view=all", "/admin/enquiries?view=closed", "/admin/enquiries?owner=mine",
 ];
-const staffRoutes = ["/staff/enquiries", "/staff/reports", "/staff/reports/export", "/staff/suppliers"];
+const staffRoutes = ["/staff/enquiries", "/staff/reports", "/staff/reports/export", "/staff/suppliers", "/staff/help"];
 
 function checkLocalDatabase() {
   const url = new URL(process.env.DATABASE_URL ?? "");
@@ -132,7 +133,7 @@ async function main() {
     const adminHistory = await request("/admin/contacts?contact=" + contactCases[0], admin);
     for (const reference of contactCases) assert.ok(adminHistory.body.includes("/admin/enquiries/" + reference));
     const detail = await request("/staff/enquiries/" + contactCases[0], sales);
-    assert.ok(detail.body.includes("Email the client"));
+    assert.ok(detail.body.includes("Write an email"));
     await pages("Administrator", adminRoutes, admin);
     await pages("Sales", [...staffRoutes, "/staff/contacts", "/staff/enquiries/new", "/staff/support"], sales);
     await pages("Operations", [...staffRoutes, "/staff/contacts", "/staff/enquiries/new", "/staff/support"], operations);

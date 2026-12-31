@@ -24,7 +24,7 @@ export function StatTile({
 }) {
   const body = (
     <>
-      <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+      <p className="text-2xs font-semibold text-[var(--ink-faint)]">
         {label}
       </p>
       <p
@@ -195,5 +195,80 @@ export function Toolbar({ children }: { children: React.ReactNode }) {
     <div className="mb-4 flex flex-wrap items-center gap-2.5 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-3">
       {children}
     </div>
+  );
+}
+
+/** Something needed now and then: a titled line that opens. */
+export function Fold({
+  title,
+  description,
+  children,
+  open,
+  className,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+  open?: boolean;
+  className?: string;
+}) {
+  return (
+    <details
+      open={open}
+      className={cn(
+        "group/fold min-w-0 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] [&>summary::-webkit-details-marker]:hidden",
+        className,
+      )}
+    >
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-[var(--radius-card)] px-5 py-3">
+        <span className="min-w-0">
+          <span className="block font-semibold">{title}</span>
+          {description ? <span className="mt-0.5 block text-xs text-[var(--ink-muted)]">{description}</span> : null}
+        </span>
+        <span aria-hidden className="text-xl leading-none text-[var(--ink-faint)] transition-transform duration-200 group-open/fold:rotate-45">
+          +
+        </span>
+      </summary>
+      <div className="border-t border-[var(--line)] p-5">{children}</div>
+    </details>
+  );
+}
+
+/** Ready-made views of a list, as tabs with their counts. The active one is a link too, so it can be shared. */
+export function ViewTabs({
+  tabs,
+  label,
+}: {
+  tabs: { href: string; label: string; count?: number; active: boolean; alert?: boolean }[];
+  label: string;
+}) {
+  return (
+    <nav aria-label={label} className="mb-4 flex gap-1 overflow-x-auto border-b border-[var(--line)] [scrollbar-width:none]">
+      {tabs.map((tab) => (
+        <Link
+          key={tab.href}
+          href={tab.href}
+          aria-current={tab.active ? "page" : undefined}
+          className={cn(
+            "-mb-px flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm transition-colors",
+            tab.active
+              ? "border-forest-800 font-semibold text-[var(--ink)]"
+              : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]",
+          )}
+        >
+          {tab.label}
+          {tab.count !== undefined ? (
+            <span
+              className={cn(
+                "tnum rounded-full px-2 py-0.5 text-2xs font-semibold",
+                tab.alert && tab.count ? "bg-clay-100 text-clay-800" : "bg-[var(--paper-sunken)] text-[var(--ink-muted)]",
+              )}
+            >
+              {tab.count}
+            </span>
+          ) : null}
+        </Link>
+      ))}
+    </nav>
   );
 }

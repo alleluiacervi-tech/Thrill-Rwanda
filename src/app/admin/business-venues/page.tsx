@@ -15,7 +15,7 @@ export default async function BusinessVenuesPage() {
   return (
     <>
       <DashboardHead
-        title="Business venues"
+        title="Meeting venues"
         lede="Meeting properties and their rooms, as shown in Thrill Events & Business."
         action={
           <div className="flex gap-4 text-sm">
@@ -53,7 +53,7 @@ export default async function BusinessVenuesPage() {
                 >
                   <div className="grid gap-2.5">
                     <BusinessVenueForm mode="venue" entry={{ ...property, updatedAt: property.updatedAt.toISOString() }} />
-                    <p className="mt-3 text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">Rooms and halls</p>
+                    <p className="mt-3 text-2xs font-semibold text-[var(--ink-faint)]">Rooms and halls</p>
                     {spaces.map((room) => (
                       <BusinessVenueForm
                         key={room.id}

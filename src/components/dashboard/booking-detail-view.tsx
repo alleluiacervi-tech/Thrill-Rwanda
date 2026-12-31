@@ -31,7 +31,7 @@ type Details = {
 function Card({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={`rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6 ${className ?? ""}`}>
-      <h2 className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">{title}</h2>
+      <h2 className="text-2xs font-semibold text-[var(--ink-faint)]">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -84,7 +84,7 @@ export function BookingDetailView({
       {/* Summary */}
       <section className="flex flex-wrap items-start justify-between gap-4 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
         <div className="min-w-0">
-          <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">{kind}</p>
+          <p className="text-2xs font-semibold text-[var(--ink-faint)]">{kind}</p>
           <p className="mt-1 font-display text-2xl">
             {listingHref ? (
               <Link href={listingHref} className="link-draw" target="_blank">

@@ -127,7 +127,7 @@ export function LibraryPhotoForm({ existing }: { existing?: LibraryPhotoInitial 
             <input name="location" required minLength={2} maxLength={80} defaultValue={existing?.location} placeholder="Nyungwe National Park" className={fieldCls} />
           </Labelled>
           <fieldset className="sm:col-span-2">
-            <legend className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">Whose photo</legend>
+            <legend className="text-2xs font-semibold text-[var(--ink-faint)]">Whose photo</legend>
             <div className="mt-2 flex flex-wrap gap-4 text-sm">
               <label className="flex items-center gap-2">
                 <input type="radio" name="source" value="own" checked={source === "own"} onChange={() => setSource("own")} className="accent-forest-800" />

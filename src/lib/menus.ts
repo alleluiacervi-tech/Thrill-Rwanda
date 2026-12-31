@@ -8,7 +8,9 @@ import { destinationCards, DESTINATIONS_PATH } from "@/lib/places";
  * of it belongs in the script every visitor downloads.
  */
 export type MenuLink = { label: string; line?: string; href: string; image?: string; position?: string };
-export type Menu = { id: string; title: string; all: MenuLink; links: MenuLink[]; aside: { title: string; links: MenuLink[] } };
+/** Our own product, set apart from the list: its name, what it means and one line. */
+export type MenuFeature = { name: string; meaning: string; line: string; cta: string; href: string; image: string };
+export type Menu = { id: string; title: string; all: MenuLink; links: MenuLink[]; aside: { title: string; links: MenuLink[] }; feature?: MenuFeature };
 export type HeaderMenus = Record<"/experiences" | "/destinations", Menu>;
 
 export const headerMenus: HeaderMenus = {
@@ -19,8 +21,15 @@ export const headerMenus: HeaderMenus = {
     links: [
       { label: "Tours & safaris", line: "Gorillas, chimpanzees and the Big Five", href: "/tours", image: journeyImages.safari },
       ...collections.map((c) => ({ label: c.name, line: c.blurb, href: `/experiences/${c.slug}`, image: c.image, position: c.imagePosition })),
-      { label: TEMBERA.name, line: "Group trips for people who live here", href: TEMBERA.href, image: journeyImages.tembera },
     ],
+    feature: {
+      name: TEMBERA.name,
+      meaning: TEMBERA.meaning,
+      line: "Our own group trips for people who live here: 3, 5 or 10 days at one fixed price.",
+      cta: "See the three trips",
+      href: TEMBERA.href,
+      image: journeyImages.tembera,
+    },
     aside: {
       title: "Travel essentials",
       links: [
