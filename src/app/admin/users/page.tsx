@@ -87,7 +87,7 @@ export default async function AdminUsersPage({
   return (
     <>
       <DashboardHead
-        title="Users & access"
+        title="Team and access"
         lede={
           canGrant
             ? "Grant and remove access. Every change is recorded in the activity log."

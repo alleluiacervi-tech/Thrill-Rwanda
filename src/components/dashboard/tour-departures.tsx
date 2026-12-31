@@ -64,11 +64,11 @@ export function TourDepartures({
       {fixed ? (
         <form action={add} className="mt-6 grid gap-4 sm:grid-cols-[11rem_1fr_auto] sm:items-end">
           <input type="hidden" name="tourId" value={tourId} />
-          <label className="flex flex-col gap-1.5 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+          <label className="flex flex-col gap-1.5 text-2xs font-semibold text-[var(--ink-faint)]">
             First day
             <input name="startsOn" type="date" required min={today} className={cn(fieldCls, "tnum")} />
           </label>
-          <label className="flex flex-col gap-1.5 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+          <label className="flex flex-col gap-1.5 text-2xs font-semibold text-[var(--ink-faint)]">
             Note (optional)
             <input name="note" maxLength={120} placeholder="For example, Umuganura weekend" className={fieldCls} />
           </label>

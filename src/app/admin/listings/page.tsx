@@ -93,7 +93,7 @@ export default async function AdminListingsPage({
     })),
     ...hotels.map((h) => ({
       kind: "HOTEL" as const, id: h.id, name: h.name,
-      provider: h.provider.businessName, detail: `${h.location} · ${h._count.rooms} room types`,
+      provider: h.provider.businessName, detail: `${h.location} · ${h._count.rooms} ${h._count.rooms === 1 ? "room type" : "room types"}, ${h.rooms.filter((room) => room.isPublished).length} showing`,
       price: "—", isPublished: h.isPublished,
       bookings: bookingsOf(h.rooms.map((r) => r.id)), roomTypes: h._count.rooms,
       publishedRooms: h.rooms.filter((room) => room.isPublished).length,
@@ -144,8 +144,8 @@ export default async function AdminListingsPage({
   const stuck = all.filter((r) => r.isPublished && !r.visibility.live).length;
 
   const TITLE: Record<string, string> = {
-    "": "All listings",
-    TOUR: temberaView ? "Tembera i Wacu" : "Trips & tours",
+    "": "Trips, stays and cars",
+    TOUR: temberaView ? "Tembera i Wacu" : "Trips",
     HOTEL: "Stays",
     VEHICLE: "Cars",
   };
@@ -182,7 +182,7 @@ export default async function AdminListingsPage({
       />
 
       <StatGrid>
-        <StatTile label="Listings" value={all.length} href="/admin/listings" />
+        <StatTile label="Everything" value={all.length} href="/admin/listings" />
         <StatTile label="Live on the website" value={live} tone="good" note="clients can see them" href="/admin/listings?live=yes" />
         <StatTile label="Not live" value={notLive} note={`${drafts} drafts`} href="/admin/listings?live=no" />
         <StatTile label="Published but not showing" value={stuck} tone={stuck ? "alert" : "good"} note="open them to see why" href="/admin/listings?live=no" />
@@ -192,7 +192,7 @@ export default async function AdminListingsPage({
         <TableSearch
           className="sm:w-72"
           pathname="/admin/listings"
-          placeholder="Listing, provider or destination"
+          placeholder="Name, partner or place"
         />
       </Toolbar>
 
@@ -247,18 +247,16 @@ export default async function AdminListingsPage({
       ) : (
         <TableShell>
           <thead>
-            <tr><Th>Listing</Th><Th>Type</Th><Th>Provider</Th><Th className="text-right">Price</Th><Th>On the website</Th><Th /></tr>
+            <tr><Th>Name</Th><Th>Partner</Th><Th className="text-right">Price</Th><Th>On the website</Th><Th /></tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <Tr key={`${r.kind}:${r.id}`}>
                 <Td>
                   <Link href={`/admin/listings/${SEGMENT[r.kind]}/${r.id}/edit`} className="link-draw block max-w-[16rem] truncate font-medium">{r.name}</Link>
-                  <span className="block max-w-[16rem] truncate text-2xs text-[var(--ink-faint)]">{r.detail}</span>
-                  {r.kind === "HOTEL" && <span className="block text-2xs">{r.publishedRooms} published room types</span>}
+                  <span className="block max-w-[16rem] truncate text-2xs text-[var(--ink-faint)]">{r.typeLabel} · {r.detail}</span>
                 </Td>
-                <Td className="whitespace-nowrap text-xs text-[var(--ink-muted)]">{r.typeLabel}</Td>
-                <Td className="max-w-[12rem] truncate">{r.provider}</Td>
+                <Td className="max-w-[11rem] truncate">{r.provider}</Td>
                 <Td className="tnum whitespace-nowrap text-right">{r.price}</Td>
                 <Td>
                   <LivePill visibility={r.visibility} />
@@ -269,7 +267,7 @@ export default async function AdminListingsPage({
                   ) : null}
                 </Td>
                 <Td>
-                  <div className="flex items-center gap-3 whitespace-nowrap">
+                  <div className="flex items-center justify-end gap-2 whitespace-nowrap">
                     <ActionButton
                       action={adminSetListingPublished}
                       fields={{ kind: r.kind, id: r.id, publish: r.isPublished ? "false" : "true" }}
@@ -279,7 +277,7 @@ export default async function AdminListingsPage({
                     </ActionButton>
                     <Link
                       href={`/admin/listings/${SEGMENT[r.kind]}/${r.id}/edit`}
-                      className="link-draw text-2xs text-clay-700"
+                      className="inline-flex min-h-9 items-center px-2 text-sm font-medium text-lake-700 hover:underline"
                     >
                       Edit
                     </Link>

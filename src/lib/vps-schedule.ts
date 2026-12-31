@@ -22,6 +22,8 @@ export const VPS_JOBS: ScheduledJob[] = [
   { name: "fx-rate", path: "/api/cron/fx-rate", everyMinutes: 60 },
   // New, changed and removed pages announced to search engines (src/lib/search-sync.ts).
   { name: "search-sync", path: "/api/cron/search-sync", everyMinutes: 15 },
+  // The newsletter queue, a few letters at a time (src/lib/newsletter.ts). Does nothing when none are waiting.
+  { name: "newsletter", path: "/api/cron/newsletter", everyMinutes: 5 },
   { name: "backup", command: "backup", dailyAt: "02:30" },
   { name: "document-maintenance", path: "/api/cron/maintenance", dailyAt: "04:00" },
   // Same moment as the Vercel cron (03:00 UTC).

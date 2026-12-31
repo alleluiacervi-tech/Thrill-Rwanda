@@ -35,9 +35,9 @@ const providerCheck = (p: ProviderState): Check => {
 };
 
 const serviceCheck = (mode: string, name: string): Check => ({
-  label: mode === "HIDDEN" ? `${name} are switched off in Launch controls` : `${name} are switched on`,
+  label: mode === "HIDDEN" ? `${name} are switched off under Settings, What clients can book` : `${name} are switched on`,
   ok: mode !== "HIDDEN",
-  fix: mode === "HIDDEN" ? { kind: "link", href: "/admin/launch", label: "Open Launch controls" } : undefined,
+  fix: mode === "HIDDEN" ? { kind: "link", href: "/admin/launch", label: "Open this setting" } : undefined,
 });
 
 const publishedCheck = (isPublished: boolean, noun: string): Check => ({

@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Media } from "@/components/ui/media";
 import { dateParts, formatRun } from "@/lib/departure-rules";
 import type { Edition } from "@/lib/departures";
-import { TEMBERA } from "@/lib/journeys";
 import {
   RESIDENCY_LABELS,
   allRates,
@@ -158,40 +157,5 @@ export function EditionCard({
         </div>
       </div>
     </article>
-  );
-}
-
-/** The soonest edition, as one line. For the campaign band on other pages. */
-export function NextEdition({ edition }: { edition: Edition }) {
-  const { tour, departure } = edition;
-  return (
-    <Link
-      href={TEMBERA.href + "#editions"}
-      className="group mt-8 flex max-w-xl items-center gap-4 rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/15 transition-colors hover:bg-white/[0.12]"
-    >
-      <span className="w-14 shrink-0 overflow-hidden rounded-lg bg-white text-center">
-        <span className="block bg-sun-500 py-0.5 text-sm font-bold text-forest-950">
-          {dateParts(departure.startsOn).month}
-        </span>
-        <span className="tnum block py-0.5 font-display text-2xl leading-none text-forest-950">
-          {dateParts(departure.startsOn).day}
-        </span>
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-sun-300">
-          Next edition
-        </span>
-        <span className="block text-pretty font-display text-xl leading-tight text-white">
-          {tour.name}
-        </span>
-        <span className="tnum block text-sm text-forest-100/80">
-          {formatRun(departure.startsOn, departure.lastDay)} · {seatsLabel(departure.seatsLeft)}
-        </span>
-      </span>
-      <ArrowRight
-        className="size-5 shrink-0 text-sun-400 transition-transform duration-300 group-hover:translate-x-1"
-        aria-hidden
-      />
-    </Link>
   );
 }

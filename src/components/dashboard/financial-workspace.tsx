@@ -15,6 +15,7 @@ import {
   type FormField,
 } from "@/components/dashboard/finance-forms";
 import type { EnquiryActor } from "@/lib/enquiry-workflow";
+import { Panel } from "@/components/dashboard/dash-ui";
 import { ChangeSummary } from "@/components/dashboard/change-summary";
 
 export async function FinancialWorkspace({
@@ -36,13 +37,9 @@ export async function FinancialWorkspace({
   });
   if (!acceptance)
     return (
-      <section className="mt-8">
-        <h2 className="text-xl">Payments and supplier fulfilment</h2>
-        <p>
-          Financial records require an accepted written quote. Recording a
-          request does not create a booking or payment.
-        </p>
-      </section>
+      <Panel title="Payments and costs">
+        <p className="text-sm text-[var(--ink-muted)]">This opens once the client has accepted a quote.</p>
+      </Panel>
     );
   const internal = canFinance(actor),
     operate = canOperate(actor, enquiry.ownerId);
@@ -147,20 +144,15 @@ export async function FinancialWorkspace({
     />
   );
   return (
-    <section className="mt-8 min-w-0">
-      <h2 className="text-2xl">Payments and supplier fulfilment</h2>
-      <p>
-        Off-site records only. These actions do not move money, issue tickets or
-        change the Pesapal ledger. Currency: {currency}.
-      </p>
+    <Panel title="Payments and costs" description={`A record of money received and paid outside the website, in ${currency}. Nothing here moves money or issues tickets.`}>
       <dl className="mt-4 grid gap-3 sm:grid-cols-3">
         {[
-          ["Accepted quote", snapshot.totalMinor],
-          ["Current agreed customer charge", current.customerChargeMinor],
-          ["Reconciled collections", summary.collections],
-          ["Customer balance", summary.customerBalance],
-          ["Customer credit", summary.customerCredit],
-          ["Refund still owed", summary.refundDue],
+          ["Quote they accepted", snapshot.totalMinor],
+          ["Client pays in total", current.customerChargeMinor],
+          ["Received and checked", summary.collections],
+          ["Still to pay", summary.customerBalance],
+          ["Paid too much", summary.customerCredit],
+          ["Refund we still owe", summary.refundDue],
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl border p-3">
             <dt className="text-sm">{label}</dt>
@@ -169,18 +161,18 @@ export async function FinancialWorkspace({
         ))}
       </dl>
       <p className="mt-3">
-        Funding threshold: {fmt(current.requiredFundingMinor)} ·{" "}
+        Needed before we pay suppliers: {fmt(current.requiredFundingMinor)} ·{" "}
         {summary.funded
-          ? "Funding verified at threshold"
-          : "Funding below threshold / not applicable"}{" "}
+          ? "received"
+          : "not received yet"}{" "}
         ·{" "}
         {current.reviewed
-          ? "Commercial costs reviewed"
-          : "Commercial review required"}
+          ? "costs checked"
+          : "costs still to be checked"}
       </p>
       {stored?.instructions && (
         <p className="mt-3 whitespace-pre-wrap">
-          Approved payment instructions: {stored.instructions}
+          How the client pays: {stored.instructions}
         </p>
       )}
       {(internal ||
@@ -203,7 +195,7 @@ export async function FinancialWorkspace({
         )}
       {internal && (
         <>
-          <h3 className="mt-7 text-xl">Finance controls</h3>
+          <h3 className="mt-7 text-xl">For finance</h3>
           <p>
             Use company-approved accounts; missing accounts must be registered
             by an administrator in the finance register. Do not enter card
@@ -425,7 +417,7 @@ export async function FinancialWorkspace({
             : ""}
         </p>
       )}
-    </section>
+    </Panel>
   );
 }
 

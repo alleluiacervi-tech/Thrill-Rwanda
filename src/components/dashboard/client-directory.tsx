@@ -75,7 +75,7 @@ export async function ClientDirectory({ params, base }: { params: Params; base: 
   });
   const shown = rows.slice(0, PAGE_SIZE);
   return <>
-    <DashboardHead title="Clients" lede="Everyone who has enquired, most recent first." />
+    <DashboardHead title="Clients" lede="Everyone who has asked us for something, newest first." />
     <Toolbar>
       <TableSearch className="sm:w-80" pathname={path} placeholder="Name, email, phone or reference" />
       {base === "/admin" && <Link className="ml-auto text-xs font-medium text-lake-700 underline" href={`/admin/bookings?${new URLSearchParams({ q })}`}>Search direct bookings instead</Link>}

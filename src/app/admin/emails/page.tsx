@@ -43,7 +43,7 @@ export default async function AdminEmailsPage({
   return (
     <>
       <DashboardHead
-        title="Email templates"
+        title="Email wording"
         lede="Change what customer emails say. Details in {braces} are filled in from the booking, so the facts stay right whatever you write."
         action={
           <div className="flex rounded-[var(--radius-inset)] border border-[var(--line-strong)] p-0.5">

@@ -91,8 +91,8 @@ export default async function Page() {
   return (
     <>
       <DashboardHead
-        title="Search quality gates"
-        lede="Which generated pages Google may index, and what each of the others is missing. Pages that fail are noindex and out of the sitemap until their data passes."
+        title="Pages on Google"
+        lede="Which pages Google may show, and what the others still need before it can."
       />
       <StatGrid>
         <StatTile label="Indexable" value={rows.length - failing.length} note={`of ${rows.length} gated pages`} tone="good" />

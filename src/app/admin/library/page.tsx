@@ -26,7 +26,7 @@ export default async function AdminLibraryPage() {
   return (
     <>
       <DashboardHead
-        title="Photos & films"
+        title="Photos and films"
         lede="The public library at Tours & Experiences → Photos & films. Add photos from your trips here; they show before the built-in pictures and films. Films are added by the developer, since video files are too large to upload here."
         action={
           <Button href={LIBRARY_PATH} variant="quiet" size="sm">

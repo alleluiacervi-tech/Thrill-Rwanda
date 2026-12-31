@@ -108,20 +108,20 @@ export default async function AdminProvidersPage({
           kind
             ? `${KIND_LABEL[kind as keyof typeof KIND_LABEL]}s`
             : status
-              ? `${status[0]}${status.slice(1).toLowerCase()} providers`
-              : "Providers"
+              ? `${status[0]}${status.slice(1).toLowerCase()} partners`
+              : "Partners"
         }
-        lede="The partners who deliver trips, stays and cars. Add one the desk manages, approve applications, and suspend when needed: suspending or rejecting hides all of a provider's listings."
+        lede="The partners who deliver trips, stays and cars. Add one the desk manages, approve applications, and suspend when needed: suspending or rejecting hides everything they offer."
         action={
           <Button href="/admin/providers/new" variant="accent" size="sm">
             <Plus className="size-4" aria-hidden />
-            Add a provider
+            Add a partner
           </Button>
         }
       />
 
       <StatGrid>
-        <StatTile label="Providers" value={total} href="/admin/providers" />
+        <StatTile label="Partners" value={total} href="/admin/providers" />
         <StatTile label="Awaiting approval" value={countOf("PENDING")} tone={countOf("PENDING") ? "alert" : "good"} note="need a decision" href="/admin/providers?status=PENDING" />
         <StatTile label="Verified" value={countOf("VERIFIED")} tone="good" href="/admin/providers?status=VERIFIED" />
         <StatTile label="Suspended" value={countOf("SUSPENDED")} href="/admin/providers?status=SUSPENDED" />

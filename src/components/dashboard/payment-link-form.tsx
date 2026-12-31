@@ -10,8 +10,8 @@ export function PaymentLinkForm({ reference, currency, expires, revoked }: {
   const [state, action, pending] = useActionState(managePaymentLink, {});
   const input = "mt-1 w-full rounded-lg border border-[var(--line-strong)] bg-white p-2.5";
   return (
-    <section className="mt-8 space-y-4 rounded-xl border border-[var(--line)] p-5">
-      <h2 className="text-xl">Secure invoice link</h2>
+    <section className="space-y-4 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-5">
+      <h2 className="text-xl">Payment link for the client</h2>
       <p className="text-sm">
         Share the link through your approved customer channel. A replacement revokes previous access. Current link {revoked ? "revoked" : expires ? `expires ${expires} Kigali time` : "has not been issued"}.
       </p>

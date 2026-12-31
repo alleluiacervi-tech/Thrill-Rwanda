@@ -38,6 +38,7 @@ export async function sendViaMailbox(input: {
   text: string;
   replyTo?: string;
   key?: string;
+  headers?: Record<string, string>;
 }): Promise<{ providerId: string }> {
   const config = mailConfig();
   if (!config) throw new SmtpDeliveryError("PROVIDER_REJECTED", false);
@@ -59,6 +60,7 @@ export async function sendViaMailbox(input: {
       subject: input.subject,
       html: input.html,
       text: input.text,
+      headers: input.headers,
       messageId: input.key ? `<${input.key.replace(/[^\w.-]/g, "")}@${domain}>` : undefined,
     });
     return { providerId: info.messageId || `smtp-${Date.now()}` };

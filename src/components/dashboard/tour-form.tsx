@@ -152,7 +152,7 @@ export function TourForm({
       </Labelled>
 
       <fieldset id="how-sold" className="scroll-mt-24 space-y-3 rounded-[var(--radius-inset)] border border-[var(--line)] p-4">
-        <legend className="px-1 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+        <legend className="px-1 text-2xs font-semibold text-[var(--ink-faint)]">
           How it is sold
         </legend>
         <label className="flex items-start gap-3 text-sm leading-relaxed">
@@ -396,7 +396,7 @@ export function TourForm({
       </Labelled>
 
       <fieldset className="space-y-4 rounded-[var(--radius-card)] border border-[var(--line)] p-4">
-        <legend className="px-1 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+        <legend className="px-1 text-2xs font-semibold text-[var(--ink-faint)]">
           The trip in detail (needed for approval)
         </legend>
         {(
@@ -425,7 +425,7 @@ export function TourForm({
       </fieldset>
 
       <fieldset className="space-y-4 rounded-[var(--radius-card)] border border-[var(--line)] p-4">
-        <legend className="px-1 text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">
+        <legend className="px-1 text-2xs font-semibold text-[var(--ink-faint)]">
           More for the trip page (optional)
         </legend>
         {(

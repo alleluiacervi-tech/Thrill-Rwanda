@@ -1861,3 +1861,87 @@ model ArtPiece {
   @@index([isPublished, sortOrder])
   @@map("art_pieces")
 }
+
+/// One story on the public blog (/blog), written in Admin → Blog. The body is
+/// light text markup (src/lib/blog-text.ts), never HTML.
+model BlogPost {
+  id          String    @id @default(uuid()) @db.Uuid
+  slug        String    @unique
+  title       String
+  /// One or two sentences: the list, search results and shared links show it.
+  excerpt     String
+  body        String
+  /// One of BLOG_TOPICS in src/lib/blog.ts.
+  topic       String
+  cover       String
+  /// What the cover shows, for people who cannot see it.
+  coverAlt    String    @map("cover_alt")
+  /// Who wrote it, as readers see it.
+  author      String
+  isPublished Boolean   @default(false) @map("is_published")
+  /// First publication. Kept when a post is hidden and shown again.
+  publishedAt DateTime? @map("published_at") @db.Timestamptz
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([isPublished, publishedAt])
+  @@map("blog_posts")
+}
+
+/// Someone who asked for the newsletter (src/lib/newsletter.ts). Double
+/// opt-in: nothing but the confirmation is sent before `confirmedAt`. The row
+/// stays after unsubscribing so the address is never written to again.
+model NewsletterSubscriber {
+  id             String               @id @default(uuid()) @db.Uuid
+  email          String               @unique
+  /// Secret in the confirm and unsubscribe links.
+  token          String               @unique
+  /// Where they signed up: FOOTER or BLOG.
+  source         String               @default("FOOTER")
+  /// The words they agreed to.
+  consentText    String               @map("consent_text")
+  confirmedAt    DateTime?            @map("confirmed_at") @db.Timestamptz
+  unsubscribedAt DateTime?            @map("unsubscribed_at") @db.Timestamptz
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  deliveries     NewsletterDelivery[]
+
+  @@index([confirmedAt, unsubscribedAt])
+  @@map("newsletter_subscribers")
+}
+
+/// One newsletter: a draft until it is sent, then fixed.
+model NewsletterIssue {
+  id          String               @id @default(uuid()) @db.Uuid
+  subject     String
+  message     String
+  buttonLabel String?              @map("button_label")
+  buttonHref  String?              @map("button_href")
+  /// DRAFT, SENDING or SENT.
+  status      String               @default("DRAFT")
+  sentAt      DateTime?            @map("sent_at") @db.Timestamptz
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+  deliveries  NewsletterDelivery[]
+
+  @@index([status])
+  @@map("newsletter_issues")
+}
+
+/// One newsletter to one person, so a stopped run carries on where it was and
+/// nobody receives the same letter twice.
+model NewsletterDelivery {
+  id           String               @id @default(uuid()) @db.Uuid
+  issueId      String               @map("issue_id") @db.Uuid
+  issue        NewsletterIssue      @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  subscriberId String               @map("subscriber_id") @db.Uuid
+  subscriber   NewsletterSubscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+  /// PENDING, SENDING, SENT, SKIPPED (unsubscribed meanwhile) or FAILED.
+  status       String               @default("PENDING")
+  attempts     Int                  @default(0)
+  claimedAt    DateTime?            @map("claimed_at") @db.Timestamptz
+  sentAt       DateTime?            @map("sent_at") @db.Timestamptz
+
+  @@unique([issueId, subscriberId])
+  @@index([status, claimedAt])
+  @@map("newsletter_deliveries")
+}

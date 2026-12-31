@@ -77,11 +77,11 @@ export default async function ActivityLogPage({
       />
 
       <form method="get" className="mb-5 grid grid-cols-1 gap-3 rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto_auto_auto] lg:items-end">
-        <label className="flex min-w-0 flex-col gap-1 text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+        <label className="flex min-w-0 flex-col gap-1 text-2xs font-semibold text-[var(--ink-faint)]">
           Search
           <input name="q" defaultValue={filters.q} placeholder="Name, email, booking, listing…" className={fieldCls} />
         </label>
-        <label className="flex min-w-0 flex-col gap-1 text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+        <label className="flex min-w-0 flex-col gap-1 text-2xs font-semibold text-[var(--ink-faint)]">
           Person
           <select name="actor" defaultValue={filters.actor} className={fieldCls}>
             <option value="">Everyone</option>
@@ -92,7 +92,7 @@ export default async function ActivityLogPage({
             ))}
           </select>
         </label>
-        <label className="flex min-w-0 flex-col gap-1 text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+        <label className="flex min-w-0 flex-col gap-1 text-2xs font-semibold text-[var(--ink-faint)]">
           Area
           <select name="area" defaultValue={filters.area} className={fieldCls}>
             <option value="">All areas</option>
@@ -103,11 +103,11 @@ export default async function ActivityLogPage({
             ))}
           </select>
         </label>
-        <label className="flex min-w-0 flex-col gap-1 text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+        <label className="flex min-w-0 flex-col gap-1 text-2xs font-semibold text-[var(--ink-faint)]">
           From
           <input type="date" name="from" defaultValue={filters.from} className={fieldCls} />
         </label>
-        <label className="flex min-w-0 flex-col gap-1 text-2xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-faint)]">
+        <label className="flex min-w-0 flex-col gap-1 text-2xs font-semibold text-[var(--ink-faint)]">
           To
           <input type="date" name="to" defaultValue={filters.to} className={fieldCls} />
         </label>

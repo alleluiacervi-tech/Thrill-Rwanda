@@ -11,7 +11,7 @@ describe("VPS schedule", () => {
   });
 
   it("runs notifications and payment reconciliation every five minutes", () => {
-    expect(names(at("2026-11-19T10:05:00Z"))).toEqual(["enquiry-notifications", "reconcile-payments"]);
+    expect(names(at("2026-11-19T10:05:00Z"))).toEqual(["enquiry-notifications", "reconcile-payments", "newsletter"]);
     expect(names(at("2026-11-19T10:07:00Z"))).toEqual([]);
   });
 

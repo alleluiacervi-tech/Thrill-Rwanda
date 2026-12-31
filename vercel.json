@@ -33,6 +33,10 @@
       "schedule": "45 4 * * *"
     },
     {
+      "path": "/api/cron/newsletter",
+      "schedule": "15 7 * * *"
+    },
+    {
       "path": "/api/cron/facts",
       "schedule": "30 4 * * *"
     }

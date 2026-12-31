@@ -65,7 +65,7 @@ export function ProfileMenu({
         </span>
         <span className="hidden min-w-0 text-left sm:block">
           <span className="block max-w-40 truncate text-sm leading-tight text-[var(--ink)]">{name}</span>
-          <span className="block text-[0.625rem] uppercase leading-tight tracking-[0.16em] text-[var(--ink-faint)]">
+          <span className="block text-2xs leading-tight text-[var(--ink-faint)]">
             {role}
           </span>
         </span>
@@ -82,7 +82,7 @@ export function ProfileMenu({
         >
           <div className="border-b border-[var(--line)] px-3 py-2.5">
             <p className="truncate text-sm text-[var(--ink)]">{name}</p>
-            <p className="text-[0.625rem] uppercase tracking-[0.16em] text-[var(--ink-faint)]">{role}</p>
+            <p className="text-2xs text-[var(--ink-faint)]">{role}</p>
           </div>
 
           {profileHref ? (

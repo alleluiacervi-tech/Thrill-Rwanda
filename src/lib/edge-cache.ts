@@ -19,7 +19,7 @@
 export const EDGE_TTL = 120;
 export const EDGE_STALE = 600;
 
-const PRIVATE = /^\/(api|admin|account|provider|staff|checkout|pay|payments|sign-in|sign-up|forgot-password|reset-password|suspended|soft-launch|fare-alerts|flights\/book)(\/|$)/;
+const PRIVATE = /^\/(api|admin|account|provider|staff|checkout|pay|payments|sign-in|sign-up|forgot-password|reset-password|suspended|soft-launch|fare-alerts|newsletter|flights\/book)(\/|$)/;
 
 export function edgeCacheable(input: {
   method: string;

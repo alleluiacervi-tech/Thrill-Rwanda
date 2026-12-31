@@ -111,7 +111,7 @@ export default async function AdminPaymentsPage({
   return (
     <>
       <DashboardHead
-        title="Historical payments"
+        title="Online payments"
         lede="Previous Pesapal booking payment records."
         action={<Button href="/admin/payments" variant="outline">Current collections</Button>}
       />
@@ -247,7 +247,7 @@ function Figure({
 }) {
   return (
     <div className="rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--paper-raised)] p-4">
-      <dt className="text-2xs uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+      <dt className="text-2xs text-[var(--ink-faint)]">
         {label}
       </dt>
       <dd

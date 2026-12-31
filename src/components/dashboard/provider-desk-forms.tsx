@@ -58,7 +58,7 @@ export function ProviderDetailsForm({ existing }: { existing?: ProviderDetails }
       </Labelled>
 
       <fieldset className="space-y-2">
-        <legend className="text-2xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-faint)]">What they provide</legend>
+        <legend className="text-2xs font-semibold text-[var(--ink-faint)]">What they provide</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {KINDS.map((k) => (
             <label

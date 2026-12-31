@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { AlarmClock, ArrowDownRight, ArrowRight, ArrowUpRight, Minus, Plus } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, CircleCheck, Minus, Plus } from "lucide-react";
 import { DailyChart, MeterList } from "@/components/dashboard/charts";
-import { Panel } from "@/components/dashboard/dash-ui";
+import { Fold, Monogram, Panel } from "@/components/dashboard/dash-ui";
 import { DashboardHead } from "@/components/dashboard/dashboard-shell";
 import { TableShell, Td, Th, Tr } from "@/components/dashboard/data-table";
 import { Button } from "@/components/ui/button";
@@ -12,10 +12,12 @@ import { resolveBookingSubjects } from "@/lib/booking-display";
 import { db } from "@/lib/db";
 import { formatRun } from "@/lib/departure-rules";
 import { listEditions } from "@/lib/departures";
+import { deskTasks } from "@/lib/desk-today";
+import { serviceWord, sourceWord } from "@/lib/enquiry-words";
 import { requireAdmin } from "@/lib/session";
 import { cn, formatMoney } from "@/lib/utils";
 
-export const metadata = { title: "Overview", robots: { index: false, follow: false } };
+export const metadata = { title: "Home", robots: { index: false, follow: false } };
 
 const nf = new Intl.NumberFormat("en-US");
 const pct = (v: number | null) => (v === null ? "—" : `${Math.round(v * 100)}%`);
@@ -27,18 +29,18 @@ const longDay = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
 
 /**
- * The admin overview. Three tiers, read top to bottom: the four numbers that
- * matter, what happened and what needs doing, then the detail behind them.
+ * The start page answers one question first: what needs doing today. The
+ * numbers come after it, and the detail behind them stays folded.
  */
 export default async function AdminOverviewPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireAdmin();
+  const user = await requireAdmin();
   const params = await searchParams;
   const range = readRange(params);
-  const [a, editions, recent] = await Promise.all([
+  const [a, editions, recent, tasks, waiting] = await Promise.all([
     adminAnalytics(range),
     listEditions(4).catch(() => []),
     db.booking.findMany({
@@ -46,61 +48,144 @@ export default async function AdminOverviewPage({
       take: 5,
       include: { customer: { select: { fullName: true } }, provider: { select: { businessName: true } } },
     }),
+    deskTasks(),
+    db.enquiry.findMany({
+      where: { status: "NEW" },
+      orderBy: { createdAt: "asc" },
+      take: 5,
+      select: { reference: true, name: true, service: true, source: true, createdAt: true },
+    }),
   ]);
   const subjects = await resolveBookingSubjects(recent);
   const t = a.totals;
   const period = `${range.days} ${range.days === 1 ? "day" : "days"}`;
+  const now = new Date();
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Africa/Kigali" }).format(now));
+  const firstName = (user.name ?? "").trim().split(/\s+/)[0];
+  const greeting = `${hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"}${firstName ? `, ${firstName}` : ""}`;
+  const today = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Kigali" }).format(now);
   const preset = PRESETS.find((p) => `${p}` === params.days) ?? (params.from ? null : 30);
 
   return (
     <>
       <DashboardHead
-        title="Overview"
-        lede={`${longDay(range.from)} – ${longDay(range.to)}, against the ${period} before.`}
+        title={greeting}
+        lede={`${today}. ${tasks.length ? "Here is what is waiting for you." : "Nothing is waiting for you."}`}
         action={
-          <div className="flex flex-wrap items-center gap-3">
-            <nav aria-label="Period" className="inline-flex rounded-full border border-[var(--line)] bg-[var(--paper)] p-0.5">
-              {PRESETS.map((d) => (
-                <Link
-                  key={d}
-                  href={`/admin?days=${d}`}
-                  aria-current={preset === d ? "true" : undefined}
-                  className={cn(
-                    "inline-flex h-8 items-center rounded-full px-3.5 text-xs transition-colors",
-                    preset === d ? "bg-forest-800 font-medium text-bone-50" : "text-[var(--ink-muted)] hover:text-[var(--ink)]",
-                  )}
-                >
-                  {d}d
-                </Link>
-              ))}
-            </nav>
-            <Button href="/admin/enquiries/new" variant="accent">
-              <Plus className="size-4" />
-              New enquiry
-            </Button>
-          </div>
+          <Button href="/admin/enquiries/new" variant="accent">
+            <Plus className="size-4" aria-hidden />
+            New request
+          </Button>
         }
       />
 
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <Panel title="To do today" flush>
+          {tasks.length ? (
+            <ul className="divide-y divide-[var(--line)]">
+              {tasks.map((task) => (
+                <li key={task.href}>
+                  <Link href={task.href} className="group flex min-h-18 items-center gap-4 px-5 py-3.5 transition-colors hover:bg-[var(--paper-sunken)]">
+                    <span
+                      className={cn(
+                        "tnum grid h-10 min-w-10 shrink-0 place-items-center rounded-lg px-2 text-base font-semibold",
+                        task.urgent ? "bg-clay-100 text-clay-800" : "bg-forest-100 text-forest-800",
+                      )}
+                    >
+                      {task.count}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">{task.title}</span>
+                      <span className="mt-0.5 block text-xs text-[var(--ink-muted)]">{task.hint}</span>
+                    </span>
+                    <span className="hidden shrink-0 items-center gap-1 text-sm font-medium text-lake-700 group-hover:underline sm:inline-flex">
+                      {task.action}
+                      <ArrowRight className="size-4" aria-hidden />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="flex items-center gap-4 px-5 py-8">
+              <CircleCheck className="size-8 shrink-0 text-forest-600" aria-hidden />
+              <p className="text-sm text-[var(--ink-muted)]">All caught up. New requests, late follow-ups and things to approve will show here.</p>
+            </div>
+          )}
+        </Panel>
+
+        <Panel title="Waiting for a first reply" description="Longest wait first" flush aside={<PanelLink href="/admin/enquiries">All requests</PanelLink>}>
+          {waiting.length ? (
+            <ul className="divide-y divide-[var(--line)]">
+              {waiting.map((w) => (
+                <li key={w.reference}>
+                  <Link href={`/admin/enquiries/${w.reference}`} className="flex min-h-15 items-center gap-3 px-5 py-2.5 transition-colors hover:bg-[var(--paper-sunken)]">
+                    <Monogram name={w.name} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{w.name}</span>
+                      <span className="block truncate text-xs text-[var(--ink-muted)]">
+                        {serviceWord(w.service)} · {sourceWord(w.source)}
+                      </span>
+                    </span>
+                    <span className="tnum shrink-0 text-xs text-[var(--ink-muted)]">
+                      {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Kigali" }).format(w.createdAt)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-5 py-8 text-sm text-[var(--ink-muted)]">Everyone has had a reply.</p>
+          )}
+        </Panel>
+      </div>
+
       {/* The everyday content jobs, one click from the start page. */}
-      <nav aria-label="Add to the website" className="mb-6 flex flex-wrap items-center gap-2 text-sm">
-        <span className="mr-1 text-2xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-faint)]">Add</span>
+      <nav aria-label="Add to the website" className="mt-6 flex flex-wrap items-center gap-2 text-sm">
+        <span className="mr-1 font-medium">Add to the website</span>
         {[
           { href: "/admin/listings/new/tours", label: "Trip" },
-          { href: "/admin/listings/new/tours?collection=TEMBERA", label: "Tembera edition" },
+          { href: "/admin/listings/new/tours?collection=TEMBERA", label: "Tembera trip" },
+          { href: "/admin/blog/new", label: "Blog post" },
+          { href: "/admin/library", label: "Photo" },
           { href: "/admin/listings/new/hotels", label: "Stay" },
           { href: "/admin/listings/new/vehicles", label: "Car" },
           { href: "/admin/venues/new", label: "Wedding venue" },
-          { href: "/admin/providers/new", label: "Provider" },
-          { href: "/admin/library", label: "Photo" },
+          { href: "/admin/providers/new", label: "Partner" },
         ].map((l) => (
-          <Link key={l.href} href={l.href} className="inline-flex h-8 items-center rounded-full border border-[var(--line)] px-3.5 text-xs font-medium hover:border-forest-700 hover:text-forest-800">
+          <Link key={l.href} href={l.href} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--paper-raised)] px-4 text-sm transition-colors hover:border-forest-700 hover:text-forest-800">
+            <Plus className="size-3.5" aria-hidden />
             {l.label}
           </Link>
         ))}
       </nav>
 
-      {/* Tier 1: the four numbers. */}
+      <div className="mb-4 mt-10 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2>How we are doing</h2>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+            {longDay(range.from)} to {longDay(range.to)}, compared with the {period} before
+          </p>
+        </div>
+        <nav aria-label="Period" className="inline-flex rounded-lg border border-[var(--line)] bg-[var(--paper-raised)] p-0.5">
+          {PRESETS.map((d) => (
+            <Link
+              key={d}
+              href={`/admin?days=${d}`}
+              scroll={false}
+              aria-current={preset === d ? "true" : undefined}
+              className={cn(
+                "inline-flex h-9 items-center rounded-md px-3 text-sm transition-colors",
+                preset === d ? "bg-forest-800 font-medium text-bone-50" : "text-[var(--ink-muted)] hover:text-[var(--ink)]",
+              )}
+            >
+              {d} days
+            </Link>
+          ))}
+        </nav>
+      </div>
+
+      {/* Four numbers. */}
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <li>
           <Kpi
@@ -118,68 +203,41 @@ export default async function AdminOverviewPage({
             value={nf.format(t.accepted)}
             delta={trend(t.accepted, t.acceptedPrev)}
             good="up"
-            note={`${pct(t.acceptRate)} of ${nf.format(t.quoted)} quoted`}
+            note={t.quoted ? `${pct(t.acceptRate)} of ${nf.format(t.quoted)} quotes sent` : "No quotes sent"}
           />
         </li>
         <li>
           <Kpi
-            label="Median first reply"
+            label="Usual time to first reply"
             value={hours(t.responseHours)}
             delta={t.responseHours !== null && t.responseHoursPrev ? change(t.responseHours, t.responseHoursPrev) : null}
             good="down"
-            note={t.unanswered ? `${t.unanswered} waiting` : "All answered"}
+            note={t.unanswered ? `${t.unanswered} still waiting` : t.enquiries ? "All of these answered" : "No requests to measure"}
             warn={t.unanswered > 0}
           />
         </li>
         <li>
           <Kpi
-            label="Overdue follow-ups"
+            label="Late follow-ups"
             value={nf.format(t.overdueCount)}
-            note={`${nf.format(t.open)} open in total`}
+            note={`${nf.format(t.open)} requests open`}
             warn={t.overdueCount > 0}
             href="/admin/enquiries?due=overdue"
           />
         </li>
       </ul>
 
-      {/* Tier 2: what happened, and what to do about it. */}
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <Panel
-          title="Requests per day"
-          description={`${nf.format(t.enquiries)} this period · ${nf.format(t.enquiriesPrev)} before`}
-          className="xl:col-span-2"
-        >
-          <DailyChart days={a.daily} previous={a.prevDaily} label="requests" />
-        </Panel>
+      <Panel
+        title="Requests per day"
+        description={`${nf.format(t.enquiries)} this period, ${nf.format(t.enquiriesPrev)} before`}
+        className="mt-6"
+      >
+        <DailyChart days={a.daily} previous={a.prevDaily} label="requests" />
+      </Panel>
 
-        <Panel title="Needs attention" description="Overdue follow-ups" flush aside={<PanelLink href="/admin/enquiries?due=overdue">All</PanelLink>}>
-          {a.overdue.length ? (
-            <ul className="divide-y divide-[var(--line)]">
-              {a.overdue.slice(0, 6).map((o) => (
-                <li key={o.reference}>
-                  <Link href={`/admin/enquiries/${o.reference}`} className="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-[var(--paper-sunken)]">
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{o.name}</span>
-                      <span className="block truncate text-xs text-[var(--ink-faint)]">
-                        {o.door} · {o.owner}
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-clay-700">
-                      <AlarmClock className="size-3.5" aria-hidden />
-                      {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Kigali" }).format(o.due)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="px-5 py-10 text-center text-sm text-[var(--ink-muted)]">Nothing overdue. Well done.</p>
-          )}
-        </Panel>
-      </div>
-
+      <Fold title="More numbers" description="Where requests come from, how far they get, money and seats" className="mt-6">
       {/* Pipeline: one strip instead of a tall list of bars. */}
-      <Panel title="From request to completed trip" description="How far this period's requests have got" className="mt-6">
+      <Panel title="From request to completed trip" description="How far this period's requests have got">
         {a.funnel[0]?.value ? (
           <ol className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--line)] sm:grid-cols-3 xl:grid-cols-6">
             {a.funnel.map((s, i) => {
@@ -200,7 +258,7 @@ export default async function AdminOverviewPage({
         )}
       </Panel>
 
-      {/* Tier 3: the detail. Top five of each, nothing more. */}
+      {/* Top five of each, nothing more. */}
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Panel title="What people ask for">
           <Ranked items={a.byDoor} />
@@ -208,7 +266,7 @@ export default async function AdminOverviewPage({
         <Panel title="Where requests come from">
           <Ranked items={a.bySource} />
         </Panel>
-        <Panel title="Open requests by owner" aside={<PanelLink href="/admin/enquiries">Enquiries</PanelLink>}>
+        <Panel title="Who is looking after requests" aside={<PanelLink href="/admin/enquiries">Requests</PanelLink>}>
           <Ranked items={a.workload} empty="No open requests." />
         </Panel>
       </div>
@@ -220,9 +278,9 @@ export default async function AdminOverviewPage({
               <thead>
                 <tr>
                   <Th>Currency</Th>
-                  <Th className="text-right">Collected</Th>
-                  <Th className="text-right">Owed to suppliers</Th>
-                  <Th className="text-right">Contribution</Th>
+                  <Th className="text-right">Received</Th>
+                  <Th className="text-right">To pay suppliers</Th>
+                  <Th className="text-right">Left for us</Th>
                 </tr>
               </thead>
               <tbody className="tnum">
@@ -234,7 +292,7 @@ export default async function AdminOverviewPage({
                     <Td className="text-right">
                       {m.reviewed ? formatMoney(m.contribution, m.currency) : "—"}
                       <span className="block text-2xs text-[var(--ink-faint)]">
-                        {m.reviewed} of {m.cases} reviewed
+                        {m.reviewed} of {m.cases} checked
                       </span>
                     </Td>
                   </Tr>
@@ -251,7 +309,7 @@ export default async function AdminOverviewPage({
             </p>
           ) : null}
         </Panel>
-        <Panel title="Tembera i Wacu seats" description="Next dated editions" aside={<PanelLink href="/tembera-iwacu">Editions</PanelLink>}>
+        <Panel title="Tembera i Wacu seats" description="Next group dates" aside={<PanelLink href="/admin/listings?kind=TEMBERA">Dates</PanelLink>}>
           <MeterList
             rows={editions.map((e) => ({
               name: e.tour.name,
@@ -274,7 +332,7 @@ export default async function AdminOverviewPage({
             <tr>
               <Th>Booking</Th>
               <Th>Customer</Th>
-              <Th>Provider</Th>
+              <Th>Partner</Th>
               <Th className="text-right">Total</Th>
               <Th>Status</Th>
             </tr>
@@ -311,9 +369,10 @@ export default async function AdminOverviewPage({
       </Panel>
 
       <p className="mt-6 text-xs text-[var(--ink-faint)]">
-        Kigali time. Customer collections are pass-through money, not profit.
+        Kigali time. Money received includes what we still owe suppliers, so it is not profit.
         {a.clicksTotal ? ` ${nf.format(a.clicksTotal)} website button presses this period.` : ""}
       </p>
+      </Fold>
     </>
   );
 }

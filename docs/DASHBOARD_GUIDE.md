@@ -8,12 +8,47 @@ dashboard at `/admin`. Keep this file current when a screen changes.
 
 - You need an **administrator** account with **two-step sign-in** switched
   on (an authenticator app). Ask a super admin to make you one under
-  Administration → Team & access.
+  Settings → Team and access.
 - Keep at least two super admins, so access never depends on one person.
-- The start page (Overview) has an **Add** row: Trip, Tembera edition, Stay,
-  Car, Wedding venue, Provider, Photo. That is the quickest way in.
+- The dashboard itself has short how-tos: **How to use this**, at the foot of
+  the menu.
 
-## Providers: the partner behind each listing
+## Finding your way
+
+- **Home** opens with **To do today**: new requests, late follow-ups, client
+  problems, emails that were not sent, and things to approve. Each line opens
+  the right list. Under it, **Add to the website** starts a new trip, blog
+  post, photo, stay, car, venue or partner.
+- **The box at the top** finds pages and clients. Everyday words work: type
+  "photo", "price" or a client's name, then press Enter.
+- **The menu** has six groups: Every day, Website, Partners, Money, Settings
+  and Advanced. Advanced is rarely needed.
+- **Requests** opens on what is still to do. Tabs show the new ones, the late
+  ones, yours, and those nobody has taken. Closed requests are under Closed.
+- **Inside a request**: WhatsApp, Call and Email are at the top, then the
+  stage it has reached and the next step. Change the stage, choose who looks
+  after it and set a reminder in **Update this request**.
+
+## Blog
+
+- Website → Blog → **Write a post**. Title, short summary, story, cover photo
+  and a few words on what the photo shows. The buttons above the story add
+  headings, lists, quotes, links and photos; **Preview** shows the result.
+- An empty blog offers three ready-made drafts. They stay hidden until you
+  read and publish them.
+- Blog joins the website menu, the footer, the homepage and the sitemap when
+  the first post is published, and leaves when none are.
+
+## Newsletter
+
+- People sign up at the foot of every page and under each blog post. They get
+  one email to confirm, and only then join the list.
+- Website → Newsletter → **Write a newsletter**, send yourself a test, then
+  send it to everyone. It goes out in small batches every five minutes, and
+  every letter has an unsubscribe link.
+- It needs company email sending to be set up (Settings).
+
+## Partners: who is behind each listing
 
 Every trip, stay and car belongs to a provider: the lodge, car company or
 operator who delivers it. Most partners never log in; the desk runs their
@@ -22,7 +57,7 @@ listings.
 - **Add one from any listing form.** Next to "Listing belongs to", choose
   **New provider**, type the business name (and a contact if you have it),
   then **Add provider and choose it**. It is verified at once and selected.
-- **Or** Providers → **Add a provider** for the full details: categories
+- **Or** Partners → **Add a partner** for the full details: categories
   (trips, stays, cars), contact, phone, email, town, RRA TIN, licence.
 - **Open** a provider to edit details, see their listings, suspend them, or
   link their supplier entry.
